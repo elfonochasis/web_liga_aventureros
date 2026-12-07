@@ -26,7 +26,7 @@ export default async function ManageGroupPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; err?: string }>;
+  searchParams: Promise<{ ok?: string; err?: string; adventure?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -79,14 +79,22 @@ export default async function ManageGroupPage({
                 <input type="hidden" name="group_id" value={id} />
                 <label className="field md:col-span-2">
                   <span>Aventura jugada</span>
-                  <select className="input" name="adventure_id" required defaultValue="">
+                  <select
+                    className="input"
+                    name="adventure_id"
+                    required
+                    defaultValue={sp.adventure && adventures.some((a) => a.id === sp.adventure) ? sp.adventure : ""}
+                  >
                     <option value="" disabled>— Elige la aventura —</option>
                     {approvedLeagueIds.map((lid) => {
                       const en = entries.find((x) => x.league_id === lid);
                       return (
                         <optgroup key={lid} label={en?.leagues?.name ?? "Liga"}>
                           {adventures.filter((a) => a.league_id === lid).map((a) => (
-                            <option key={a.id} value={a.id}>{a.title}</option>
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                              {a.available_until ? ` · hasta ${a.available_until}` : ""}
+                            </option>
                           ))}
                         </optgroup>
                       );
@@ -248,6 +256,9 @@ export default async function ManageGroupPage({
               <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={group.name} required /></label>
               <label className="field"><span>Lema</span><input className="input" name="motto" defaultValue={group.motto ?? ""} /></label>
               <label className="field"><span>Emblema (URL)</span><input className="input" type="url" name="emblem_url" defaultValue={group.emblem_url ?? ""} /></label>
+              <label className="field"><span>Región</span><input className="input" name="region" defaultValue={group.region ?? ""} placeholder="Castilla y León" /></label>
+              <label className="field"><span>Provincia</span><input className="input" name="province" defaultValue={group.province ?? ""} placeholder="León" /></label>
+              <label className="field"><span>Ciudad</span><input className="input" name="city" defaultValue={group.city ?? ""} placeholder="Robleda" /></label>
               <label className="field"><span>Historia</span><textarea className="input" name="description" rows={4} defaultValue={group.description ?? ""} /></label>
               <SubmitButton variant="btn-ghost">Guardar</SubmitButton>
             </form>

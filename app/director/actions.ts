@@ -17,11 +17,21 @@ export async function createGroup(fd: FormData) {
   if (!name) redirect(withMsg(HOME, "err", "La compañía necesita un nombre."));
   const { data, error } = await supabase
     .from("groups")
-    .insert({ name, motto: str(fd, "motto"), description: str(fd, "description"), emblem_url: str(fd, "emblem_url"), director_id: user.id })
+    .insert({
+      name,
+      motto: str(fd, "motto"),
+      description: str(fd, "description"),
+      emblem_url: str(fd, "emblem_url"),
+      region: str(fd, "region"),
+      province: str(fd, "province"),
+      city: str(fd, "city"),
+      director_id: user.id,
+    })
     .select("id")
     .single();
   if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
   revalidatePath(HOME);
+  revalidatePath("/companias");
   redirect(withMsg(groupPath(data.id), "ok", `La compañía «${name}» ha sido fundada. Comparte el código de invitación con tus jugadores.`));
 }
 
@@ -32,11 +42,62 @@ export async function updateGroup(fd: FormData) {
   if (!name) redirect(withMsg(groupPath(id), "err", "El nombre no puede quedar vacío."));
   const { error } = await supabase
     .from("groups")
-    .update({ name, motto: str(fd, "motto"), description: str(fd, "description"), emblem_url: str(fd, "emblem_url") })
+    .update({
+      name,
+      motto: str(fd, "motto"),
+      description: str(fd, "description"),
+      emblem_url: str(fd, "emblem_url"),
+      region: str(fd, "region"),
+      province: str(fd, "province"),
+      city: str(fd, "city"),
+    })
     .eq("id", id);
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
   revalidatePath(groupPath(id));
+  revalidatePath("/companias");
   redirect(withMsg(groupPath(id), "ok", "Estandarte actualizado."));
+}
+
+/** Abre el PDF de una misión despachada (URL externa o signed URL de Storage). */
+export async function openAdventurePdf(fd: FormData) {
+  const { supabase, user } = await requireRole(["director"], HOME);
+  const adventureId = str(fd, "adventure_id");
+  if (!adventureId) redirect(withMsg(HOME, "err", "Falta la aventura."));
+
+  const { data: groups } = await supabase.from("groups").select("id").eq("director_id", user.id);
+  const gids = (groups ?? []).map((g) => g.id);
+  if (!gids.length) redirect(withMsg(HOME, "err", "No diriges ninguna compañía."));
+
+  const { data: assign } = await supabase
+    .from("adventure_assignments")
+    .select("id, adventures(pdf_path, pdf_url)")
+    .eq("adventure_id", adventureId)
+    .in("group_id", gids)
+    .limit(1)
+    .maybeSingle();
+
+  if (!assign) redirect(withMsg(HOME, "err", "Esa misión no está despachada a tus compañías."));
+  const adv = assign.adventures as unknown as { pdf_path: string | null; pdf_url: string | null } | null;
+  if (adv?.pdf_url) redirect(adv.pdf_url);
+  if (!adv?.pdf_path) redirect(withMsg(HOME, "err", "Esta misión aún no tiene PDF adjunto."));
+
+  const { data, error } = await supabase.storage.from("adventure-pdfs").createSignedUrl(adv.pdf_path, 120);
+  if (error || !data?.signedUrl) redirect(withMsg(HOME, "err", humanError(error?.message ?? "No se pudo abrir el PDF.")));
+  redirect(data.signedUrl);
+}
+
+/** Marca una misión recibida como aceptada / jugada. */
+export async function updateAssignmentStatus(fd: FormData) {
+  const { supabase, user } = await requireRole(["director"], HOME);
+  const id = str(fd, "assignment_id")!;
+  const status = str(fd, "status");
+  if (!status || !["aceptada", "jugada"].includes(status)) redirect(withMsg(HOME, "err", "Estado no válido."));
+  const { data: groups } = await supabase.from("groups").select("id").eq("director_id", user.id);
+  const gids = (groups ?? []).map((g) => g.id);
+  const { error } = await supabase.from("adventure_assignments").update({ status }).eq("id", id).in("group_id", gids);
+  if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
+  revalidatePath(HOME);
+  redirect(withMsg(HOME, "ok", "Estado de la misión actualizado."));
 }
 
 export async function regenerateInvite(fd: FormData) {
@@ -134,6 +195,14 @@ export async function createReport(fd: FormData) {
     .select("id")
     .single();
   if (error) redirect(withMsg(groupPath(gid), "err", humanError(error.message)));
+  // Si había despacho del Consejo para esta aventura, sácalo de la bandeja abierta
+  await supabase
+    .from("adventure_assignments")
+    .update({ status: "reportada" })
+    .eq("adventure_id", adventureId)
+    .eq("group_id", gid);
+  revalidatePath(HOME);
+  revalidatePath("/admin");
   redirect(withMsg(reportPath(data.id), "ok", "Informe abierto. Anota ahora los resultados de cada héroe."));
 }
 

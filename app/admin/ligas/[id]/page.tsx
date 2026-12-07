@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import type { Adventure, League } from "@/lib/types";
+import type { Adventure, AdventureAssignment, League } from "@/lib/types";
 import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { LeagueFormFields } from "@/components/LeagueForm";
-import { deleteAdventure, deleteLeague, saveAdventure, updateLeague } from "../../actions";
+import { deleteAdventure, deleteLeague, dispatchAdventure, saveAdventure, updateLeague } from "../../actions";
+import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Editar liga · Administración" };
 
@@ -25,8 +26,29 @@ function AdventureFields({ a, nextIndex }: { a?: Adventure; nextIndex: number })
       <label className="field md:col-span-2"><span>Nivel recomendado</span><input className="input" name="recommended_level" defaultValue={a?.recommended_level ?? ""} /></label>
       <label className="field md:col-span-2"><span>Disponible desde</span><input className="input" type="date" name="available_from" defaultValue={a?.available_from ?? ""} /></label>
       <label className="field md:col-span-2"><span>Disponible hasta</span><input className="input" type="date" name="available_until" defaultValue={a?.available_until ?? ""} /></label>
-      <label className="field md:col-span-6"><span>Gancho / resumen</span><input className="input" name="summary" defaultValue={a?.summary ?? ""} /></label>
-      <label className="field md:col-span-6"><span>Descripción para los directores</span><textarea className="input" name="description" rows={3} defaultValue={a?.description ?? ""} /></label>
+      <label className="field md:col-span-2">
+        <span>Estado</span>
+        <select className="input" name="status" defaultValue={a?.status ?? "publicada"}>
+          <option value="borrador">Borrador</option>
+          <option value="publicada">Publicada</option>
+          <option value="archivada">Archivada</option>
+        </select>
+      </label>
+      <label className="field md:col-span-6"><span>Gancho / resumen (público)</span><input className="input" name="summary" defaultValue={a?.summary ?? ""} /></label>
+      <label className="field md:col-span-6"><span>Descripción</span><textarea className="input" name="description" rows={3} defaultValue={a?.description ?? ""} /></label>
+      <label className="field md:col-span-6">
+        <span>Briefing de mesa (solo Directores despachados)</span>
+        <textarea className="input" name="briefing" rows={4} defaultValue={a?.briefing ?? ""} placeholder="Notas de DJ, secretos, recompensas sugeridas…" />
+      </label>
+      <label className="field md:col-span-3">
+        <span>PDF externo (URL)</span>
+        <input className="input" type="url" name="pdf_url" defaultValue={a?.pdf_url ?? ""} placeholder="https://…" />
+      </label>
+      <label className="field md:col-span-3">
+        <span>Subir PDF de la aventura</span>
+        <input className="input" type="file" name="pdf_file" accept="application/pdf" />
+        {a?.pdf_path && <small className="text-muted">Hay un PDF en el archivo del Consejo.</small>}
+      </label>
     </div>
   );
 }
@@ -44,9 +66,20 @@ export default async function AdminLeaguePage({
   const { data } = await supabase.from("leagues").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const league = data as League;
-  const { data: adv } = await supabase.from("adventures").select("*").eq("league_id", id).order("order_index");
+  const [{ data: adv }, { data: assigns }, { count: enrolled }] = await Promise.all([
+    supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
+    supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
+    supabase.from("league_entries").select("id", { count: "exact", head: true }).eq("league_id", id).eq("status", "aprobada"),
+  ]);
   const adventures = (adv ?? []) as Adventure[];
+  const assignments = (assigns ?? []) as (AdventureAssignment & { groups: { name: string } | null })[];
   const nextIndex = (adventures.at(-1)?.order_index ?? 0) + 1;
+  const byAdventure = new Map<string, typeof assignments>();
+  for (const a of assignments) {
+    const list = byAdventure.get(a.adventure_id) ?? [];
+    list.push(a);
+    byAdventure.set(a.adventure_id, list);
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -56,6 +89,7 @@ export default async function AdminLeaguePage({
         <Link href={`/ligas/${league.slug}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
+      <p className="mb-6 text-sm text-muted">{enrolled ?? 0} compañí{(enrolled ?? 0) === 1 ? "a" : "as"} admitidas en la liga.</p>
 
       <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10">
         <form action={updateLeague} className="flex flex-col gap-6">
@@ -65,30 +99,56 @@ export default async function AdminLeaguePage({
         </form>
       </Panel>
 
-      <Panel title="Aventuras" icon="treasure-map" id="aventuras" className="mb-10">
+      <Panel title="Aventuras y despacho" icon="treasure-map" id="aventuras" className="mb-10">
         <div className="flex flex-col gap-6">
-          {adventures.map((a) => (
-            <details key={a.id} className="border border-gold-dark/50 bg-black/25 p-4">
-              <summary className="flex cursor-pointer items-center justify-between gap-3">
-                <span className="font-heading text-gold-bright">{a.order_index}. {a.title}</span>
-                <Skulls n={a.difficulty} />
-              </summary>
-              <form action={saveAdventure} className="mt-4 flex flex-col gap-4">
-                <input type="hidden" name="league_id" value={league.id} />
-                <input type="hidden" name="adventure_id" value={a.id} />
-                <AdventureFields a={a} nextIndex={nextIndex} />
-                <div className="text-right"><SubmitButton className="btn-sm">Guardar aventura</SubmitButton></div>
-              </form>
-              <form action={deleteAdventure} className="mt-2 text-right">
-                <input type="hidden" name="league_id" value={league.id} />
-                <input type="hidden" name="adventure_id" value={a.id} />
-                <SubmitButton variant="btn-ghost" className="btn-sm">Eliminar aventura</SubmitButton>
-              </form>
-            </details>
-          ))}
+          {adventures.map((a) => {
+            const sent = byAdventure.get(a.id) ?? [];
+            return (
+              <details key={a.id} className="border border-gold-dark/50 bg-black/25 p-4">
+                <summary className="flex cursor-pointer items-center justify-between gap-3">
+                  <span className="font-heading text-gold-bright">
+                    {a.order_index}. {a.title}
+                    <span className="ml-2 text-sm text-muted">({a.status} · {sent.length} despachos)</span>
+                  </span>
+                  <Skulls n={a.difficulty} />
+                </summary>
+                <form action={saveAdventure} className="mt-4 flex flex-col gap-4" encType="multipart/form-data">
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <input type="hidden" name="adventure_id" value={a.id} />
+                  <AdventureFields a={a} nextIndex={nextIndex} />
+                  <div className="text-right"><SubmitButton className="btn-sm">Guardar aventura</SubmitButton></div>
+                </form>
+                <form action={dispatchAdventure} className="mt-4 flex flex-wrap items-end gap-3 border-t border-gold-dark/40 pt-4">
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <input type="hidden" name="adventure_id" value={a.id} />
+                  <label className="field flex-1">
+                    <span>Nota al despachar (opcional)</span>
+                    <input className="input" name="notes" placeholder="Plazo sugerido, canal de dudas…" />
+                  </label>
+                  <SubmitButton variant="btn-mana" className="btn-sm" pendingText="Enviando…">
+                    Despachar a inscritas
+                  </SubmitButton>
+                </form>
+                {sent.length > 0 && (
+                  <ul className="mt-3 text-sm text-muted">
+                    {sent.map((s) => (
+                      <li key={s.id}>
+                        {s.groups?.name ?? "Compañía"} · {s.status} · {fmtDate(s.assigned_at)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <form action={deleteAdventure} className="mt-2 text-right">
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <input type="hidden" name="adventure_id" value={a.id} />
+                  <SubmitButton variant="btn-ghost" className="btn-sm">Eliminar aventura</SubmitButton>
+                </form>
+              </details>
+            );
+          })}
           <div className="border border-dashed border-gold-dark p-4">
             <h3 className="label mb-3">Nueva aventura</h3>
-            <form action={saveAdventure} className="flex flex-col gap-4">
+            <form action={saveAdventure} className="flex flex-col gap-4" encType="multipart/form-data">
               <input type="hidden" name="league_id" value={league.id} />
               <AdventureFields nextIndex={nextIndex} />
               <div className="text-right"><SubmitButton variant="btn-blood" className="btn-sm">Publicar aventura</SubmitButton></div>

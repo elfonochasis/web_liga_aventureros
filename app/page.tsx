@@ -57,6 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         <ul className="main-menu mt-10">
           <MenuItem href="/ligas">Ligas</MenuItem>
           <MenuItem href="/rankings">Salón de la Fama</MenuItem>
+          <MenuItem href="/companias">Compañías</MenuItem>
           <MenuItem href="/cronicas">Crónicas</MenuItem>
           <MenuItem href="/cementerio">Cementerio</MenuItem>
           {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}

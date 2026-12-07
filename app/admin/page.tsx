@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import type { Group, MissionReport } from "@/lib/types";
+import type { Adventure, AdventureAssignment, Group, MissionReport } from "@/lib/types";
 import { Empty, Flash, PageHeading, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { IconSlot, type GameIconName } from "@/components/Icon";
-import { decideEntry, deleteGroup } from "./actions";
+import { decideDirectorRequest, decideEntry, deleteGroup } from "./actions";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { loadPendingDirectorRequests } from "@/lib/director-requests";
 
 export const metadata: Metadata = { title: "Administración" };
 
@@ -17,7 +18,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const count = (table: string) => supabase.from(table).select("id", { count: "exact", head: true });
 
-  const [users, leagues, groups, heroes, fallen, pendingReports, { data: entries }, { data: recent }, { data: allGroups }] = await Promise.all([
+  const [
+    users,
+    leagues,
+    groups,
+    heroes,
+    fallen,
+    pendingReports,
+    { data: entries },
+    { data: recent },
+    { data: allGroups },
+    pendingDirs,
+    { count: openAssignments },
+    { data: openMissionRows },
+  ] = await Promise.all([
     count("profiles"),
     count("leagues"),
     count("groups"),
@@ -27,11 +41,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("league_entries").select("id, requested_at, leagues(name), groups(id, name)").eq("status", "pendiente").order("requested_at"),
     supabase.from("mission_reports").select("*, adventures(title), groups(name)").order("created_at", { ascending: false }).limit(8),
     supabase.from("groups").select("*, profiles(display_name)").order("name"),
+    loadPendingDirectorRequests(supabase),
+    supabase.from("adventure_assignments").select("id", { count: "exact", head: true }).in("status", ["enviada", "aceptada", "jugada"]),
+    supabase
+      .from("adventure_assignments")
+      .select("*, adventures(title, available_until), groups(name)")
+      .in("status", ["enviada", "aceptada", "jugada"])
+      .order("assigned_at", { ascending: false })
+      .limit(12),
   ]);
 
   const pendingEntries = (entries ?? []) as unknown as { id: string; requested_at: string; leagues: { name: string } | null; groups: { id: string; name: string } | null }[];
   const recentReports = (recent ?? []) as (MissionReport & { adventures: { title: string } | null; groups: { name: string } | null })[];
   const groupList = (allGroups ?? []) as (Group & { profiles: { display_name: string } | null })[];
+  const openMissions = (openMissionRows ?? []) as (AdventureAssignment & {
+    adventures: Pick<Adventure, "title" | "available_until"> | null;
+    groups: { name: string } | null;
+  })[];
 
   const tiles: { label: string; value: number; icon: GameIconName }[] = [
     { label: "Usuarios", value: users.count ?? 0, icon: "three-friends" },
@@ -39,16 +65,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     { label: "Compañías", value: groups.count ?? 0, icon: "swords-emblem" },
     { label: "Héroes", value: heroes.count ?? 0, icon: "horned-helm" },
     { label: "Caídos", value: fallen.count ?? 0, icon: "tombstone" },
-    { label: "Informes en borrador", value: pendingReports.count ?? 0, icon: "tied-scroll" },
+    { label: "Informes borrador", value: pendingReports.count ?? 0, icon: "tied-scroll" },
+    { label: "Solic. Director", value: pendingDirs.requests.length, icon: "scroll-unfurled" },
+    { label: "Misiones abiertas", value: openAssignments ?? 0, icon: "treasure-map" },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
       <PageHeading title="Salón del Consejo" subtitle="Desde aquí el Gran Maestre gobierna la Liga." icon="crown" />
       <AdminNav current="/admin" />
-      <Flash ok={sp.ok} err={sp.err} />
+      <Flash ok={sp.ok} err={sp.err ?? pendingDirs.error ?? undefined} />
 
-      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-4">
         {tiles.map((t) => (
           <div key={t.label} className="panel flex flex-col items-center gap-2 !p-4 text-center">
             <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />
@@ -59,6 +87,38 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </div>
 
       <div className="grid gap-10 lg:grid-cols-2">
+        <Panel title="Solicitudes de Director" icon="scroll-unfurled">
+          {pendingDirs.requests.length === 0 && <Empty>No hay solicitudes pendientes.</Empty>}
+          <ul className="flex flex-col gap-4">
+            {pendingDirs.requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
+                <div className="min-w-0">
+                  <p className="font-heading">{r.display_name}</p>
+                  <p className="text-sm text-muted">{fmtDate(r.created_at)}</p>
+                  {r.motivation && <p className="mt-1 text-sm text-bone">«{r.motivation}»</p>}
+                </div>
+                <div className="flex gap-2">
+                  <form action={decideDirectorRequest}>
+                    <input type="hidden" name="request_id" value={r.id} />
+                    <input type="hidden" name="back" value="/admin" />
+                    <input type="hidden" name="decision" value="aprobada" />
+                    <SubmitButton className="btn-sm" variant="btn-mana">Aprobar</SubmitButton>
+                  </form>
+                  <form action={decideDirectorRequest}>
+                    <input type="hidden" name="request_id" value={r.id} />
+                    <input type="hidden" name="back" value="/admin" />
+                    <input type="hidden" name="decision" value="rechazada" />
+                    <SubmitButton variant="btn-ghost" className="btn-sm">Rechazar</SubmitButton>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 text-right">
+            <Link href="/admin/usuarios" className="btn btn-ghost btn-sm">Ir a usuarios →</Link>
+          </div>
+        </Panel>
+
         <Panel title="Inscripciones por decidir" icon="wax-seal">
           {pendingEntries.length === 0 && <Empty>No hay solicitudes pendientes.</Empty>}
           <ul className="flex flex-col gap-4">
@@ -99,14 +159,40 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div className="mt-4 text-right"><Link href="/admin/informes" className="btn btn-ghost btn-sm">Todos los informes →</Link></div>
         </Panel>
 
-        <Panel title="Compañías del reino" icon="swords-emblem" className="lg:col-span-2">
+        <Panel title="Misiones sin reportar" icon="treasure-map">
+          {openMissions.length === 0 && <Empty>Todas las misiones despachadas tienen informe o no hay despachos.</Empty>}
+          <ul className="flex flex-col gap-3">
+            {openMissions.map((m) => {
+              const until = m.adventures?.available_until ?? null;
+              const urgent = until
+                ? (new Date(until).getTime() - Date.now()) / (1000 * 60 * 60 * 24) <= 7
+                : false;
+              return (
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
+                  <div>
+                    <p className="font-heading">{m.adventures?.title ?? "Misión"}</p>
+                    <p className={`text-sm ${urgent ? "text-blood-bright" : "text-muted"}`}>
+                      {m.groups?.name} · {m.status}
+                      {until && <> · hasta {fmtDate(until)}{urgent ? " · ventana cerrando" : ""}</>}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+
+        <Panel title="Compañías del reino" icon="swords-emblem">
           {groupList.length === 0 && <Empty>No hay compañías.</Empty>}
           <ul className="rows">
-            {groupList.map((g) => (
+            {groupList.slice(0, 8).map((g) => (
               <li key={g.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
                   <Link href={`/grupos/${g.id}`} className="font-semibold">{g.name}</Link>
-                  <p className="text-sm text-muted">Dirigida por {g.profiles?.display_name} · fundada el {fmtDate(g.created_at)}</p>
+                  <p className="text-sm text-muted">
+                    {[g.city, g.province, g.region].filter(Boolean).join(" · ") || "Sin región"}
+                    {" · "}Dir. {g.profiles?.display_name}
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   <Link href={`/director/grupos/${g.id}`} className="btn btn-ghost btn-sm">Gestionar</Link>
@@ -118,6 +204,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
+          <div className="mt-4 text-right">
+            <Link href="/companias" className="btn btn-ghost btn-sm">Directorio completo →</Link>
+          </div>
         </Panel>
       </div>
     </div>

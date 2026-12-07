@@ -22,19 +22,21 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 
 | Perfil | Qué puede hacer |
 | --- | --- |
-| **Gran Maestre** (`admin`) | Crear y editar ligas, publicar aventuras, admitir o rechazar inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas y validar, reabrir o anular cualquier informe. |
-| **Director de Juego** (`director`) | Fundar compañías, invitar jugadores con un código, inscribir la compañía en ligas, validar las hojas de los héroes, registrar los informes de misión con los resultados de cada héroe y validarlos. |
+| **Gran Maestre** (`admin`) | Crear y editar ligas, enriquecer aventuras (briefing/PDF), **despachar misiones** a compañías inscritas, admitir inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas y validar/anular informes. |
+| **Director de Juego** (`director`) | Fundar compañías (con región), invitar jugadores, recibir misiones en bandeja, inscribir la compañía, validar héroes, registrar y validar informes. |
 | **Aventurero** (`jugador`) | Crear y gestionar sus héroes, unirse a compañías, escribir epitafios, editar su perfil y **solicitar el rango de Director** desde su panel. |
 
 ## Flujo de la competición
 
-1. Un **aventurero** puede solicitar ser Director; el **Gran Maestre** aprueba o rechaza en Consejo → Usuarios.
-2. El **Gran Maestre** convoca una liga y publica sus aventuras.
-3. Un **Director** funda su compañía y comparte el código de invitación con sus jugadores.
-4. Los **jugadores** se unen a la compañía y crean sus héroes siguiendo las pautas de la liga.
-5. El Director **valida** las hojas de los héroes y solicita la inscripción en la liga. El Gran Maestre la admite.
-6. Tras cada sesión, el Director abre un **informe de misión**: anota para cada héroe los enemigos, el oro, la experiencia, el nivel final y si cayó en combate.
-7. Al **validar** el informe, sus datos pasan a la clasificación, los niveles se actualizan y los caídos van al **cementerio**. Si el Gran Maestre anula un informe, se revierten niveles, bajas y puntos.
+1. Un **aventurero** puede solicitar ser Director; el **Gran Maestre** aprueba o rechaza en el Salón del Consejo / Usuarios.
+2. El **Gran Maestre** convoca una liga, publica aventuras y **despacha** misiones (in-app) a las compañías admitidas; opcionalmente adjunta PDF (Storage o URL).
+3. Un **Director** funda su compañía (región/provincia/ciudad) y comparte el código de invitación.
+4. Los **jugadores** se unen y crean héroes según las pautas de la liga.
+5. El Director **valida** hojas, solicita inscripción; el Gran Maestre la admite.
+6. El Director ve **Misiones recibidas**, abre el briefing/PDF y registra el **informe**.
+7. Al **validar** el informe, datos a clasificación, niveles y cementerio. Anular revierte niveles, bajas y puntos.
+
+Directorio público: `/companias` (filtro por región).
 
 La puntuación es configurable por liga: puntos por enemigo, por moneda de oro, por PX, por misión completada y penalización por héroe caído.
 
@@ -57,15 +59,28 @@ Todas las reglas de permisos viven en la base de datos (Row Level Security y tri
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, ejecuta las migraciones de `supabase/migrations/` en orden (o con la CLI: `supabase link --project-ref TU_REF && supabase db push`).
-3. (Opcional) Ejecuta `supabase/seed.sql` para tener una liga de ejemplo con cuatro aventuras y una crónica.
+   Incluye las de `20261207*` (reversión de niveles, `director_requests`, misiones/región/Storage `adventure-pdfs`).
+3. (Opcional) Ejecuta `supabase/seed.sql` para un escenario demo rico (ligas, compañías, héroes, informes, fama/cementerio).
 4. En **Authentication → URL Configuration**:
    - **Site URL**: la URL de producción (p. ej. `https://liga.lamarcadeleste.com`).
    - **Redirect URLs**: añade `https://TU-DOMINIO/auth/callback` y `http://localhost:3000/auth/callback`.
 5. Copia de **Project Settings → API** la *Project URL* y la clave *anon / publishable*.
 
+### Seed demo
+
+Password de todas las cuentas: `DemoLiga2027!`
+
+| Email | Rol |
+| --- | --- |
+| `demo-admin@liga.local` | admin |
+| `demo-dir1@liga.local` … `demo-dir3@liga.local` | director |
+| `demo-j1@liga.local` … `demo-j6@liga.local` | jugador |
+
+Re-ejecutar el seed limpia y recrea solo estos datos (UUIDs/slugs fijos). No sube PDFs binarios: usa `pdf_url` de ejemplo o null.
+
 ### 2. Nombrar al primer Gran Maestre
 
-Regístrate en la web y después ejecuta en el SQL Editor:
+Si no usas el seed, regístrate y ejecuta en el SQL Editor:
 
 ```sql
 update public.profiles
@@ -73,7 +88,7 @@ set role = 'admin'
 where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
 ```
 
-A partir de ahí, los rangos de Director se otorgan desde **Consejo → Usuarios**.
+A partir de ahí, solicitudes y rangos de Director se gestionan desde el **Salón del Consejo**.
 
 ### 3. Vercel
 
@@ -105,12 +120,13 @@ app/
   page.tsx                  Salón principal
   ligas/ [slug]/            Ligas: resumen, reglas, creación de héroes, aventuras, clasificación, gestas
   rankings/                 Salón de la fama
+  companias/                Directorio de mesas (filtro por región)
   cementerio/               Héroes caídos
   cronicas/ [slug]/         Narrativa de la competición
   heroes/[id]/  grupos/[id]/ Fichas públicas
   jugador/                  Panel del aventurero (+ actions.ts)
-  director/                 Panel del director, compañías e informes (+ actions.ts)
-  admin/                    Consejo: ligas, aventuras, informes, usuarios, crónicas (+ actions.ts)
+  director/                 Mesa: misiones recibidas, compañías e informes (+ actions.ts)
+  admin/                    Consejo: inbox, ligas, despacho PDF, informes, usuarios, crónicas
   auth/                     Login, registro, callback y cierre de sesión
 components/                 UI retro (consola, ventanas, orbes, lápidas, iconos, formularios)
 public/ui/                  Texturas pixel art (piedra, muro, pergamino, marco de hierro, orbes)

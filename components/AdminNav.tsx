@@ -1,22 +1,35 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { Icon, type GameIconName } from "./Icon";
 
-const links: { href: string; label: string; icon: GameIconName }[] = [
+const links: { href: string; label: string; icon: GameIconName; badgeKey?: "directorRequests" }[] = [
   { href: "/admin", label: "Salón del Consejo", icon: "castle" },
   { href: "/admin/ligas", label: "Ligas y aventuras", icon: "knight-banner" },
   { href: "/admin/informes", label: "Informes", icon: "tied-scroll" },
-  { href: "/admin/usuarios", label: "Usuarios", icon: "three-friends" },
+  { href: "/admin/usuarios", label: "Usuarios", icon: "three-friends", badgeKey: "directorRequests" },
   { href: "/admin/cronicas", label: "Crónicas", icon: "quill-ink" },
 ];
 
-export function AdminNav({ current }: { current: string }) {
+/** Navegación del Consejo; carga el contador de solicitudes de Director. */
+export async function AdminNav({ current }: { current: string }) {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("director_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pendiente");
+  const directorRequests = count ?? 0;
+
   return (
     <nav className="mb-10 flex flex-wrap justify-center gap-2">
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} className={`btn btn-sm ${current === l.href ? "btn-blood" : "btn-ghost"}`}>
-          <Icon name={l.icon} /> {l.label}
-        </Link>
-      ))}
+      {links.map((l) => {
+        const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
+        return (
+          <Link key={l.href} href={l.href} className={`btn btn-sm ${current === l.href ? "btn-blood" : "btn-ghost"}`}>
+            <Icon name={l.icon} /> {l.label}
+            {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

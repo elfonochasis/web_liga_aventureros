@@ -75,10 +75,14 @@ export async function deleteLeague(fd: FormData) {
 // ---------------------------------------------------------------- Aventuras
 
 function adventureFields(fd: FormData) {
+  const status = str(fd, "status");
   return {
     title: str(fd, "title"),
     summary: str(fd, "summary"),
     description: str(fd, "description"),
+    briefing: str(fd, "briefing"),
+    pdf_url: str(fd, "pdf_url"),
+    status: (["borrador", "publicada", "archivada"].includes(status ?? "") ? status : "publicada") as string,
     difficulty: Math.min(5, Math.max(1, Math.round(num(fd, "difficulty", 2)))),
     recommended_level: str(fd, "recommended_level"),
     available_from: str(fd, "available_from"),
@@ -94,10 +98,30 @@ export async function saveAdventure(fd: FormData) {
   const advId = str(fd, "adventure_id");
   const fields = adventureFields(fd);
   if (!fields.title) redirect(withMsg(back, "err", "La aventura necesita un título."));
-  const { error } = advId
-    ? await supabase.from("adventures").update(fields).eq("id", advId)
-    : await supabase.from("adventures").insert({ ...fields, league_id: leagueId });
-  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  let adventureId = advId;
+  if (advId) {
+    const { error } = await supabase.from("adventures").update(fields).eq("id", advId);
+    if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  } else {
+    const { data, error } = await supabase.from("adventures").insert({ ...fields, league_id: leagueId }).select("id").single();
+    if (error || !data) redirect(withMsg(back, "err", humanError(error?.message ?? "No se pudo crear la aventura.")));
+    adventureId = data.id;
+  }
+
+  const file = fd.get("pdf_file");
+  if (file instanceof File && file.size > 0 && adventureId) {
+    if (file.type !== "application/pdf") redirect(withMsg(back, "err", "El archivo de la aventura debe ser un PDF."));
+    if (file.size > 20 * 1024 * 1024) redirect(withMsg(back, "err", "El PDF no puede superar 20 MB."));
+    const path = `${leagueId}/${adventureId}.pdf`;
+    const { error: upErr } = await supabase.storage.from("adventure-pdfs").upload(path, file, {
+      contentType: "application/pdf",
+      upsert: true,
+    });
+    if (upErr) redirect(withMsg(back, "err", humanError(upErr.message)));
+    await supabase.from("adventures").update({ pdf_path: path }).eq("id", adventureId);
+  }
+
   revalidatePath("/", "layout");
   redirect(withMsg(back, "ok", advId ? "Aventura actualizada." : "Nueva aventura publicada."));
 }
@@ -106,10 +130,47 @@ export async function deleteAdventure(fd: FormData) {
   const { supabase } = await admin();
   const leagueId = str(fd, "league_id")!;
   const back = `${ADMIN}/ligas/${leagueId}#aventuras`;
-  const { error } = await supabase.from("adventures").delete().eq("id", str(fd, "adventure_id")!);
+  const adventureId = str(fd, "adventure_id")!;
+  const { data: adv } = await supabase.from("adventures").select("pdf_path").eq("id", adventureId).maybeSingle();
+  const { error } = await supabase.from("adventures").delete().eq("id", adventureId);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (adv?.pdf_path) await supabase.storage.from("adventure-pdfs").remove([adv.pdf_path]);
   revalidatePath("/", "layout");
   redirect(withMsg(back, "ok", "Aventura eliminada."));
+}
+
+/** Despacha una aventura a todas las compañías con inscripción aprobada en la liga. */
+export async function dispatchAdventure(fd: FormData) {
+  const { supabase, user } = await admin();
+  const leagueId = str(fd, "league_id")!;
+  const adventureId = str(fd, "adventure_id")!;
+  const back = `${ADMIN}/ligas/${leagueId}#aventuras`;
+  const notes = str(fd, "notes");
+
+  const { data: entries, error: e1 } = await supabase
+    .from("league_entries")
+    .select("group_id")
+    .eq("league_id", leagueId)
+    .eq("status", "aprobada");
+  if (e1) redirect(withMsg(back, "err", humanError(e1.message)));
+  const groups = (entries ?? []).map((e) => e.group_id as string);
+  if (!groups.length) redirect(withMsg(back, "err", "No hay compañías inscritas y admitidas en esta liga."));
+
+  const rows = groups.map((group_id) => ({
+    adventure_id: adventureId,
+    group_id,
+    league_id: leagueId,
+    status: "enviada",
+    assigned_by: user.id,
+    notes,
+  }));
+  const { error } = await supabase.from("adventure_assignments").upsert(rows, { onConflict: "adventure_id,group_id" });
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  await supabase.from("adventures").update({ status: "publicada" }).eq("id", adventureId);
+  revalidatePath("/director");
+  revalidatePath("/", "layout");
+  redirect(withMsg(back, "ok", `Misión despachada a ${groups.length} compañí${groups.length === 1 ? "a" : "as"}.`));
 }
 
 // ---------------------------------------------------------------- Inscripciones e informes

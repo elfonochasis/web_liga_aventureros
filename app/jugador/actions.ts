@@ -134,9 +134,13 @@ export async function requestDirector(fd: FormData) {
     if (/unique|duplicate/i.test(error.message)) {
       redirect(withMsg(HOME, "err", "Ya tienes una solicitud pendiente ante el Gran Maestre."));
     }
+    if (/relation|does not exist|schema cache/i.test(error.message)) {
+      redirect(withMsg(HOME, "err", "El Consejo aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
+    }
     redirect(withMsg(HOME, "err", humanError(error.message)));
   }
   revalidatePath(HOME);
+  revalidatePath("/admin");
   revalidatePath("/admin/usuarios");
-  redirect(withMsg(HOME, "ok", "Solicitud enviada. El Gran Maestre decidirá si te otorga la mesa."));
+  redirect(withMsg(HOME, "ok", "Solicitud enviada. Aparecerá en el Salón del Consejo para que el Gran Maestre decida."));
 }

@@ -26,13 +26,13 @@ No es un gestor genérico de campañas: es una **liga competitiva con reglas de 
 
 ## Operating Context
 
-1. Un aventurero puede solicitar el rango de Director; el Gran Maestre aprueba o rechaza desde Consejo → Usuarios.
-2. El Gran Maestre convoca una liga y publica aventuras.
-3. Un Director funda su compañía y comparte el código de invitación.
+1. Un aventurero puede solicitar el rango de Director; el Gran Maestre aprueba o rechaza desde el Salón del Consejo.
+2. El Gran Maestre convoca una liga, publica aventuras (briefing/PDF) y despacha misiones in-app a compañías inscritas.
+3. Un Director funda su compañía (región) y comparte el código de invitación.
 4. Los jugadores se unen, crean héroes según las pautas de la liga y el Director valida las hojas.
 5. El Director solicita inscripción; el Gran Maestre la admite.
-6. Tras cada sesión, el Director abre un informe de misión (enemigos, oro, PX, nivel, caídas) y lo valida.
-7. Los datos alimentan rankings; los caídos van al cementerio. Si el Gran Maestre anula un informe, niveles, bajas y puntos se revierten.
+6. El Director recibe la misión en bandeja, juega la mesa y abre un informe (enemigos, oro, PX, nivel, caídas).
+7. Los datos alimentan rankings; los caídos van al cementerio. Anular un informe revierte niveles, bajas y puntos.
 
 Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, negrita/cursiva).
 
@@ -43,9 +43,11 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Auth: registro, login, callback OAuth/email, cierre de sesión (Supabase Auth).
 - Paneles privados: `/jugador`, `/director`, `/admin` (y subrutas), con gate de rol en proxy y layouts.
 - Solicitud de Director: tabla `director_requests` (pendiente/aprobada/rechazada); una pendiente por usuario.
-- Dominio público: ligas, rankings, cementerio, crónicas, fichas héroe/compañía.
+- Despacho de misiones: `adventure_assignments` + PDF en bucket `adventure-pdfs` o `pdf_url`.
+- Región en `groups`; directorio `/companias`.
+- Dominio público: ligas, rankings, cementerio, crónicas, compañías, fichas héroe/compañía.
 - Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído.
-- Estados: liga (`borrador`→`finalizada`), héroe (`activo`/`retirado`/`caido`), informe (`pendiente`/`validado`/`rechazado`), inscripción (`pendiente`/`aprobada`/`rechazada`).
+- Estados: liga (`borrador`→`finalizada`), héroe (`activo`/`retirado`/`caido`), informe (`pendiente`/`validado`/`rechazado`), inscripción (`pendiente`/`aprobada`/`rechazada`), aventura (`borrador`/`publicada`/`archivada`), assignment (`enviada`→`reportada`).
 
 **Constraints**
 

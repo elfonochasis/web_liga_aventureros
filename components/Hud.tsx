@@ -24,6 +24,7 @@ export async function Hud() {
     { href: "/", label: "Taberna", icon: "beer-stein", title: "La Taberna", text: "Portada de la Liga y últimas noticias" },
     { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias, reglas, aventuras y premios" },
     { href: "/rankings", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación de compañías y héroes" },
+    { href: "/companias", label: "Mesas", icon: "swords-emblem", title: "Compañías", text: "Mesas por toda la geografía de la Marca" },
     { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga, capítulo a capítulo" },
   ];
 

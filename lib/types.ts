@@ -4,6 +4,8 @@ export type LeagueStatus = "borrador" | "inscripcion" | "en_curso" | "finalizada
 export type ReportStatus = "pendiente" | "validado" | "rechazado";
 export type EntryStatus = "pendiente" | "aprobada" | "rechazada";
 export type DirectorRequestStatus = "pendiente" | "aprobada" | "rechazada";
+export type AdventureStatus = "borrador" | "publicada" | "archivada";
+export type AssignmentStatus = "enviada" | "aceptada" | "jugada" | "reportada";
 
 export interface Profile {
   id: string;
@@ -44,11 +46,26 @@ export interface Adventure {
   title: string;
   summary: string | null;
   description: string | null;
+  briefing: string | null;
+  pdf_path: string | null;
+  pdf_url: string | null;
+  status: AdventureStatus;
   difficulty: number;
   recommended_level: string | null;
   available_from: string | null;
   available_until: string | null;
   order_index: number;
+}
+
+export interface AdventureAssignment {
+  id: string;
+  adventure_id: string;
+  group_id: string;
+  league_id: string;
+  status: AssignmentStatus;
+  assigned_at: string;
+  assigned_by: string | null;
+  notes: string | null;
 }
 
 export interface Group {
@@ -58,6 +75,9 @@ export interface Group {
   description: string | null;
   emblem_url: string | null;
   director_id: string;
+  region: string | null;
+  province: string | null;
+  city: string | null;
   created_at: string;
 }
 

@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
-import type { DirectorRequest, Profile, Role } from "@/lib/types";
+import type { Profile, Role } from "@/lib/types";
 import { Empty, Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { decideDirectorRequest, setRole } from "../actions";
 import { fmtDate, roleLabel } from "@/lib/format";
+import { loadPendingDirectorRequests } from "@/lib/director-requests";
 
 export const metadata: Metadata = { title: "Usuarios · Administración" };
-
-type PendingRequest = DirectorRequest & { profiles: { display_name: string } | null };
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; q?: string; rol?: string }> }) {
   const sp = await searchParams;
@@ -19,32 +18,24 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   if (sp.q) q = q.ilike("display_name", `%${sp.q.replace(/[%_]/g, "")}%`);
   if (sp.rol && ["admin", "director", "jugador"].includes(sp.rol)) q = q.eq("role", sp.rol);
 
-  const [{ data }, { data: pendingData }] = await Promise.all([
-    q,
-    supabase
-      .from("director_requests")
-      .select("*, profiles(display_name)")
-      .eq("status", "pendiente")
-      .order("created_at", { ascending: true }),
-  ]);
+  const [{ data }, pending] = await Promise.all([q, loadPendingDirectorRequests(supabase)]);
 
   const users = (data ?? []) as Profile[];
-  const pending = (pendingData ?? []) as PendingRequest[];
   const back = `/admin/usuarios?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.rol ? { rol: sp.rol } : {}) })}`;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
       <PageHeading title="Registro de miembros" icon="three-friends" subtitle="Aprueba solicitudes de Director y otorga rangos." />
       <AdminNav current="/admin/usuarios" />
-      <Flash ok={sp.ok} err={sp.err} />
+      <Flash ok={sp.ok} err={sp.err ?? pending.error ?? undefined} />
 
       <Panel title="Solicitudes de Director" icon="scroll-unfurled" className="mb-8">
-        {pending.length === 0 && <Empty>No hay solicitudes pendientes.</Empty>}
+        {pending.requests.length === 0 && !pending.error && <Empty>No hay solicitudes pendientes.</Empty>}
         <ul className="rows">
-          {pending.map((r) => (
+          {pending.requests.map((r) => (
             <li key={r.id} className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <span className="font-semibold text-[#f2ede2]">{r.profiles?.display_name ?? "Aventurero"}</span>
+                <span className="font-semibold text-[#f2ede2]">{r.display_name}</span>
                 <p className="text-sm text-muted">Pedida el {fmtDate(r.created_at)}</p>
                 {r.motivation && <p className="mt-2 text-sm text-bone">«{r.motivation}»</p>}
               </div>
