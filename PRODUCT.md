@@ -1,0 +1,103 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Aventurero (`jugador`)**: jugador de rol que crea y gestiona héroes, se une a una compañía, escribe epitafios de caídos y puede **solicitar** el rango de Director.
+- **Director de Juego (`director`)**: organiza una compañía, valida hojas de héroes, inscribe el grupo en ligas y registra informes de misión.
+- **Gran Maestre (`admin`)**: convoca ligas, publica aventuras, admite inscripciones, **aprueba o rechaza solicitudes de Director**, otorga rangos, escribe crónicas y valida/anula informes.
+
+Público general (sin cuenta): consulta ligas, rankings, cementerio, crónicas y fichas públicas de héroes y compañías.
+
+## Product Purpose
+
+**La Liga de Aventureros** organiza una competición de rol ambientada en *La Marca del Este*: distintas compañías cumplen misiones, registran enemigos derrotados, tesoros y experiencia, y la web genera clasificaciones, una narrativa común (crónicas) y un cementerio de héroes caídos.
+
+Éxito: que cada sesión de mesa se traduzca en datos confiables (informe validado), clasificación actualizada y memoria compartida (gestas, caídos, crónicas) sin que un jugador pueda falsear resultados ajenos a su rol.
+
+## Positioning
+
+No es un gestor genérico de campañas: es una **liga competitiva con reglas de puntuación configurables por liga**, roles de confianza (director valida, gran maestre arbitra) y una interfaz que se presenta como consola de CRPG de finales de los 90, no como panel administrativo moderno.
+
+## Operating Context
+
+1. Un aventurero puede solicitar el rango de Director; el Gran Maestre aprueba o rechaza desde Consejo → Usuarios.
+2. El Gran Maestre convoca una liga y publica aventuras.
+3. Un Director funda su compañía y comparte el código de invitación.
+4. Los jugadores se unen, crean héroes según las pautas de la liga y el Director valida las hojas.
+5. El Director solicita inscripción; el Gran Maestre la admite.
+6. Tras cada sesión, el Director abre un informe de misión (enemigos, oro, PX, nivel, caídas) y lo valida.
+7. Los datos alimentan rankings; los caídos van al cementerio. Si el Gran Maestre anula un informe, niveles, bajas y puntos se revierten.
+
+Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, negrita/cursiva).
+
+## Capabilities and Constraints
+
+**Capacidades confirmadas**
+
+- Auth: registro, login, callback OAuth/email, cierre de sesión (Supabase Auth).
+- Paneles privados: `/jugador`, `/director`, `/admin` (y subrutas), con gate de rol en proxy y layouts.
+- Solicitud de Director: tabla `director_requests` (pendiente/aprobada/rechazada); una pendiente por usuario.
+- Dominio público: ligas, rankings, cementerio, crónicas, fichas héroe/compañía.
+- Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído.
+- Estados: liga (`borrador`→`finalizada`), héroe (`activo`/`retirado`/`caido`), informe (`pendiente`/`validado`/`rechazado`), inscripción (`pendiente`/`aprobada`/`rechazada`).
+
+**Constraints**
+
+- Permisos de verdad en **Postgres RLS + triggers**, no solo en la UI.
+- Un jugador no auto-valida héroes, no cambia su nivel ni se declara muerto/resucitado.
+- Editar nombre/linaje/clase/compañía de un héroe ya validado lo deja de nuevo pendiente.
+- Informes solo en ligas con inscripción aprobada; informe validado sellado para el director.
+- Solo el Gran Maestre cambia rangos; códigos de invitación no son públicos.
+- Tipografías e iconos self-hosted; no Google Fonts. Iconos game-icons.net (CC BY 3.0) pixelizados.
+- Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`.
+
+**Terminología**
+
+| Término | Significado |
+| --- | --- |
+| Liga | Competición con reglas y pesos de puntuación |
+| Compañía / grupo | Mesa dirigida por un Director |
+| Héroe | Personaje del aventurero |
+| Aventura | Misión publicada en una liga |
+| Informe | Registro de resultados de una sesión |
+| Crónica | Narrativa publicada por el Gran Maestre |
+| Cementerio | Vista de héroes caídos |
+
+## Brand Commitments
+
+- Nombre del producto: **La Liga de Aventureros**.
+- Contexto de juego: **La Marca del Este** (*Aventuras en la Marca del Este* es un juego de La Marca del Este).
+- Voz: registro de mesa de rol / CRPG (Gran Maestre, Director, aventurero, gestas, epitafios); español.
+- Identidad visual vinculante (principios, no assets IP de terceros): interfaz inspirada en CRPG 1996–1998 (Diablo, Baldur's Gate) — materiales piedra/hierro, HUD inferior, color semántico — sin copiar arte propietario.
+- Créditos obligatorios en pie: iconos CC BY 3.0 de game-icons.net.
+
+## Evidence on Hand
+
+- [`README.md`](README.md): producto, diseño, roles, seguridad, despliegue.
+- [`app/globals.css`](app/globals.css): tokens y componentes CSS.
+- [`lib/types.ts`](lib/types.ts): modelo de dominio TypeScript.
+- [`supabase/migrations/20261203000000_liga_aventureros.sql`](supabase/migrations/20261203000000_liga_aventureros.sql): esquema, RLS, triggers, vistas.
+- [`supabase/seed.sql`](supabase/seed.sql): datos de ejemplo opcionales.
+- [`public/ui/`](public/ui/): texturas e orbes generados por `scripts/generate-textures.py`.
+- No fabricar testimonios, métricas de jugadores ni claims de licencia del juego de mesa más allá de la mención de crédito del README.
+
+## Product Principles
+
+1. **Confianza por rol**: cada dato competitivo pasa por quien corresponde (jugador propone, director valida, gran maestre arbitra).
+2. **La base de datos es la ley**: RLS y triggers protegen integridad aunque la UI falle.
+3. **La competición deja memoria**: rankings, cementerio y crónicas son tan importantes como el registro de sesión.
+4. **Interfaz de juego, no de SaaS**: la UI debe sentirse consola de CRPG, no dashboard genérico.
+5. **Configuración por liga**: pesos de puntuación y pautas de creación son de la liga, no globales hardcodeados.
+
+## Accessibility & Inclusion
+
+- `lang="es"` en el documento.
+- Respeto a `prefers-reduced-motion` (animaciones anuladas en CSS).
+- Controles con `:focus-visible` en HUD y menú principal.
+- No hay estándar WCAG formal fijado aún; futuras pantallas deben preservar contraste oro/hueso sobre piedra oscura y no depender solo del color para estados críticos (badges con etiqueta de texto).

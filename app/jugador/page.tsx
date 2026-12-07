@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Icon, type GameIconName } from "@/components/Icon";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import type { Hero, HeroStatus } from "@/lib/types";
+import type { DirectorRequest, Hero, HeroStatus } from "@/lib/types";
 import { Empty, Flash, HeroStatusBadge, PageHeading, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { HeroFormFields } from "@/components/HeroForm";
-import { createHero, joinGroup, leaveGroup, updateProfile } from "./actions";
-import { roleLabel } from "@/lib/format";
+import { createHero, joinGroup, leaveGroup, requestDirector, updateProfile } from "./actions";
+import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Mis héroes" };
 
@@ -21,14 +21,25 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const { supabase, user, profile } = await requireRole("any", "/jugador");
 
-  const [{ data: h }, { data: m }] = await Promise.all([
+  const [{ data: h }, { data: m }, { data: reqData }] = await Promise.all([
     supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
     supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
+    profile.role === "jugador"
+      ? supabase
+          .from("director_requests")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
   const groups = ((m ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
     .map((x) => x.groups)
     .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
+  const latestRequest = (reqData as DirectorRequest | null) ?? null;
+  const canRequestDirector = profile.role === "jugador" && latestRequest?.status !== "pendiente";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
@@ -119,6 +130,55 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
               <SubmitButton variant="btn-ghost">Guardar perfil</SubmitButton>
             </form>
           </Panel>
+
+          {profile.role === "jugador" && (
+            <Panel title="Mesa de Director" icon="scroll-unfurled">
+              <p className="subtitle-flavor mb-4">
+                Para fundar compañías, validar héroes e inscribirlas en ligas necesitas el rango de Director de Juego.
+              </p>
+              {latestRequest?.status === "pendiente" && (
+                <p className="dialog-box mb-4">
+                  <span className="dialog-icon">Liga:</span>
+                  <span>Tu solicitud está {directorRequestStatusLabel.pendiente.toLowerCase()} ante el Gran Maestre.</span>
+                </p>
+              )}
+              {latestRequest?.status === "rechazada" && (
+                <p className="mb-4 text-sm text-muted">
+                  La última solicitud fue rechazada
+                  {latestRequest.decision_note ? `: «${latestRequest.decision_note}»` : "."} Puedes volver a pedir mesa.
+                </p>
+              )}
+              {canRequestDirector && (
+                <form action={requestDirector} className="flex flex-col gap-4">
+                  <label className="field">
+                    <span>Motivo (opcional)</span>
+                    <textarea
+                      className="input"
+                      name="motivation"
+                      rows={3}
+                      maxLength={500}
+                      placeholder="Qué mesa dirigirás, experiencia como DJ…"
+                    />
+                  </label>
+                  <SubmitButton variant="btn-mana" pendingText="Enviando…">
+                    <Icon name="scroll-unfurled" /> Solicitar rango de Director
+                  </SubmitButton>
+                </form>
+              )}
+              {profile.role === "jugador" && latestRequest?.status === "pendiente" && (
+                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, la consola abrirá la Mesa del Director.</p>
+              )}
+            </Panel>
+          )}
+
+          {(profile.role === "director" || profile.role === "admin") && (
+            <Panel title="Mesa de Director" icon="scroll-unfurled">
+              <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías desde tu mesa.</p>
+              <Link href="/director" className="btn btn-mana inline-flex">
+                <Icon name="crossed-swords" /> Ir a la Mesa del Director
+              </Link>
+            </Panel>
+          )}
         </div>
       </div>
     </div>

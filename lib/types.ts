@@ -3,6 +3,7 @@ export type HeroStatus = "activo" | "retirado" | "caido";
 export type LeagueStatus = "borrador" | "inscripcion" | "en_curso" | "finalizada";
 export type ReportStatus = "pendiente" | "validado" | "rechazado";
 export type EntryStatus = "pendiente" | "aprobada" | "rechazada";
+export type DirectorRequestStatus = "pendiente" | "aprobada" | "rechazada";
 
 export interface Profile {
   id: string;
@@ -102,9 +103,23 @@ export interface ReportResult {
   treasure_gold: number;
   xp_gained: number;
   level_after: number | null;
+  /** Nivel del héroe justo antes de validar este informe (para revertir al anular). */
+  level_before: number | null;
   died: boolean;
   death_cause: string | null;
   notable_deed: string | null;
+}
+
+/** Solicitud de rango Director de Juego, decidida por el Gran Maestre. */
+export interface DirectorRequest {
+  id: string;
+  user_id: string;
+  motivation: string | null;
+  status: DirectorRequestStatus;
+  created_at: string;
+  decided_at: string | null;
+  decided_by: string | null;
+  decision_note: string | null;
 }
 
 export interface Chronicle {

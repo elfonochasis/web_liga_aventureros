@@ -1,7 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { Role } from "@/lib/types";
 
-/** Refresca la sesión de Supabase en cada petición y protege las zonas privadas. */
+/** Prefijos privados y roles que pueden entrar (admin siempre pasa). */
+const ZONE_ROLES: { prefix: RegExp; roles: Role[] }[] = [
+  { prefix: /^\/admin(\/|$)/, roles: ["admin"] },
+  { prefix: /^\/director(\/|$)/, roles: ["director"] },
+  { prefix: /^\/jugador(\/|$)/, roles: ["jugador", "director", "admin"] },
+];
+
+function homeForRole(role: Role | null): string {
+  if (role === "admin") return "/admin";
+  if (role === "director") return "/director";
+  if (role === "jugador") return "/jugador";
+  return "/";
+}
+
+/** Refresca la sesión de Supabase y protege las zonas privadas por rol. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -23,12 +38,31 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const isPrivate = /^\/(jugador|director|admin)(\/|$)/.test(request.nextUrl.pathname);
-  if (isPrivate && !data?.claims) {
+  const path = request.nextUrl.pathname;
+  const zone = ZONE_ROLES.find((z) => z.prefix.test(path));
+
+  if (zone && !data?.claims) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    login.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(login);
   }
+
+  if (zone && data?.claims) {
+    const uid = typeof data.claims.sub === "string" ? data.claims.sub : null;
+    let role: Role | null = null;
+    if (uid) {
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", uid).maybeSingle();
+      role = (profile?.role as Role | undefined) ?? null;
+    }
+    const allowed = role === "admin" || (role !== null && zone.roles.includes(role));
+    if (!allowed) {
+      const dest = request.nextUrl.clone();
+      dest.pathname = homeForRole(role);
+      dest.search = `?err=${encodeURIComponent("Tu rango no permite cruzar esa puerta.")}`;
+      return NextResponse.redirect(dest);
+    }
+  }
+
   return response;
 }

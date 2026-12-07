@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 
 const HOME = "/director";
 const groupPath = (id: string) => `${HOME}/grupos/${id}`;
@@ -81,7 +81,7 @@ export async function withdrawEntry(fd: FormData) {
 
 export async function validateHero(fd: FormData) {
   const { supabase } = await requireRole(["director"], HOME);
-  const back = str(fd, "back") ?? HOME;
+  const back = formBack(fd, HOME);
   const { error } = await supabase.from("heroes").update({ validated: true }).eq("id", str(fd, "hero_id")!);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(back);
@@ -90,7 +90,7 @@ export async function validateHero(fd: FormData) {
 
 export async function unlinkHero(fd: FormData) {
   const { supabase } = await requireRole(["director"], HOME);
-  const back = str(fd, "back") ?? HOME;
+  const back = formBack(fd, HOME);
   const { error } = await supabase.from("heroes").update({ group_id: null, validated: false }).eq("id", str(fd, "hero_id")!);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(back);
@@ -99,7 +99,7 @@ export async function unlinkHero(fd: FormData) {
 
 export async function directorEditHero(fd: FormData) {
   const { supabase } = await requireRole(["director"], HOME);
-  const back = str(fd, "back") ?? HOME;
+  const back = formBack(fd, HOME);
   const status = str(fd, "status");
   const patch: Record<string, unknown> = { level: Math.max(0, Math.round(num(fd, "level", 1))) };
   if (status === "activo" || status === "retirado" || status === "caido") patch.status = status;

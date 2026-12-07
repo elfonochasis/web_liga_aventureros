@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { safePath } from "@/lib/format";
 
 /** Intercambia el código del enlace de confirmación por una sesión. */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const nextParam = searchParams.get("next") ?? "/jugador";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/jugador";
+  const next = safePath(searchParams.get("next"), "/jugador");
 
   if (code) {
     const supabase = await createClient();

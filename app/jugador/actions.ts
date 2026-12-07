@@ -116,3 +116,27 @@ export async function updateProfile(fd: FormData) {
   revalidatePath("/", "layout");
   redirect(withMsg(HOME, "ok", "Perfil actualizado."));
 }
+
+/** Solicita el rango de Director de Juego (solo aventureros sin solicitud pendiente). */
+export async function requestDirector(fd: FormData) {
+  const { supabase, user, profile } = await requireRole("any", HOME);
+  if (profile.role !== "jugador") {
+    redirect(withMsg(HOME, "err", "Solo un aventurero puede solicitar el rango de Director."));
+  }
+  const motivation = str(fd, "motivation");
+  const note = motivation && motivation.length > 500 ? motivation.slice(0, 500) : motivation;
+  const { error } = await supabase.from("director_requests").insert({
+    user_id: user.id,
+    motivation: note,
+    status: "pendiente",
+  });
+  if (error) {
+    if (/unique|duplicate/i.test(error.message)) {
+      redirect(withMsg(HOME, "err", "Ya tienes una solicitud pendiente ante el Gran Maestre."));
+    }
+    redirect(withMsg(HOME, "err", humanError(error.message)));
+  }
+  revalidatePath(HOME);
+  revalidatePath("/admin/usuarios");
+  redirect(withMsg(HOME, "ok", "Solicitud enviada. El Gran Maestre decidirá si te otorga la mesa."));
+}

@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/supabase/env";
-import { str, withMsg } from "@/lib/format";
+import { safePath, str, withMsg } from "@/lib/format";
 
 function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/jugador";
+  return safePath(next, "/jugador");
 }
 
 export async function signIn(formData: FormData) {

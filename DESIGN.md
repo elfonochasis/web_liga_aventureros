@@ -1,0 +1,292 @@
+---
+name: La Liga de Aventureros
+description: Consola CRPG de piedra y hierro para la liga de La Marca del Este
+colors:
+  gold: "#c8a85c"
+  gold-bright: "#f0d48a"
+  gold-dark: "#6b5328"
+  blood: "#8e140e"
+  blood-bright: "#e04a3a"
+  mana: "#8a8aff"
+  venom: "#7fbf5a"
+  ash: "#8a8170"
+  bone: "#d6cbb3"
+  parchment: "#d3b880"
+  ink: "#2b1d0e"
+  stone: "#16130f"
+  stone-light: "#2a241d"
+  void: "#070605"
+  socket: "#0b0908"
+  white: "#f2ede2"
+  fillet: "#a8843f"
+  drop-cap-bg: "#5a140e"
+  rank-silver: "#c9ccd2"
+  rank-bronze: "#c08050"
+  hp-ok: "#3f8a2a"
+  candle-wax: "#efe6cf"
+  candle-flame: "#ffb02e"
+  mana-btn: "#14306e"
+typography:
+  display:
+    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontSize: "clamp(2.1rem, 6vw, 4.5rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "normal"
+  display-hero:
+    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontSize: "112px"
+    fontWeight: 400
+    lineHeight: 1
+  display-menu:
+    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontSize: "46px"
+    fontWeight: 400
+    lineHeight: 1.15
+  drop-cap:
+    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontSize: "64px"
+    fontWeight: 400
+    lineHeight: 1
+  gothic:
+    fontFamily: "Jacquard 12, serif"
+    fontSize: "30px"
+    fontWeight: 400
+    lineHeight: 1
+  gothic-hud:
+    fontFamily: "Jacquard 12, serif"
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: 1
+  gothic-rank:
+    fontFamily: "Jacquard 12, serif"
+    fontSize: "26px"
+    fontWeight: 400
+    lineHeight: 1
+  gothic-btn:
+    fontFamily: "Jacquard 12, serif"
+    fontSize: "22px"
+    fontWeight: 400
+    lineHeight: 1
+  body:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 400
+    lineHeight: 1.45
+  body-parchment:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "21px"
+    fontWeight: 400
+    lineHeight: 1.6
+  body-sm:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.2
+  label-sm:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1
+  label-xs:
+    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1
+rounded:
+  none: "0px"
+spacing:
+  socket-pad: "0.2rem 0.6rem"
+  btn-pad: "0.45rem 1rem"
+  panel-pad: "1.1rem 1.25rem 1.25rem"
+  hud-gap: "14px"
+components:
+  button-primary:
+    backgroundColor: "{colors.stone-light}"
+    textColor: "{colors.gold}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.btn-pad}"
+  button-primary-hover:
+    textColor: "{colors.gold-bright}"
+  button-blood:
+    backgroundColor: "{colors.blood}"
+    textColor: "#f4d6c8"
+    rounded: "{rounded.none}"
+    padding: "{spacing.btn-pad}"
+  button-mana:
+    backgroundColor: "#14306e"
+    textColor: "#d8e2ff"
+    rounded: "{rounded.none}"
+    padding: "{spacing.btn-pad}"
+  button-ghost:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.gold}"
+    rounded: "{rounded.none}"
+  panel:
+    backgroundColor: "{colors.stone}"
+    textColor: "{colors.bone}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.panel-pad}"
+  input:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.none}"
+    padding: "0.45rem 0.7rem"
+  badge:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.gold}"
+    rounded: "{rounded.none}"
+    padding: "0.25rem 0.45rem"
+---
+
+# Design System: La Liga de Aventureros
+
+## Overview
+
+**Creative North Star: "The Ironbound CRPG Console"**
+
+La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía pixel, y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus **principios de interacción** (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.
+
+La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro.
+
+**Key Characteristics:**
+- Consola HUD fija inferior con orbes y cuadro de info
+- Piedra/hierro texturizados + biseles de 1–2 px (sin soft glow)
+- Color semántico tipo rareza de objeto
+- Tipografías pixel self-hosted (Jacquard + Jersey)
+- Pantallas completas (ficha, diario, cementerio), no cards sueltas
+
+## Colors
+
+Paleta corta y semántica: cada acento comunica estado de juego; los neutros construyen el material.
+
+### Primary
+- **League Gold** (`#c8a85c`): enlaces, títulos, botones de piedra, acciones por defecto.
+- **Bright Relic** (`#f0d48a`): hover, rank 1, drop-cap; el oro “activo”.
+- **Dim Filigree** (`#6b5328`): eyebrows, iconos HUD en reposo.
+
+### Secondary
+- **Blood Crust** (`#8e140e`) / **Open Wound** (`#e04a3a`): peligro, caídos, botones destructivos, `.t-red`.
+- **Mana Glow** (`#8a8aff`): experiencia, estados pendientes, `.t-magic`.
+
+### Tertiary
+- **Venom Mark** (`#7fbf5a`): éxito, activo, validado.
+- **Ash Grey** (`#8a8170`): retirado, ranks bajos, `.t-grey`.
+
+### Neutral
+- **Dungeon Void** (`#070605`): fondo body con textura `wall.png`.
+- **Cut Stone** (`#16130f`) / **Raised Stone** (`#2a241d`): paneles y relieves.
+- **Socket Black** (`#0b0908`): zócalos hundidos, inputs, badges.
+- **Bone Dust** (`#d6cbb3`): texto body.
+- **Parchment** (`#d3b880`) / **Ink** (`#2b1d0e`): diarios y crónicas.
+- **Bone White** (`#f2ede2`): números y énfasis en piedra.
+- **Gold Fillet** (`#a8843f`): focus rings y filetes del HUD.
+
+### Named Rules
+**The Meaning Color Rule.** El color acento solo aparece cuando significa algo (vida, magia, valor, retirada). No hay acentos “de marca” decorativos.
+
+**The Stone Field Rule.** Fuera de pergamino, el campo es piedra/negro; el pergamino es la única superficie clara y se reserva a lectura narrativa.
+
+## Typography
+
+**Display Font:** Jacquard 24 (fallback Jacquard 12)
+**Gothic Font:** Jacquard 12
+**Body Font:** Jersey 15
+
+**Character:** Gótica pixel para títulos y botones; monoespaciada-jugable Jersey para cuerpo y labels. Sin antialiasing (`-webkit-font-smoothing: none`), `font-synthesis: none`.
+
+### Hierarchy
+- **Display** (400, clamp ~2.1–4.5rem+, line-height 1): `.title-epic`, menú principal; sombra dura `2px 2px 0 #000`.
+- **Gothic / Title** (400, ~26–30px): `.panel-title`, `.btn`, HUD, ranks.
+- **Body** (400, 20px, 1.45): texto general sobre piedra; 21px / 1.6 sobre pergamino.
+- **Label** (400, 17–18px): `.label`, `.field > span`, headers de tabla; color muted.
+
+### Named Rules
+**The Pixel Type Rule.** Solo Jacquard y Jersey, self-hosted. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
+
+## Layout
+
+Shell: `main` flexible + footer muted + HUD fijo (`--hud-h: 124px`; `70px` bajo 1100px). El body reserva `padding-bottom: calc(var(--hud-h) + 8px)`.
+
+- **Portada:** primer viewport a altura útil (`100vh − HUD`); menú centrado tipo título Diablo; contenido secundario debajo en grid `max-w-7xl`.
+- **Páginas internas:** `PageHeading` centrado + contenedor `max-w-4xl|5xl|6xl|7xl` + paneles o `article.parchment`.
+- **Ficha de héroe:** retrato 3:4 + barra HP + stats en zócalos + biografía en pergamino.
+- **Cementerio:** grid de lápidas (`clip-path: --tomb-shape`).
+- **HUD desktop:** grid orbe | botones | info | botones | orbe (`max-width: 1280px`).
+- **HUD &lt;1100px:** fila compacta de 5 + sheet expandible.
+
+Ritmo: gaps de panel ~1rem; filas `.rows` con línea grabada; sin cards flotantes en hero.
+
+## Elevation & Depth
+
+Profundidad estructural por **biseles inset** y sombras duras pixeladas, no por blur ambient.
+
+### Shadow Vocabulary
+- **Panel lift** (`box-shadow: 8px 8px 0 rgba(0,0,0,.55)`): paneles y pergaminos.
+- **Raised bevel** (`inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09`): botones y HUD.
+- **Socket sink** (`inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229`): inputs, sockets, info HUD.
+- **HUD fillet stack** (`0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000`): borde superior de la consola.
+- **Type stamp** (`text-shadow: 2px 2px 0 #000`): títulos display y valores de orbe.
+
+### Named Rules
+**The Hard Edge Rule.** Ningún soft shadow, glow difuso ni degradado “premium”. Relieve de 1–2 px o nada.
+
+## Shapes
+
+Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` de marco de hierro (16px paneles, 6px retratos/icon-slots). Silueta firma: lápida (`--tomb-shape` polygon) y orbes circulares por asset PNG. Sin pills `rounded-full`.
+
+## Components
+
+### Buttons
+- **Shape:** cuadrados, borde 2px negro, bisel inset.
+- **Primary (`.btn`):** piedra texturizada, texto oro Jacquard 12 (~22px).
+- **Hover / Focus:** texto `gold-bright`, borde filete `#a8843f`.
+- **Active:** bisel invertido + `translate(1px,1px)`.
+- **Blood / Mana / Ghost / Sm:** variantes semánticas; ghost = socket hundido.
+
+### Chips / Badges
+- **Style:** socket hundido, texto de color semántico (gold/blood/mana/venom/ghost), sin píldora redondeada.
+- **State:** comunica status de héroe, liga, informe, inscripción, validación.
+
+### Cards / Containers
+- **Panel:** piedra + `frame.png` border-image 16px + sombra dura; título gothic centrado en franja negra.
+- **Parchment:** fondo pergamino + marco; tipografía tinta; drop-cap iluminada en crónicas.
+- **No card chrome** sin interacción: preferir panel o pergamino de pantalla completa.
+
+### Inputs / Fields
+- **Style:** `.input` en socket negro, 20px Jersey, sin radius.
+- **Focus:** borde filete dorado `#a8843f`.
+- **Checkbox:** 18px; checked = blood-bright.
+
+### Navigation
+- **HUD:** botones gothic 2×N, active con borde filete e inset invertido; info central al hover.
+- **Menú principal:** Jacquard display ~46px (34px móvil), selectores animados a los lados (ocultos en móvil).
+- **Admin:** `AdminNav` sobre el mismo vocabulario de botones.
+
+### Signature: Orbs & Portrait
+- Orbes 104–112px con assets `orb-*.png` y valor blanco con sombra dura.
+- Retrato 3:4 con marco fino; caído en grayscale; barra HP 8px (ok / retired / dead).
+
+### Signature: Tomb
+- Lápida con clip-path, velas con flicker (anulable por reduced-motion), epitafio en bone.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** reutilizar `.panel`, `.btn`, `.parchment`, `.socket`, badges y `Hud` existentes.
+- **Do** asignar color solo con significado (oro / sangre / mana / venom / ash).
+- **Do** generar texturas nuevas vía `scripts/generate-textures.py` e iconos vía `scripts/pixelize-icons.py`.
+- **Do** respetar `prefers-reduced-motion` y el espacio reservado al HUD.
+- **Do** renderizar textos largos con `RichText` (markdown ligero), no HTML libre.
+
+### Don't:
+- **Don't** introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.
+- **Don't** cargar Google Fonts ni suavizar antialiasing del body.
+- **Don't** sustituir el HUD inferior por una nav superior genérica.
+- **Don't** copiar assets o arte de Diablo/Baldur's Gate (principios sí; IP no).
+- **Don't** inventar acentos de color fuera de la semántica documentada.

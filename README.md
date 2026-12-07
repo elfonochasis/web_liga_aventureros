@@ -22,18 +22,19 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 
 | Perfil | Qué puede hacer |
 | --- | --- |
-| **Gran Maestre** (`admin`) | Crear y editar ligas (reglas, pautas de creación de héroes, periodicidad, premios, puntuación), publicar aventuras, admitir o rechazar inscripciones, otorgar rangos, escribir crónicas y validar, reabrir o anular cualquier informe. |
+| **Gran Maestre** (`admin`) | Crear y editar ligas, publicar aventuras, admitir o rechazar inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas y validar, reabrir o anular cualquier informe. |
 | **Director de Juego** (`director`) | Fundar compañías, invitar jugadores con un código, inscribir la compañía en ligas, validar las hojas de los héroes, registrar los informes de misión con los resultados de cada héroe y validarlos. |
-| **Aventurero** (`jugador`) | Crear y gestionar sus héroes (en activo, retirados o caídos), unirse a compañías, escribir el epitafio de sus caídos y editar su perfil. |
+| **Aventurero** (`jugador`) | Crear y gestionar sus héroes, unirse a compañías, escribir epitafios, editar su perfil y **solicitar el rango de Director** desde su panel. |
 
 ## Flujo de la competición
 
-1. El **Gran Maestre** convoca una liga y publica sus aventuras.
-2. Un **Director** funda su compañía y comparte el código de invitación con sus jugadores.
-3. Los **jugadores** se unen a la compañía y crean sus héroes siguiendo las pautas de la liga.
-4. El Director **valida** las hojas de los héroes y solicita la inscripción en la liga. El Gran Maestre la admite.
-5. Tras cada sesión, el Director abre un **informe de misión**: anota para cada héroe los enemigos, el oro, la experiencia, el nivel final y si cayó en combate.
-6. Al **validar** el informe, sus datos pasan a la clasificación, los niveles se actualizan y los caídos van al **cementerio**. Si el Gran Maestre anula un informe, todo se revierte (incluidas las muertes).
+1. Un **aventurero** puede solicitar ser Director; el **Gran Maestre** aprueba o rechaza en Consejo → Usuarios.
+2. El **Gran Maestre** convoca una liga y publica sus aventuras.
+3. Un **Director** funda su compañía y comparte el código de invitación con sus jugadores.
+4. Los **jugadores** se unen a la compañía y crean sus héroes siguiendo las pautas de la liga.
+5. El Director **valida** las hojas de los héroes y solicita la inscripción en la liga. El Gran Maestre la admite.
+6. Tras cada sesión, el Director abre un **informe de misión**: anota para cada héroe los enemigos, el oro, la experiencia, el nivel final y si cayó en combate.
+7. Al **validar** el informe, sus datos pasan a la clasificación, los niveles se actualizan y los caídos van al **cementerio**. Si el Gran Maestre anula un informe, se revierten niveles, bajas y puntos.
 
 La puntuación es configurable por liga: puntos por enemigo, por moneda de oro, por PX, por misión completada y penalización por héroe caído.
 
@@ -55,8 +56,7 @@ Todas las reglas de permisos viven en la base de datos (Row Level Security y tri
 ### 1. Supabase
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, ejecuta el contenido de `supabase/migrations/20261203000000_liga_aventureros.sql`.
-   También puedes hacerlo con la CLI: `supabase link --project-ref TU_REF && supabase db push`.
+2. En **SQL Editor**, ejecuta las migraciones de `supabase/migrations/` en orden (o con la CLI: `supabase link --project-ref TU_REF && supabase db push`).
 3. (Opcional) Ejecuta `supabase/seed.sql` para tener una liga de ejemplo con cuatro aventuras y una crónica.
 4. En **Authentication → URL Configuration**:
    - **Site URL**: la URL de producción (p. ej. `https://liga.lamarcadeleste.com`).

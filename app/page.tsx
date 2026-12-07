@@ -44,7 +44,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
     <>
       {/* Pantalla de título */}
       <section className="mx-auto flex min-h-[calc(100vh-var(--hud-h)-24px)] max-w-4xl flex-col items-center justify-center px-4 py-12 text-center">
-        <p className="gothic text-3xl text-gold-dark">La Marca del Este</p>
+        {(sp.ok || sp.err) && (
+          <div className="mb-6 w-full max-w-xl text-left">
+            <Flash ok={sp.ok} err={sp.err} />
+          </div>
+        )}
+        <p className="gothic text-3xl text-gold">La Marca del Este</p>
         <h1 className="title-epic mt-1 text-6xl sm:text-7xl md:text-[112px]">Liga de Aventureros</h1>
         <p className="mt-4 max-w-xl text-muted">
           Las compañías aceptan misiones, vuelven con botín o no vuelven. Aquí queda constancia de todo.
@@ -64,7 +69,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
       </section>
 
       <div className="mx-auto max-w-7xl px-4">
-        <Flash ok={sp.ok} err={sp.err} />
 
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="flex flex-col gap-8 lg:col-span-2">

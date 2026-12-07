@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, slugify, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, slugify, str, withMsg } from "@/lib/format";
 import type { Role } from "@/lib/types";
 
 const ADMIN = "/admin";
@@ -128,7 +128,7 @@ export async function decideEntry(fd: FormData) {
 
 export async function setReportStatus(fd: FormData) {
   const { supabase } = await admin();
-  const back = str(fd, "back") ?? `${ADMIN}/informes`;
+  const back = formBack(fd, `${ADMIN}/informes`);
   const status = str(fd, "status");
   if (!["pendiente", "validado", "rechazado"].includes(status ?? "")) redirect(withMsg(back, "err", "Estado no válido."));
   const { error } = await supabase
@@ -137,14 +137,22 @@ export async function setReportStatus(fd: FormData) {
     .eq("id", str(fd, "report_id")!);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/", "layout");
-  redirect(withMsg(back, "ok", status === "rechazado" ? "Informe anulado: sus puntos y bajas se han revertido." : "Estado del informe actualizado."));
+  redirect(
+    withMsg(
+      back,
+      "ok",
+      status === "rechazado"
+        ? "Informe anulado: niveles, bajas y puntos de clasificación se han revertido."
+        : "Estado del informe actualizado.",
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- Usuarios
 
 export async function setRole(fd: FormData) {
   const { supabase, user } = await admin();
-  const back = str(fd, "back") ?? `${ADMIN}/usuarios`;
+  const back = formBack(fd, `${ADMIN}/usuarios`);
   const target = str(fd, "user_id")!;
   const role = str(fd, "role") as Role | null;
   if (!role || !["admin", "director", "jugador"].includes(role)) redirect(withMsg(back, "err", "Rango no válido."));
@@ -161,6 +169,53 @@ export async function deleteGroup(fd: FormData) {
   if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
   revalidatePath("/", "layout");
   redirect(withMsg(ADMIN, "ok", "Compañía disuelta."));
+}
+
+/** Aprueba o rechaza una solicitud de rango Director. */
+export async function decideDirectorRequest(fd: FormData) {
+  const { supabase, user } = await admin();
+  const back = formBack(fd, `${ADMIN}/usuarios`);
+  const requestId = str(fd, "request_id");
+  const decision = str(fd, "decision") === "aprobada" ? "aprobada" : "rechazada";
+  if (!requestId) redirect(withMsg(back, "err", "Falta la solicitud."));
+
+  const { data: req, error: fetchErr } = await supabase
+    .from("director_requests")
+    .select("id, user_id, status")
+    .eq("id", requestId)
+    .single();
+  if (fetchErr || !req) redirect(withMsg(back, "err", "No se encontró esa solicitud."));
+  if (req.status !== "pendiente") redirect(withMsg(back, "err", "Esa solicitud ya fue decidida."));
+
+  if (decision === "aprobada") {
+    const { error: roleErr } = await supabase.from("profiles").update({ role: "director" }).eq("id", req.user_id);
+    if (roleErr) redirect(withMsg(back, "err", humanError(roleErr.message)));
+  }
+
+  const { error } = await supabase
+    .from("director_requests")
+    .update({
+      status: decision,
+      decided_at: new Date().toISOString(),
+      decided_by: user.id,
+      decision_note: str(fd, "decision_note"),
+    })
+    .eq("id", requestId)
+    .eq("status", "pendiente");
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  revalidatePath(back);
+  revalidatePath("/jugador");
+  revalidatePath("/director");
+  redirect(
+    withMsg(
+      back,
+      "ok",
+      decision === "aprobada"
+        ? "Rango de Director otorgado. Ya puede fundar compañías."
+        : "Solicitud de Director rechazada.",
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- Crónicas

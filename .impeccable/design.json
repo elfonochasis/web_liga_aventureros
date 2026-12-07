@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T12:40:00Z",
+  "title": "Design System: La Liga de Aventureros",
+  "extensions": {
+    "colorMeta": {
+      "gold": {
+        "role": "primary",
+        "displayName": "League Gold",
+        "canonical": "#c8a85c",
+        "tonalRamp": ["#2a1f0c", "#4a3818", "#6b5328", "#8a6e3a", "#c8a85c", "#d4bc78", "#e0d094", "#f0e8c8"]
+      },
+      "gold-bright": {
+        "role": "primary",
+        "displayName": "Bright Relic",
+        "canonical": "#f0d48a",
+        "tonalRamp": ["#3a2e12", "#5a4820", "#7a6230", "#a88848", "#c8a85c", "#f0d48a", "#f6e4b0", "#fbf2d4"]
+      },
+      "gold-dark": {
+        "role": "primary",
+        "displayName": "Dim Filigree",
+        "canonical": "#6b5328",
+        "tonalRamp": ["#1a1408", "#2a1f0c", "#3a2c14", "#4a3818", "#6b5328", "#8a6e3a", "#a88848", "#c8a85c"]
+      },
+      "blood": {
+        "role": "secondary",
+        "displayName": "Blood Crust",
+        "canonical": "#8e140e",
+        "tonalRamp": ["#2a0402", "#4a0a06", "#6a120c", "#8e140e", "#b03a2c", "#e04a3a", "#f08070", "#f4d6c8"]
+      },
+      "blood-bright": {
+        "role": "secondary",
+        "displayName": "Open Wound",
+        "canonical": "#e04a3a",
+        "tonalRamp": ["#2a0402", "#5a0a06", "#8e140e", "#b03a2c", "#e04a3a", "#ff8a78", "#f4b0a4", "#f4d6c8"]
+      },
+      "mana": {
+        "role": "secondary",
+        "displayName": "Mana Glow",
+        "canonical": "#8a8aff",
+        "tonalRamp": ["#050d24", "#14306e", "#2a4a9a", "#4a6cc0", "#8a8aff", "#a8b0ff", "#d8e2ff", "#eef0ff"]
+      },
+      "venom": {
+        "role": "tertiary",
+        "displayName": "Venom Mark",
+        "canonical": "#7fbf5a",
+        "tonalRamp": ["#142810", "#28401c", "#3f8a2a", "#5aa83e", "#7fbf5a", "#9ad078", "#b8e09a", "#d8f0c0"]
+      },
+      "ash": {
+        "role": "tertiary",
+        "displayName": "Ash Grey",
+        "canonical": "#8a8170",
+        "tonalRamp": ["#1e1c19", "#3a3631", "#4a453d", "#6b655b", "#8a8170", "#a89f8e", "#c9c4b8", "#e0dcd2"]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone Dust",
+        "canonical": "#d6cbb3",
+        "tonalRamp": ["#2b1d0e", "#4a3a28", "#6b5a44", "#8f8370", "#b0a48c", "#d6cbb3", "#e8e0d0", "#f2ede2"]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#d3b880",
+        "tonalRamp": ["#2b1d0e", "#5a4020", "#8a6838", "#a8843f", "#c8a85c", "#d3b880", "#e4d0a0", "#f0e4c4"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#2b1d0e",
+        "tonalRamp": ["#0b0908", "#1a0f05", "#2b1d0e", "#3a2a18", "#5a4020", "#6e140c", "#8a6838", "#d3b880"]
+      },
+      "stone": {
+        "role": "neutral",
+        "displayName": "Cut Stone",
+        "canonical": "#16130f",
+        "tonalRamp": ["#070605", "#0b0908", "#16130f", "#1d1915", "#2a241d", "#3a3229", "#4a4238", "#5a5043"]
+      },
+      "stone-light": {
+        "role": "neutral",
+        "displayName": "Raised Stone",
+        "canonical": "#2a241d",
+        "tonalRamp": ["#0b0908", "#16130f", "#1d1915", "#2a241d", "#3a3127", "#3a3229", "#4a4238", "#7a6e5c"]
+      },
+      "void": {
+        "role": "neutral",
+        "displayName": "Dungeon Void",
+        "canonical": "#070605",
+        "tonalRamp": ["#000000", "#070605", "#0b0908", "#16130f", "#1d1915", "#2a241d", "#3a3229", "#4a4238"]
+      },
+      "socket": {
+        "role": "neutral",
+        "displayName": "Socket Black",
+        "canonical": "#0b0908",
+        "tonalRamp": ["#000000", "#070605", "#0b0908", "#16130f", "#1d1915", "#2a241d", "#3a3229", "#4a4238"]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Bone White",
+        "canonical": "#f2ede2",
+        "tonalRamp": ["#3a3631", "#6b655b", "#8a8170", "#a89f8e", "#c9c4b8", "#d6cbb3", "#e8e0d0", "#f2ede2"]
+      },
+      "fillet": {
+        "role": "neutral",
+        "displayName": "Gold Fillet",
+        "canonical": "#a8843f",
+        "tonalRamp": ["#2a1f0c", "#3a2c14", "#5a4319", "#6b5328", "#a8843f", "#c8a85c", "#f0d48a", "#f6e4b0"]
+      },
+      "drop-cap-bg": {
+        "role": "secondary",
+        "displayName": "Illuminated Cap Field",
+        "canonical": "#5a140e",
+        "tonalRamp": ["#2a0402", "#3a0a08", "#5a140e", "#6e140c", "#8e140e", "#b03a2c", "#e04a3a", "#f4d6c8"]
+      },
+      "rank-silver": {
+        "role": "neutral",
+        "displayName": "Rank Silver",
+        "canonical": "#c9ccd2",
+        "tonalRamp": ["#3a3631", "#6b655b", "#8a8170", "#a89f8e", "#c9ccd2", "#d8dbe0", "#e8eaee", "#f2ede2"]
+      },
+      "rank-bronze": {
+        "role": "neutral",
+        "displayName": "Rank Bronze",
+        "canonical": "#c08050",
+        "tonalRamp": ["#3a2414", "#5a3820", "#8a5530", "#a8843f", "#c08050", "#d4a070", "#e0c090", "#f0e4c4"]
+      },
+      "candle-flame": {
+        "role": "tertiary",
+        "displayName": "Candle Flame",
+        "canonical": "#ffb02e",
+        "tonalRamp": ["#5a3010", "#8a4820", "#c07020", "#ffb02e", "#ffe27a", "#efe6cf", "#f6efd8", "#fbf6e8"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero titles (.title-epic) and main-menu options."
+      },
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Home title epic size (up to 112px)."
+      },
+      "display-menu": {
+        "displayName": "Display Menu",
+        "purpose": "Main-menu options (~46px)."
+      },
+      "drop-cap": {
+        "displayName": "Drop Cap",
+        "purpose": "Illuminated first letter on parchment chronicles."
+      },
+      "gothic": {
+        "displayName": "Gothic",
+        "purpose": "Panel titles, stone buttons, HUD labels, ranks."
+      },
+      "gothic-btn": {
+        "displayName": "Gothic Button",
+        "purpose": "Stone button labels (~22px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text on stone; slightly larger on parchment."
+      },
+      "body-parchment": {
+        "displayName": "Body Parchment",
+        "purpose": "Chronicle body at 21px / 1.6."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, muted captions."
+      },
+      "label-sm": {
+        "displayName": "Label Small",
+        "purpose": "Badge and table header size (~17px)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-lift",
+        "value": "8px 8px 0 rgba(0,0,0,.55)",
+        "purpose": "Hard drop under panels and parchment."
+      },
+      {
+        "name": "raised-bevel",
+        "value": "inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09",
+        "purpose": "Carved stone raise on buttons and HUD."
+      },
+      {
+        "name": "socket-sink",
+        "value": "inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229",
+        "purpose": "Recessed wells for data, inputs, and HUD info."
+      },
+      {
+        "name": "hud-fillet-stack",
+        "value": "0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000",
+        "purpose": "Gold-iron fillet on the top edge of the fixed console."
+      },
+      {
+        "name": "type-stamp",
+        "value": "2px 2px 0 #000",
+        "purpose": "Pixel stamp under display titles and orb values."
+      }
+    ],
+    "motion": [
+      {
+        "name": "pentacle-spin",
+        "value": "spin 1.6s steps(8) infinite",
+        "purpose": "Main-menu selector rotation; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "candle-flicker",
+        "value": "flicker .6s steps(1) infinite",
+        "purpose": "Cemetery candle flame; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "btn-press",
+        "value": "transform: translate(1px, 1px)",
+        "purpose": "Physical press on stone buttons."
+      }
+    ],
+    "breakpoints": [
+      { "name": "menu-compact", "value": "640px" },
+      { "name": "hud-compact", "value": "1099px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Carved stone action button with gold Jacquard label.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Inscribir</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-family: \"Jacquard 12\", serif; font-weight: 400; font-size: 22px; line-height: 1; color: #c8a85c; padding: 0.45rem 1rem 0.5rem; background: #3a3127; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-primary:hover, .ds-btn-primary:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-btn-primary:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }"
+    },
+    {
+      "name": "Blood Button",
+      "kind": "button",
+      "refersTo": "button-blood",
+      "description": "Destructive or death-adjacent stone button.",
+      "html": "<button class=\"ds-btn-blood\" type=\"button\">Anular</button>",
+      "css": ".ds-btn-blood { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #f4d6c8; padding: 0.45rem 1rem 0.5rem; background: #6a120c; border: 2px solid #000; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-blood:hover, .ds-btn-blood:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-blood:active { box-shadow: inset 2px 2px 0 #2a0402, inset -2px -2px 0 #b03a2c; transform: translate(1px, 1px); }"
+    },
+    {
+      "name": "Mana Button",
+      "kind": "button",
+      "refersTo": "button-mana",
+      "description": "Magic / experience-adjacent action button.",
+      "html": "<button class=\"ds-btn-mana\" type=\"button\">Validar</button>",
+      "css": ".ds-btn-mana { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #d8e2ff; padding: 0.45rem 1rem 0.5rem; background: #14306e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #4a6cc0, inset -2px -2px 0 #050d24; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-mana:hover, .ds-btn-mana:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-mana:active { box-shadow: inset 2px 2px 0 #050d24, inset -2px -2px 0 #4a6cc0; transform: translate(1px, 1px); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Recessed secondary action inside sockets.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Cancelar</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 20px; line-height: 1; color: #c8a85c; padding: 0.35rem 0.8rem 0.4rem; background: #0b0908; border: 2px solid #000; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; cursor: pointer; } .ds-btn-ghost:hover, .ds-btn-ghost:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; }"
+    },
+    {
+      "name": "Stone Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Iron-framed stone window for inventories and dashboards.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Clasificación</h2><p class=\"ds-panel-body\">Las compañías se ordenan por puntos de la liga.</p></section>",
+      "css": ".ds-panel { position: relative; background: #16130f; border: 4px solid #3a3229; padding: 1.1rem 1.25rem 1.25rem; box-shadow: 8px 8px 0 rgba(0,0,0,.55); color: #d6cbb3; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 20px; } .ds-panel-title { margin: -1.1rem -1.25rem 1.1rem; padding: 0.35rem 1rem 0.45rem; font-family: \"Jacquard 12\", serif; font-size: 30px; font-weight: 400; line-height: 1; color: #c8a85c; background: #0b0908; border-bottom: 2px solid #000; box-shadow: 0 2px 0 #3a3229, inset 0 -2px 0 #1d1915; text-shadow: 2px 2px 0 #000; text-align: center; } .ds-panel-body { margin: 0; color: #d6cbb3; }"
+    },
+    {
+      "name": "Socket Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sunken field for forms on stone surfaces.",
+      "html": "<label class=\"ds-field\"><span>Nombre del héroe</span><input class=\"ds-input\" type=\"text\" value=\"Aldric\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.3rem; font-family: \"Jersey 15\", system-ui, sans-serif; } .ds-field span { font-size: 18px; color: #8f8370; } .ds-input { width: 100%; background: #0b0908; border: 2px solid transparent; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; color: #f2ede2; padding: 0.45rem 0.7rem; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 20px; outline: none; border-radius: 0; } .ds-input:hover { border-color: #3a3229; } .ds-input:focus, .ds-input:focus-visible { border-color: #a8843f; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Recessed semantic status label (not a pill).",
+      "html": "<span class=\"ds-badge ds-badge-venom\">Activo</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 17px; line-height: 1; padding: 0.25rem 0.45rem; background: #0b0908; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229; white-space: nowrap; } .ds-badge-venom { color: #7fbf5a; } .ds-badge-blood { color: #e04a3a; } .ds-badge-mana { color: #8a8aff; } .ds-badge-gold { color: #c8a85c; } .ds-badge-ghost { color: #8a8170; }"
+    },
+    {
+      "name": "HUD Button",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "Fixed console navigation button with active fillet state.",
+      "html": "<a class=\"ds-hud-btn ds-hud-btn-active\" href=\"#\"><svg class=\"ds-hud-ico\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M2 2h4v4H2zm8 0h4v4h-4zM2 10h4v4H2zm8 0h4v4h-4z\"/></svg>Ligas</a>",
+      "css": ".ds-hud-btn { display: flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 0.6rem 2px; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #c8a85c; background: #2c251e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; text-decoration: none; } .ds-hud-btn:hover, .ds-hud-btn:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-hud-btn-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; } .ds-hud-ico { color: #6b5328; } .ds-hud-btn:hover .ds-hud-ico, .ds-hud-btn-active .ds-hud-ico { color: #c8a85c; }"
+    },
+    {
+      "name": "Life Orb",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Console orb showing league-wide defeated enemies.",
+      "html": "<div class=\"ds-orb\"><span class=\"ds-orb-value\">128</span><span class=\"ds-orb-label\">Enemigos</span></div>",
+      "css": ".ds-orb { position: relative; width: 104px; height: 104px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e04a3a 0%, #8e140e 45%, #2a0402 100%); box-shadow: inset 2px 2px 0 #ff8a78, inset -3px -3px 0 #000, 2px 2px 0 #000; } .ds-orb-value { font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 24px; color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; line-height: 1; } .ds-orb-label { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 16px; color: #8f8370; white-space: nowrap; text-shadow: 1px 1px 0 #000; }"
+    },
+    {
+      "name": "Parchment Article",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Chronicle / diary surface with illuminated drop cap.",
+      "html": "<article class=\"ds-parchment\"><p class=\"ds-drop\">En las tierras del Este, las compañías juraron lealtad a la Liga y marcharon hacia la marca.</p></article>",
+      "css": ".ds-parchment { color: #2b1d0e; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 21px; line-height: 1.6; padding: 1.6rem 2rem; background: #d3b880; border: 4px solid #3a3229; box-shadow: 8px 8px 0 rgba(0,0,0,.55); } .ds-drop::first-letter { float: left; font-family: \"Jacquard 24\", serif; font-size: 64px; line-height: 1; color: #f0d48a; background: #5a140e; border: 2px solid #000; box-shadow: inset 0 0 0 2px #a8843f, 3px 3px 0 rgba(0,0,0,.4); padding: 6px 10px 2px; margin: 4px 12px 0 0; text-shadow: 2px 2px 0 #000; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ironbound CRPG Console",
+    "overview": "La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía pixel, y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus principios de interacción (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.\n\nLa densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro.",
+    "keyCharacteristics": [
+      "Consola HUD fija inferior con orbes y cuadro de info",
+      "Piedra/hierro texturizados + biseles de 1–2 px (sin soft glow)",
+      "Color semántico tipo rareza de objeto",
+      "Tipografías pixel self-hosted (Jacquard + Jersey)",
+      "Pantallas completas (ficha, diario, cementerio), no cards sueltas"
+    ],
+    "rules": [
+      {
+        "name": "The Meaning Color Rule",
+        "body": "El color acento solo aparece cuando significa algo (vida, magia, valor, retirada). No hay acentos “de marca” decorativos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stone Field Rule",
+        "body": "Fuera de pergamino, el campo es piedra/negro; el pergamino es la única superficie clara y se reserva a lectura narrativa.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pixel Type Rule",
+        "body": "Solo Jacquard y Jersey, self-hosted. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hard Edge Rule",
+        "body": "Ningún soft shadow, glow difuso ni degradado “premium”. Relieve de 1–2 px o nada.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reutilizar .panel, .btn, .parchment, .socket, badges y Hud existentes.",
+      "Do asignar color solo con significado (oro / sangre / mana / venom / ash).",
+      "Do generar texturas nuevas vía scripts/generate-textures.py e iconos vía scripts/pixelize-icons.py.",
+      "Do respetar prefers-reduced-motion y el espacio reservado al HUD.",
+      "Do renderizar textos largos con RichText (markdown ligero), no HTML libre."
+    ],
+    "donts": [
+      "Don't introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.",
+      "Don't cargar Google Fonts ni suavizar antialiasing del body.",
+      "Don't sustituir el HUD inferior por una nav superior genérica.",
+      "Don't copiar assets o arte de Diablo/Baldur's Gate (principios sí; IP no).",
+      "Don't inventar acentos de color fuera de la semántica documentada."
+    ]
+  }
+}

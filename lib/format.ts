@@ -1,4 +1,4 @@
-import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus, Role } from "./types";
+import type { DirectorRequestStatus, EntryStatus, HeroStatus, LeagueStatus, ReportStatus, Role } from "./types";
 
 export const roleLabel: Record<Role, string> = {
   admin: "Gran Maestre",
@@ -26,6 +26,12 @@ export const reportStatusLabel: Record<ReportStatus, string> = {
 };
 
 export const entryStatusLabel: Record<EntryStatus, string> = {
+  pendiente: "Pendiente",
+  aprobada: "Aprobada",
+  rechazada: "Rechazada",
+};
+
+export const directorRequestStatusLabel: Record<DirectorRequestStatus, string> = {
   pendiente: "Pendiente",
   aprobada: "Aprobada",
   rechazada: "Rechazada",
@@ -65,10 +71,28 @@ export function num(fd: FormData, key: string, fallback = 0): number {
   return Number.isFinite(v) ? v : fallback;
 }
 
+/**
+ * Solo permite rutas internas relativas (anti open-redirect).
+ * Acepta query y hash; rechaza protocol-relative (`//…`) y URLs absolutas.
+ */
+export function safePath(path: string | null | undefined, fallback = "/"): string {
+  if (!path) return fallback;
+  const t = path.trim();
+  if (!t.startsWith("/") || t.startsWith("//")) return fallback;
+  if (/[\u0000-\u001f]/.test(t)) return fallback;
+  return t;
+}
+
+/** Lee `back` de un FormData y lo sanitiza; si falta o es inválido, usa fallback. */
+export function formBack(fd: FormData, fallback: string): string {
+  return safePath(str(fd, "back"), fallback);
+}
+
 /** Construye una URL con mensaje flash. */
 export function withMsg(path: string, kind: "ok" | "err", msg: string) {
-  const sep = path.includes("?") ? "&" : "?";
-  return `${path}${sep}${kind}=${encodeURIComponent(msg)}`;
+  const safe = safePath(path, "/");
+  const sep = safe.includes("?") ? "&" : "?";
+  return `${safe}${sep}${kind}=${encodeURIComponent(msg)}`;
 }
 
 /** Traduce errores técnicos de Supabase a mensajes comprensibles. */

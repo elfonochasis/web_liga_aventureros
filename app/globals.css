@@ -50,10 +50,13 @@
 }
 
 @layer base {
-  html { color-scheme: dark; }
+  html {
+    color-scheme: dark;
+    scroll-padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
   body {
     min-height: 100vh;
-    padding-bottom: calc(var(--hud-h) + 8px);
+    padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px) + 8px);
     color: var(--color-bone);
     font-family: var(--font-body);
     font-size: 20px;
@@ -63,6 +66,23 @@
     background: #070605 var(--ui-wall) 0 0 / 256px 192px repeat;
     image-rendering: pixelated;
     -webkit-font-smoothing: none;
+  }
+  .skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 100;
+    padding: 0.45rem 0.9rem;
+    font-family: var(--font-gothic);
+    font-size: 20px;
+    color: var(--color-gold);
+    background: #0b0908;
+    border: 2px solid #a8843f;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: none;
   }
   img { image-rendering: pixelated; max-width: 100%; }
   /* Las columnas de rejilla no deben ensancharse por su contenido (tablas, palabras largas) */
@@ -187,6 +207,7 @@
     cursor: pointer;
   }
   .btn:hover { color: var(--color-gold-bright); border-color: #a8843f; }
+  .btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; outline: none; }
   .btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }
   .btn:disabled { opacity: .6; cursor: wait; }
   .btn-blood { background-color: #6a120c; color: #f4d6c8; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; }
@@ -214,7 +235,7 @@
     font-size: 20px;
     outline: none;
   }
-  .input:focus { border-color: #a8843f; }
+  .input:focus, .input:focus-visible { border-color: #a8843f; outline: none; }
   textarea.input { min-height: 7rem; resize: vertical; }
   select.input option { background: #0b0908; }
   .check {
@@ -222,6 +243,7 @@
     background: #0b0908; border: 2px solid #000; box-shadow: inset -2px -2px 0 #3a3229;
   }
   .check:checked { background: var(--color-blood-bright); box-shadow: inset 2px 2px 0 #ff8a78, inset -2px -2px 0 #5a0a06; }
+  .check:focus-visible { border-color: #a8843f; outline: none; }
 
   /* ---------------------------------------------------------- etiquetas de estado (texto de color, sin píldoras) */
   .badge {
@@ -323,7 +345,8 @@
   /* ---------------------------------------------------------- consola inferior (Diablo) */
   .hud {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    height: var(--hud-h);
+    height: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: #16130f var(--ui-stone) 0 0 / 256px 256px;
     box-shadow: 0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000, inset 0 2px 0 #4a4238;
   }
@@ -425,6 +448,11 @@
   details > summary::-webkit-details-marker { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    .btn:active { transform: none; }
   }
 }

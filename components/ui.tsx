@@ -23,7 +23,7 @@ export function Panel({ title, icon: _icon, children, className = "", id }: { ti
 export function Flash({ ok, err }: { ok?: string; err?: string }) {
   if (!ok && !err) return null;
   return (
-    <div className={`dialog-box mb-6 ${err ? "err" : ""}`} role="status">
+    <div className={`dialog-box mb-6 ${err ? "err" : ""}`} role={err ? "alert" : "status"} aria-live={err ? "assertive" : "polite"}>
       <span className="dialog-icon">{err ? "Error:" : "Liga:"}</span>
       <p>{err ?? ok}</p>
     </div>
