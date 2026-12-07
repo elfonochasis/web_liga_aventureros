@@ -1,0 +1,202 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { humanError, num, str, withMsg } from "@/lib/format";
+
+const HOME = "/director";
+const groupPath = (id: string) => `${HOME}/grupos/${id}`;
+const reportPath = (id: string) => `${HOME}/informes/${id}`;
+
+// ---------------------------------------------------------------- Grupos
+
+export async function createGroup(fd: FormData) {
+  const { supabase, user } = await requireRole(["director"], HOME);
+  const name = str(fd, "name");
+  if (!name) redirect(withMsg(HOME, "err", "La compañía necesita un nombre."));
+  const { data, error } = await supabase
+    .from("groups")
+    .insert({ name, motto: str(fd, "motto"), description: str(fd, "description"), emblem_url: str(fd, "emblem_url"), director_id: user.id })
+    .select("id")
+    .single();
+  if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
+  revalidatePath(HOME);
+  redirect(withMsg(groupPath(data.id), "ok", `La compañía «${name}» ha sido fundada. Comparte el código de invitación con tus jugadores.`));
+}
+
+export async function updateGroup(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const id = str(fd, "group_id")!;
+  const name = str(fd, "name");
+  if (!name) redirect(withMsg(groupPath(id), "err", "El nombre no puede quedar vacío."));
+  const { error } = await supabase
+    .from("groups")
+    .update({ name, motto: str(fd, "motto"), description: str(fd, "description"), emblem_url: str(fd, "emblem_url") })
+    .eq("id", id);
+  if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  revalidatePath(groupPath(id));
+  redirect(withMsg(groupPath(id), "ok", "Estandarte actualizado."));
+}
+
+export async function regenerateInvite(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const id = str(fd, "group_id")!;
+  const { error } = await supabase.rpc("regenerate_invite", { gid: id });
+  if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  redirect(withMsg(groupPath(id), "ok", "Nuevo código forjado. El anterior ya no abre la puerta."));
+}
+
+export async function removeMember(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const id = str(fd, "group_id")!;
+  const player = str(fd, "player_id")!;
+  const { error } = await supabase.from("group_members").delete().eq("group_id", id).eq("player_id", player);
+  if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  revalidatePath(groupPath(id));
+  redirect(withMsg(groupPath(id), "ok", "El jugador ha sido expulsado de la compañía."));
+}
+
+export async function enrollLeague(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const id = str(fd, "group_id")!;
+  const league = str(fd, "league_id");
+  if (!league) redirect(withMsg(groupPath(id), "err", "Elige una liga."));
+  const { error } = await supabase.from("league_entries").insert({ group_id: id, league_id: league });
+  if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  revalidatePath(groupPath(id));
+  redirect(withMsg(groupPath(id), "ok", "Solicitud de inscripción enviada al Gran Maestre."));
+}
+
+export async function withdrawEntry(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const id = str(fd, "group_id")!;
+  const { error } = await supabase.from("league_entries").delete().eq("id", str(fd, "entry_id")!);
+  if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  revalidatePath(groupPath(id));
+  redirect(withMsg(groupPath(id), "ok", "Solicitud retirada."));
+}
+
+// ---------------------------------------------------------------- Héroes
+
+export async function validateHero(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const back = str(fd, "back") ?? HOME;
+  const { error } = await supabase.from("heroes").update({ validated: true }).eq("id", str(fd, "hero_id")!);
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "Héroe validado: ya puede partir de misión."));
+}
+
+export async function unlinkHero(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const back = str(fd, "back") ?? HOME;
+  const { error } = await supabase.from("heroes").update({ group_id: null, validated: false }).eq("id", str(fd, "hero_id")!);
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "El héroe ha sido apartado de la compañía y devuelto a su jugador."));
+}
+
+export async function directorEditHero(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const back = str(fd, "back") ?? HOME;
+  const status = str(fd, "status");
+  const patch: Record<string, unknown> = { level: Math.max(0, Math.round(num(fd, "level", 1))) };
+  if (status === "activo" || status === "retirado" || status === "caido") patch.status = status;
+  if (status === "caido") patch.death_cause = str(fd, "death_cause");
+  if (status === "activo") Object.assign(patch, { died_at: null, death_cause: null, retired_at: null });
+  const { error } = await supabase.from("heroes").update(patch).eq("id", str(fd, "hero_id")!);
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  revalidatePath("/cementerio");
+  redirect(withMsg(back, "ok", "Hoja del héroe corregida."));
+}
+
+// ---------------------------------------------------------------- Informes de misión
+
+export async function createReport(fd: FormData) {
+  const { supabase, user } = await requireRole(["director"], HOME);
+  const gid = str(fd, "group_id")!;
+  const adventureId = str(fd, "adventure_id");
+  if (!adventureId) redirect(withMsg(groupPath(gid), "err", "Elige la aventura jugada."));
+  const { data: adv } = await supabase.from("adventures").select("league_id").eq("id", adventureId).single();
+  if (!adv) redirect(withMsg(groupPath(gid), "err", "Esa aventura no existe."));
+  const { data, error } = await supabase
+    .from("mission_reports")
+    .insert({
+      group_id: gid,
+      adventure_id: adventureId,
+      league_id: adv.league_id,
+      submitted_by: user.id,
+      played_on: str(fd, "played_on") ?? new Date().toISOString().slice(0, 10),
+      summary: str(fd, "summary"),
+    })
+    .select("id")
+    .single();
+  if (error) redirect(withMsg(groupPath(gid), "err", humanError(error.message)));
+  redirect(withMsg(reportPath(data.id), "ok", "Informe abierto. Anota ahora los resultados de cada héroe."));
+}
+
+export async function saveReport(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const rid = str(fd, "report_id")!;
+  const back = reportPath(rid);
+  const intent = str(fd, "intent");
+
+  const { error: e1 } = await supabase
+    .from("mission_reports")
+    .update({ summary: str(fd, "summary"), played_on: str(fd, "played_on") ?? undefined })
+    .eq("id", rid);
+  if (e1) redirect(withMsg(back, "err", humanError(e1.message)));
+
+  const heroIds = fd.getAll("hero_ids").map(String);
+  const upserts = [];
+  const removed: string[] = [];
+  for (const hid of heroIds) {
+    if (fd.get(`p_${hid}`)) {
+      const died = !!fd.get(`d_${hid}`);
+      const levelAfter = str(fd, `l_${hid}`);
+      upserts.push({
+        report_id: rid,
+        hero_id: hid,
+        enemies_defeated: Math.max(0, Math.round(num(fd, `e_${hid}`))),
+        treasure_gold: Math.max(0, num(fd, `g_${hid}`)),
+        xp_gained: Math.max(0, Math.round(num(fd, `x_${hid}`))),
+        level_after: levelAfter ? Math.max(0, Math.round(Number(levelAfter))) : null,
+        died,
+        death_cause: died ? str(fd, `dc_${hid}`) : null,
+        notable_deed: str(fd, `n_${hid}`),
+      });
+    } else {
+      removed.push(hid);
+    }
+  }
+  if (upserts.length) {
+    const { error } = await supabase.from("report_results").upsert(upserts, { onConflict: "report_id,hero_id" });
+    if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  }
+  if (removed.length) {
+    const { error } = await supabase.from("report_results").delete().eq("report_id", rid).in("hero_id", removed);
+    if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  }
+
+  if (intent === "validate") {
+    if (!upserts.length) redirect(withMsg(back, "err", "Un informe necesita al menos un héroe participante."));
+    const { error } = await supabase.from("mission_reports").update({ status: "validado" }).eq("id", rid);
+    if (error) redirect(withMsg(back, "err", humanError(error.message)));
+    revalidatePath("/", "layout");
+    redirect(withMsg(back, "ok", "Informe validado. Las gestas ya figuran en la clasificación y los caídos descansan en el cementerio."));
+  }
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "Borrador del informe guardado."));
+}
+
+export async function deleteReport(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const rid = str(fd, "report_id")!;
+  const gid = str(fd, "group_id")!;
+  const { error } = await supabase.from("mission_reports").delete().eq("id", rid).eq("status", "pendiente");
+  if (error) redirect(withMsg(reportPath(rid), "err", humanError(error.message)));
+  revalidatePath(groupPath(gid));
+  redirect(withMsg(groupPath(gid), "ok", "Informe descartado."));
+}

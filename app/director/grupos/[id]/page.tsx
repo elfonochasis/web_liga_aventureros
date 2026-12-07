@@ -1,0 +1,259 @@
+import type { Metadata } from "next";
+import { Icon } from "@/components/Icon";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import type { Adventure, EntryStatus, Group, Hero, League, MissionReport } from "@/lib/types";
+import { Empty, EntryStatusBadge, Flash, HeroStatusBadge, Panel, Portrait, ReportStatusBadge, ValidatedBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import {
+  createReport,
+  directorEditHero,
+  enrollLeague,
+  regenerateInvite,
+  removeMember,
+  unlinkHero,
+  updateGroup,
+  validateHero,
+  withdrawEntry,
+} from "../../actions";
+import { fmtDate } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Gestionar compañía" };
+
+export default async function ManageGroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ ok?: string; err?: string }>;
+}) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const path = `/director/grupos/${id}`;
+  const { supabase, user, profile } = await requireRole(["director"], path);
+
+  const { data } = await supabase.from("groups").select("*, group_invites(code)").eq("id", id).maybeSingle();
+  if (!data) notFound();
+  const group = data as Group & { group_invites: { code: string } | null };
+  if (group.director_id !== user.id && profile.role !== "admin") notFound();
+
+  const [{ data: m }, { data: h }, { data: e }, { data: l }, { data: r }] = await Promise.all([
+    supabase.from("group_members").select("player_id, joined_at, profiles(display_name)").eq("group_id", id),
+    supabase.from("heroes").select("*, owner:profiles!heroes_owner_id_fkey(display_name)").eq("group_id", id).order("status").order("name"),
+    supabase.from("league_entries").select("id, status, league_id, leagues(name, slug)").eq("group_id", id),
+    supabase.from("leagues").select("*").in("status", ["inscripcion", "en_curso"]).order("starts_on"),
+    supabase.from("mission_reports").select("*, adventures(title)").eq("group_id", id).order("played_on", { ascending: false }),
+  ]);
+  const members = (m ?? []) as unknown as { player_id: string; joined_at: string; profiles: { display_name: string } | null }[];
+  const heroes = (h ?? []) as (Hero & { owner: { display_name: string } | null })[];
+  const entries = (e ?? []) as unknown as { id: string; status: EntryStatus; league_id: string; leagues: { name: string; slug: string } | null }[];
+  const openLeagues = ((l ?? []) as League[]).filter((lg) => !entries.some((en) => en.league_id === lg.id));
+  const reports = (r ?? []) as (MissionReport & { adventures: { title: string } | null })[];
+
+  const approvedLeagueIds = entries.filter((en) => en.status === "aprobada").map((en) => en.league_id);
+  const { data: adv } = approvedLeagueIds.length
+    ? await supabase.from("adventures").select("*").in("league_id", approvedLeagueIds).order("order_index")
+    : { data: [] };
+  const adventures = (adv ?? []) as Adventure[];
+  const today = new Date().toISOString().slice(0, 10);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/director" className="btn btn-ghost btn-sm">← Mesa del Director</Link>
+        <Link href={`/grupos/${id}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
+      </div>
+      <h1 className="title-epic mb-2 text-center text-4xl md:text-5xl">{group.name}</h1>
+      {group.motto && <p className="subtitle-flavor mb-8 text-center text-lg">«{group.motto}»</p>}
+      <Flash ok={sp.ok} err={sp.err} />
+
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="flex flex-col gap-10 lg:col-span-2">
+          {/* -------- Informes -------- */}
+          <Panel title="Registrar una misión" icon="treasure-map">
+            {adventures.length === 0 ? (
+              <Empty>Necesitas una inscripción aprobada en una liga para registrar misiones.</Empty>
+            ) : (
+              <form action={createReport} className="grid gap-4 md:grid-cols-2">
+                <input type="hidden" name="group_id" value={id} />
+                <label className="field md:col-span-2">
+                  <span>Aventura jugada</span>
+                  <select className="input" name="adventure_id" required defaultValue="">
+                    <option value="" disabled>— Elige la aventura —</option>
+                    {approvedLeagueIds.map((lid) => {
+                      const en = entries.find((x) => x.league_id === lid);
+                      return (
+                        <optgroup key={lid} label={en?.leagues?.name ?? "Liga"}>
+                          {adventures.filter((a) => a.league_id === lid).map((a) => (
+                            <option key={a.id} value={a.id}>{a.title}</option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Fecha de la sesión</span>
+                  <input className="input" type="date" name="played_on" defaultValue={today} required />
+                </label>
+                <label className="field md:col-span-2">
+                  <span>Relato de la sesión</span>
+                  <textarea className="input" name="summary" rows={4} placeholder="Lo que contarán los bardos…" />
+                </label>
+                <div className="md:col-span-2 text-right">
+                  <SubmitButton variant="btn-blood">Abrir informe</SubmitButton>
+                </div>
+              </form>
+            )}
+          </Panel>
+
+          <Panel title="Informes de misión" icon="tied-scroll">
+            {reports.length === 0 && <Empty>Esta compañía aún no ha registrado misiones.</Empty>}
+            <ul className="flex flex-col">
+              {reports.map((rep) => (
+                <li key={rep.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b-2 border-black py-2 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                  <Link href={`/director/informes/${rep.id}`} className="min-w-0 font-heading">{rep.adventures?.title}</Link>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="text-sm text-muted">{fmtDate(rep.played_on, { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <ReportStatusBadge status={rep.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          {/* -------- Héroes -------- */}
+          <Panel title="Héroes de la compañía" icon="horned-helm" id="heroes">
+            {heroes.length === 0 && <Empty>Tus jugadores aún no han asignado héroes a la compañía.</Empty>}
+            <div className="flex flex-col gap-6">
+              {heroes.map((hero) => (
+                <div key={hero.id} className="flex flex-col gap-4 border-b border-stone-light pb-6 last:border-0 md:flex-row">
+                  <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} className="w-20 shrink-0" />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/heroes/${hero.id}`} className="font-heading text-lg">{hero.name}</Link>
+                      <HeroStatusBadge status={hero.status} />
+                      <ValidatedBadge validated={hero.validated} />
+                    </div>
+                    <p className="text-sm text-muted">
+                      {[hero.ancestry, hero.class, hero.alignment].filter(Boolean).join(" · ")} — jugador: {hero.owner?.display_name}
+                    </p>
+                    <form action={directorEditHero} className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-[5rem_10rem_1fr_auto]">
+                      <input type="hidden" name="hero_id" value={hero.id} />
+                      <input type="hidden" name="back" value={path} />
+                      <label className="field">
+                        <span>Nivel</span>
+                        <input className="input" type="number" min={0} name="level" defaultValue={hero.level} />
+                      </label>
+                      <label className="field">
+                        <span>Estado</span>
+                        <select className="input" name="status" defaultValue={hero.status}>
+                          <option value="activo">En activo</option>
+                          <option value="retirado">Retirado</option>
+                          <option value="caido">Caído</option>
+                        </select>
+                      </label>
+                      <label className="field col-span-2 sm:col-span-1">
+                        <span>Causa de la muerte</span>
+                        <input className="input" name="death_cause" defaultValue={hero.death_cause ?? ""} />
+                      </label>
+                      <SubmitButton variant="btn-ghost" className="col-span-2 sm:col-span-1">Corregir</SubmitButton>
+                    </form>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {!hero.validated && (
+                        <form action={validateHero}>
+                          <input type="hidden" name="hero_id" value={hero.id} />
+                          <input type="hidden" name="back" value={path} />
+                          <SubmitButton className="btn-sm"><Icon name="checked-shield" /> Validar hoja</SubmitButton>
+                        </form>
+                      )}
+                      <form action={unlinkHero}>
+                        <input type="hidden" name="hero_id" value={hero.id} />
+                        <input type="hidden" name="back" value={path} />
+                        <SubmitButton variant="btn-ghost" className="btn-sm">Apartar de la compañía</SubmitButton>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        </div>
+
+        <div className="flex flex-col gap-10">
+          <Panel title="Código de invitación" icon="key">
+            <p className="text-center socket mx-auto w-fit font-heading text-3xl tracking-[.2em] text-gold-bright">{group.group_invites?.code ?? "—"}</p>
+            <p className="mt-2 text-center text-sm text-muted">Tus jugadores lo introducen en «Mis héroes» para unirse.</p>
+            <form action={regenerateInvite} className="mt-4 text-center">
+              <input type="hidden" name="group_id" value={id} />
+              <SubmitButton variant="btn-ghost" className="btn-sm">Forjar nuevo código</SubmitButton>
+            </form>
+          </Panel>
+
+          <Panel title="Ligas" icon="knight-banner">
+            <ul className="mb-5 flex flex-col gap-3">
+              {entries.map((en) => (
+                <li key={en.id} className="flex items-center justify-between gap-2">
+                  {en.leagues && <Link href={`/ligas/${en.leagues.slug}`}>{en.leagues.name}</Link>}
+                  <span className="flex items-center gap-2">
+                    <EntryStatusBadge status={en.status} />
+                    {en.status === "pendiente" && (
+                      <form action={withdrawEntry}>
+                        <input type="hidden" name="entry_id" value={en.id} />
+                        <input type="hidden" name="group_id" value={id} />
+                        <button className="text-xs text-muted hover:text-blood-bright" type="submit" title="Retirar solicitud">✕</button>
+                      </form>
+                    )}
+                  </span>
+                </li>
+              ))}
+              {entries.length === 0 && <Empty>Sin inscripciones.</Empty>}
+            </ul>
+            {openLeagues.length > 0 && (
+              <form action={enrollLeague} className="flex flex-col gap-3">
+                <input type="hidden" name="group_id" value={id} />
+                <label className="field">
+                  <span>Inscribir en</span>
+                  <select className="input" name="league_id" required>
+                    {openLeagues.map((lg) => (
+                      <option key={lg.id} value={lg.id}>{lg.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <SubmitButton>Solicitar inscripción</SubmitButton>
+              </form>
+            )}
+          </Panel>
+
+          <Panel title="Miembros" icon="three-friends">
+            {members.length === 0 && <Empty>Nadie se ha unido todavía.</Empty>}
+            <ul className="flex flex-col gap-2">
+              {members.map((mem) => (
+                <li key={mem.player_id} className="flex items-center justify-between gap-2">
+                  <span>✦ {mem.profiles?.display_name}</span>
+                  <form action={removeMember}>
+                    <input type="hidden" name="group_id" value={id} />
+                    <input type="hidden" name="player_id" value={mem.player_id} />
+                    <button className="text-xs text-muted hover:text-blood-bright" type="submit">Expulsar</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          <Panel title="Estandarte" icon="black-flag">
+            <form action={updateGroup} className="flex flex-col gap-4">
+              <input type="hidden" name="group_id" value={id} />
+              <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={group.name} required /></label>
+              <label className="field"><span>Lema</span><input className="input" name="motto" defaultValue={group.motto ?? ""} /></label>
+              <label className="field"><span>Emblema (URL)</span><input className="input" type="url" name="emblem_url" defaultValue={group.emblem_url ?? ""} /></label>
+              <label className="field"><span>Historia</span><textarea className="input" name="description" rows={4} defaultValue={group.description ?? ""} /></label>
+              <SubmitButton variant="btn-ghost">Guardar</SubmitButton>
+            </form>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}

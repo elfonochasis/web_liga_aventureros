@@ -1,0 +1,173 @@
+export type Role = "admin" | "director" | "jugador";
+export type HeroStatus = "activo" | "retirado" | "caido";
+export type LeagueStatus = "borrador" | "inscripcion" | "en_curso" | "finalizada";
+export type ReportStatus = "pendiente" | "validado" | "rechazado";
+export type EntryStatus = "pendiente" | "aprobada" | "rechazada";
+
+export interface Profile {
+  id: string;
+  display_name: string;
+  role: Role;
+  avatar_url: string | null;
+  bio: string | null;
+  created_at: string;
+}
+
+export interface League {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string | null;
+  game_system: string | null;
+  rules: string | null;
+  hero_creation_guidelines: string | null;
+  periodicity: string | null;
+  prizes: string | null;
+  max_level: number | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  status: LeagueStatus;
+  banner_url: string | null;
+  points_per_enemy: number;
+  points_per_gold: number;
+  points_per_xp: number;
+  points_per_mission: number;
+  death_penalty: number;
+  created_at: string;
+}
+
+export interface Adventure {
+  id: string;
+  league_id: string;
+  title: string;
+  summary: string | null;
+  description: string | null;
+  difficulty: number;
+  recommended_level: string | null;
+  available_from: string | null;
+  available_until: string | null;
+  order_index: number;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  motto: string | null;
+  description: string | null;
+  emblem_url: string | null;
+  director_id: string;
+  created_at: string;
+}
+
+export interface Hero {
+  id: string;
+  owner_id: string;
+  group_id: string | null;
+  name: string;
+  ancestry: string | null;
+  class: string | null;
+  level: number;
+  alignment: string | null;
+  portrait_url: string | null;
+  backstory: string | null;
+  status: HeroStatus;
+  validated: boolean;
+  validated_at: string | null;
+  retired_at: string | null;
+  died_at: string | null;
+  death_cause: string | null;
+  epitaph: string | null;
+  created_at: string;
+}
+
+export interface MissionReport {
+  id: string;
+  league_id: string;
+  adventure_id: string;
+  group_id: string;
+  played_on: string;
+  summary: string | null;
+  status: ReportStatus;
+  validated_at: string | null;
+  review_notes: string | null;
+  created_at: string;
+}
+
+export interface ReportResult {
+  id: string;
+  report_id: string;
+  hero_id: string;
+  enemies_defeated: number;
+  treasure_gold: number;
+  xp_gained: number;
+  level_after: number | null;
+  died: boolean;
+  death_cause: string | null;
+  notable_deed: string | null;
+}
+
+export interface Chronicle {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body: string;
+  cover_url: string | null;
+  league_id: string | null;
+  published: boolean;
+  published_at: string | null;
+  created_at: string;
+}
+
+export interface HeroStats {
+  league_id: string;
+  hero_id: string;
+  hero_name: string;
+  class: string | null;
+  ancestry: string | null;
+  level: number;
+  status: HeroStatus;
+  portrait_url: string | null;
+  group_id: string;
+  group_name: string;
+  missions: number;
+  enemies_defeated: number;
+  treasure_gold: number;
+  xp_gained: number;
+  died: boolean;
+  points: number;
+}
+
+export interface GroupStats {
+  league_id: string;
+  group_id: string;
+  group_name: string;
+  motto: string | null;
+  emblem_url: string | null;
+  missions: number;
+  enemies_defeated: number;
+  treasure_gold: number;
+  xp_gained: number;
+  fallen: number;
+  points: number;
+}
+
+export interface FallenHero {
+  id: string;
+  name: string;
+  class: string | null;
+  ancestry: string | null;
+  level: number;
+  portrait_url: string | null;
+  died_at: string | null;
+  death_cause: string | null;
+  epitaph: string | null;
+  created_at: string;
+  player_name: string;
+  group_id: string | null;
+  group_name: string | null;
+  adventure_title: string | null;
+  league_name: string | null;
+  league_slug: string | null;
+}

@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@import "@fontsource/jacquard-24/latin-400.css";
+@import "@fontsource/jacquard-12/latin-400.css";
+@import "@fontsource/jersey-15/latin-400.css";
+
+/* =====================================================================
+   LA LIGA DE AVENTUREROS · interfaz inspirada en los CRPG de 1996-1998
+
+   Principios (Diablo, Baldur's Gate):
+   1. Materiales pesados: piedra y hierro texturizados, con relieve de 1-2 px.
+      Nada de degradados suaves, brillos difusos ni tarjetas planas.
+   2. Consola fija abajo con orbes y cuadro de información.
+   3. El color significa algo: rojo vida/peligro, azul magia, oro valor,
+      gris retirado. El resto es piedra, hueso y negro.
+   4. Los datos van en zócalos hundidos; las etiquetas, pequeñas y apagadas.
+   5. Pantallas completas (registro, diario, inventario), no tarjetas sueltas.
+   ===================================================================== */
+
+@theme {
+  --font-display: "Jacquard 24", "Jacquard 12", serif;
+  --font-gothic: "Jacquard 12", serif;
+  --font-heading: "Jersey 15", system-ui, sans-serif;
+  --font-body: "Jersey 15", system-ui, sans-serif;
+  --font-flavor: "Jersey 15", system-ui, sans-serif;
+
+  --color-gold: #c8a85c;
+  --color-gold-bright: #f0d48a;
+  --color-gold-dark: #6b5328;
+  --color-blood: #8e140e;
+  --color-blood-bright: #e04a3a;
+  --color-mana: #8a8aff;
+  --color-stone: #16130f;
+  --color-stone-light: #2a241d;
+  --color-parchment: #d3b880;
+  --color-ink: #2b1d0e;
+  --color-bone: #d6cbb3;
+  --color-muted: #8f8370;
+  --color-venom: #7fbf5a;
+  --color-ash: #8a8170;
+}
+
+:root {
+  --ui-stone: url("/ui/stone.png");
+  --ui-wall: url("/ui/wall.png");
+  --ui-parchment: url("/ui/parchment.png");
+  --ui-frame: url("/ui/frame.png");
+  --ui-frame-thin: url("/ui/frame-thin.png");
+  --hud-h: 124px;
+  --tomb-shape: polygon(0.00% 28.00%, 0.00% 23.14%, 0.76% 23.14%, 0.76% 18.42%, 3.02% 18.42%, 3.02% 14.00%, 6.70% 14.00%, 6.70% 10.00%, 11.70% 10.00%, 11.70% 6.55%, 17.86% 6.55%, 17.86% 3.75%, 25.00% 3.75%, 25.00% 1.69%, 32.90% 1.69%, 32.90% 0.43%, 41.32% 0.43%, 41.32% 0.00%, 50.00% 0.00%, 50.00% 0.00%, 58.68% 0.00%, 58.68% 0.43%, 67.10% 0.43%, 67.10% 1.69%, 75.00% 1.69%, 75.00% 3.75%, 82.14% 3.75%, 82.14% 6.55%, 88.30% 6.55%, 88.30% 10.00%, 93.30% 10.00%, 93.30% 14.00%, 96.98% 14.00%, 96.98% 18.42%, 99.24% 18.42%, 99.24% 23.14%, 100.00% 23.14%, 100.00% 28.00%, 100% 100%, 0 100%);
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body {
+    min-height: 100vh;
+    padding-bottom: calc(var(--hud-h) + 8px);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1.45;
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    background: #070605 var(--ui-wall) 0 0 / 256px 192px repeat;
+    image-rendering: pixelated;
+    -webkit-font-smoothing: none;
+  }
+  img { image-rendering: pixelated; max-width: 100%; }
+  /* Las columnas de rejilla no deben ensancharse por su contenido (tablas, palabras largas) */
+  .grid > * { min-width: 0; }
+  table { max-width: none; }
+  ::selection { background: var(--color-gold); color: #000; }
+  a { color: var(--color-gold); text-decoration: none; }
+  a:hover { color: var(--color-gold-bright); }
+  h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 400; color: var(--color-gold); line-height: 1.2; }
+
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #0b0908; }
+  ::-webkit-scrollbar-thumb { background: #2a241d var(--ui-stone); border: 2px solid #000; box-shadow: inset 2px 2px 0 #5a5043, inset -2px -2px 0 #0d0b09; }
+}
+
+@layer components {
+  /* ---------------------------------------------------------- texto */
+  .title-epic {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-gold);
+    line-height: 1;
+    text-shadow: 2px 2px 0 #000;
+    text-wrap: balance;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  .gothic { font-family: var(--font-gothic); font-weight: 400; }
+  .subtitle-flavor { color: var(--color-muted); }
+  .label, .field > span { font-family: var(--font-heading); font-weight: 400; font-size: 18px; color: var(--color-muted); }
+  /* Colores con significado, como los objetos de Diablo */
+  .t-white  { color: #f2ede2; }
+  .t-magic  { color: var(--color-mana); }
+  .t-unique { color: var(--color-gold); }
+  .t-red    { color: var(--color-blood-bright); }
+  .t-grey   { color: var(--color-ash); }
+  .t-green  { color: var(--color-venom); }
+
+  .divider { display: flex; align-items: center; gap: .75rem; color: var(--color-gold-dark); margin: 1rem 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 2px; background: #000; box-shadow: 0 2px 0 #3a3229; }
+
+  /* ---------------------------------------------------------- ventanas de piedra con marco de hierro */
+  .panel {
+    position: relative;
+    background: #16130f var(--ui-stone) 0 0 / 256px 256px;
+    border: 16px solid transparent;
+    border-image: var(--ui-frame) 8 / 16px / 0 round;
+    padding: 1.1rem 1.25rem 1.25rem;
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, .55);
+  }
+  .panel-corner { display: none; }
+  .panel-title {
+    display: flex; align-items: center; justify-content: center; gap: .6rem;
+    margin: -1.1rem -1.25rem 1.1rem;
+    padding: .35rem 1rem .45rem;
+    font-family: var(--font-gothic);
+    font-size: 30px; font-weight: 400; line-height: 1;
+    color: var(--color-gold);
+    background: #0b0908;
+    border-bottom: 2px solid #000;
+    box-shadow: 0 2px 0 #3a3229, inset 0 -2px 0 #1d1915;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .panel-title svg { color: var(--color-gold-dark); }
+
+  /* zócalo hundido para datos y campos */
+  .socket {
+    background: #0b0908;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+    padding: .2rem .6rem;
+  }
+
+  /* ---------------------------------------------------------- pergamino */
+  .parchment {
+    color: var(--color-ink);
+    font-size: 21px;
+    line-height: 1.6;
+    padding: 1.6rem 2rem;
+    background: #d3b880 var(--ui-parchment) 0 0 / 256px 256px;
+    border: 16px solid transparent;
+    border-image: var(--ui-frame) 8 / 16px / 0 round;
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, .55);
+  }
+  .parchment h1, .parchment h2, .parchment h3, .parchment h4 {
+    font-family: var(--font-gothic); font-weight: 400; font-size: 32px; color: #6e140c; margin: 1em 0 .3em; text-shadow: none;
+  }
+  .parchment h4 { font-size: 26px; }
+  .parchment h2:first-child, .parchment h3:first-child { margin-top: 0; }
+  .parchment a { color: #6e140c; text-decoration: underline; }
+  .parchment strong { color: #1a0f05; font-weight: 400; }
+  .parchment ul { list-style: none; padding-left: 0; }
+  .parchment li { padding-left: 1.2em; position: relative; margin: .2em 0; }
+  .parchment li::before { content: ""; position: absolute; left: .1em; top: .6em; width: 6px; height: 6px; background: #6e140c; }
+  .parchment p + p { margin-top: .75em; }
+  /* Inicial iluminada, como en el diario de Baldur's Gate */
+  .drop-cap::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-size: 64px; line-height: 1;
+    color: #f0d48a;
+    background: #5a140e;
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #a8843f, 3px 3px 0 rgba(0,0,0,.4);
+    padding: 6px 10px 2px;
+    margin: 4px 12px 0 0;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  /* ---------------------------------------------------------- botones de piedra tallada */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    font-family: var(--font-gothic); font-weight: 400; font-size: 22px; line-height: 1;
+    color: var(--color-gold);
+    padding: .45rem 1rem .5rem;
+    background: #3a3127 var(--ui-stone) 0 0 / 256px 256px;
+    background-blend-mode: screen;
+    border: 2px solid #000;
+    box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09;
+    text-shadow: 1px 1px 0 #000;
+    max-width: 100%;
+    text-align: center;
+    user-select: none;
+    cursor: pointer;
+  }
+  .btn:hover { color: var(--color-gold-bright); border-color: #a8843f; }
+  .btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn-blood { background-color: #6a120c; color: #f4d6c8; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; }
+  .btn-blood:active { box-shadow: inset 2px 2px 0 #2a0402, inset -2px -2px 0 #b03a2c; }
+  .btn-mana { background-color: #14306e; color: #d8e2ff; box-shadow: inset 2px 2px 0 #4a6cc0, inset -2px -2px 0 #050d24; }
+  .btn-ghost {
+    background: #0b0908; color: var(--color-gold);
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+    font-size: 20px; padding: .35rem .8rem .4rem;
+  }
+  .btn-ghost:active { box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; }
+  .btn-sm { font-size: 19px; padding: .25rem .65rem .3rem; }
+
+  /* ---------------------------------------------------------- formularios */
+  .field { display: flex; flex-direction: column; gap: .3rem; }
+  .field small { color: var(--color-muted); font-size: 17px; }
+  .input {
+    width: 100%;
+    background: #0b0908;
+    border: 2px solid transparent;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+    color: #f2ede2;
+    padding: .45rem .7rem;
+    font-family: var(--font-body);
+    font-size: 20px;
+    outline: none;
+  }
+  .input:focus { border-color: #a8843f; }
+  textarea.input { min-height: 7rem; resize: vertical; }
+  select.input option { background: #0b0908; }
+  .check {
+    appearance: none; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer;
+    background: #0b0908; border: 2px solid #000; box-shadow: inset -2px -2px 0 #3a3229;
+  }
+  .check:checked { background: var(--color-blood-bright); box-shadow: inset 2px 2px 0 #ff8a78, inset -2px -2px 0 #5a0a06; }
+
+  /* ---------------------------------------------------------- etiquetas de estado (texto de color, sin píldoras) */
+  .badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-family: var(--font-heading); font-weight: 400; font-size: 17px; line-height: 1;
+    padding: .25rem .45rem; white-space: nowrap;
+    background: #0b0908; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229;
+  }
+  .badge-gold  { color: var(--color-gold); }
+  .badge-blood { color: var(--color-blood-bright); }
+  .badge-mana  { color: var(--color-mana); }
+  .badge-venom { color: var(--color-venom); }
+  .badge-ghost { color: var(--color-ash); }
+
+  /* ---------------------------------------------------------- tablas (listas grabadas) */
+  .table-rpg { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .table-rpg th {
+    font-family: var(--font-heading); font-weight: 400; font-size: 17px;
+    color: var(--color-muted); text-align: left; padding: .4rem .55rem;
+    border-bottom: 2px solid #000; box-shadow: 0 2px 0 #3a3229;
+  }
+  .table-rpg td { padding: .5rem .55rem; vertical-align: middle; border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; }
+  .table-rpg tbody tr:hover { background: rgba(200, 168, 92, .07); }
+  .table-rpg .num { text-align: right; font-variant-numeric: tabular-nums; color: #f2ede2; }
+  .rank { font-family: var(--font-gothic); font-size: 26px; width: 2.5rem; text-align: center; color: var(--color-ash); }
+  .rank-1 { color: var(--color-gold-bright); }
+  .rank-2 { color: #c9ccd2; }
+  .rank-3 { color: #c08050; }
+  .points { color: var(--color-gold) !important; font-weight: 400; }
+
+  /* ---------------------------------------------------------- orbes */
+  .orb {
+    position: relative; width: 112px; height: 112px;
+    display: grid; place-items: center;
+    background: center / 112px 112px no-repeat;
+  }
+  .orb-life { background-image: url("/ui/orb-red.png"); }
+  .orb-mana { background-image: url("/ui/orb-blue.png"); }
+  .orb-gold { background-image: url("/ui/orb-gold.png"); }
+  .orb-soul { background-image: url("/ui/orb-green.png"); }
+  .orb-value { position: relative; z-index: 1; font-family: var(--font-heading); font-size: 24px; color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; line-height: 1; }
+  .orb-icon { display: none; }
+  .orb-label { display: block; margin-top: .3rem; font-family: var(--font-heading); font-size: 17px; color: var(--color-muted); text-align: center; }
+
+  /* ---------------------------------------------------------- retratos, casillas y barras */
+  .portrait {
+    position: relative; aspect-ratio: 3 / 4; overflow: hidden;
+    border: 6px solid transparent;
+    border-image: var(--ui-frame-thin) 3 / 6px / 0 stretch;
+    background: #0b0908;
+    display: grid; place-items: center;
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .portrait-initial { font-family: var(--font-display); font-size: 4rem; color: var(--color-gold-dark); text-shadow: 2px 2px 0 #000; }
+  .portrait.fallen img { filter: grayscale(1) brightness(.65); }
+  .portrait.fallen .portrait-initial { color: #3a3631; }
+
+  .icon-slot {
+    display: inline-grid; place-items: center; flex-shrink: 0;
+    border: 6px solid transparent;
+    border-image: var(--ui-frame-thin) 3 / 6px / 0 stretch;
+    background: #0b0908;
+    box-sizing: content-box;
+  }
+  .icon-slot svg { filter: drop-shadow(2px 2px 0 #000); }
+  .icon-slot-gold  { color: var(--color-gold); }
+  .icon-slot-blood { color: var(--color-blood-bright); }
+  .icon-slot-mana  { color: var(--color-mana); }
+  .icon-slot-bone  { color: var(--color-bone); }
+
+  /* barra de vida bajo el retrato (Baldur's Gate) */
+  .hp-bar { height: 8px; background: #0b0908; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229; margin-top: 4px; }
+  .hp-bar > span { display: block; height: 100%; }
+  .hp-ok > span { background: #3f8a2a; box-shadow: inset 0 2px 0 #6cc046; }
+  .hp-retired > span { background: #4a453d; box-shadow: inset 0 2px 0 #6b655b; }
+  .hp-dead > span { background: #6a120c; box-shadow: inset 0 2px 0 #9a2a1c; }
+
+  /* ---------------------------------------------------------- cementerio */
+  .graveyard { background-color: rgba(4, 6, 10, .45); }
+  .tomb {
+    position: relative;
+    height: 100%;
+    padding: 3rem 1rem 1.8rem;
+    text-align: center;
+    color: #e0dcd2;
+    background: linear-gradient(rgba(118, 114, 106, .82), rgba(118, 114, 106, .82)), #16130f var(--ui-stone) 0 0 / 256px 256px;
+    clip-path: var(--tomb-shape);
+    box-shadow: inset 4px 0 0 #8a857a, inset -4px 0 0 #3a3732, inset 0 -8px 0 #28401c, inset 0 -10px 0 #000;
+    text-shadow: 2px 2px 0 #1e1c19;
+  }
+  .card-link:hover .tomb { filter: brightness(1.1); }
+  .tomb-rip { font-family: var(--font-gothic); font-size: 26px; color: #c9c4b8; }
+  .tomb-name { font-family: var(--font-display); font-size: 2.1rem; color: #fff; margin: .15rem 0; line-height: 1; text-wrap: balance; }
+  .tomb-epitaph { color: #ece8de; font-size: 19px; }
+  .candle { position: relative; display: inline-block; width: 6px; height: 14px; background: #efe6cf; box-shadow: inset -2px 0 0 #b9ad8e, 0 2px 0 #000; margin: 0 .5rem; }
+  .candle::before { content: ""; position: absolute; left: 1px; top: -8px; width: 4px; height: 6px; background: #ffb02e; box-shadow: 0 -2px 0 #ffe27a; animation: flicker .6s steps(1) infinite; }
+  @keyframes flicker { 50% { transform: translateX(1px); } }
+
+  /* ---------------------------------------------------------- consola inferior (Diablo) */
+  .hud {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    height: var(--hud-h);
+    background: #16130f var(--ui-stone) 0 0 / 256px 256px;
+    box-shadow: 0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000, inset 0 2px 0 #4a4238;
+  }
+  .hud-inner { height: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr auto auto; align-items: center; gap: 14px; padding: 0 14px; }
+  .hud-mobile { display: contents; }
+  .hud-buttons { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 40px); grid-auto-columns: 132px; gap: 6px; }
+  .hud-btn {
+    display: flex; align-items: center; gap: .45rem; height: 40px; padding: 0 .6rem 2px;
+    font-family: var(--font-gothic); font-weight: 400; font-size: 22px; line-height: 1;
+    color: var(--color-gold);
+    min-width: 0; overflow: hidden; white-space: nowrap;
+    background: #2c251e var(--ui-stone) 0 0 / 256px 256px; background-blend-mode: screen;
+    border: 2px solid #000;
+    box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .hud-btn:hover, .hud-btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; outline: none; }
+  .hud-btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
+  .hud-btn.is-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
+  .hud-btn svg { color: var(--color-gold-dark); }
+  .hud-btn:hover svg, .hud-btn.is-active svg { color: var(--color-gold); }
+  .hud-info {
+    height: 88px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    background: #0b0908;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+    padding: 0 1rem; overflow: hidden;
+  }
+  .hud-info-title { font-family: var(--font-gothic); font-size: 28px; line-height: 1; color: var(--color-gold); }
+  .hud-info-text { font-size: 19px; color: var(--color-bone); }
+  .hud-orb { position: relative; }
+  .hud-orb .orb { width: 104px; height: 104px; background-size: 104px 104px; }
+  .hud-orb-label { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 16px; color: var(--color-muted); white-space: nowrap; text-shadow: 1px 1px 0 #000; }
+
+  .hud-compact { display: none; }
+  @media (max-width: 1099px) {
+    :root { --hud-h: 70px; }
+    .hud-inner { display: none; }
+    .hud-compact { display: block; height: 100%; padding: 6px 6px 0; }
+    .hud-compact-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 640px; margin: 0 auto; }
+    .hud-compact .hud-btn { flex-direction: column; justify-content: center; height: 56px; gap: 3px; font-size: 18px; padding: 0 2px; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .hud-sheet {
+      position: absolute; left: 0; right: 0; bottom: calc(100% + 8px);
+      max-width: 640px; margin: 0 auto; padding: 12px;
+      background: #16130f var(--ui-stone) 0 0 / 256px 256px;
+      border: 16px solid transparent; border-image: var(--ui-frame) 8 / 16px / 0 round;
+      box-shadow: 0 -8px 0 rgba(0,0,0,.5);
+    }
+    .hud-sheet-title { font-family: var(--font-gothic); font-size: 24px; color: var(--color-gold); margin-bottom: 10px; text-align: center; }
+    .hud-sheet-title span { font-family: var(--font-body); font-size: 18px; }
+    .hud-sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .hud-sheet .hud-btn { height: 44px; justify-content: flex-start; padding: 0 .75rem; flex-direction: row; }
+  }
+
+  /* ---------------------------------------------------------- menú principal (Diablo) */
+  .main-menu { display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+  .main-menu a {
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-family: var(--font-display); font-size: 46px; line-height: 1.15;
+    color: #a8843f; text-shadow: 2px 2px 0 #000;
+  }
+  .main-menu a .sel { visibility: hidden; color: var(--color-blood-bright); animation: spin 1.6s steps(8) infinite; }
+  .main-menu a:hover, .main-menu a:focus-visible { color: var(--color-gold-bright); outline: none; }
+  .main-menu a:hover .sel, .main-menu a:focus-visible .sel { visibility: visible; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .main-menu a { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .main-menu a { font-size: 34px; gap: 0; }
+    .main-menu a .sel { display: none; }
+  }
+
+  /* ---------------------------------------------------------- mensajes (registro de mensajes de BG) */
+  .dialog-box {
+    display: flex; gap: .7rem; align-items: baseline;
+    padding: .6rem .9rem;
+    background: rgba(0, 0, 0, .82);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 2px #3a3229;
+    font-size: 20px; color: #f2ede2;
+  }
+  .dialog-icon { color: var(--color-venom); font-weight: 400; white-space: nowrap; }
+  .dialog-box.err .dialog-icon { color: var(--color-blood-bright); }
+
+  /* ---------------------------------------------------------- varios */
+  .skulls { color: var(--color-bone); display: inline-flex; gap: 2px; }
+  .skulls .off { color: #3a3229; }
+  .card-link { display: block; }
+  .card-link:hover { text-decoration: none; }
+  .card-link:hover .panel { border-image-source: var(--ui-frame); filter: brightness(1.12); }
+  .hero-banner { position: relative; overflow: hidden; }
+  /* filas separadas por una línea grabada */
+  .rows > * { padding: .65rem 0; border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; }
+  .rows > *:first-child { padding-top: 0; }
+  .rows > *:last-child { border-bottom: 0; box-shadow: none; padding-bottom: 0; }
+  .stat-line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem 0; }
+  .stat-line dt { color: var(--color-muted); font-size: 18px; }
+  .stat-line dd { color: #f2ede2; text-align: right; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; padding: .1rem .6rem; min-width: 5.5rem; }
+  .nav-link { font-weight: 400; }
+  .torch-glow { }
+  details > summary::-webkit-details-marker { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+}

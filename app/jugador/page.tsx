@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { Icon, type GameIconName } from "@/components/Icon";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";
+import type { Hero, HeroStatus } from "@/lib/types";
+import { Empty, Flash, HeroStatusBadge, PageHeading, Panel, Portrait, ValidatedBadge } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { HeroFormFields } from "@/components/HeroForm";
+import { createHero, joinGroup, leaveGroup, updateProfile } from "./actions";
+import { roleLabel } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Mis héroes" };
+
+const sections: { status: HeroStatus; title: string; empty: string; icon: GameIconName }[] = [
+  { status: "activo", icon: "crossed-swords", title: "Héroes en activo", empty: "No tienes héroes en activo. ¡Forja uno!" },
+  { status: "retirado", icon: "beer-stein", title: "Retirados", empty: "Ninguno de tus héroes se ha retirado." },
+  { status: "caido", icon: "tombstone", title: "Caídos en combate", empty: "Ninguno de tus héroes ha caído. Que siga así." },
+];
+
+export default async function PlayerPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const sp = await searchParams;
+  const { supabase, user, profile } = await requireRole("any", "/jugador");
+
+  const [{ data: h }, { data: m }] = await Promise.all([
+    supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
+    supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
+  ]);
+  const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
+  const groups = ((m ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
+    .map((x) => x.groups)
+    .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12">
+      <PageHeading icon="horned-helm" title="Mis héroes" subtitle={`${profile.display_name}, ${roleLabel[profile.role].toLowerCase()} de la Liga`} />
+      <Flash ok={sp.ok} err={sp.err} />
+
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="flex flex-col gap-10 lg:col-span-2">
+          {sections.map((s) => {
+            const list = heroes.filter((x) => x.status === s.status);
+            return (
+              <Panel key={s.status} icon={s.icon} title={s.title} className={s.status === "caido" ? "graveyard" : ""}>
+                {list.length === 0 && <Empty>{s.empty}</Empty>}
+                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                  {list.map((hero) => (
+                    <Link key={hero.id} href={`/jugador/heroes/${hero.id}`} className="card-link text-center hover:no-underline">
+                      <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
+                      <p className="mt-2 font-heading text-gold-bright">{hero.name}</p>
+                      <p className="text-xs text-muted">
+                        {[hero.ancestry, hero.class].filter(Boolean).join(" ")} · nv {hero.level}
+                      </p>
+                      <p className="text-xs text-muted">{hero.groups?.name ?? "Errante"}</p>
+                      <div className="mt-2 flex flex-col items-center gap-1">
+                        {hero.status === "activo" ? <ValidatedBadge validated={hero.validated} /> : <HeroStatusBadge status={hero.status} />}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </Panel>
+            );
+          })}
+
+          <Panel title="Forjar un nuevo héroe" icon="anvil-impact" id="nuevo">
+            <p className="subtitle-flavor mb-5">
+              Consulta las pautas de creación de la liga antes de tirar los dados. Tu director validará la hoja.
+            </p>
+            <form action={createHero} className="flex flex-col gap-5">
+              <HeroFormFields groups={groups} />
+              <div className="text-right">
+                <SubmitButton variant="btn-blood" pendingText="Forjando…"><Icon name="anvil-impact" /> Forjar héroe</SubmitButton>
+              </div>
+            </form>
+          </Panel>
+        </div>
+
+        <div className="flex flex-col gap-10">
+          <Panel title="Mis compañías" icon="swords-emblem">
+            {groups.length === 0 && <Empty>No perteneces a ninguna compañía.</Empty>}
+            <ul className="mb-6 flex flex-col gap-3">
+              {groups.map((g) => (
+                <li key={g.id} className="flex items-center justify-between gap-2">
+                  <div>
+                    <Link href={`/grupos/${g.id}`} className="font-heading">{g.name}</Link>
+                    {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
+                  </div>
+                  <form action={leaveGroup}>
+                    <input type="hidden" name="group_id" value={g.id} />
+                    <SubmitButton variant="btn-ghost" className="btn-sm" pendingText="…">Abandonar</SubmitButton>
+                  </form>
+                </li>
+              ))}
+            </ul>
+            <form action={joinGroup} className="flex flex-col gap-3">
+              <label className="field">
+                <span>Código de invitación</span>
+                <input className="input font-heading uppercase tracking-widest" name="code" maxLength={12} placeholder="A1B2C3D4" required />
+                <small>Pídeselo al director de tu grupo.</small>
+              </label>
+              <SubmitButton pendingText="Llamando a la puerta…"><Icon name="key" /> Unirse a la compañía</SubmitButton>
+            </form>
+          </Panel>
+
+          <Panel title="Mi perfil" icon="hood">
+            <form action={updateProfile} className="flex flex-col gap-4">
+              <label className="field">
+                <span>Nombre de jugador</span>
+                <input className="input" name="display_name" defaultValue={profile.display_name} required maxLength={60} />
+              </label>
+              <label className="field">
+                <span>Avatar (URL)</span>
+                <input className="input" type="url" name="avatar_url" defaultValue={profile.avatar_url ?? ""} />
+              </label>
+              <label className="field">
+                <span>Sobre mí</span>
+                <textarea className="input" name="bio" rows={3} defaultValue={profile.bio ?? ""} />
+              </label>
+              <p className="text-sm text-muted">Rango: <span className="text-gold">{roleLabel[profile.role]}</span></p>
+              <SubmitButton variant="btn-ghost">Guardar perfil</SubmitButton>
+            </form>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}

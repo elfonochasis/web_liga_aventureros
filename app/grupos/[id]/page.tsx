@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { EntryStatus, Group, GroupStats, Hero, MissionReport } from "@/lib/types";
+import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
+import { IconSlot } from "@/components/Icon";
+import { RichText } from "@/components/RichText";
+import { fmtDate, fmtNum } from "@/lib/format";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.from("groups").select("name").eq("id", id).maybeSingle();
+  return { title: data?.name ?? "Compañía" };
+}
+
+export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle();
+  if (!data) notFound();
+  const group = data as Group & { profiles: { display_name: string } | null };
+
+  const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }] = await Promise.all([
+    supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
+    supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
+    supabase.from("league_entries").select("status, leagues(id, name, slug)").eq("group_id", id),
+    supabase.from("group_league_stats").select("*").eq("group_id", id),
+    supabase
+      .from("mission_reports")
+      .select("*, adventures(title)")
+      .eq("group_id", id)
+      .eq("status", "validado")
+      .order("played_on", { ascending: false })
+      .limit(10),
+  ]);
+  const heroes = (h ?? []) as Hero[];
+  const members = ((m ?? []) as unknown as { profiles: { id: string; display_name: string } | null }[]).map((x) => x.profiles).filter(Boolean);
+  const entries = (e ?? []) as unknown as { status: EntryStatus; leagues: { id: string; name: string; slug: string } | null }[];
+  const stats = (s ?? []) as GroupStats[];
+  const reports = (r ?? []) as (MissionReport & { adventures: { title: string } | null })[];
+  const statsByLeague = new Map(stats.map((x) => [x.league_id, x]));
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-12">
+      <header className="mb-10 flex flex-col items-center gap-4 text-center">
+        {group.emblem_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={group.emblem_url} alt="" className="icon-slot h-24 w-24 object-cover" />
+        ) : (
+          <IconSlot name="swords-emblem" size={96} />
+        )}
+        <h1 className="title-epic text-5xl sm:text-6xl md:text-8xl">{group.name}</h1>
+        {group.motto && <p className="subtitle-flavor text-xl">«{group.motto}»</p>}
+        <p className="text-sm text-muted">Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}</p>
+      </header>
+
+      <div className="grid gap-10 lg:grid-cols-3">
+        <div className="flex flex-col gap-10 lg:col-span-2">
+          {group.description && (
+            <article className="parchment"><RichText text={group.description} dropCap /></article>
+          )}
+
+          <Panel title="Grupo">
+            {heroes.length === 0 && <Empty>Ningún héroe milita aún en esta compañía.</Empty>}
+            <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
+              {heroes.map((hero) => {
+                const tone = hero.status === "caido" ? "t-red" : hero.status === "retirado" ? "t-grey" : "t-white";
+                const hp = hero.status === "caido" ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok";
+                return (
+                  <Link key={hero.id} href={`/heroes/${hero.id}`} className="card-link text-center" title={`${hero.name} · ${[hero.ancestry, hero.class].filter(Boolean).join(" ")}`}>
+                    <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
+                    <div className={`hp-bar ${hp}`}><span style={{ width: "100%" }} /></div>
+                    <p className={`mt-1 truncate font-semibold ${tone}`}>{hero.name}</p>
+                    <p className="text-xs text-muted">{hero.class ?? "—"} · nv {hero.level}</p>
+                  </Link>
+                );
+              })}
+            </div>
+          </Panel>
+
+          <Panel title="Últimas gestas" icon="sword-brandish">
+            {reports.length === 0 && <Empty>La compañía aún no tiene gestas validadas.</Empty>}
+            <ul className="flex flex-col gap-4">
+              {reports.map((rep) => (
+                <li key={rep.id} className="border-b border-stone-light pb-3 last:border-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-heading text-gold-bright">{rep.adventures?.title}</span>
+                    <span className="shrink-0 text-sm text-muted">{fmtDate(rep.played_on)}</span>
+                  </div>
+                  {rep.summary && <p className="subtitle-flavor mt-1 line-clamp-3">{rep.summary}</p>}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+
+        <div className="flex flex-col gap-10">
+          <Panel title="Ligas" icon="knight-banner">
+            {entries.length === 0 && <Empty>Sin inscripciones.</Empty>}
+            <ul className="flex flex-col gap-4">
+              {entries.map((en, i) => {
+                const st = en.leagues ? statsByLeague.get(en.leagues.id) : undefined;
+                return (
+                  <li key={i}>
+                    <div className="flex items-center justify-between gap-2">
+                      {en.leagues && <Link href={`/ligas/${en.leagues.slug}`}>{en.leagues.name}</Link>}
+                      <EntryStatusBadge status={en.status} />
+                    </div>
+                    {st && en.status === "aprobada" && (
+                      <p className="mt-1 text-sm text-muted">
+                        {fmtNum(st.missions)} misiones · <span className="points">{fmtNum(st.points, 1)} pts</span>
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+          <Panel title="Miembros" icon="three-friends">
+            {members.length === 0 && <Empty>Sin miembros.</Empty>}
+            <ul className="flex flex-col gap-1">
+              {members.map((p) => p && <li key={p.id}>✦ {p.display_name}</li>)}
+            </ul>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}
