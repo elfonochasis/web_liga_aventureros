@@ -119,8 +119,8 @@ export function HudBar({
         <div className="hud-mobile">
           <div className="hud-buttons">{left.map(renderBtn)}</div>
           <div className="hud-info" aria-live="polite">
-            <span className="hud-info-title">{shown.title}</span>
-            <span className="hud-info-text">{shown.text}</span>
+            <p className="hud-info-title">{shown.title}</p>
+            <p className="hud-info-text">{shown.text}</p>
           </div>
           <div className="hud-buttons">{right.map(renderBtn)}</div>
         </div>

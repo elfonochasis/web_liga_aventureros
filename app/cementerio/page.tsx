@@ -28,9 +28,9 @@ export default async function GraveyardPage() {
 
         {fallen.length === 0 && <Empty>El camposanto está vacío. Por ahora.</Empty>}
 
-        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid items-start gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {fallen.map((f) => (
-            <Link key={f.id} href={`/heroes/${f.id}`} className="card-link h-full">
+            <Link key={f.id} href={`/heroes/${f.id}`} className="card-link">
               <article className="tomb">
                 <Icon name="grim-reaper" size={32} className="mx-auto mb-1 text-[#a9a499]" />
                 <p className="tomb-rip">R.I.P.</p>

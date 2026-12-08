@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel } from "@/components/ui";
-import { HeroWizard } from "@/components/HeroWizard";
+import { HeroWizard, type LeagueForgeContext } from "@/components/HeroWizard";
 import { resolveGameSystem, type GameSystemId } from "@/lib/rules";
 import { loadWizardCatalogs } from "@/lib/rules/db";
+import type { League, LeagueEquipmentPack } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Forjar héroe" };
 
 export default async function NuevoHeroePage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; err?: string; system?: string }>;
+  searchParams: Promise<{ ok?: string; err?: string; system?: string; liga?: string }>;
 }) {
   const sp = await searchParams;
   const { supabase, user } = await requireRole("any", "/jugador/heroes/nuevo");
@@ -23,9 +24,56 @@ export default async function NuevoHeroePage({
     .map((m) => m.groups as unknown as { id: string; name: string } | null)
     .filter(Boolean) as { id: string; name: string }[];
 
+  let leagueCtx: LeagueForgeContext | null = null;
+  let packs: LeagueEquipmentPack[] = [];
+  let preferredGroupId = "";
+
+  if (sp.liga) {
+    const { data: leagueRow } = await supabase.from("leagues").select("*").eq("slug", sp.liga).maybeSingle();
+    if (leagueRow) {
+      const L = leagueRow as League;
+      leagueCtx = {
+        id: L.id,
+        slug: L.slug,
+        name: L.name,
+        game_system: resolveGameSystem(L.game_system),
+        starting_level: L.starting_level ?? 1,
+        max_level: L.max_level,
+        allowed_class_ids: L.allowed_class_ids,
+        allowed_species_ids: L.allowed_species_ids,
+        allowed_alignments: L.allowed_alignments,
+        attr_methods: L.attr_methods?.length ? L.attr_methods : ["3d6", "4d6"],
+        equipment_mode: L.equipment_mode === "packs" ? "packs" : "free",
+        hero_creation_guidelines: L.hero_creation_guidelines,
+      };
+      const { data: packRows } = await supabase
+        .from("league_equipment_packs")
+        .select("*")
+        .eq("league_id", L.id)
+        .eq("active", true)
+        .order("sort_index")
+        .order("name");
+      packs = (packRows ?? []) as LeagueEquipmentPack[];
+
+      if (groups.length) {
+        const { data: entries } = await supabase
+          .from("league_entries")
+          .select("group_id")
+          .eq("league_id", L.id)
+          .eq("status", "aprobada")
+          .in(
+            "group_id",
+            groups.map((g) => g.id),
+          )
+          .limit(1);
+        preferredGroupId = (entries?.[0]?.group_id as string | undefined) ?? "";
+      }
+    }
+  }
+
   // Si pertenece a una compañía en una liga, sugerir su sistema
-  let defaultSystem: GameSystemId = resolveGameSystem(sp.system);
-  if (groups.length) {
+  let defaultSystem: GameSystemId = leagueCtx?.game_system ?? resolveGameSystem(sp.system);
+  if (!leagueCtx && groups.length) {
     const { data: entries } = await supabase
       .from("league_entries")
       .select("leagues(game_system)")
@@ -40,18 +88,30 @@ export default async function NuevoHeroePage({
   }
 
   const catalogsBySystem = await loadWizardCatalogs();
+  const title = leagueCtx ? `Forjar para ${leagueCtx.name}` : "Forjar un nuevo héroe";
+  const subtitle = leagueCtx
+    ? `Reglas de la liga · nivel ${leagueCtx.starting_level}${leagueCtx.equipment_mode === "packs" ? " · packs de equipo" : ""}.`
+    : "Ficha completa según Aventuras o Crónicas de la Marca del Este.";
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <Link href="/jugador" className="btn btn-ghost btn-sm mb-8">← Mis héroes</Link>
-      <PageHeading
-        title="Forjar un nuevo héroe"
-        subtitle="Ficha completa según Aventuras o Crónicas de la Marca del Este."
-        icon="horned-helm"
-      />
+      <Link href="/jugador" className="btn btn-ghost btn-sm mb-8">
+        ← Mis héroes
+      </Link>
+      <PageHeading title={title} subtitle={subtitle} icon="horned-helm" />
       <Flash ok={sp.ok} err={sp.err} />
+      {sp.liga && !leagueCtx && (
+        <p className="dialog-box err mb-4 text-sm">No se encontró la liga «{sp.liga}». Forja libre.</p>
+      )}
       <Panel title="Asistente de creación" icon="quill-ink">
-        <HeroWizard groups={groups} defaultSystem={defaultSystem} catalogsBySystem={catalogsBySystem} />
+        <HeroWizard
+          groups={groups}
+          defaultSystem={defaultSystem}
+          catalogsBySystem={catalogsBySystem}
+          league={leagueCtx}
+          packs={packs}
+          preferredGroupId={preferredGroupId}
+        />
       </Panel>
     </div>
   );

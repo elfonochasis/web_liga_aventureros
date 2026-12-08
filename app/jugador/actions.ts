@@ -4,9 +4,27 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { humanError, num, str, withMsg } from "@/lib/format";
-import { resolveGameSystem } from "@/lib/rules";
+import { getClasses, getSpecies, resolveGameSystem } from "@/lib/rules";
+import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
+import { checkHeroLeagueEligibility } from "@/lib/leagues/hero-eligibility";
+import { assertHeroEligibleForGroup } from "@/lib/leagues/company-eligibility";
+import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
 
 const HOME = "/jugador";
+
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function listAllows(allowed: string[] | null | undefined, id: string | null, name: string | null): boolean {
+  if (!allowed?.length) return true;
+  if (!id && !name) return false;
+  const cand = [id, name].filter(Boolean).map((x) => fold(String(x)));
+  return allowed.some((a) => {
+    const fa = fold(a);
+    return cand.some((c) => c === fa || c.includes(fa) || fa.includes(c));
+  });
+}
 
 function heroFields(fd: FormData) {
   return {
@@ -47,7 +65,8 @@ function parseJsonArray<T>(raw: string | null): T[] {
 export async function createHeroFull(fd: FormData) {
   const { supabase, user } = await requireRole("any", HOME);
   const fields = heroFields(fd);
-  if (!fields.name) redirect(withMsg(`${HOME}/heroes/nuevo`, "err", "Todo héroe necesita un nombre."));
+  const backNuevo = `${HOME}/heroes/nuevo`;
+  if (!fields.name) redirect(withMsg(backNuevo, "err", "Todo héroe necesita un nombre."));
 
   let sheet: Record<string, unknown> = {};
   try {
@@ -56,21 +75,137 @@ export async function createHeroFull(fd: FormData) {
     sheet = {};
   }
 
-  const { data, error } = await supabase
-    .from("heroes")
-    .insert({ ...fields, owner_id: user.id, sheet, xp: 0 })
-    .select("id")
-    .single();
-  if (error) redirect(withMsg(`${HOME}/heroes/nuevo`, "err", humanError(error.message)));
-
-  const inv = parseJsonArray<{
-    catalog_id?: string;
+  const leagueId = str(fd, "league_id");
+  const packId = str(fd, "equipment_pack_id");
+  const classIdHint = str(fd, "class_id");
+  let level = Math.max(1, Math.round(num(fd, "level", 1)));
+  let xp = Math.max(0, Math.round(num(fd, "xp", 0)));
+  let inv = parseJsonArray<{
+    catalog_id?: string | null;
     name: string;
     kind: string;
     qty?: number;
     equipped?: boolean;
     stats?: Record<string, unknown>;
   }>(str(fd, "inventory_json"));
+
+  if (leagueId) {
+    const { data: leagueRow } = await supabase.from("leagues").select("*").eq("id", leagueId).maybeSingle();
+    if (!leagueRow) redirect(withMsg(backNuevo, "err", "La liga de forja no existe."));
+    const league = leagueRow as League;
+
+    if (resolveGameSystem(fields.game_system) !== resolveGameSystem(league.game_system)) {
+      redirect(withMsg(backNuevo, "err", "El sistema de juego debe coincidir con el de la liga."));
+    }
+
+    const method = String(sheet.roll_method ?? "");
+    const methods = league.attr_methods?.length ? league.attr_methods : ["3d6", "4d6"];
+    if (method && !methods.includes(method)) {
+      redirect(withMsg(backNuevo, "err", "Método de atributos no permitido en esta liga."));
+    }
+
+    const classes = getClasses(league.game_system);
+    const cls =
+      classes.find((c) => c.id === classIdHint) ||
+      classes.find((c) => fold(c.name) === fold(fields.class ?? ""));
+    if (!cls) redirect(withMsg(backNuevo, "err", "Clase no reconocida."));
+    if (!listAllows(league.allowed_class_ids, cls.id, cls.name)) {
+      redirect(withMsg(backNuevo, "err", "La clase del héroe no está permitida en esta liga."));
+    }
+
+    if (resolveGameSystem(league.game_system) === "cronicas") {
+      const sp = getSpecies(league.game_system).find(
+        (s) => fold(s.name) === fold(fields.ancestry ?? "") || fold(s.id) === fold(fields.ancestry ?? ""),
+      );
+      if (!listAllows(league.allowed_species_ids, sp?.id ?? null, fields.ancestry)) {
+        redirect(withMsg(backNuevo, "err", "La especie del héroe no está permitida en esta liga."));
+      }
+    }
+
+    if (league.allowed_alignments?.length) {
+      if (!fields.alignment || !league.allowed_alignments.some((a) => fold(a) === fold(fields.alignment!))) {
+        redirect(withMsg(backNuevo, "err", "El alineamiento no está permitido en esta liga."));
+      }
+    }
+
+    const startLv = Math.max(1, league.starting_level ?? 1);
+    const build = buildStartingHeroStats(resolveGameSystem(league.game_system), cls, fields.attr_con, startLv);
+    level = build.level;
+    xp = build.xp;
+    fields.hp = build.hp;
+    fields.hp_max = build.hp_max;
+    sheet.class_features = build.features;
+    sheet.starting_hp_rolls = build.hpRolls;
+    sheet.forge_level = build.level;
+    sheet.origin_league_id = league.id;
+
+    if (league.equipment_mode === "packs") {
+      if (!packId) redirect(withMsg(backNuevo, "err", "Debes elegir un pack de equipo de la liga."));
+      const { data: packRow } = await supabase
+        .from("league_equipment_packs")
+        .select("*")
+        .eq("id", packId)
+        .eq("league_id", league.id)
+        .eq("active", true)
+        .maybeSingle();
+      if (!packRow) redirect(withMsg(backNuevo, "err", "Pack de equipo no válido."));
+      const pack = packRow as LeagueEquipmentPack;
+      if (pack.class_ids?.length && !listAllows(pack.class_ids, cls.id, cls.name)) {
+        redirect(withMsg(backNuevo, "err", "Ese pack no está disponible para tu clase."));
+      }
+      fields.gold = Math.max(0, pack.gold);
+      inv = (pack.items as LeagueEquipmentPackItem[]).map((row) => ({
+        catalog_id: row.catalog_id ?? null,
+        name: row.name,
+        kind: row.kind || "gear",
+        qty: row.qty ?? 1,
+        equipped: row.equipped ?? (row.kind === "armor" || row.kind === "shield" || row.kind === "weapon"),
+        stats: {},
+      }));
+      sheet.equipment_pack_id = pack.id;
+    }
+
+    if (fields.group_id) {
+      const gate = checkHeroLeagueEligibility(
+        {
+          class: fields.class,
+          ancestry: fields.ancestry,
+          alignment: fields.alignment,
+          level,
+          game_system: fields.game_system,
+          sheet,
+          status: "activo",
+        },
+        league,
+      );
+      if (!gate.ok) redirect(withMsg(backNuevo, "err", gate.reason));
+    }
+  }
+
+  if (fields.group_id && !leagueId) {
+    const gate = await assertHeroEligibleForGroup(
+      supabase,
+      {
+        class: fields.class,
+        ancestry: fields.ancestry,
+        alignment: fields.alignment,
+        level,
+        game_system: fields.game_system,
+        sheet,
+        status: "activo",
+      },
+      fields.group_id,
+    );
+    if (!gate.ok) redirect(withMsg(backNuevo, "err", gate.reason));
+  }
+
+  const { data, error } = await supabase
+    .from("heroes")
+    .insert({ ...fields, owner_id: user.id, sheet, xp, level })
+    .select("id")
+    .single();
+  if (error) redirect(withMsg(backNuevo, "err", humanError(error.message)));
+
   if (inv.length) {
     await supabase.from("hero_inventory").insert(
       inv.map((row) => ({
@@ -129,6 +264,33 @@ export async function updateHero(fd: FormData) {
   const back = `${HOME}/heroes/${id}`;
   const fields = heroFields(fd);
   if (!fields.name) redirect(withMsg(back, "err", "El nombre no puede quedar en blanco."));
+
+  const { data: current } = await supabase
+    .from("heroes")
+    .select("id, level, sheet, status, group_id, class, ancestry, alignment, game_system")
+    .eq("id", id)
+    .maybeSingle();
+  if (!current) redirect(withMsg(back, "err", "Héroe no encontrado."));
+
+  // Al cambiar de compañía (o asignar una), aplicar reglas de las ligas de destino.
+  if (fields.group_id && fields.group_id !== current.group_id) {
+    const gate = await assertHeroEligibleForGroup(
+      supabase,
+      {
+        id,
+        class: fields.class ?? current.class,
+        ancestry: fields.ancestry ?? current.ancestry,
+        alignment: fields.alignment ?? current.alignment,
+        level: current.level,
+        game_system: fields.game_system ?? current.game_system,
+        sheet: current.sheet,
+        status: current.status,
+      },
+      fields.group_id,
+    );
+    if (!gate.ok) redirect(withMsg(back, "err", gate.reason));
+  }
+
   const { error } = await supabase.from("heroes").update(fields).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(back);

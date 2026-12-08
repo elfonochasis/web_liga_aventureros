@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   attrModFor,
   canUseItem,
+  findItem,
   getBundle,
   parseDiceExpr,
   roll3d6RerollLow,
@@ -15,10 +16,28 @@ import {
 } from "@/lib/rules";
 import { createHeroFull } from "@/app/jugador/actions";
 import { SystemSeal } from "@/components/SystemSeal";
+import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
+import type { LeagueEquipmentPack } from "@/lib/types";
 
 type GroupOpt = { id: string; name: string };
 type AttrKey = "str" | "dex" | "con" | "int" | "wis" | "cha";
 type Attrs = Record<AttrKey, number>;
+
+/** Contexto de liga al forjar con ?liga=slug. */
+export type LeagueForgeContext = {
+  id: string;
+  slug: string;
+  name: string;
+  game_system: GameSystemId;
+  starting_level: number;
+  max_level: number | null;
+  allowed_class_ids: string[] | null;
+  allowed_species_ids: string[] | null;
+  allowed_alignments: string[] | null;
+  attr_methods: string[];
+  equipment_mode: "free" | "packs";
+  hero_creation_guidelines: string | null;
+};
 
 const ATTRS: { key: AttrKey; label: string }[] = [
   { key: "str", label: "FUE" },
@@ -30,6 +49,36 @@ const ATTRS: { key: AttrKey; label: string }[] = [
 ];
 
 const STEPS = ["Sistema", "Atributos", "Identidad", "Equipo", "Conjuros", "Revisión"] as const;
+
+function foldId(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/** ¿id/nombre está en la lista permitida de la liga? null = todas. */
+function isAllowed(allowed: string[] | null | undefined, id: string, name: string): boolean {
+  if (!allowed?.length) return true;
+  const cand = [foldId(id), foldId(name)];
+  return allowed.some((a) => {
+    const fa = foldId(a);
+    return cand.some((c) => c === fa || c.includes(fa) || fa.includes(c));
+  });
+}
+
+/** Convierte ítems de pack a filas de carrito del asistente. */
+function packItemsToCart(pack: LeagueEquipmentPack, system: GameSystemId): { item: CatalogItem; qty: number }[] {
+  return (pack.items ?? []).map((pi) => {
+    const fromCat = pi.catalog_id ? findItem(system, pi.catalog_id) : undefined;
+    const item: CatalogItem =
+      fromCat ??
+      ({
+        id: pi.catalog_id || `pack-${foldId(pi.name)}`,
+        name: pi.name,
+        kind: (pi.kind as CatalogItem["kind"]) || "gear",
+        costGold: 0,
+      } as CatalogItem);
+    return { item, qty: Math.max(1, pi.qty ?? 1) };
+  });
+}
 
 function emptyAttrs(): Attrs {
   return { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
@@ -71,20 +120,33 @@ function estimateAc(
   return armor.reduce((s, a) => s + (a.acBonus ?? 0), 0) + Math.max(0, attrModFor(system, attrs.dex));
 }
 
-/** Asistente multipaso de creación según AME o Crónicas. */
+/** Asistente multipaso de creación según AME o Crónicas (opcionalmente ligado a una liga). */
 export function HeroWizard({
   groups,
   defaultSystem = "aventuras",
   catalogsBySystem,
+  league = null,
+  packs = [],
+  preferredGroupId = "",
 }: {
   groups: GroupOpt[];
   defaultSystem?: GameSystemId;
   catalogsBySystem?: Partial<Record<GameSystemId, ReturnType<typeof getBundle>>>;
+  league?: LeagueForgeContext | null;
+  packs?: LeagueEquipmentPack[];
+  preferredGroupId?: string;
 }) {
+  const leagueLocked = !!league;
+  const forgeLevel = Math.max(1, league?.starting_level ?? 1);
+  const packsMode = league?.equipment_mode === "packs";
+  const allowedMethods = (league?.attr_methods?.length ? league.attr_methods : ["3d6", "4d6"]).filter(
+    (m): m is "3d6" | "4d6" => m === "3d6" || m === "4d6",
+  );
+
   const [step, setStep] = useState(0);
-  const [system, setSystem] = useState<GameSystemId>(defaultSystem);
+  const [system, setSystem] = useState<GameSystemId>(league?.game_system ?? defaultSystem);
   const [spellPage, setSpellPage] = useState(0);
-  const [method, setMethod] = useState<"3d6" | "4d6">("3d6");
+  const [method, setMethod] = useState<"3d6" | "4d6">(allowedMethods[0] ?? "3d6");
   const [attrs, setAttrs] = useState(emptyAttrs);
   /** Tirada única; se reasigna a FUE…CAR sin relanzar ni editar a mano. */
   const [rolledPool, setRolledPool] = useState<number[] | null>(null);
@@ -94,9 +156,10 @@ export function HeroWizard({
   const [klass, setKlass] = useState("");
   const [alignment, setAlignment] = useState("");
   const [deity, setDeity] = useState("");
-  const [groupId, setGroupId] = useState("");
+  const [groupId, setGroupId] = useState(preferredGroupId);
   const [gold, setGold] = useState(0);
   const [cart, setCart] = useState<{ item: CatalogItem; qty: number }[]>([]);
+  const [packId, setPackId] = useState("");
   const [spellIds, setSpellIds] = useState<string[]>([]);
   const [spellQ, setSpellQ] = useState("");
   const [itemQ, setItemQ] = useState("");
@@ -107,13 +170,47 @@ export function HeroWizard({
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (leagueLocked && league) {
+      setSystem(league.game_system);
+      const m = (league.attr_methods ?? []).find((x) => x === "3d6" || x === "4d6") as "3d6" | "4d6" | undefined;
+      if (m) setMethod(m);
+    }
+  }, [league, leagueLocked]);
+
   const bundle = useMemo(
     () => catalogsBySystem?.[system] ?? getBundle(system),
     [system, catalogsBySystem],
   );
-  const classDef = bundle.classes.find((c) => c.id === klass || c.name === klass);
+  const classes = useMemo(
+    () => bundle.classes.filter((c) => isAllowed(league?.allowed_class_ids, c.id, c.name)),
+    [bundle.classes, league?.allowed_class_ids],
+  );
+  const species = useMemo(
+    () => bundle.species.filter((s) => isAllowed(league?.allowed_species_ids, s.id, s.name)),
+    [bundle.species, league?.allowed_species_ids],
+  );
+  const alignments = useMemo(() => {
+    if (!league?.allowed_alignments?.length) return bundle.alignments;
+    return bundle.alignments.filter((a) =>
+      league.allowed_alignments!.some((x) => foldId(x) === foldId(a)),
+    );
+  }, [bundle.alignments, league?.allowed_alignments]);
+
+  const classDef = classes.find((c) => c.id === klass || c.name === klass) ?? bundle.classes.find((c) => c.id === klass || c.name === klass);
   const catalogs = bundle.catalogs;
-  const speciesDef = bundle.species.find((s) => s.name === ancestry || s.id === ancestry);
+  const speciesDef = species.find((s) => s.name === ancestry || s.id === ancestry) ?? bundle.species.find((s) => s.name === ancestry || s.id === ancestry);
+
+  const availablePacks = useMemo(() => {
+    const active = packs.filter((p) => p.active);
+    if (!klass || !classDef) return active;
+    return active.filter((p) => {
+      if (!p.class_ids?.length) return true;
+      return p.class_ids.some(
+        (id) => foldId(id) === foldId(classDef.id) || foldId(id) === foldId(classDef.name),
+      );
+    });
+  }, [packs, klass, classDef]);
 
   const shop = useMemo(() => {
     const pool =
@@ -128,11 +225,13 @@ export function HeroWizard({
 
   const classSpells = useMemo(() => {
     if (!klass || !classDef?.spellLists?.length) return [] as Spell[];
-    if (1 < (classDef.spellcastingStartLevel ?? 1)) return [] as Spell[];
+    const startLv = classDef.spellcastingStartLevel ?? 1;
+    if (forgeLevel < startLv) return [] as Spell[];
     const lists = classDef.spellLists;
+    const maxSpellLv = Math.min(9, forgeLevel);
     const list = catalogs.spells.filter((s) => {
       const lvl = Math.min(...lists.map((l) => s.levels?.[l] ?? (s.lists.includes(l) ? s.level : 99)));
-      return lvl <= 1;
+      return lvl <= maxSpellLv;
     });
     const q = spellQ.trim().toLowerCase();
     const filtered = q
@@ -145,16 +244,21 @@ export function HeroWizard({
         )
       : list;
     return filtered.sort((a, b) => a.name.localeCompare(b.name, "es"));
-  }, [klass, classDef, catalogs.spells, spellQ]);
+  }, [klass, classDef, catalogs.spells, spellQ, forgeLevel]);
 
   const SPELL_PAGE = 40;
   const spellPages = Math.max(1, Math.ceil(classSpells.length / SPELL_PAGE));
   const pagedSpells = classSpells.slice(spellPage * SPELL_PAGE, spellPage * SPELL_PAGE + SPELL_PAGE);
 
-  const spent = cart.reduce((s, c) => s + (c.item.costGold ?? 0) * c.qty, 0);
-  const remaining = Math.max(0, gold - spent);
+  const startingBuild = useMemo(() => {
+    if (!classDef) return null;
+    return buildStartingHeroStats(system, classDef, attrs.con, forgeLevel);
+  }, [classDef, system, attrs.con, forgeLevel]);
+
+  const spent = packsMode ? 0 : cart.reduce((s, c) => s + (c.item.costGold ?? 0) * c.qty, 0);
+  const remaining = packsMode ? gold : Math.max(0, gold - spent);
   const acEst = estimateAc(system, attrs, cart);
-  const hpEst = Math.max(1, (classDef?.hitDie ?? 6) + attrModFor(system, attrs.con));
+  const hpEst = startingBuild?.hp_max ?? Math.max(1, (classDef?.hitDie ?? 6) + attrModFor(system, attrs.con));
 
   function mod(k: AttrKey) {
     return attrModFor(system, attrs[k]);
@@ -186,11 +290,21 @@ export function HeroWizard({
   }
 
   function rollGold() {
+    if (packsMode) return;
     const dice = classDef?.startingGoldDice ?? "3d6x10";
     setGold(parseDiceExpr(dice));
   }
 
+  /** Aplica un pack de liga: inventario fijo + oro restante del pack. */
+  function selectPack(pack: LeagueEquipmentPack) {
+    setPackId(pack.id);
+    setCart(packItemsToCart(pack, system));
+    setGold(Math.max(0, pack.gold));
+    setErr(null);
+  }
+
   function addItem(item: CatalogItem) {
+    if (packsMode) return;
     const check = canUseItem(item, classDef, attrs);
     if (!check.ok) {
       setErr(check.reason);
@@ -220,10 +334,15 @@ export function HeroWizard({
       if (!klass) return "Elige una clase.";
       if (system === "cronicas" && !ancestry) return "Elige una especie.";
       if (classDef && !meetsMins(attrs, classDef)) return "Los atributos no cumplen los requisitos de la clase.";
+      if (league?.allowed_alignments?.length && !alignment) return "Elige un alineamiento permitido por la liga.";
     }
-    if (i >= 3 && gold <= 0 && classDef) return "Tira el dinero inicial antes de comprar equipo.";
     if (i >= 3) {
-      if (spent > gold) return "Has gastado más oro del disponible.";
+      if (packsMode) {
+        if (!packId) return "Elige un pack de equipo de la liga.";
+      } else {
+        if (gold <= 0 && classDef) return "Tira el dinero inicial antes de comprar equipo.";
+        if (spent > gold) return "Has gastado más oro del disponible.";
+      }
       for (const c of cart) {
         const check = canUseItem(c.item, classDef, attrs);
         if (!check.ok) return `${c.item.name}: ${check.reason}`;
@@ -269,6 +388,18 @@ export function HeroWizard({
       return;
     }
 
+    if (packsMode && !packId) {
+      setErr("Elige un pack de equipo de la liga.");
+      return;
+    }
+    if (league?.allowed_alignments?.length && !alignment) {
+      setErr("Elige un alineamiento permitido por la liga.");
+      return;
+    }
+
+    const build = startingBuild ?? buildStartingHeroStats(system, classDef, attrs.con, forgeLevel);
+    const features = build.features.length ? build.features : (classDef.features ?? []);
+
     const fd = new FormData();
     fd.set("name", name.trim());
     fd.set("game_system", system);
@@ -283,18 +414,25 @@ export function HeroWizard({
     fd.set("attr_int", String(attrs.int));
     fd.set("attr_wis", String(attrs.wis));
     fd.set("attr_cha", String(attrs.cha));
-    fd.set("hp", String(hpEst));
-    fd.set("hp_max", String(hpEst));
+    fd.set("hp", String(build.hp));
+    fd.set("hp_max", String(build.hp_max));
     fd.set("ac", acEst == null ? "" : String(acEst));
     fd.set("gold", String(remaining));
+    fd.set("level", String(build.level));
+    fd.set("xp", String(build.xp));
     fd.set("appearance", appearance);
     fd.set("backstory", backstory);
     fd.set("portrait_url", portrait);
+    if (league) {
+      fd.set("league_id", league.id);
+      fd.set("class_id", classDef.id);
+      if (packsMode && packId) fd.set("equipment_pack_id", packId);
+    }
     fd.set(
       "inventory_json",
       JSON.stringify(
         cart.map((c) => ({
-          catalog_id: c.item.id,
+          catalog_id: c.item.id.startsWith("pack-") ? null : c.item.id,
           name: c.item.name,
           kind: c.item.kind,
           qty: c.qty,
@@ -315,12 +453,16 @@ export function HeroWizard({
         hit_die: classDef.hitDie,
         roll_method: method,
         primaries: classDef.primaries ?? [],
-        class_features: classDef.features ?? [],
+        class_features: features,
         class_weapons: classDef.weapons ?? [],
         class_armor: classDef.armor ?? [],
         species_traits: speciesDef?.traits ?? [],
         species_skill_notes: speciesDef?.skillNotes ?? [],
         species_languages: speciesDef?.languages ?? [],
+        origin_league_id: league?.id ?? null,
+        equipment_pack_id: packsMode ? packId || null : null,
+        starting_hp_rolls: build.hpRolls,
+        forge_level: build.level,
       }),
     );
 
@@ -342,7 +484,9 @@ export function HeroWizard({
         <SystemSeal system={system} />
         {classDef ? ` · ${classDef.name}` : ""}
         {ancestry ? ` · ${ancestry}` : ""}
+        {` · nv ${forgeLevel}`}
       </p>
+      {league && <p className="mt-1 text-xs text-gold">Liga: {league.name}</p>}
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
         {ATTRS.map((a) => (
           <div key={a.key} className={`rounded-none border border-stone-light p-1 ${classDef?.primaries?.includes(a.key) ? "border-gold" : ""}`}>
@@ -384,43 +528,58 @@ export function HeroWizard({
         {err && <p className="dialog-box err text-sm">{err}</p>}
 
         {step === 0 && (
-          <div className="grid gap-4 md:grid-cols-2">
-            {(
-              [
-                {
-                  id: "aventuras" as const,
-                  title: "Aventuras (Caja Roja)",
-                  blurb: "Raza-como-clase, CA descendente, grimoire clásico OSR.",
-                },
-                {
-                  id: "cronicas" as const,
-                  title: "Crónicas de la Marca",
-                  blurb: "Especie + clase, CA aditiva, valor de estorbo y listas propias.",
-                },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={`panel text-left transition ${system === opt.id ? "ring-2 ring-gold" : ""}`}
-                onClick={() => {
-                  setSystem(opt.id);
-                  setKlass("");
-                  setAncestry("");
-                  setSpellIds([]);
-                  setCart([]);
-                  setGold(0);
-                }}
-              >
-                <SystemSeal system={opt.id} />
-                <p className="mt-2 font-heading text-xl text-gold-bright">{opt.title}</p>
-                <p className="mt-2 text-sm text-muted">{opt.blurb}</p>
-                <p className="mt-3 text-xs text-muted-strong">
-                  {(catalogsBySystem?.[opt.id] ?? getBundle(opt.id)).catalogs.spells.length} conjuros ·{" "}
-                  {(catalogsBySystem?.[opt.id] ?? getBundle(opt.id)).catalogs.weapons.length} armas
-                </p>
-              </button>
-            ))}
+          <div className="flex flex-col gap-4">
+            {league && (
+              <p className="dialog-box text-sm">
+                Forja para <span className="text-gold">{league.name}</span>
+                {forgeLevel > 1 ? ` · nivel de entrada ${forgeLevel}` : ""}
+                {packsMode ? " · equipo por packs" : ""}
+                {league.hero_creation_guidelines ? (
+                  <span className="mt-2 block text-muted">{league.hero_creation_guidelines}</span>
+                ) : null}
+              </p>
+            )}
+            <div className="grid gap-4 md:grid-cols-2">
+              {(
+                [
+                  {
+                    id: "aventuras" as const,
+                    title: "Aventuras (Caja Roja)",
+                    blurb: "Raza-como-clase, CA descendente, grimoire clásico OSR.",
+                  },
+                  {
+                    id: "cronicas" as const,
+                    title: "Crónicas de la Marca",
+                    blurb: "Especie + clase, CA aditiva, valor de estorbo y listas propias.",
+                  },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={leagueLocked && league?.game_system !== opt.id}
+                  className={`panel text-left transition disabled:opacity-40 ${system === opt.id ? "ring-2 ring-gold" : ""}`}
+                  onClick={() => {
+                    if (leagueLocked) return;
+                    setSystem(opt.id);
+                    setKlass("");
+                    setAncestry("");
+                    setSpellIds([]);
+                    setCart([]);
+                    setGold(0);
+                    setPackId("");
+                  }}
+                >
+                  <SystemSeal system={opt.id} />
+                  <p className="mt-2 font-heading text-xl text-gold-bright">{opt.title}</p>
+                  <p className="mt-2 text-sm text-muted">{opt.blurb}</p>
+                  <p className="mt-3 text-xs text-muted-strong">
+                    {(catalogsBySystem?.[opt.id] ?? getBundle(opt.id)).catalogs.spells.length} conjuros ·{" "}
+                    {(catalogsBySystem?.[opt.id] ?? getBundle(opt.id)).catalogs.weapons.length} armas
+                  </p>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -431,8 +590,8 @@ export function HeroWizard({
                 <label className="field">
                   <span>Método</span>
                   <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
-                    <option value="3d6">3d6 (reroll ≤5)</option>
-                    <option value="4d6">4d6 descartando el menor</option>
+                    {allowedMethods.includes("3d6") && <option value="3d6">3d6 (reroll ≤5)</option>}
+                    {allowedMethods.includes("4d6") && <option value="4d6">4d6 descartando el menor</option>}
                   </select>
                 </label>
                 <button type="button" className="btn self-end" onClick={rollAttrs}>
@@ -492,7 +651,7 @@ export function HeroWizard({
               <div>
                 <p className="label mb-2">Especie</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {bundle.species.map((s) => (
+                  {species.map((s) => (
                     <button
                       key={s.id}
                       type="button"
@@ -543,7 +702,7 @@ export function HeroWizard({
             <div>
               <p className="label mb-2">Clase</p>
               <div className="grid max-h-80 gap-2 overflow-auto sm:grid-cols-2">
-                {bundle.classes.map((c) => {
+                {classes.map((c) => {
                   const ok = meetsMins(attrs, c);
                   return (
                     <button
@@ -555,10 +714,8 @@ export function HeroWizard({
                         setKlass(c.id);
                         setSpellIds([]);
                         setGold(0);
-                        // Quita del carrito lo que la nueva clase no puede usar
-                        setCart((prev) =>
-                          prev.filter((row) => canUseItem(row.item, c, attrs).ok),
-                        );
+                        setPackId("");
+                        setCart([]);
                         if (system === "aventuras" && c.raceAsClass) setAncestry(c.name);
                       }}
                     >
@@ -617,7 +774,7 @@ export function HeroWizard({
                 <span>Alineamiento</span>
                 <select className="input" value={alignment} onChange={(e) => setAlignment(e.target.value)}>
                   <option value="">— Elige —</option>
-                  {bundle.alignments.map((a) => (
+                  {alignments.map((a) => (
                     <option key={a} value={a}>
                       {a}
                     </option>
@@ -659,87 +816,127 @@ export function HeroWizard({
 
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-end gap-3">
-              <button type="button" className="btn" onClick={rollGold} disabled={!klass}>
-                Tirar dinero ({classDef?.startingGoldDice ?? "—"})
-              </button>
-              <p className="text-bone">
-                Bolsa: <span className="text-gold">{gold}</span> mo · Gastado {spent} · Quedan{" "}
-                <span className="text-gold">{remaining}</span>
-              </p>
-            </div>
-            <div className="h-2 w-full bg-black">
-              <div
-                className="h-full bg-gold"
-                style={{ width: `${gold > 0 ? Math.min(100, (spent / gold) * 100) : 0}%` }}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ["weapon", "Armas"],
-                  ["armor", "Armaduras"],
-                  ["gear", "Pertrechos"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`btn btn-sm ${gearTab === id ? "btn-blood" : "btn-ghost"}`}
-                  onClick={() => setGearTab(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className="field">
-              <span>Buscar</span>
-              <input className="input" value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="espada, cuero…" />
-            </label>
-            <div className="max-h-72 overflow-auto border border-stone-light p-2">
-              {shop.slice(0, 80).map((item) => {
-                const use = canUseItem(item, classDef, attrs);
-                return (
-                  <div key={item.id} className="catalog-row flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className={`font-heading ${use.ok ? "text-gold" : "text-muted"}`}>{item.name}</p>
-                      <p className="text-sm text-muted-strong">
-                        {item.costGold ?? 0} mo
-                        {item.damage ? ` · ${item.damage}` : ""}
-                        {item.acBonus != null ? ` · CA +${item.acBonus}` : ""}
-                        {item.acAme != null ? ` · CA ${item.acAme}` : ""}
-                      </p>
-                      {!use.ok && <p className="text-xs t-red">{use.reason}</p>}
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      disabled={!use.ok || (item.costGold ?? 0) > remaining}
-                      onClick={() => addItem(item)}
-                    >
-                      Añadir
-                    </button>
+            {packsMode ? (
+              <>
+                <p className="text-sm text-muted">
+                  Esta liga exige un pack de equipo: no hay compra libre en la forja.
+                </p>
+                {!availablePacks.length ? (
+                  <p className="dialog-box err text-sm">No hay packs activos para tu clase. Avisa al Consejo.</p>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {availablePacks.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`border border-stone-light p-3 text-left ${packId === p.id ? "border-gold bg-black/40" : ""}`}
+                        onClick={() => selectPack(p)}
+                      >
+                        <p className="font-heading text-gold">{p.name}</p>
+                        {p.description && <p className="mt-1 text-sm text-muted">{p.description}</p>}
+                        <p className="mt-2 text-sm text-bone">
+                          {(p.items ?? []).map((i) => `${i.qty ?? 1}× ${i.name}`).join(", ") || "Sin ítems"}
+                        </p>
+                        <p className="mt-1 text-sm text-gold">{p.gold} mo restantes</p>
+                      </button>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-            {cart.length > 0 && (
-              <ul className="rows">
-                {cart.map((c) => (
-                  <li key={c.item.id} className="flex justify-between gap-2">
-                    <span>
-                      {c.qty}× {c.item.name}
-                    </span>
+                )}
+                {packId && cart.length > 0 && (
+                  <ul className="rows">
+                    {cart.map((c) => (
+                      <li key={c.item.id}>
+                        {c.qty}× {c.item.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-end gap-3">
+                  <button type="button" className="btn" onClick={rollGold} disabled={!klass}>
+                    Tirar dinero ({classDef?.startingGoldDice ?? "—"})
+                  </button>
+                  <p className="text-bone">
+                    Bolsa: <span className="text-gold">{gold}</span> mo · Gastado {spent} · Quedan{" "}
+                    <span className="text-gold">{remaining}</span>
+                  </p>
+                </div>
+                <div className="h-2 w-full bg-black">
+                  <div
+                    className="h-full bg-gold"
+                    style={{ width: `${gold > 0 ? Math.min(100, (spent / gold) * 100) : 0}%` }}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["weapon", "Armas"],
+                      ["armor", "Armaduras"],
+                      ["gear", "Pertrechos"],
+                    ] as const
+                  ).map(([id, label]) => (
                     <button
+                      key={id}
                       type="button"
-                      className="text-sm text-blood-bright"
-                      onClick={() => setCart((p) => p.filter((x) => x.item.id !== c.item.id))}
+                      className={`btn btn-sm ${gearTab === id ? "btn-blood" : "btn-ghost"}`}
+                      onClick={() => setGearTab(id)}
                     >
-                      Quitar
+                      {label}
                     </button>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+                <label className="field">
+                  <span>Buscar</span>
+                  <input className="input" value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="espada, cuero…" />
+                </label>
+                <div className="max-h-72 overflow-auto border border-stone-light p-2">
+                  {shop.slice(0, 80).map((item) => {
+                    const use = canUseItem(item, classDef, attrs);
+                    return (
+                      <div key={item.id} className="catalog-row flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className={`font-heading ${use.ok ? "text-gold" : "text-muted"}`}>{item.name}</p>
+                          <p className="text-sm text-muted-strong">
+                            {item.costGold ?? 0} mo
+                            {item.damage ? ` · ${item.damage}` : ""}
+                            {item.acBonus != null ? ` · CA +${item.acBonus}` : ""}
+                            {item.acAme != null ? ` · CA ${item.acAme}` : ""}
+                          </p>
+                          {!use.ok && <p className="text-xs t-red">{use.reason}</p>}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          disabled={!use.ok || (item.costGold ?? 0) > remaining}
+                          onClick={() => addItem(item)}
+                        >
+                          Añadir
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                {cart.length > 0 && (
+                  <ul className="rows">
+                    {cart.map((c) => (
+                      <li key={c.item.id} className="flex justify-between gap-2">
+                        <span>
+                          {c.qty}× {c.item.name}
+                        </span>
+                        <button
+                          type="button"
+                          className="text-sm text-blood-bright"
+                          onClick={() => setCart((p) => p.filter((x) => x.item.id !== c.item.id))}
+                        >
+                          Quitar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             )}
           </div>
         )}
@@ -748,14 +945,16 @@ export function HeroWizard({
           <div className="flex flex-col gap-4">
             {!classDef?.spellLists?.length ? (
               <p className="text-muted-strong">Esta clase no prepara conjuros al forjar.</p>
-            ) : 1 < (classDef.spellcastingStartLevel ?? 1) ? (
+            ) : forgeLevel < (classDef.spellcastingStartLevel ?? 1) ? (
               <p className="text-muted-strong">
                 {classDef.name} gana conjuros a partir del nivel {classDef.spellcastingStartLevel}. Puedes continuar sin
                 grimorio.
               </p>
             ) : (
               <>
-                <p className="text-bone">Grimoire de nivel 1 ({classSpells.length} coincidencias).</p>
+                <p className="text-bone">
+                  Grimoire hasta nv {forgeLevel} ({classSpells.length} coincidencias).
+                </p>
                 <label className="field">
                   <span>Buscar</span>
                   <input
@@ -821,17 +1020,26 @@ export function HeroWizard({
           <article className="parchment">
             <h2 className="!mt-0">{name || "Sin nombre"}</h2>
             <p className="mb-4 text-[#6b5328]">
-              {[ancestry, classDef?.name, alignment].filter(Boolean).join(" · ")} · {system === "cronicas" ? "Crónicas" : "Aventuras"}
+              {[ancestry, classDef?.name, alignment].filter(Boolean).join(" · ")} ·{" "}
+              {system === "cronicas" ? "Crónicas" : "Aventuras"} · nv {forgeLevel}
+              {league ? ` · ${league.name}` : ""}
             </p>
             <p>
               PG {hpEst} · CA {acEst ?? "—"} · Oro {remaining} mo
+              {startingBuild ? ` · ${startingBuild.xp} PX` : ""}
             </p>
+            {startingBuild && startingBuild.hpRolls.length > 1 && (
+              <p className="mt-1 text-sm text-[#6b5328]">
+                PG por nivel:{" "}
+                {startingBuild.hpRolls.map((r) => `nv${r.level}+${r.gained}`).join(", ")}
+              </p>
+            )}
             <p className="mt-2">
               {ATTRS.map((a) => `${a.label} ${attrs[a.key]}`).join(" · ")}
             </p>
             {cart.length > 0 && (
               <p className="mt-3">
-                Equipo: {cart.map((c) => `${c.qty}× ${c.item.name}`).join(", ")}
+                Equipo{packsMode ? " (pack)" : ""}: {cart.map((c) => `${c.qty}× ${c.item.name}`).join(", ")}
               </p>
             )}
             {spellIds.length > 0 && (
@@ -842,11 +1050,11 @@ export function HeroWizard({
                   .join(", ")}
               </p>
             )}
-            {classDef?.features?.length ? (
+            {(startingBuild?.features ?? classDef?.features)?.length ? (
               <>
                 <h3>Rasgos de clase</h3>
                 <ul>
-                  {classDef.features.map((f) => (
+                  {(startingBuild?.features ?? classDef?.features ?? []).map((f) => (
                     <li key={f}>{f}</li>
                   ))}
                 </ul>

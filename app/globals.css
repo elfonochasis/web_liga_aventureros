@@ -349,10 +349,15 @@
 
   /* ---------------------------------------------------------- cementerio */
   .graveyard { background-color: rgba(4, 6, 10, .45); }
+  /* Lápida: alto por contenido (no 100%), ancho acotado → silueta de tumba, no monolito. */
   .tomb {
     position: relative;
-    height: 100%;
-    padding: 3rem 1rem 1.8rem;
+    width: 100%;
+    max-width: 17.5rem;
+    min-height: 15rem;
+    height: auto;
+    margin-inline: auto;
+    padding: 2.75rem 1rem 1.5rem;
     text-align: center;
     color: #e0dcd2;
     background: linear-gradient(rgba(118, 114, 106, .82), rgba(118, 114, 106, .82)), #16130f var(--ui-stone) 0 0 / 256px 256px;
@@ -363,7 +368,15 @@
   .card-link:hover .tomb { filter: brightness(1.1); }
   .tomb-rip { font-family: var(--font-gothic); font-size: 0.95rem; letter-spacing: 0.08em; color: #c9c4b8; }
   .tomb-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: #fff; margin: .15rem 0; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
-  .tomb-epitaph { color: #ece8de; font-size: 0.9rem; line-height: 1.4; }
+  .tomb-epitaph {
+    color: #ece8de;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
   .candle { position: relative; display: inline-block; width: 6px; height: 14px; background: #efe6cf; box-shadow: inset -2px 0 0 #b9ad8e, 0 2px 0 #000; margin: 0 .5rem; }
   .candle::before { content: ""; position: absolute; left: 1px; top: -8px; width: 4px; height: 6px; background: #ffb02e; box-shadow: 0 -2px 0 #ffe27a; animation: flicker .6s steps(1) infinite; }
   @keyframes flicker { 50% { transform: translateX(1px); } }
@@ -376,7 +389,11 @@
     background: #16130f var(--ui-stone) 0 0 / 256px 256px;
     box-shadow: 0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000, inset 0 2px 0 #4a4238;
   }
-  .hud-inner { height: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr auto auto; align-items: center; gap: 14px; padding: 0 14px; }
+  .hud-inner {
+    height: 100%; max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center; gap: 14px; padding: 0 14px;
+  }
   .hud-mobile { display: contents; }
   .hud-buttons { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 42px); grid-auto-columns: minmax(118px, 140px); gap: 6px; }
   .hud-btn {
@@ -396,14 +413,43 @@
   .hud-btn.is-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
   .hud-btn svg { color: var(--color-gold-dark); }
   .hud-btn:hover svg, .hud-btn.is-active svg { color: var(--color-gold); }
+  /* Cuadro central: min-width:0 para que el 1fr pueda encoger; texto a ancho completo. */
   .hud-info {
-    height: 88px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    min-width: 0;
+    height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    text-align: center;
+    gap: 0.2rem;
     background: #0b0908;
     box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
-    padding: 0 1rem; overflow: hidden;
+    padding: 0.35rem 0.85rem;
+    overflow: hidden;
   }
-  .hud-info-title { font-family: var(--font-gothic); font-size: 1rem; font-weight: 600; line-height: 1.2; color: var(--color-gold); overflow-wrap: anywhere; }
-  .hud-info-text { font-size: 0.875rem; line-height: 1.35; color: var(--color-bone); overflow-wrap: anywhere; }
+  .hud-info-title {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--font-gothic);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-gold);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .hud-info-text {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--color-bone);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
   .hud-orb { position: relative; }
   .hud-orb .orb { width: 104px; height: 104px; background-size: 104px 104px; }
   .hud-orb-label { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 0.65rem; letter-spacing: 0.02em; color: var(--color-muted); white-space: nowrap; text-shadow: 1px 1px 0 #000; }

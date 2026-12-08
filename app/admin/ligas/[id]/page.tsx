@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import type { Adventure, AdventureAssignment, League } from "@/lib/types";
+import type { Adventure, AdventureAssignment, League, LeagueEquipmentPack } from "@/lib/types";
 import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { LeagueFormFields } from "@/components/LeagueForm";
 import { AdventureMapPicker } from "@/components/AdventureMapPicker";
 import { deleteAdventure, deleteLeague, dispatchAdventure, saveAdventure, updateLeague } from "../../actions";
+import { addCatalogItemToPack, setPackActive, upsertEquipmentPack } from "./packs/actions";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Editar liga · Administración" };
@@ -79,13 +80,18 @@ export default async function AdminLeaguePage({
   const { data } = await supabase.from("leagues").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const league = data as League;
-  const [{ data: adv }, { data: assigns }, { count: enrolled }] = await Promise.all([
-    supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
-    supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
-    supabase.from("league_entries").select("id", { count: "exact", head: true }).eq("league_id", id).eq("status", "aprobada"),
-  ]);
+  const system = league.game_system === "cronicas" ? "cronicas" : "aventuras";
+  const [{ data: adv }, { data: assigns }, { count: enrolled }, { data: packRows }, { data: catalog }] =
+    await Promise.all([
+      supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
+      supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
+      supabase.from("league_entries").select("id", { count: "exact", head: true }).eq("league_id", id).eq("status", "aprobada"),
+      supabase.from("league_equipment_packs").select("*").eq("league_id", id).order("sort_index").order("name"),
+      supabase.from("rule_items").select("id, name, kind, cost").eq("game_system", system).eq("active", true).order("name").limit(300),
+    ]);
   const adventures = (adv ?? []) as Adventure[];
   const assignments = (assigns ?? []) as (AdventureAssignment & { groups: { name: string } | null })[];
+  const packs = (packRows ?? []) as LeagueEquipmentPack[];
   const nextIndex = (adventures.at(-1)?.order_index ?? 0) + 1;
   const byAdventure = new Map<string, typeof assignments>();
   for (const a of assignments) {
@@ -117,6 +123,91 @@ export default async function AdminLeaguePage({
           <input type="hidden" name="league_id" value={league.id} />
           <LeagueFormFields league={league} />
           <div className="text-right"><SubmitButton>Guardar liga</SubmitButton></div>
+        </form>
+      </Panel>
+
+      <Panel title="Packs de equipo inicial" icon="open-treasure-chest" id="packs" className="mb-10">
+        <p className="mb-4 text-sm text-muted">
+          Modo actual: <span className="text-gold">{league.equipment_mode === "packs" ? "solo packs" : "compra libre"}</span>.
+          Si eliges «solo packs» en el edicto, la forja obliga a uno de estos.
+        </p>
+        <ul className="mb-6 flex flex-col gap-4">
+          {packs.map((p) => (
+            <li key={p.id} className="border border-stone-light p-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-heading text-gold-bright">
+                  {p.name}
+                  {!p.active && " · inactivo"}
+                </p>
+                <span className="text-xs text-muted">
+                  {p.gold} mo · {(p.items ?? []).length} objetos
+                  {p.class_ids?.length ? ` · clases: ${p.class_ids.join(", ")}` : ""}
+                </span>
+              </div>
+              <ul className="mt-2 text-sm text-bone">
+                {(p.items ?? []).map((it, i) => (
+                  <li key={`${p.id}-${i}`}>
+                    {it.qty ?? 1}× {it.name}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <form action={addCatalogItemToPack} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <input type="hidden" name="pack_id" value={p.id} />
+                  <label className="field min-w-[200px]">
+                    <span>Añadir del catálogo</span>
+                    <select className="input" name="catalog_item_id" required>
+                      <option value="">—</option>
+                      {(catalog ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <SubmitButton className="btn-sm">Añadir</SubmitButton>
+                </form>
+                <form action={setPackActive}>
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <input type="hidden" name="pack_id" value={p.id} />
+                  <input type="hidden" name="active" value={p.active ? "false" : "true"} />
+                  <SubmitButton className="btn-ghost btn-sm">{p.active ? "Desactivar" : "Activar"}</SubmitButton>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form action={upsertEquipmentPack} className="grid gap-3 border border-gold-dark/40 p-4 md:grid-cols-2">
+          <input type="hidden" name="league_id" value={league.id} />
+          <label className="field md:col-span-2">
+            <span>Nuevo pack — nombre</span>
+            <input className="input" name="name" required />
+          </label>
+          <label className="field">
+            <span>Oro restante</span>
+            <input className="input" type="number" name="gold" defaultValue={0} min={0} />
+          </label>
+          <label className="field">
+            <span>Clases (ids, coma; vacío = todas)</span>
+            <input className="input" name="class_ids" />
+          </label>
+          <label className="field md:col-span-2">
+            <span>Descripción</span>
+            <textarea className="input" name="description" rows={2} />
+          </label>
+          <label className="field md:col-span-2">
+            <span>Items JSON (opcional)</span>
+            <textarea
+              className="input font-mono text-sm"
+              name="items_json"
+              rows={3}
+              placeholder='[{"name":"Espada corta","kind":"weapon","qty":1,"catalog_id":"..."}]'
+            />
+          </label>
+          <div className="md:col-span-2 text-right">
+            <SubmitButton>Crear pack</SubmitButton>
+          </div>
         </form>
       </Panel>
 

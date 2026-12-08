@@ -5,6 +5,7 @@ import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, Panel } from "@/components/ui";
 import { GroupRankTable } from "@/components/RankTables";
 import { Icon } from "@/components/Icon";
+import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 
 function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
@@ -75,6 +76,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             <span className="t-unique">{featured.name}</span> · <LeagueStatusBadge status={featured.status} />
           </p>
         )}
+        <AdminActions
+          className="mt-6"
+          actions={[
+            { href: "/admin/ligas#nueva", label: "Convocar liga", variant: "btn-blood" },
+            { href: "/admin/cronicas#nueva", label: "Nueva crónica" },
+            { href: "/admin", label: "Salón del Consejo" },
+          ]}
+        />
       </section>
 
       <div className="mx-auto max-w-7xl px-4">

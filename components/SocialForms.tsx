@@ -67,7 +67,7 @@ export function CommentForm({
         maxLength={500}
         required
         className="input"
-        placeholder="Unas palabras desde la taverna…"
+        placeholder="Unas palabras desde la taberna…"
       />
       <button type="submit" className="btn btn-sm self-start" disabled={pending}>
         Publicar

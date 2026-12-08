@@ -44,7 +44,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
         </ul>
       </Panel>
 
-      <Panel title="Convocar una nueva liga" icon="scroll-unfurled">
+      <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva">
         <form action={createLeague} className="flex flex-col gap-6">
           <LeagueFormFields />
           <div className="text-right"><SubmitButton variant="btn-blood" pendingText="Redactando el edicto…">Convocar liga</SubmitButton></div>

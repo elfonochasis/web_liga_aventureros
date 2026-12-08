@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { formBack, humanError, num, str, withMsg } from "@/lib/format";
+import { assertHeroEligibleToValidate } from "@/lib/leagues/company-eligibility";
 import { recordActivity } from "@/lib/social";
+import type { Hero } from "@/lib/types";
 
 const HOME = "/director";
 const groupPath = (id: string) => `${HOME}/grupos/${id}`;
@@ -146,7 +148,21 @@ export async function withdrawEntry(fd: FormData) {
 export async function validateHero(fd: FormData) {
   const { supabase } = await requireRole(["director"], HOME);
   const back = formBack(fd, HOME);
-  const { error } = await supabase.from("heroes").update({ validated: true }).eq("id", str(fd, "hero_id")!);
+  const heroId = str(fd, "hero_id")!;
+  const { data: heroRow } = await supabase
+    .from("heroes")
+    .select("id, class, ancestry, alignment, level, game_system, sheet, status, group_id")
+    .eq("id", heroId)
+    .maybeSingle();
+  if (!heroRow) redirect(withMsg(back, "err", "Héroe no encontrado."));
+  const hero = heroRow as Pick<
+    Hero,
+    "id" | "class" | "ancestry" | "alignment" | "level" | "game_system" | "sheet" | "status" | "group_id"
+  >;
+  const gate = await assertHeroEligibleToValidate(supabase, hero);
+  if (!gate.ok) redirect(withMsg(back, "err", gate.reason));
+
+  const { error } = await supabase.from("heroes").update({ validated: true }).eq("id", heroId);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Héroe validado: ya puede partir de misión."));

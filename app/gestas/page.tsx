@@ -54,7 +54,7 @@ export default async function GestasWallPage({
     <div className="mx-auto max-w-3xl px-4 pt-8">
       <header className="mb-8 text-center">
         <h1 className="title-epic text-5xl sm:text-6xl">Muro de gestas</h1>
-        <p className="mt-2 text-muted">Las hazañas que resonaron en la taverna.</p>
+        <p className="mt-2 text-muted">Las hazañas que resonaron en la taberna.</p>
         <div className="mt-4 flex justify-center">
           <ShareButtons
             url={absoluteUrl("/gestas")}

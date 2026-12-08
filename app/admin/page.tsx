@@ -79,14 +79,49 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <Flash ok={sp.ok} err={sp.err ?? pendingDirs.error ?? undefined} />
 
       <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="panel flex flex-col items-center gap-2 !p-4 text-center">
-            <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />
-            <span className="points text-2xl">{fmtNum(t.value)}</span>
-            <span className="label">{t.label}</span>
-          </div>
-        ))}
+        {tiles.map((t) => {
+          const href =
+            t.label === "Ligas"
+              ? "/admin/ligas"
+              : t.label === "Solic. Director"
+                ? "/admin/usuarios"
+                : t.label === "Informes borrador"
+                  ? "/admin/informes"
+                  : t.label === "Usuarios"
+                    ? "/admin/usuarios"
+                    : null;
+          const inner = (
+            <>
+              <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />
+              <span className="points text-2xl">{fmtNum(t.value)}</span>
+              <span className="label">{t.label}</span>
+            </>
+          );
+          return href ? (
+            <Link key={t.label} href={href} className="panel flex flex-col items-center gap-2 !p-4 text-center hover:no-underline">
+              {inner}
+            </Link>
+          ) : (
+            <div key={t.label} className="panel flex flex-col items-center gap-2 !p-4 text-center">
+              {inner}
+            </div>
+          );
+        })}
       </div>
+
+      <Panel title="Acciones del Consejo" icon="crown" className="mb-10">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/ligas#nueva" className="btn btn-blood btn-sm">
+            Convocar liga
+          </Link>
+          <Link href="/admin/cronicas#nueva" className="btn btn-sm">
+            Nueva crónica
+          </Link>
+          <Link href="/admin/reglas" className="btn btn-ghost btn-sm">
+            Catálogos de reglas
+          </Link>
+        </div>
+      </Panel>
 
       <div className="grid gap-10 lg:grid-cols-2">
         <Panel title="Solicitudes de Director" icon="scroll-unfurled">

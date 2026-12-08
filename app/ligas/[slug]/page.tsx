@@ -11,8 +11,10 @@ import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { ShareButtons } from "@/components/ShareButtons";
 import { WorldMap } from "@/components/WorldMap";
+import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
+import { getViewer } from "@/lib/auth";
 
 type Params = { slug: string };
 type Search = { tab?: string };
@@ -42,6 +44,7 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
   const { slug } = await params;
   const { tab = "resumen" } = await searchParams;
   const supabase = await createClient();
+  const { profile } = await getViewer();
 
   const { data: leagueData } = await supabase.from("leagues").select("*").eq("slug", slug).maybeSingle();
   if (!leagueData) notFound();
@@ -93,7 +96,20 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
                 <Icon name="open-treasure-chest" /> Tienda
               </Link>
             )}
+            {profile && (
+              <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className="btn btn-sm">
+                <Icon name="anvil-impact" /> Forjar para esta liga
+              </Link>
+            )}
           </div>
+          <AdminActions
+            className="mt-4"
+            actions={[
+              { href: `/admin/ligas/${league.id}`, label: "Editar liga", variant: "btn-blood" },
+              { href: `/admin/ligas/${league.id}/tienda`, label: "Tienda (admin)" },
+              { href: `/admin/ligas/${league.id}/stats`, label: "Estadísticas" },
+            ]}
+          />
         </div>
       </section>
 

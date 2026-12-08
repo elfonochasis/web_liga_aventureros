@@ -53,7 +53,7 @@ export async function SocialBlock({
   }[];
 
   return (
-    <Panel title="Taverna">
+    <Panel title="Taberna">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         {profile ? (
           <LikeForm

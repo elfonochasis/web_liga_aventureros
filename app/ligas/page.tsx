@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { League } from "@/lib/types";
 import { Empty, LeagueStatusBadge, PageHeading, Panel } from "@/components/ui";
 import { SystemSeal } from "@/components/SystemSeal";
+import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ligas" };
@@ -17,6 +18,13 @@ export default async function LeaguesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <PageHeading icon="knight-banner" title="Las Ligas" subtitle="Convocatorias del Consejo de Robleda para las compañías del reino." />
+      <AdminActions
+        className="mb-8"
+        actions={[
+          { href: "/admin/ligas#nueva", label: "Convocar liga", variant: "btn-blood" },
+          { href: "/admin/ligas", label: "Gestionar ligas" },
+        ]}
+      />
       {leagues.length === 0 && <Empty>No hay ligas convocadas por ahora.</Empty>}
       <div className="grid gap-8 md:grid-cols-2">
         {leagues.map((l) => (

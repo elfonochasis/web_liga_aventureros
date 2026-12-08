@@ -7,6 +7,7 @@ import { RichText } from "@/components/RichText";
 import { fmtDate } from "@/lib/format";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SocialBlock } from "@/components/SocialBlock";
+import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 
@@ -39,8 +40,9 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
           {c.leagues && <> · <Link href={`/ligas/${c.leagues.slug}`}>{c.leagues.name}</Link></>}
         </span>
       </div>
-      <div className="mb-4 flex justify-center">
+      <div className="mb-4 flex flex-col items-center gap-3">
         <ShareButtons url={absoluteUrl(`/cronicas/${slug}`)} title={c.title} text={c.excerpt || c.title} />
+        <AdminActions actions={[{ href: `/admin/cronicas/${c.id}`, label: "Editar crónica", variant: "btn-blood" }]} />
       </div>
       <article className="parchment">
         <h1 className="!mt-0 !text-4xl md:!text-5xl">{c.title}</h1>

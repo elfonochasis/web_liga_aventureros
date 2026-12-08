@@ -24,14 +24,14 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 | --- | --- |
 | **Gran Maestre** (`admin`) | Crear y editar ligas (incl. tienda), enriquecer aventuras (briefing/PDF), **despachar misiones** a compañías inscritas, admitir inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas, validar/anular informes y **CRUD de catálogos** (`/admin/reglas`: clases, especies, rasgos, ítems, conjuros). |
 | **Director de Juego** (`director`) | Fundar compañías (con región), invitar jugadores, recibir misiones en bandeja, inscribir la compañía, validar héroes, registrar y validar informes (al validar se acumula PX/oro en ficha). |
-| **Aventurero** (`jugador`) | Crear y gestionar héroes (forja con pool de atributos y requisitos de equipo), **subir de nivel**, comprar/vender en la **tienda de liga**, exportar **PDF Liga** / **JSON Foundry v3**, epitafios y solicitud de Director. |
+| **Aventurero** (`jugador`) | Crear y gestionar héroes (forja libre o **`?liga=`** con reglas de la liga: nivel de entrada, clases/especies, packs de equipo), **subir de nivel**, comprar/vender en la **tienda de liga**, exportar **PDF Liga** / **JSON Foundry v3**, epitafios y solicitud de Director. |
 
 ## Flujo de la competición
 
 1. Un **aventurero** puede solicitar ser Director; el **Gran Maestre** aprueba o rechaza en el Salón del Consejo / Usuarios.
 2. El **Gran Maestre** convoca una liga, publica aventuras y **despacha** misiones (in-app) a las compañías admitidas; opcionalmente adjunta PDF (Storage o URL).
 3. Un **Director** funda su compañía (región/provincia/ciudad) y comparte el código de invitación.
-4. Los **jugadores** se unen y crean héroes según las pautas de la liga.
+4. Los **jugadores** se unen y forjan héroes según las reglas de la liga (`/jugador/heroes/nuevo?liga=slug`); una compañía puede estar en varias ligas y cada una aplica sus restricciones.
 5. El Director **valida** hojas, solicita inscripción; el Gran Maestre la admite.
 6. El Director ve **Misiones recibidas**, abre el briefing/PDF y registra el **informe**.
 7. Al **validar** el informe, datos a clasificación, **PX/oro acumulados en ficha**, caídos al cementerio. Anular revierte niveles, bajas y puntos. El jugador confirma **subida de nivel** en `/jugador/heroes/[id]/nivel` cuando tiene PX suficientes.
@@ -40,7 +40,7 @@ Directorio público: `/companias` (filtro por región u online). Muro social: `/
 
 Ligas **temporada** o **one-shot**; misiones con pin en el mapa de la Marca (`public/maps/marca-del-este.jpg`). El campo **× puntos** de cada aventura (`points_multiplier`) multiplica la contribución de esa gesta en la clasificación. Tras validar un informe, el director puede enviar **feedback** al Consejo; stats por liga en `/admin/ligas/[id]/stats`.
 
-**Reglas en BD:** tablas `rule_*` (+ `rule_features`) son la fuente de verdad en runtime; `lib/rules` solo seed («Importar desde seed» en `/admin/reglas`). **Tienda por liga:** stock en `league_shop_listings`, precios con % compra/venta (`/ligas/[slug]/tienda`, admin en `/admin/ligas/[id]/tienda`); compra/venta y subida de nivel vía RPC atómicas (`shop_buy_listing`, `shop_sell_inventory`, `hero_confirm_level_up`). **Export:** `/api/heroes/[id]/pdf` y `/api/heroes/[id]/foundry` (`formatoVersion: 3`, `alme`/`clme`).
+**Reglas en BD:** tablas `rule_*` (+ `rule_features`) son la fuente de verdad en runtime; `lib/rules` solo seed («Importar desde seed» en `/admin/reglas`). **Forja por liga:** `starting_level`, `allow_external_heroes`, listas de clase/especie/alineamiento, `attr_methods`, `equipment_mode` (`free`|`packs`) y `league_equipment_packs`; elegibilidad al asignar/validar héroes (`lib/leagues/hero-eligibility`). **Tienda por liga:** stock en `league_shop_listings`, precios con % compra/venta (`/ligas/[slug]/tienda`, admin en `/admin/ligas/[id]/tienda`); compra/venta y subida de nivel vía RPC atómicas (`shop_buy_listing`, `shop_sell_inventory`, `hero_confirm_level_up`). **Export:** `/api/heroes/[id]/pdf` y `/api/heroes/[id]/foundry` (`formatoVersion: 3`, `alme`/`clme`). CTAs del Consejo (`AdminActions`) en páginas públicas de ligas/crónicas.
 
 La puntuación es configurable por liga: puntos por enemigo, por moneda de oro, por PX, por misión completada y penalización por héroe caído.
 
@@ -63,7 +63,7 @@ Todas las reglas de permisos viven en la base de datos (Row Level Security y tri
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, ejecuta las migraciones de `supabase/migrations/` en orden (o con la CLI: `supabase link --project-ref TU_REF && supabase db push`).
-   Incluye las de `20261207*` y `20261208*` (ficha, social, **rule_*** / `rule_features`, tienda de liga `league_shop_listings`, `points_multiplier`, bucket `rule-assets`).
+   Incluye las de `20261207*` y `20261208*` (ficha, social, **rule_*** / `rule_features`, tienda de liga `league_shop_listings`, `points_multiplier`, bucket `rule-assets`, reglas de forja / `league_equipment_packs`).
 3. (Opcional) Ejecuta `supabase/seed.sql` **solo después** de `20261208*`. Tras `rule_*`, el Consejo puede **Importar desde seed** en `/admin/reglas`.
 4. En **Authentication → URL Configuration**:
    - **Site URL**: la URL de producción (p. ej. `https://liga.lamarcadeleste.com`).

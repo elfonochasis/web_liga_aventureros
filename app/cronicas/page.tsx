@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Chronicle } from "@/lib/types";
 import { Empty, PageHeading, Panel } from "@/components/ui";
+import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Crónicas" };
@@ -20,6 +21,13 @@ export default async function ChroniclesPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
       <PageHeading icon="scroll-unfurled" title="Crónicas de la Liga" subtitle="La historia del reino, contada por quienes sobrevivieron para escribirla." />
+      <AdminActions
+        className="mb-8"
+        actions={[
+          { href: "/admin/cronicas#nueva", label: "Nueva crónica", variant: "btn-blood" },
+          { href: "/admin/cronicas", label: "Scriptorium" },
+        ]}
+      />
       {chronicles.length === 0 && <Empty>Los cronistas aún no han publicado nada.</Empty>}
       <div className="flex flex-col gap-8">
         {chronicles.map((c) => (

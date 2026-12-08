@@ -46,6 +46,8 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Despacho de misiones: `adventure_assignments` + PDF en bucket `adventure-pdfs` o `pdf_url`.
 - Región y flag `is_online` en `groups`; directorio `/companias` (filtro online).
 - Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro, XP; `hero_inventory` y `hero_spells`; catálogos `rule_*` + `rule_features` como fuente de verdad (seed `lib/rules` solo si BD vacía / import admin); forja con pool de atributos reordenable y bloqueo de equipo por proficiencia/requisitos.
+- Forja restringida por liga (`?liga=slug`): `starting_level`, listas de clase/especie/alineamiento, métodos de atributos, `equipment_mode` free|packs + `league_equipment_packs`; hoja guarda `origin_league_id` / `equipment_pack_id`. Compañía multi-liga: elegibilidad por liga al asignar o validar (`allow_external_heroes`).
+- CTAs del Consejo (`AdminActions`) en listados/fichas públicas de ligas y crónicas.
 - Tienda por liga (`shop_*` en `leagues`, `league_shop_listings`): compra/venta con tasas y variación; pool compartido (ventas de jugadores vuelven al stock).
 - Subida de nivel en panel jugador cuando `xp` alcanza la tabla de la clase; al validar informe se acumula XP/oro en ficha.
 - Export ficha: PDF Liga y JSON Foundry `formatoVersion: 3` (`juego: alme|clme`).

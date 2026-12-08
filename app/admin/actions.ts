@@ -14,9 +14,22 @@ async function admin() {
   return requireRole(["admin"], ADMIN);
 }
 
+function csvList(raw: string | null): string[] | null {
+  if (!raw?.trim()) return null;
+  const list = raw
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return list.length ? list : null;
+}
+
 function leagueFields(fd: FormData) {
   const status = str(fd, "status");
   const format = str(fd, "format") === "oneshot" ? "oneshot" : "temporada";
+  const methods = csvList(str(fd, "attr_methods")) ?? ["3d6", "4d6"];
+  const attr_methods = methods.filter((m) => m === "3d6" || m === "4d6");
+  const starting = Math.max(1, Math.round(num(fd, "starting_level", 1)));
+  const maxLevel = str(fd, "max_level") ? Math.round(num(fd, "max_level")) : null;
   return {
     name: str(fd, "name"),
     tagline: str(fd, "tagline"),
@@ -27,7 +40,8 @@ function leagueFields(fd: FormData) {
     periodicity: str(fd, "periodicity"),
     prizes: str(fd, "prizes"),
     banner_url: str(fd, "banner_url"),
-    max_level: str(fd, "max_level") ? Math.round(num(fd, "max_level")) : null,
+    starting_level: maxLevel != null ? Math.min(starting, maxLevel) : starting,
+    max_level: maxLevel,
     starts_on: str(fd, "starts_on"),
     ends_on: str(fd, "ends_on"),
     status: (["borrador", "inscripcion", "en_curso", "finalizada"].includes(status ?? "") ? status : "borrador") as string,
@@ -38,6 +52,12 @@ function leagueFields(fd: FormData) {
     registration_closes_on: str(fd, "registration_closes_on"),
     allow_late_join: fd.get("allow_late_join") === "1" || fd.get("allow_late_join") === "on",
     require_validated_heroes: fd.get("require_validated_heroes") === "1" || fd.get("require_validated_heroes") === "on",
+    allow_external_heroes: fd.get("allow_external_heroes") === "1" || fd.get("allow_external_heroes") === "on",
+    allowed_class_ids: csvList(str(fd, "allowed_class_ids")),
+    allowed_species_ids: csvList(str(fd, "allowed_species_ids")),
+    allowed_alignments: csvList(str(fd, "allowed_alignments")),
+    attr_methods: attr_methods.length ? attr_methods : ["3d6", "4d6"],
+    equipment_mode: str(fd, "equipment_mode") === "packs" ? "packs" : "free",
     scoring_notes: str(fd, "scoring_notes"),
     points_per_enemy: num(fd, "points_per_enemy", 1),
     points_per_gold: num(fd, "points_per_gold", 0.01),

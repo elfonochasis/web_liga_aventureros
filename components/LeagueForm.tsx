@@ -35,6 +35,7 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
       <label className="field"><span>Fin</span><input className="input" type="date" name="ends_on" defaultValue={league?.ends_on ?? ""} /></label>
       <label className="field"><span>Cierre de inscripción</span><input className="input" type="date" name="registration_closes_on" defaultValue={league?.registration_closes_on ?? ""} /></label>
       <label className="field"><span>Periodicidad</span><input className="input" name="periodicity" defaultValue={league?.periodicity ?? ""} placeholder="Una misión cada dos semanas" /></label>
+      <label className="field"><span>Nivel de entrada</span><input className="input" type="number" min={1} name="starting_level" defaultValue={league?.starting_level ?? 1} /><small>Nivel al forjar héroes para esta liga.</small></label>
       <label className="field"><span>Nivel máximo</span><input className="input" type="number" min={1} name="max_level" defaultValue={league?.max_level ?? 10} /></label>
       <label className="field"><span>Máx. compañías</span><input className="input" type="number" min={1} name="max_groups" defaultValue={league?.max_groups ?? ""} placeholder="Sin límite" /></label>
       <label className="field"><span>Mín. héroes / mesa</span><input className="input" type="number" min={1} name="min_heroes_per_group" defaultValue={league?.min_heroes_per_group ?? ""} /></label>
@@ -47,6 +48,42 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
         <input type="checkbox" name="require_validated_heroes" value="1" defaultChecked={league?.require_validated_heroes !== false} />
         <span>Exigir héroes validados para jugar</span>
       </label>
+      <fieldset className="grid gap-4 border border-gold-dark/50 p-4 md:col-span-2 md:grid-cols-2">
+        <legend className="label px-2">Forja de héroes</legend>
+        <label className="field flex items-center gap-2 md:col-span-2">
+          <input type="checkbox" name="allow_external_heroes" value="1" defaultChecked={!!league?.allow_external_heroes} />
+          <span>Permitir héroes de fuera / otras ligas</span>
+        </label>
+        <label className="field">
+          <span>Equipo inicial</span>
+          <select className="input" name="equipment_mode" defaultValue={league?.equipment_mode ?? "free"}>
+            <option value="free">Compra libre (oro de clase)</option>
+            <option value="packs">Solo packs de la liga</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Métodos de atributos</span>
+          <input
+            className="input"
+            name="attr_methods"
+            defaultValue={(league?.attr_methods ?? ["3d6", "4d6"]).join(",")}
+            placeholder="3d6,4d6"
+          />
+          <small>Separados por coma: 3d6 y/o 4d6.</small>
+        </label>
+        <label className="field md:col-span-2">
+          <span>Clases permitidas (ids, coma; vacío = todas)</span>
+          <input className="input" name="allowed_class_ids" defaultValue={(league?.allowed_class_ids ?? []).join(", ")} />
+        </label>
+        <label className="field md:col-span-2">
+          <span>Especies permitidas (ids, coma; vacío = todas)</span>
+          <input className="input" name="allowed_species_ids" defaultValue={(league?.allowed_species_ids ?? []).join(", ")} />
+        </label>
+        <label className="field md:col-span-2">
+          <span>Alineamientos permitidos (coma; vacío = todos)</span>
+          <input className="input" name="allowed_alignments" defaultValue={(league?.allowed_alignments ?? []).join(", ")} />
+        </label>
+      </fieldset>
       <label className="field md:col-span-2"><span>Imagen de estandarte (URL)</span><input className="input" type="url" name="banner_url" defaultValue={league?.banner_url ?? ""} /></label>
       <label className="field md:col-span-2"><span>Descripción / pregón</span><textarea className="input" name="description" rows={5} defaultValue={league?.description ?? ""} /></label>
       <label className="field md:col-span-2"><span>Reglas</span><textarea className="input" name="rules" rows={8} defaultValue={league?.rules ?? ""} /><small>Admite ## títulos, listas con «-» y **negrita**.</small></label>

@@ -54,6 +54,36 @@ export interface League {
   shop_sell_rate: number;
   shop_buy_variance_pct: number;
   shop_sell_variance_pct: number;
+  /** Nivel al forjar héroes para esta liga. */
+  starting_level: number;
+  /** Admitir héroes no forjados para esta liga / con historial externo. */
+  allow_external_heroes: boolean;
+  allowed_class_ids: string[] | null;
+  allowed_species_ids: string[] | null;
+  allowed_alignments: string[] | null;
+  attr_methods: string[];
+  equipment_mode: "free" | "packs";
+  created_at: string;
+}
+
+export interface LeagueEquipmentPackItem {
+  catalog_id?: string | null;
+  name: string;
+  kind: string;
+  qty?: number;
+  equipped?: boolean;
+}
+
+export interface LeagueEquipmentPack {
+  id: string;
+  league_id: string;
+  name: string;
+  description: string | null;
+  gold: number;
+  items: LeagueEquipmentPackItem[];
+  class_ids: string[] | null;
+  active: boolean;
+  sort_index: number;
   created_at: string;
 }
 
