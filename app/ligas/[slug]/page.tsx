@@ -10,7 +10,7 @@ import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { ShareButtons } from "@/components/ShareButtons";
-import { WorldMap } from "@/components/WorldMap";
+import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";

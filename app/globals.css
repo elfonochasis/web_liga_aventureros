@@ -396,26 +396,46 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: #16130f var(--ui-stone) 0 0 / 256px 256px;
     box-shadow: 0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000, inset 0 2px 0 #4a4238;
+    /* Contiene orbes/labels y el sheet móvil para que no se monten sobre el contenido. */
+    isolation: isolate;
+    overflow: visible;
   }
   .hud-inner {
     height: 100%; max-width: 1280px; margin: 0 auto;
-    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-    align-items: center; gap: 14px; padding: 0 14px;
+    display: grid; grid-template-columns: auto minmax(0, auto) minmax(10rem, 1fr) minmax(0, auto) auto;
+    align-items: center; gap: 10px; padding: 0 12px;
+    min-width: 0;
+    overflow: hidden;
   }
   .hud-mobile { display: contents; }
-  .hud-buttons { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 44px); grid-auto-columns: minmax(118px, 148px); gap: 6px; }
+  .hud-buttons {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, 44px);
+    grid-auto-columns: minmax(5.5rem, 8.5rem);
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+  }
   .hud-btn {
-    display: flex; align-items: center; gap: .35rem; height: 44px; padding: 0 .55rem 2px;
-    font-family: var(--font-gothic); font-weight: 600; font-size: 0.8125rem; line-height: 1.15;
-    letter-spacing: 0.015em;
+    display: flex; align-items: center; gap: .3rem; height: 44px; padding: 0 .45rem 2px;
+    font-family: var(--font-gothic); font-weight: 600; font-size: 0.75rem; line-height: 1.1;
+    letter-spacing: 0.01em;
     color: var(--color-gold);
-    min-width: 0; overflow: hidden;
+    min-width: 0; max-width: 100%; overflow: hidden;
     white-space: nowrap; text-overflow: ellipsis;
     background: #2c251e var(--ui-stone) 0 0 / 256px 256px; background-blend-mode: screen;
     border: 2px solid #000;
     box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09;
     text-shadow: 1px 1px 0 #000;
   }
+  .hud-btn-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hud-btn svg { flex-shrink: 0; }
   .hud-btn:hover, .hud-btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; outline: none; }
   .hud-btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
   .hud-btn.is-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
@@ -458,33 +478,49 @@
     overflow-wrap: anywhere;
     word-break: break-word;
   }
-  .hud-orb { position: relative; }
+  .hud-orb { position: relative; flex-shrink: 0; width: 104px; }
   .hud-orb .orb { width: 104px; height: 104px; background-size: 104px 104px; }
-  .hud-orb-label { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 0.75rem; letter-spacing: 0.02em; color: var(--color-muted-strong); white-space: nowrap; text-shadow: 1px 1px 0 #000; }
+  .hud-orb-label {
+    position: absolute; left: 0; right: 0; bottom: -2px;
+    font-size: 0.6875rem; letter-spacing: 0.01em; color: var(--color-muted-strong);
+    text-align: center; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 1px 1px 0 #000;
+    pointer-events: none;
+  }
+  @media (min-width: 1100px) and (max-width: 1280px) {
+    .hud-orb { width: 88px; }
+    .hud-orb .orb { width: 88px; height: 88px; background-size: 88px 88px; }
+    .hud-buttons { grid-auto-columns: minmax(4.75rem, 7rem); gap: 4px; }
+    .hud-btn { font-size: 0.6875rem; padding: 0 .35rem 2px; }
+    .hud-info { height: 78px; padding: 0.3rem 0.55rem; }
+  }
 
   .hud-compact { display: none; }
   @media (max-width: 1099px) {
     :root { --hud-h: 78px; }
     .hud-inner { display: none; }
-    .hud-compact { display: block; height: 100%; padding: 8px 8px 0; }
-    .hud-compact-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 640px; margin: 0 auto; }
+    .hud-compact { display: block; height: 100%; padding: 8px 8px 0; position: relative; z-index: 2; }
+    .hud-compact-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto; }
     .hud-compact .hud-btn {
       flex-direction: column; justify-content: center; height: 60px; gap: 3px;
-      font-size: 0.75rem; letter-spacing: 0.01em; padding: 0 3px;
-      min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      font-size: 0.6875rem; letter-spacing: 0.01em; padding: 0 2px;
+      min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
     .hud-sheet-backdrop {
-      position: fixed; inset: 0; z-index: 0;
+      position: fixed; inset: 0; z-index: 40;
       border: 0; padding: 0; margin: 0;
       background: rgba(7, 6, 5, .55);
       cursor: pointer;
     }
     .hud-sheet {
-      position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 1;
+      position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 45;
       max-width: 640px; margin: 0 auto; padding: 12px;
       background: #16130f var(--ui-stone) 0 0 / 256px 256px;
       border: 16px solid transparent; border-image: var(--ui-frame) 8 / 16px / 0 round;
       box-shadow: 0 -8px 0 rgba(0,0,0,.5);
+      max-height: min(70vh, 28rem);
+      overflow-y: auto;
     }
     .hud-sheet-title { font-family: var(--font-gothic); font-size: 1rem; font-weight: 600; color: var(--color-gold); margin-bottom: 10px; text-align: center; }
     .hud-sheet-title span { font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; }
@@ -572,26 +608,42 @@
   .rule-card {
     border-bottom: 2px solid #000;
     box-shadow: 0 1px 0 #2a241d;
-    padding: .35rem 0;
+    padding: .4rem 0;
   }
   .rule-card__summary {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: .5rem .75rem;
+    gap: .55rem .85rem;
     list-style: none;
     cursor: pointer;
-    min-height: 2.5rem;
-    padding: .35rem 0;
+    min-height: 2.75rem;
+    padding: .4rem 0;
   }
   .rule-card__summary::-webkit-details-marker { display: none; }
-  .rule-card__main { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1; }
-  .rule-card__title { font-size: 1.05rem; }
+  .rule-card__main { display: flex; flex-direction: column; gap: .35rem; min-width: 0; flex: 1 1 12rem; }
+  .rule-card__title { font-size: 1.05rem; font-weight: 600; }
   .rule-card__meta { font-size: .875rem; color: var(--color-ash, #9a917f); }
+  .rule-card__chips {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem;
+    min-width: 0;
+  }
+  .rule-card__chips .badge {
+    min-height: 1.75rem;
+    padding: .15rem .45rem;
+    font-size: 0.75rem;
+  }
+  .rule-card__chip { font-size: .8125rem; color: var(--color-muted-strong); }
+  .rule-card__chip-strong {
+    font-size: .8125rem; font-weight: 600; color: var(--color-bone);
+    letter-spacing: 0.01em;
+  }
   .rule-card__actions {
     display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
     min-height: 2.5rem;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
   .rule-card__body {
     margin: .35rem 0 .55rem;

@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import type { Adventure, EntryStatus, Group, Hero, League, MissionReport } from "@/lib/types";
 import { Empty, EntryStatusBadge, Flash, HeroStatusBadge, Panel, Portrait, ReportStatusBadge, ValidatedBadge } from "@/components/ui";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
+import { MesaOnlineLocationFields } from "@/components/MesaOnlineLocationFields";
 import { SubmitButton } from "@/components/SubmitButton";
 import {
   createReport,
@@ -220,13 +221,14 @@ export default async function ManageGroupPage({
                       <form action={withdrawEntry}>
                         <input type="hidden" name="entry_id" value={en.id} />
                         <input type="hidden" name="group_id" value={id} />
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          type="submit"
-                          title="Retirar solicitud de inscripción"
+                        <ConfirmSubmitButton
+                          variant="btn-ghost"
+                          className="btn-sm"
+                          message={`¿Retirar la solicitud de inscripción en ${en.leagues?.name ?? "esta liga"}?`}
+                          pendingText="…"
                         >
                           Retirar
-                        </button>
+                        </ConfirmSubmitButton>
                       </form>
                     )}
                   </span>
@@ -348,13 +350,13 @@ export default async function ManageGroupPage({
               <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={group.name} required /></label>
               <label className="field"><span>Lema</span><input className="input" name="motto" defaultValue={group.motto ?? ""} /></label>
               <label className="field"><span>Emblema (URL)</span><input className="input" type="url" name="emblem_url" defaultValue={group.emblem_url ?? ""} /></label>
-              <label className="field flex items-center gap-2 md:col-span-3">
-                <input type="checkbox" name="is_online" value="1" defaultChecked={!!group.is_online} />
-                <span>Mesa online (no presencial)</span>
-              </label>
-              <label className="field"><span>Región</span><input className="input" name="region" defaultValue={group.region ?? ""} placeholder="Opcional si online" /></label>
-              <label className="field"><span>Provincia</span><input className="input" name="province" defaultValue={group.province ?? ""} placeholder="León" /></label>
-              <label className="field"><span>Ciudad</span><input className="input" name="city" defaultValue={group.city ?? ""} placeholder="Robleda" /></label>
+              <MesaOnlineLocationFields
+                defaultOnline={!!group.is_online}
+                region={group.region ?? ""}
+                province={group.province ?? ""}
+                city={group.city ?? ""}
+                labels={{ region: "Región", province: "Provincia", city: "Ciudad" }}
+              />
               <label className="field"><span>Historia</span><textarea className="input" name="description" rows={4} defaultValue={group.description ?? ""} /></label>
               <SubmitButton variant="btn-ghost">Guardar</SubmitButton>
             </form>

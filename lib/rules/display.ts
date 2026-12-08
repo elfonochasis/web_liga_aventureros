@@ -1,19 +1,42 @@
 /**
  * Meta legible para tarjetas de catálogo (ítems, conjuros, rasgos).
  */
+import { inventoryKindText } from "@/lib/format";
 import type { CatalogItem, Spell } from "@/lib/rules/types";
+
+/** Fragmentos de meta tipados (para badges + negrita en la UI). */
+export type ItemMetaChip = {
+  key: string;
+  label: string;
+  /** Valor enfatizado (p. ej. daño, coste). */
+  emphasize?: boolean;
+  /** Estilo badge semántico. */
+  badge?: "kind" | "equipped" | "muted";
+};
+
+/** Chips de meta para un ítem (castellano). */
+export function itemMetaChips(item: CatalogItem, opts?: { equipped?: boolean; qty?: number }): ItemMetaChip[] {
+  const chips: ItemMetaChip[] = [];
+  if (item.kind) chips.push({ key: "kind", label: inventoryKindText(item.kind), badge: "kind" });
+  if (opts?.qty != null && opts.qty > 0) {
+    chips.push({ key: "qty", label: `×${opts.qty}`, emphasize: true });
+  }
+  if (opts?.equipped) chips.push({ key: "eq", label: "Equipado", badge: "equipped" });
+  if (item.costGold != null) chips.push({ key: "cost", label: `${item.costGold} mo`, emphasize: true });
+  else if (item.cost) chips.push({ key: "cost", label: item.cost, emphasize: true });
+  if (item.damage) chips.push({ key: "dmg", label: item.damage, emphasize: true });
+  if (item.acBonus != null) chips.push({ key: "acb", label: `CA +${item.acBonus}`, emphasize: true });
+  if (item.acAme != null) chips.push({ key: "aca", label: `CA ${item.acAme}`, emphasize: true });
+  if (item.encumbrance != null) chips.push({ key: "enc", label: `Estorbo ${item.encumbrance}`, badge: "muted" });
+  return chips;
+}
 
 /** Línea corta de meta para un ítem (coste, daño, CA…). */
 export function itemMetaLine(item: CatalogItem): string {
-  const parts: string[] = [];
-  if (item.costGold != null) parts.push(`${item.costGold} mo`);
-  else if (item.cost) parts.push(item.cost);
-  if (item.damage) parts.push(item.damage);
-  if (item.acBonus != null) parts.push(`CA +${item.acBonus}`);
-  if (item.acAme != null) parts.push(`CA ${item.acAme}`);
-  if (item.encumbrance != null) parts.push(`estorbo ${item.encumbrance}`);
-  if (item.kind) parts.push(item.kind);
-  return parts.join(" · ");
+  return itemMetaChips(item)
+    .filter((c) => c.key !== "kind")
+    .map((c) => c.label)
+    .join(" · ");
 }
 
 /** Campos secundarios del ítem para el cuerpo expandido. */

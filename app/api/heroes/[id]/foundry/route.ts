@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { heroToFoundryJson } from "@/lib/export/foundry-aventurero";
+import { attachmentFilename } from "@/lib/security";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 
 /** Descarga JSON Foundry formatoVersion 3. */
@@ -23,11 +24,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     playerName: owner?.display_name,
   });
 
-  const slug = (hero as Hero).name.replace(/[^\w\-]+/g, "_").slice(0, 40);
   return new NextResponse(JSON.stringify(json, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${slug}-foundry.json"`,
+      "Content-Disposition": attachmentFilename(`${(hero as Hero).name}-foundry`, "json"),
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

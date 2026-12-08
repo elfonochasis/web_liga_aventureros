@@ -62,6 +62,7 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
   const repList = reports ?? [];
   const fbList = (feedback ?? []) as {
     id: string;
+    report_id: string;
     rating: number;
     role?: string;
     difficulty_felt: number | null;
@@ -96,12 +97,42 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
     ).length,
   }));
 
+  // Multi-autor (report_id,author_id): media por gesta, luego media de gestas.
+  // Así un informe con DJ + N jugadores no pesa N+1 veces en el rating de liga.
+  const ratingsByReport = new Map<string, number[]>();
+  const difficultyByReport = new Map<string, number[]>();
+  const durationByReport = new Map<string, number[]>();
+  for (const f of fbList) {
+    const ratings = ratingsByReport.get(f.report_id) ?? [];
+    ratings.push(f.rating);
+    ratingsByReport.set(f.report_id, ratings);
+    if (f.difficulty_felt != null) {
+      const d = difficultyByReport.get(f.report_id) ?? [];
+      d.push(f.difficulty_felt);
+      difficultyByReport.set(f.report_id, d);
+    }
+    if (f.duration_hours != null) {
+      const h = durationByReport.get(f.report_id) ?? [];
+      h.push(f.duration_hours);
+      durationByReport.set(f.report_id, h);
+    }
+  }
+  const mean = (xs: number[]) => (xs.length ? xs.reduce((s, n) => s + n, 0) / xs.length : 0);
+  const perReportAvgs = [...ratingsByReport.values()].map(mean);
+  const avgRating = mean(perReportAvgs);
+  const avgDifficulty = mean([...difficultyByReport.values()].map(mean));
+  const avgDuration = mean([...durationByReport.values()].map(mean));
+  // Distribución = un voto por autor (no colapsa multi-autor).
   const ratingDist = [1, 2, 3, 4, 5].map((n) => ({
     name: `${n}★`,
     value: fbList.filter((f) => f.rating === n).length,
   }));
-  const avgRating = fbList.length ? fbList.reduce((s, f) => s + f.rating, 0) / fbList.length : 0;
+  const directorFb = fbList.filter((f) => f.role === "director").length;
+  const playerFb = fbList.filter((f) => f.role === "player").length;
   const totalPoints = (groupStats ?? []).reduce((s, g) => s + Number(g.points), 0);
+
+  const roleLabel = (role?: string) =>
+    role === "director" ? "DJ" : role === "player" ? "jugador" : role ?? "";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -127,8 +158,15 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
           <p className="text-3xl t-red">{deaths?.length ?? 0}</p>
         </Panel>
         <Panel>
-          <p className="label">Rating medio</p>
-          <p className="text-3xl text-gold">{fbList.length ? avgRating.toFixed(1) : "—"}</p>
+          <p className="label">Rating medio / gesta</p>
+          <p className="text-3xl text-gold">{perReportAvgs.length ? avgRating.toFixed(1) : "—"}</p>
+          {fbList.length > 0 && (
+            <p className="mt-1 text-sm text-muted">
+              {fbList.length} sellos · {directorFb} DJ · {playerFb} jugadores · {perReportAvgs.length} gestas
+              {difficultyByReport.size > 0 ? ` · dif. ${avgDifficulty.toFixed(1)}` : ""}
+              {durationByReport.size > 0 ? ` · ${avgDuration.toFixed(1)} h` : ""}
+            </p>
+          )}
         </Panel>
       </div>
 
@@ -141,8 +179,8 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
         <Panel title="Caídos por misión">
           <BarChart rows={byAdvDeaths} label="Muertes por aventura" />
         </Panel>
-        <Panel title="Distribución de ratings">
-          <BarChart rows={ratingDist} label="Feedback ratings" />
+        <Panel title="Distribución de sellos (por autor)">
+          <BarChart rows={ratingDist} label="Votos individuales de valoración" />
         </Panel>
         <Panel title="Timeline de gestas">
           {repList.length === 0 && <Empty>Aún no hay gestas.</Empty>}
@@ -165,7 +203,7 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="font-heading text-gold">
                   {f.adventures?.title} · {f.groups?.name}
-                  {f.role ? ` · ${f.role}` : ""}
+                  {f.role ? ` · ${roleLabel(f.role)}` : ""}
                 </span>
                 <span className="text-sm text-muted tabular-nums">
                   {f.rating}/5

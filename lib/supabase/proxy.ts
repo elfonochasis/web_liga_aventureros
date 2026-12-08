@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safePath } from "@/lib/format";
 import type { Role } from "@/lib/types";
 
 /** Prefijos privados y roles que pueden entrar (admin siempre pasa). */
@@ -44,7 +45,7 @@ export async function updateSession(request: NextRequest) {
   if (zone && !data?.claims) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.search = `?next=${encodeURIComponent(path)}`;
+    login.search = `?next=${encodeURIComponent(safePath(path, "/"))}`;
     return NextResponse.redirect(login);
   }
 

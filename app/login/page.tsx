@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
-import { Flash, Panel } from "@/components/ui";
-import { SubmitButton } from "@/components/SubmitButton";
 import { Crest } from "@/components/Crest";
+import { SubmitButton } from "@/components/SubmitButton";
+import { Flash, Panel } from "@/components/ui";
+import { safePath } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = {
+  title: "Entrar",
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
+  const next = safePath(sp.next, "/jugador");
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="mb-8 flex flex-col items-center text-center">
@@ -19,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <Flash ok={sp.ok} err={sp.err} />
       <Panel title="Identifícate, viajero" icon="dungeon-gate">
         <form action={signIn} className="flex flex-col gap-4">
-          <input type="hidden" name="next" value={sp.next ?? "/jugador"} />
+          <input type="hidden" name="next" value={next} />
           <label className="field">
             <span>Correo</span>
             <input className="input" type="email" name="email" required autoComplete="email" />

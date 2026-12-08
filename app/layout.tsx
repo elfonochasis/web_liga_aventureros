@@ -1,30 +1,87 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Hud } from "@/components/Hud";
+import { siteUrl } from "@/lib/site";
+
+const SITE_NAME = "La Marca del Este · Liga de Aventureros";
+const SITE_DESC =
+  "Juego organizado de Aventuras en la Marca del Este y Crónicas de la Marca del Este: ligas, fichas, misiones, clasificaciones y cementerio.";
 
 export const metadata: Metadata = {
-  title: { default: "La Marca del Este · Liga de Aventureros", template: "%s · Marca del Este" },
-  description:
-    "Juego organizado de Aventuras en la Marca del Este y Crónicas de la Marca del Este: ligas, fichas, misiones, clasificaciones y cementerio.",
+  title: { default: SITE_NAME, template: "%s · Marca del Este" },
+  description: SITE_DESC,
+  applicationName: "Liga de Aventureros",
+  authors: [{ name: "La Liga de Aventureros" }],
+  creator: "La Liga de Aventureros",
+  keywords: [
+    "La Marca del Este",
+    "Liga de Aventureros",
+    "Aventuras en la Marca del Este",
+    "Crónicas de la Marca del Este",
+    "juego organizado",
+    "rol",
+    "AME",
+  ],
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
   openGraph: {
     type: "website",
     locale: "es_ES",
-    siteName: "La Marca del Este · Liga de Aventureros",
-    title: "La Marca del Este · Liga de Aventureros",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
     description:
       "Juego organizado de Aventuras y Crónicas de la Marca del Este: ligas, gestas, fichas y cementerio.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "La Marca del Este · Liga de Aventureros",
+    title: SITE_NAME,
     description: "Ligas, gestas y crónicas de la Marca del Este.",
   },
+  category: "games",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0908",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const origin = siteUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: origin,
+        description: SITE_DESC,
+        inLanguage: "es-ES",
+      },
+      {
+        "@type": "Organization",
+        name: "La Liga de Aventureros",
+        url: origin,
+        description: SITE_DESC,
+      },
+    ],
+  };
+
   return (
     <html lang="es">
+      <head>
+        <script
+          type="application/ld+json"
+          // JSON-LD estático del sitio; sin datos de usuario.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a href="#contenido" className="skip-link">
           Saltar al contenido

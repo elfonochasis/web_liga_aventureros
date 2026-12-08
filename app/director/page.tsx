@@ -5,8 +5,9 @@ import { requireRole } from "@/lib/auth";
 import type { Adventure, AdventureAssignment, Group, Hero, MissionReport } from "@/lib/types";
 import { Empty, Flash, PageHeading, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { MesaOnlineLocationFields } from "@/components/MesaOnlineLocationFields";
 import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "./actions";
-import { WorldMap } from "@/components/WorldMap";
+import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dirección de juego" };
@@ -236,22 +237,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
               <span>Lema</span>
               <input className="input" name="motto" maxLength={120} placeholder="Ni un paso atrás" />
             </label>
-            <label className="field flex items-center gap-2">
-              <input type="checkbox" name="is_online" value="1" />
-              <span>Mesa online (no presencial)</span>
-            </label>
-            <label className="field">
-              <span>Comunidad / región</span>
-              <input className="input" name="region" placeholder="Castilla y León (opcional si online)" />
-            </label>
-            <label className="field">
-              <span>Provincia</span>
-              <input className="input" name="province" placeholder="León" />
-            </label>
-            <label className="field">
-              <span>Ciudad / localidad</span>
-              <input className="input" name="city" placeholder="Robleda" />
-            </label>
+            <MesaOnlineLocationFields />
             <label className="field">
               <span>Emblema (URL)</span>
               <input className="input" type="url" name="emblem_url" />

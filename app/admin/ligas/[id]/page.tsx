@@ -13,15 +13,19 @@ import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { LeagueFormFields } from "@/components/LeagueForm";
+import { CatalogMultiPicker } from "@/components/CatalogMultiPicker";
+import { PackItemsEditor } from "@/components/PackItemsEditor";
+import { RewardsEditor } from "@/components/RewardsEditor";
 import { AdventureMapPicker } from "@/components/AdventureMapPicker";
 import { deleteAdventure, deleteLeague, dispatchAdventure, saveAdventure, updateLeague } from "../../actions";
-import { addCatalogItemToPack, setPackActive, upsertEquipmentPack } from "./packs/actions";
+import { setPackActive, upsertEquipmentPack } from "./packs/actions";
 import {
   deleteAdventureVariant,
   setVariantActive,
   upsertAdventureVariant,
 } from "./variants/actions";
 import { fmtDate } from "@/lib/format";
+import { getClasses, resolveGameSystem } from "@/lib/rules";
 
 export const metadata: Metadata = { title: "Editar liga · Administración" };
 
@@ -175,51 +179,71 @@ export default async function AdminLeaguePage({
         <p className="mb-4 text-sm text-muted">
           Modo actual: <span className="text-gold">{league.equipment_mode === "packs" ? "solo packs" : "compra libre"}</span>.
           Si eliges «solo packs» en el edicto, la forja obliga a uno de estos.
+          Arrastra del catálogo, reordena y ajusta cantidades — sin JSON.
         </p>
         <ul className="mb-6 flex flex-col gap-4">
           {packs.map((p) => (
             <li key={p.id} className="border border-stone-light p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-heading text-gold-bright">
-                  {p.name}
-                  {!p.active && " · inactivo"}
-                </p>
-                <span className="text-xs text-muted">
-                  {p.gold} mo · {(p.items ?? []).length} objetos
-                  {p.class_ids?.length ? ` · clases: ${p.class_ids.join(", ")}` : ""}
-                </span>
-              </div>
-              <ul className="mt-2 text-sm text-bone">
-                {(p.items ?? []).map((it, i) => (
-                  <li key={`${p.id}-${i}`}>
-                    {it.qty ?? 1}× {it.name}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <form action={addCatalogItemToPack} className="flex flex-wrap items-end gap-2">
+              <details>
+                <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-heading text-gold-bright">
+                    {p.name}
+                    {!p.active && " · inactivo"}
+                  </span>
+                  <span className="text-sm text-muted">
+                    {p.gold} mo · {(p.items ?? []).length} objetos
+                    {p.class_ids?.length
+                      ? ` · clases: ${p.class_ids
+                          .map((cid) => getClasses(resolveGameSystem(league.game_system)).find((c) => c.id === cid)?.name ?? cid)
+                          .join(", ")}`
+                      : " · todas las clases"}
+                  </span>
+                </summary>
+                <form action={upsertEquipmentPack} className="mt-4 grid gap-3 md:grid-cols-2">
                   <input type="hidden" name="league_id" value={league.id} />
                   <input type="hidden" name="pack_id" value={p.id} />
-                  <label className="field min-w-[200px]">
-                    <span>Añadir del catálogo</span>
-                    <select className="input" name="catalog_item_id" required>
-                      <option value="">—</option>
-                      {(catalog ?? []).map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                  <input type="hidden" name="sort_index" value={p.sort_index} />
+                  <label className="field md:col-span-2">
+                    <span>Nombre</span>
+                    <input className="input" name="name" required defaultValue={p.name} />
                   </label>
-                  <SubmitButton className="btn-sm">Añadir</SubmitButton>
+                  <label className="field">
+                    <span>Oro restante</span>
+                    <input className="input" type="number" name="gold" defaultValue={p.gold} min={0} />
+                  </label>
+                  <CatalogMultiPicker
+                    name="class_ids"
+                    label="Clases del pack (vacío = todas)"
+                    options={getClasses(resolveGameSystem(league.game_system)).map((c) => ({
+                      id: c.id,
+                      label: c.name,
+                    }))}
+                    defaultSelected={p.class_ids ?? []}
+                  />
+                  <label className="field md:col-span-2">
+                    <span>Descripción</span>
+                    <textarea className="input" name="description" rows={2} defaultValue={p.description ?? ""} />
+                  </label>
+                  <PackItemsEditor
+                    catalog={(catalog ?? []).map((c) => ({
+                      id: c.id,
+                      name: c.name,
+                      kind: c.kind,
+                      cost: c.cost,
+                    }))}
+                    defaultItems={p.items ?? []}
+                  />
+                  <div className="md:col-span-2 flex flex-wrap justify-end gap-2">
+                    <SubmitButton className="btn-sm">Guardar pack</SubmitButton>
+                  </div>
                 </form>
-                <form action={setPackActive}>
+                <form action={setPackActive} className="mt-2">
                   <input type="hidden" name="league_id" value={league.id} />
                   <input type="hidden" name="pack_id" value={p.id} />
                   <input type="hidden" name="active" value={p.active ? "false" : "true"} />
                   <SubmitButton className="btn-ghost btn-sm">{p.active ? "Desactivar" : "Activar"}</SubmitButton>
                 </form>
-              </div>
+              </details>
             </li>
           ))}
         </ul>
@@ -233,23 +257,26 @@ export default async function AdminLeaguePage({
             <span>Oro restante</span>
             <input className="input" type="number" name="gold" defaultValue={0} min={0} />
           </label>
-          <label className="field">
-            <span>Clases (ids, coma; vacío = todas)</span>
-            <input className="input" name="class_ids" />
-          </label>
+          <CatalogMultiPicker
+            name="class_ids"
+            label="Clases del pack (vacío = todas)"
+            options={getClasses(resolveGameSystem(league.game_system)).map((c) => ({
+              id: c.id,
+              label: c.name,
+            }))}
+          />
           <label className="field md:col-span-2">
             <span>Descripción</span>
             <textarea className="input" name="description" rows={2} />
           </label>
-          <label className="field md:col-span-2">
-            <span>Items JSON (opcional)</span>
-            <textarea
-              className="input font-mono text-sm"
-              name="items_json"
-              rows={3}
-              placeholder='[{"name":"Espada corta","kind":"weapon","qty":1,"catalog_id":"..."}]'
-            />
-          </label>
+          <PackItemsEditor
+            catalog={(catalog ?? []).map((c) => ({
+              id: c.id,
+              name: c.name,
+              kind: c.kind,
+              cost: c.cost,
+            }))}
+          />
           <div className="md:col-span-2 text-right">
             <SubmitButton>Crear pack</SubmitButton>
           </div>
@@ -292,11 +319,15 @@ export default async function AdminLeaguePage({
                         <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={v.name} required /></label>
                         <label className="field"><span>Orden</span><input className="input" type="number" name="sort_index" defaultValue={v.sort_index} /></label>
                         <label className="field md:col-span-2"><span>Briefing DJ</span><textarea className="input" name="briefing" rows={3} defaultValue={v.briefing ?? ""} /></label>
-                        <label className="field md:col-span-2">
-                          <span>Rewards JSON</span>
-                          <textarea className="input font-mono text-sm" name="rewards_json" rows={3} defaultValue={JSON.stringify(v.rewards ?? [])} />
-                          <small>{`[{"kind":"gold","amount":50},{"kind":"xp","amount":100},{"kind":"item","name":"Poción","qty":1}]`}</small>
-                        </label>
+                        <RewardsEditor
+                          catalog={(catalog ?? []).map((c) => ({
+                            id: c.id,
+                            name: c.name,
+                            kind: c.kind,
+                            cost: c.cost,
+                          }))}
+                          defaultRewards={v.rewards ?? []}
+                        />
                         <label className="field md:col-span-2"><span>Notas de recompensa (markdown)</span><textarea className="input" name="rewards_notes" rows={2} defaultValue={v.rewards_notes ?? ""} /></label>
                         <label className="field md:col-span-2"><span>Notas DJ</span><textarea className="input" name="director_notes" rows={2} defaultValue={v.director_notes ?? ""} /></label>
                         <label className="field md:col-span-2"><span>PDF URL</span><input className="input" name="pdf_url" type="url" defaultValue={v.pdf_url ?? ""} /></label>
@@ -325,10 +356,15 @@ export default async function AdminLeaguePage({
                     <label className="field"><span>Nueva variante</span><input className="input" name="name" required placeholder="Variante A" /></label>
                     <label className="field"><span>Orden</span><input className="input" type="number" name="sort_index" defaultValue={(variantsByAdv.get(a.id)?.length ?? 0) + 1} /></label>
                     <label className="field md:col-span-2"><span>Briefing DJ</span><textarea className="input" name="briefing" rows={2} /></label>
-                    <label className="field md:col-span-2">
-                      <span>Rewards JSON</span>
-                      <textarea className="input font-mono text-sm" name="rewards_json" rows={2} defaultValue='[{"kind":"gold","amount":25}]' />
-                    </label>
+                    <RewardsEditor
+                      catalog={(catalog ?? []).map((c) => ({
+                        id: c.id,
+                        name: c.name,
+                        kind: c.kind,
+                        cost: c.cost,
+                      }))}
+                      defaultRewards={[{ kind: "gold", amount: 25 }]}
+                    />
                     <label className="field md:col-span-2"><span>Notas recompensa</span><textarea className="input" name="rewards_notes" rows={1} /></label>
                     <div className="md:col-span-2 text-right"><SubmitButton className="btn-sm">Añadir variante</SubmitButton></div>
                   </form>

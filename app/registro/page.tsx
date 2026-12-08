@@ -5,7 +5,10 @@ import { Flash, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Crest } from "@/components/Crest";
 
-export const metadata: Metadata = { title: "Unirse a la Liga" };
+export const metadata: Metadata = {
+  title: "Unirse a la Liga",
+  robots: { index: false, follow: false },
+};
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;

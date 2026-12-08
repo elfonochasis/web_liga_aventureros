@@ -11,7 +11,7 @@ import { RichText } from "@/components/RichText";
 import { Icon } from "@/components/Icon";
 import { deleteReport, saveReport, submitMissionFeedback } from "../../actions";
 import { fmtDate, fmtNum } from "@/lib/format";
-import { WorldMap } from "@/components/WorldMap";
+import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 
 export const metadata: Metadata = { title: "Informe de misión" };
 
@@ -24,7 +24,7 @@ export default async function ReportPage({
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase } = await requireRole(["director"], `/director/informes/${id}`);
+  const { supabase, user } = await requireRole(["director"], `/director/informes/${id}`);
 
   const { data } = await supabase
     .from("mission_reports")
@@ -47,7 +47,8 @@ export default async function ReportPage({
   const [{ data: rr }, { data: h }, { data: existingFbRaw }] = await Promise.all([
     supabase.from("report_results").select("*").eq("report_id", id),
     supabase.from("heroes").select("*").eq("group_id", report.group_id).eq("validated", true).order("name"),
-    supabase.from("mission_feedback").select("*").eq("report_id", id).maybeSingle(),
+    // Una fila por autor (unique report_id+author_id); solo la del director actual.
+    supabase.from("mission_feedback").select("*").eq("report_id", id).eq("author_id", user.id).maybeSingle(),
   ]);
   const results = (rr ?? []) as ReportResult[];
   const resultByHero = new Map(results.map((r) => [r.hero_id, r]));

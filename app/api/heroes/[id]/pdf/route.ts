@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { buildHeroPdf } from "@/lib/export/hero-pdf";
+import { attachmentFilename } from "@/lib/security";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 
 /** Descarga PDF de ficha Liga. */
@@ -23,11 +24,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     ownerName: owner?.display_name,
   });
 
-  const slug = (hero as Hero).name.replace(/[^\w\-]+/g, "_").slice(0, 40);
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${slug}-liga.pdf"`,
+      "Content-Disposition": attachmentFilename(`${(hero as Hero).name}-liga`, "pdf"),
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

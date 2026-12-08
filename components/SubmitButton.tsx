@@ -10,6 +10,7 @@ export function SubmitButton({
   className = "",
   name,
   value,
+  disabled = false,
 }: {
   children: ReactNode;
   variant?: "" | "btn-blood" | "btn-mana" | "btn-ghost";
@@ -17,14 +18,16 @@ export function SubmitButton({
   className?: string;
   name?: string;
   value?: string;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
+  const off = pending || disabled;
   return (
     <button
       type="submit"
       name={name}
       value={value}
-      disabled={pending}
+      disabled={off}
       aria-busy={pending || undefined}
       className={`btn ${variant} ${className}`}
     >

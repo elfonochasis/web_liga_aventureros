@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus } from "@/lib/types";
-import { Icon, type GameIconName } from "./Icon";
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
+import { isHttpUrl } from "@/lib/security";
+import { Icon, type GameIconName } from "./Icon";
 
 /** Ventana ornamentada al estilo de los inventarios clásicos. */
 export function Panel({
@@ -83,11 +84,18 @@ export function Orb({ value, label, kind, icon }: { value: ReactNode; label: str
 }
 
 export function Portrait({ name, url, fallen, className = "" }: { name: string; url?: string | null; fallen?: boolean; className?: string }) {
+  const safeUrl = isHttpUrl(url) ? url! : null;
   return (
     <div className={`portrait ${fallen ? "fallen" : ""} ${className}`}>
-      {url ? (
+      {safeUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`Retrato de ${name}`} />
+        <img
+          src={safeUrl}
+          alt={`Retrato de ${name}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+        />
       ) : (
         <span className="portrait-initial">{name.charAt(0).toUpperCase()}</span>
       )}

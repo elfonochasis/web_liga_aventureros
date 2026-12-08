@@ -302,23 +302,22 @@ export async function addInventoryItem(fd: FormData) {
   const heroId = str(fd, "hero_id")!;
   const back = `${HOME}/heroes/${heroId}`;
   const catalogId = str(fd, "catalog_id");
-  let name = str(fd, "name");
-  let kind = str(fd, "kind") || "custom";
-  if (catalogId) {
-    const { data: hero } = await supabase.from("heroes").select("game_system").eq("id", heroId).maybeSingle();
-    const { findItem } = await import("@/lib/rules");
-    const item = findItem(hero?.game_system, catalogId);
-    if (item) {
-      name = item.name;
-      kind = item.kind;
-    }
+  // Los aventureros solo añaden del catálogo; lo personalizado lo crea el Consejo.
+  if (!catalogId) {
+    redirect(withMsg(back, "err", "Elige un objeto del catálogo oficial."));
   }
-  if (!name) redirect(withMsg(back, "err", "Elige un objeto del catálogo o escribe un nombre."));
+  const { data: hero } = await supabase.from("heroes").select("game_system").eq("id", heroId).maybeSingle();
+  const { findItem } = await import("@/lib/rules");
+  const item = findItem(hero?.game_system, catalogId);
+  if (!item) redirect(withMsg(back, "err", "Ese objeto no está en el catálogo."));
+  if (item.kind === "custom") {
+    redirect(withMsg(back, "err", "Los objetos personalizados solo los añade el Consejo."));
+  }
   const { error } = await supabase.from("hero_inventory").insert({
     hero_id: heroId,
     catalog_id: catalogId,
-    name,
-    kind,
+    name: item.name,
+    kind: item.kind,
     qty: Math.max(1, Math.round(num(fd, "qty", 1))),
     equipped: !!fd.get("equipped"),
     notes: str(fd, "notes"),

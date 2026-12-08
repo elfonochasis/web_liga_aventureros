@@ -6,6 +6,7 @@ import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { GenericRuleCard } from "@/components/RuleCard";
 import { createClient } from "@/lib/supabase/server";
+import { inventoryKindText } from "@/lib/format";
 import { importRulesFromJson } from "./actions";
 
 export const metadata: Metadata = { title: "Reglas · Consejo" };
@@ -46,7 +47,7 @@ export default async function AdminReglasPage({
         id: r.id,
         name: r.name,
         active: r.active,
-        extra: `${r.game_system} · ${r.kind}`,
+        extra: `${r.game_system === "cronicas" ? "Crónicas" : "Aventuras"} · ${inventoryKindText(r.kind)}`,
         href: `/admin/reglas/item/${r.id}`,
       }));
   } else if (tab === "spells") {

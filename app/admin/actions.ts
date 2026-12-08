@@ -26,8 +26,11 @@ function csvList(raw: string | null): string[] | null {
 function leagueFields(fd: FormData) {
   const status = str(fd, "status");
   const format = str(fd, "format") === "oneshot" ? "oneshot" : "temporada";
-  const methods = csvList(str(fd, "attr_methods")) ?? ["3d6", "4d6"];
-  const attr_methods = methods.filter((m) => m === "3d6" || m === "4d6");
+  // Checkboxes múltiples o CSV legado.
+  const methodRaw = fd.getAll("attr_methods").flatMap((v) =>
+    typeof v === "string" ? v.split(",") : [],
+  );
+  const attr_methods = [...new Set(methodRaw.map((m) => m.trim()).filter((m) => m === "3d6" || m === "4d6"))];
   const starting = Math.max(1, Math.round(num(fd, "starting_level", 1)));
   const maxLevel = str(fd, "max_level") ? Math.round(num(fd, "max_level")) : null;
   return {
@@ -299,16 +302,23 @@ export async function decideEntry(fd: FormData) {
   const decision = str(fd, "decision") === "aprobada" ? "aprobada" : "rechazada";
   const { data: entry } = await supabase
     .from("league_entries")
-    .select("id, group_id, league_id")
+    .select("id, group_id, league_id, status")
     .eq("id", entryId)
     .maybeSingle();
+  // Guardia explícita: sin fila no se toca karma ni update.
+  if (!entry) redirect(withMsg(ADMIN, "err", "No se encontró esa inscripción."));
+  if (entry.status !== "pendiente") {
+    redirect(withMsg(ADMIN, "err", "Esa inscripción ya fue decidida."));
+  }
+
   const { error } = await supabase
     .from("league_entries")
     .update({ status: decision, decided_at: new Date().toISOString() })
-    .eq("id", entryId);
+    .eq("id", entry.id)
+    .eq("status", "pendiente");
   if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
 
-  if (decision === "aprobada" && entry) {
+  if (decision === "aprobada") {
     const { awardKarma, KARMA } = await import("@/lib/karma");
     const { data: grp } = await supabase.from("groups").select("director_id").eq("id", entry.group_id).maybeSingle();
     if (grp?.director_id) {

@@ -4,6 +4,7 @@ import { Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { GrimoirePicker } from "@/components/GrimoirePicker";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
+import { inventoryKindText } from "@/lib/format";
 import {
   addInventoryItem,
   removeInventoryItem,
@@ -47,6 +48,7 @@ export function HeroGearPanels({
   const catalogs = getCatalogs(system);
   const known = new Set(spells.map((s) => s.catalog_id));
   const allSpells = catalogs.spells;
+  const catalogItems = [...catalogs.weapons, ...catalogs.armor, ...catalogs.gear, ...catalogs.magicItems];
 
   return (
     <>
@@ -56,28 +58,15 @@ export function HeroGearPanels({
           {inventory.map((it) => {
             const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
             const forms = inventoryForms(hero, it);
-            const qtyLine = (
-              <span className="text-sm text-muted-strong tabular-nums">
-                ×{it.qty}
-                {it.equipped ? " · equipado" : ""}
-              </span>
-            );
             return (
               <li key={it.id}>
                 {catalog ? (
-                  <ItemRuleCard
-                    item={catalog}
-                    actions={
-                      <>
-                        {qtyLine}
-                        {forms}
-                      </>
-                    }
-                  />
+                  <ItemRuleCard item={catalog} qty={it.qty} equipped={it.equipped} actions={forms} />
                 ) : (
                   <GenericRuleCard
                     title={it.name}
-                    meta={`${it.kind} · ×${it.qty}${it.equipped ? " · equipado" : ""}`}
+                    kind={it.kind}
+                    meta={`×${it.qty}${it.equipped ? " · Equipado" : ""}`}
                     actions={forms}
                   />
                 )}
@@ -85,34 +74,33 @@ export function HeroGearPanels({
             );
           })}
         </ul>
-        <form action={addInventoryItem} className="grid gap-3 md:grid-cols-[1fr_10rem_auto]">
+        <form action={addInventoryItem} className="grid gap-3 md:grid-cols-[1fr_auto]">
           <input type="hidden" name="hero_id" value={hero.id} />
           <label className="field">
-            <span>Añadir del catálogo o custom</span>
-            <select className="input" name="catalog_id" defaultValue="">
-              <option value="">— Objeto personalizado —</option>
-              {[...catalogs.weapons, ...catalogs.armor, ...catalogs.gear, ...catalogs.magicItems].map((i) => (
+            <span>Añadir del catálogo</span>
+            <select className="input" name="catalog_id" required defaultValue="">
+              <option value="" disabled>
+                — Elige un objeto —
+              </option>
+              {catalogItems.map((i) => (
                 <option key={i.id} value={i.id}>
-                  {i.name} ({i.kind})
+                  {i.name} ({inventoryKindText(i.kind)})
                 </option>
               ))}
             </select>
           </label>
-          <label className="field">
-            <span>Nombre (si custom)</span>
-            <input className="input" name="name" placeholder="Nombre" />
-          </label>
-          <input type="hidden" name="kind" value="custom" />
           <div className="self-end">
             <SubmitButton className="btn-sm">Añadir</SubmitButton>
           </div>
         </form>
-        <p className="mt-2 text-sm text-muted-strong">Si eliges del catálogo, el nombre se toma del ítem al guardar… usa el campo nombre para custom.</p>
+        <p className="mt-2 text-sm text-muted-strong">
+          Solo objetos del catálogo oficial. Los personalizados los crea el Gran Maestre en Administración → Reglas.
+        </p>
       </Panel>
 
       <Panel title="Libro de conjuros" icon="spell-book">
         <p className="mb-3 text-sm text-muted-strong">
-          Grimoire completo del sistema: {allSpells.length} conjuros. Conocidos: {spells.length}.
+          Grimorio completo del sistema: {allSpells.length} conjuros. Conocidos: {spells.length}.
         </p>
         {spells.length > 0 && (
           <ul className="mb-6 flex flex-col gap-2">
@@ -135,9 +123,7 @@ export function HeroGearPanels({
                       spell={sp}
                       actions={
                         <>
-                          {row.prepared && (
-                            <span className="text-sm text-muted-strong">preparado</span>
-                          )}
+                          {row.prepared && <span className="badge badge-mana">Preparado</span>}
                           {forgetForm}
                         </>
                       }
@@ -145,7 +131,7 @@ export function HeroGearPanels({
                   ) : (
                     <GenericRuleCard
                       title={row.catalog_id}
-                      meta={row.prepared ? "preparado" : undefined}
+                      meta={row.prepared ? "Preparado" : undefined}
                       titleClassName="text-mana"
                       actions={forgetForm}
                     />

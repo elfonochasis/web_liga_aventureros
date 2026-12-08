@@ -5,7 +5,9 @@ import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ShopCatalogAdd } from "@/components/ShopCatalogAdd";
 import type { League, LeagueShopListing } from "@/lib/types";
+import { inventoryKindText } from "@/lib/format";
 import { addFromCatalog, setListingActive, upsertShopListing } from "./actions";
 
 export const metadata: Metadata = { title: "Tienda de liga · Consejo" };
@@ -58,26 +60,17 @@ export default async function AdminLeagueShopPage({
         </p>
       )}
 
-      <Panel title="Añadir desde catálogo BD" className="mb-8">
-        <form action={addFromCatalog} className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="league_id" value={id} />
-          <label className="field min-w-[240px] flex-1">
-            <span>Objeto</span>
-            <select className="input" name="catalog_item_id" required>
-              <option value="">— Elegir —</option>
-              {(catalog ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.kind} · {c.cost ?? 0} mo)
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field w-28">
-            <span>Stock</span>
-            <input className="input" name="stock" type="number" min={0} placeholder="∞" />
-          </label>
-          <SubmitButton>Añadir</SubmitButton>
-        </form>
+      <Panel title="Añadir desde catálogo" className="mb-8">
+        <ShopCatalogAdd
+          leagueId={id}
+          catalog={(catalog ?? []).map((c) => ({
+            id: c.id,
+            name: c.name,
+            kind: c.kind,
+            cost: c.cost,
+          }))}
+          action={addFromCatalog}
+        />
       </Panel>
 
       <Panel title="Stock actual">
@@ -90,9 +83,10 @@ export default async function AdminLeagueShopPage({
                   {r.name}
                   {!r.active && " · inactivo"}
                 </p>
-                <p className="text-xs text-muted">
-                  {r.kind} · base {r.base_price} mo · stock {r.stock == null ? "∞" : r.stock} · {r.source}
-                  {r.catalog_item_id ? ` · ${r.catalog_item_id}` : ""}
+                <p className="text-sm text-muted">
+                  <span className="badge badge-gold mr-1">{inventoryKindText(r.kind)}</span>
+                  base <strong>{r.base_price} mo</strong> · stock {r.stock == null ? "∞" : r.stock}
+                  {r.source === "player_sale" ? " · venta de jugador" : " · catálogo"}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

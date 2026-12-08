@@ -1,17 +1,53 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import type { League } from "@/lib/types";
 import { leagueStatusLabel } from "@/lib/format";
+import { getBundle, getClasses, getSpecies, resolveGameSystem, type GameSystemId } from "@/lib/rules";
+import { CatalogMultiPicker } from "@/components/CatalogMultiPicker";
 
 /** Formulario completo de liga: formato, cupos, reglas y puntuación. */
 export function LeagueFormFields({ league }: { league?: Partial<League> }) {
+  const initialSystem = resolveGameSystem(league?.game_system);
+  const [system, setSystem] = useState<GameSystemId>(initialSystem);
+
+  const classOptions = useMemo(
+    () => getClasses(system).map((c) => ({ id: c.id, label: c.name })),
+    [system],
+  );
+  const speciesOptions = useMemo(
+    () => getSpecies(system).map((s) => ({ id: s.id, label: s.name })),
+    [system],
+  );
+  const alignmentOptions = useMemo(
+    () => getBundle(system).alignments.map((a) => ({ id: a, label: a })),
+    [system],
+  );
+
+  const selectedMethods = league?.attr_methods?.length ? league.attr_methods : ["3d6", "4d6"];
+
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <label className="field"><span>Nombre</span><input className="input" name="name" required defaultValue={league?.name ?? ""} /></label>
-      <label className="field"><span>Identificador URL (slug)</span><input className="input" name="slug" defaultValue={league?.slug ?? ""} placeholder="se genera desde el nombre" /></label>
-      <label className="field md:col-span-2"><span>Lema</span><input className="input" name="tagline" defaultValue={league?.tagline ?? ""} /></label>
+      <label className="field">
+        <span>Nombre</span>
+        <input className="input" name="name" required defaultValue={league?.name ?? ""} />
+      </label>
+      <label className="field">
+        <span>Identificador URL (slug)</span>
+        <input className="input" name="slug" defaultValue={league?.slug ?? ""} placeholder="se genera desde el nombre" />
+      </label>
+      <label className="field md:col-span-2">
+        <span>Lema</span>
+        <input className="input" name="tagline" defaultValue={league?.tagline ?? ""} />
+      </label>
       <label className="field">
         <span>Estado</span>
         <select className="input" name="status" defaultValue={league?.status ?? "borrador"}>
-          {Object.entries(leagueStatusLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {Object.entries(leagueStatusLabel).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
         </select>
         <small>«En preparación» solo lo ve el Consejo.</small>
       </label>
@@ -25,33 +61,112 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
       </label>
       <label className="field">
         <span>Sistema de juego</span>
-        <select className="input" name="game_system" defaultValue={league?.game_system === "cronicas" ? "cronicas" : "aventuras"}>
+        <select
+          className="input"
+          name="game_system"
+          value={system}
+          onChange={(e) => setSystem(resolveGameSystem(e.target.value))}
+        >
           <option value="aventuras">Aventuras en la Marca del Este (Caja Roja)</option>
           <option value="cronicas">Crónicas de la Marca del Este</option>
         </select>
-        <small>Determina la ficha, catálogos y conjuros al forjar héroes para esta liga.</small>
+        <small>Determina clases, especies, alineamientos y catálogos al forjar héroes.</small>
       </label>
-      <label className="field"><span>Inicio</span><input className="input" type="date" name="starts_on" defaultValue={league?.starts_on ?? ""} /></label>
-      <label className="field"><span>Fin</span><input className="input" type="date" name="ends_on" defaultValue={league?.ends_on ?? ""} /></label>
-      <label className="field"><span>Cierre de inscripción</span><input className="input" type="date" name="registration_closes_on" defaultValue={league?.registration_closes_on ?? ""} /></label>
-      <label className="field"><span>Periodicidad</span><input className="input" name="periodicity" defaultValue={league?.periodicity ?? ""} placeholder="Una misión cada dos semanas" /></label>
-      <label className="field"><span>Nivel de entrada</span><input className="input" type="number" min={1} name="starting_level" defaultValue={league?.starting_level ?? 1} /><small>Nivel al forjar héroes para esta liga.</small></label>
-      <label className="field"><span>Nivel máximo</span><input className="input" type="number" min={1} name="max_level" defaultValue={league?.max_level ?? 10} /></label>
-      <label className="field"><span>Máx. compañías</span><input className="input" type="number" min={1} name="max_groups" defaultValue={league?.max_groups ?? ""} placeholder="Sin límite" /></label>
-      <label className="field"><span>Mín. héroes / mesa</span><input className="input" type="number" min={1} name="min_heroes_per_group" defaultValue={league?.min_heroes_per_group ?? ""} /></label>
-      <label className="field"><span>Máx. héroes / mesa</span><input className="input" type="number" min={1} name="max_heroes_per_group" defaultValue={league?.max_heroes_per_group ?? ""} /></label>
+      <label className="field">
+        <span>Inicio</span>
+        <input className="input" type="date" name="starts_on" defaultValue={league?.starts_on ?? ""} />
+      </label>
+      <label className="field">
+        <span>Fin</span>
+        <input className="input" type="date" name="ends_on" defaultValue={league?.ends_on ?? ""} />
+      </label>
+      <label className="field">
+        <span>Cierre de inscripción</span>
+        <input
+          className="input"
+          type="date"
+          name="registration_closes_on"
+          defaultValue={league?.registration_closes_on ?? ""}
+        />
+      </label>
+      <label className="field">
+        <span>Periodicidad</span>
+        <input
+          className="input"
+          name="periodicity"
+          defaultValue={league?.periodicity ?? ""}
+          placeholder="Una misión cada dos semanas"
+        />
+      </label>
+      <label className="field">
+        <span>Nivel de entrada</span>
+        <input
+          className="input"
+          type="number"
+          min={1}
+          name="starting_level"
+          defaultValue={league?.starting_level ?? 1}
+        />
+        <small>Nivel al forjar héroes para esta liga.</small>
+      </label>
+      <label className="field">
+        <span>Nivel máximo</span>
+        <input className="input" type="number" min={1} name="max_level" defaultValue={league?.max_level ?? 10} />
+      </label>
+      <label className="field">
+        <span>Máx. compañías</span>
+        <input
+          className="input"
+          type="number"
+          min={1}
+          name="max_groups"
+          defaultValue={league?.max_groups ?? ""}
+          placeholder="Sin límite"
+        />
+      </label>
+      <label className="field">
+        <span>Mín. héroes / mesa</span>
+        <input
+          className="input"
+          type="number"
+          min={1}
+          name="min_heroes_per_group"
+          defaultValue={league?.min_heroes_per_group ?? ""}
+        />
+      </label>
+      <label className="field">
+        <span>Máx. héroes / mesa</span>
+        <input
+          className="input"
+          type="number"
+          min={1}
+          name="max_heroes_per_group"
+          defaultValue={league?.max_heroes_per_group ?? ""}
+        />
+      </label>
       <label className="field flex items-center gap-2 md:col-span-2">
         <input type="checkbox" name="allow_late_join" value="1" defaultChecked={!!league?.allow_late_join} />
         <span>Permitir altas tardías tras el cierre de inscripción</span>
       </label>
       <label className="field flex items-center gap-2 md:col-span-2">
-        <input type="checkbox" name="require_validated_heroes" value="1" defaultChecked={league?.require_validated_heroes !== false} />
+        <input
+          type="checkbox"
+          name="require_validated_heroes"
+          value="1"
+          defaultChecked={league?.require_validated_heroes !== false}
+        />
         <span>Exigir héroes validados para jugar</span>
       </label>
+
       <fieldset className="grid gap-4 border border-gold-dark/50 p-4 md:col-span-2 md:grid-cols-2">
-        <legend className="label px-2">Forja de héroes</legend>
+        <legend className="label px-2">Forja de héroes ({system === "cronicas" ? "Crónicas" : "Aventuras"})</legend>
         <label className="field flex items-center gap-2 md:col-span-2">
-          <input type="checkbox" name="allow_external_heroes" value="1" defaultChecked={!!league?.allow_external_heroes} />
+          <input
+            type="checkbox"
+            name="allow_external_heroes"
+            value="1"
+            defaultChecked={!!league?.allow_external_heroes}
+          />
           <span>Permitir héroes de fuera / otras ligas</span>
         </label>
         <label className="field">
@@ -63,40 +178,134 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
         </label>
         <label className="field">
           <span>Métodos de atributos</span>
-          <input
-            className="input"
-            name="attr_methods"
-            defaultValue={(league?.attr_methods ?? ["3d6", "4d6"]).join(",")}
-            placeholder="3d6,4d6"
-          />
-          <small>Separados por coma: 3d6 y/o 4d6.</small>
+          <div className="mt-1 flex flex-wrap gap-4">
+            {(["3d6", "4d6"] as const).map((m) => (
+              <label key={m} className="flex items-center gap-2 text-sm text-bone">
+                <input type="checkbox" name="attr_methods" value={m} defaultChecked={selectedMethods.includes(m)} />
+                <strong>{m}</strong>
+              </label>
+            ))}
+          </div>
+          <small>Si no marcas ninguno, se permiten ambos.</small>
         </label>
-        <label className="field md:col-span-2">
-          <span>Clases permitidas (ids, coma; vacío = todas)</span>
-          <input className="input" name="allowed_class_ids" defaultValue={(league?.allowed_class_ids ?? []).join(", ")} />
-        </label>
-        <label className="field md:col-span-2">
-          <span>Especies permitidas (ids, coma; vacío = todas)</span>
-          <input className="input" name="allowed_species_ids" defaultValue={(league?.allowed_species_ids ?? []).join(", ")} />
-        </label>
-        <label className="field md:col-span-2">
-          <span>Alineamientos permitidos (coma; vacío = todos)</span>
-          <input className="input" name="allowed_alignments" defaultValue={(league?.allowed_alignments ?? []).join(", ")} />
-        </label>
+
+        <CatalogMultiPicker
+          key={`classes-${system}`}
+          name="allowed_class_ids"
+          label="Clases permitidas"
+          options={classOptions}
+          defaultSelected={league?.allowed_class_ids ?? []}
+        />
+        <CatalogMultiPicker
+          key={`species-${system}`}
+          name="allowed_species_ids"
+          label="Especies permitidas"
+          options={speciesOptions}
+          defaultSelected={league?.allowed_species_ids ?? []}
+        />
+        <CatalogMultiPicker
+          key={`align-${system}`}
+          name="allowed_alignments"
+          label="Alineamientos permitidos"
+          options={alignmentOptions}
+          defaultSelected={league?.allowed_alignments ?? []}
+        />
       </fieldset>
-      <label className="field md:col-span-2"><span>Imagen de estandarte (URL)</span><input className="input" type="url" name="banner_url" defaultValue={league?.banner_url ?? ""} /></label>
-      <label className="field md:col-span-2"><span>Descripción / pregón</span><textarea className="input" name="description" rows={5} defaultValue={league?.description ?? ""} /></label>
-      <label className="field md:col-span-2"><span>Reglas</span><textarea className="input" name="rules" rows={8} defaultValue={league?.rules ?? ""} /><small>Admite ## títulos, listas con «-» y **negrita**.</small></label>
-      <label className="field md:col-span-2"><span>Pautas para crear héroes</span><textarea className="input" name="hero_creation_guidelines" rows={6} defaultValue={league?.hero_creation_guidelines ?? ""} /></label>
-      <label className="field md:col-span-2"><span>Premios</span><textarea className="input" name="prizes" rows={4} defaultValue={league?.prizes ?? ""} placeholder="Déjalo vacío si solo se compite por la gloria" /></label>
-      <label className="field md:col-span-2"><span>Notas de puntuación (públicas)</span><textarea className="input" name="scoring_notes" rows={3} defaultValue={league?.scoring_notes ?? ""} placeholder="Cómo se interpretan los pesos en esta liga…" /></label>
+
+      <label className="field md:col-span-2">
+        <span>Imagen de estandarte (URL)</span>
+        <input className="input" type="url" name="banner_url" defaultValue={league?.banner_url ?? ""} />
+      </label>
+      <label className="field md:col-span-2">
+        <span>Descripción / pregón</span>
+        <textarea className="input" name="description" rows={5} defaultValue={league?.description ?? ""} />
+      </label>
+      <label className="field md:col-span-2">
+        <span>Reglas</span>
+        <textarea className="input" name="rules" rows={8} defaultValue={league?.rules ?? ""} />
+        <small>Admite ## títulos, listas con «-» y **negrita**.</small>
+      </label>
+      <label className="field md:col-span-2">
+        <span>Pautas para crear héroes</span>
+        <textarea
+          className="input"
+          name="hero_creation_guidelines"
+          rows={6}
+          defaultValue={league?.hero_creation_guidelines ?? ""}
+        />
+      </label>
+      <label className="field md:col-span-2">
+        <span>Premios</span>
+        <textarea
+          className="input"
+          name="prizes"
+          rows={4}
+          defaultValue={league?.prizes ?? ""}
+          placeholder="Déjalo vacío si solo se compite por la gloria"
+        />
+      </label>
+      <label className="field md:col-span-2">
+        <span>Notas de puntuación (públicas)</span>
+        <textarea
+          className="input"
+          name="scoring_notes"
+          rows={3}
+          defaultValue={league?.scoring_notes ?? ""}
+          placeholder="Cómo se interpretan los pesos en esta liga…"
+        />
+      </label>
       <fieldset className="grid grid-cols-2 gap-4 border border-gold-dark/50 p-4 md:col-span-2 md:grid-cols-5">
         <legend className="label px-2">Puntuación</legend>
-        <label className="field"><span>Por enemigo</span><input className="input" type="number" step="0.001" name="points_per_enemy" defaultValue={league?.points_per_enemy ?? 1} /></label>
-        <label className="field"><span>Por mo de oro</span><input className="input" type="number" step="0.001" name="points_per_gold" defaultValue={league?.points_per_gold ?? 0.01} /></label>
-        <label className="field"><span>Por PX</span><input className="input" type="number" step="0.001" name="points_per_xp" defaultValue={league?.points_per_xp ?? 0.01} /></label>
-        <label className="field"><span>Por misión</span><input className="input" type="number" step="0.1" name="points_per_mission" defaultValue={league?.points_per_mission ?? 10} /></label>
-        <label className="field"><span>Penaliz. por caído</span><input className="input" type="number" step="0.1" name="death_penalty" defaultValue={league?.death_penalty ?? 25} /></label>
+        <label className="field">
+          <span>Por enemigo</span>
+          <input
+            className="input"
+            type="number"
+            step="0.001"
+            name="points_per_enemy"
+            defaultValue={league?.points_per_enemy ?? 1}
+          />
+        </label>
+        <label className="field">
+          <span>Por mo de oro</span>
+          <input
+            className="input"
+            type="number"
+            step="0.001"
+            name="points_per_gold"
+            defaultValue={league?.points_per_gold ?? 0.01}
+          />
+        </label>
+        <label className="field">
+          <span>Por PX</span>
+          <input
+            className="input"
+            type="number"
+            step="0.001"
+            name="points_per_xp"
+            defaultValue={league?.points_per_xp ?? 0.01}
+          />
+        </label>
+        <label className="field">
+          <span>Por misión</span>
+          <input
+            className="input"
+            type="number"
+            step="0.1"
+            name="points_per_mission"
+            defaultValue={league?.points_per_mission ?? 10}
+          />
+        </label>
+        <label className="field">
+          <span>Penaliz. por caído</span>
+          <input
+            className="input"
+            type="number"
+            step="0.1"
+            name="death_penalty"
+            defaultValue={league?.death_penalty ?? 25}
+          />
+        </label>
       </fieldset>
       <fieldset className="grid gap-4 border border-gold-dark/50 p-4 md:col-span-2 md:grid-cols-3">
         <legend className="label px-2">Tienda de la liga</legend>
@@ -106,20 +315,44 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
         </label>
         <label className="field">
           <span>Multiplicador compra</span>
-          <input className="input" type="number" step="0.01" name="shop_buy_rate" defaultValue={league?.shop_buy_rate ?? 1} />
+          <input
+            className="input"
+            type="number"
+            step="0.01"
+            name="shop_buy_rate"
+            defaultValue={league?.shop_buy_rate ?? 1}
+          />
         </label>
         <label className="field">
           <span>Multiplicador venta</span>
-          <input className="input" type="number" step="0.01" name="shop_sell_rate" defaultValue={league?.shop_sell_rate ?? 0.5} />
+          <input
+            className="input"
+            type="number"
+            step="0.01"
+            name="shop_sell_rate"
+            defaultValue={league?.shop_sell_rate ?? 0.5}
+          />
           <small>Debe ser menor que la compra.</small>
         </label>
         <label className="field">
           <span>Variación compra %</span>
-          <input className="input" type="number" step="1" name="shop_buy_variance_pct" defaultValue={league?.shop_buy_variance_pct ?? 10} />
+          <input
+            className="input"
+            type="number"
+            step="1"
+            name="shop_buy_variance_pct"
+            defaultValue={league?.shop_buy_variance_pct ?? 10}
+          />
         </label>
         <label className="field">
           <span>Variación venta %</span>
-          <input className="input" type="number" step="1" name="shop_sell_variance_pct" defaultValue={league?.shop_sell_variance_pct ?? 10} />
+          <input
+            className="input"
+            type="number"
+            step="1"
+            name="shop_sell_variance_pct"
+            defaultValue={league?.shop_sell_variance_pct ?? 10}
+          />
         </label>
       </fieldset>
     </div>

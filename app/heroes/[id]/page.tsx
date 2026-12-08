@@ -7,7 +7,7 @@ import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/compo
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod, findSpell, resolveGameSystem } from "@/lib/rules";
-import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
+import { fmtDate, fmtNum, heroStatusLabel, inventoryKindText } from "@/lib/format";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
@@ -205,9 +205,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           {equipped.length === 0 && <Empty>Nada equipado en público.</Empty>}
           <ul className="flex flex-col gap-2">
             {equipped.map((it) => (
-              <li key={it.id} className="catalog-row">
-                <span className="font-heading text-gold">{it.name}</span>
-                <span className="text-sm text-muted-strong"> · {it.kind}</span>
+              <li key={it.id} className="catalog-row flex flex-wrap items-center gap-2">
+                <span className="font-heading text-gold font-semibold">{it.name}</span>
+                <span className="badge badge-gold">{inventoryKindText(it.kind)}</span>
               </li>
             ))}
           </ul>

@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   itemDetailLines,
-  itemMetaLine,
+  itemMetaChips,
   spellDetailLines,
   spellMetaLine,
+  type ItemMetaChip,
 } from "@/lib/rules/display";
+import { inventoryKindText } from "@/lib/format";
 import type { CatalogItem, Spell } from "@/lib/rules";
 
 type RuleCardBase = {
@@ -18,6 +20,34 @@ type RuleCardBase = {
   className?: string;
 };
 
+function MetaChips({ chips }: { chips: ItemMetaChip[] }) {
+  if (!chips.length) return null;
+  return (
+    <span className="rule-card__chips">
+      {chips.map((c) =>
+        c.badge ? (
+          <span
+            key={c.key}
+            className={`badge ${
+              c.badge === "kind" ? "badge-gold" : c.badge === "equipped" ? "badge-venom" : "badge-ghost"
+            }`}
+          >
+            {c.label}
+          </span>
+        ) : c.emphasize ? (
+          <strong key={c.key} className="rule-card__chip-strong tabular-nums">
+            {c.label}
+          </strong>
+        ) : (
+          <span key={c.key} className="rule-card__chip tabular-nums">
+            {c.label}
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
 /** Tarjeta expandible de ítem de catálogo. */
 export function ItemRuleCard({
   item,
@@ -25,8 +55,15 @@ export function ItemRuleCard({
   defaultOpen,
   className = "",
   titleClassName = "text-gold",
-}: RuleCardBase & { item: CatalogItem; titleClassName?: string }) {
-  const meta = itemMetaLine(item);
+  qty,
+  equipped,
+}: RuleCardBase & {
+  item: CatalogItem;
+  titleClassName?: string;
+  qty?: number;
+  equipped?: boolean;
+}) {
+  const chips = itemMetaChips(item, { qty, equipped });
   const details = itemDetailLines(item);
   const body = item.notes?.trim();
   const hasBody = !!(body || details.length);
@@ -35,7 +72,7 @@ export function ItemRuleCard({
       <summary className="rule-card__summary">
         <span className="rule-card__main">
           <span className={`font-heading rule-card__title ${titleClassName}`}>{item.name}</span>
-          {meta && <span className="rule-card__meta tabular-nums">{meta}</span>}
+          <MetaChips chips={chips} />
         </span>
         {actions && <span className="rule-card__actions">{actions}</span>}
       </summary>
@@ -47,7 +84,9 @@ export function ItemRuleCard({
               {details.map((d) => (
                 <div key={d.label} className="rule-card__dl-row">
                   <dt>{d.label}</dt>
-                  <dd className="tabular-nums">{d.value}</dd>
+                  <dd className="tabular-nums">
+                    <strong>{d.value}</strong>
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -73,7 +112,19 @@ export function SpellRuleCard({
       <summary className="rule-card__summary">
         <span className="rule-card__main">
           <span className="font-heading rule-card__title text-mana">{spell.name}</span>
-          {meta && <span className="rule-card__meta tabular-nums">{meta}</span>}
+          {meta && (
+            <span className="rule-card__chips">
+              <span className="badge badge-mana">Nv. {spell.level}</span>
+              {spell.lists?.slice(0, 2).map((l) => (
+                <span key={l} className="badge badge-ghost">
+                  {l}
+                </span>
+              ))}
+              {spell.castingTime && (
+                <strong className="rule-card__chip-strong">{spell.castingTime}</strong>
+              )}
+            </span>
+          )}
         </span>
         {actions && <span className="rule-card__actions">{actions}</span>}
       </summary>
@@ -84,7 +135,9 @@ export function SpellRuleCard({
             {details.map((d) => (
               <div key={d.label} className="rule-card__dl-row">
                 <dt>{d.label}</dt>
-                <dd>{d.value}</dd>
+                <dd>
+                  <strong>{d.value}</strong>
+                </dd>
               </div>
             ))}
           </dl>
@@ -98,6 +151,7 @@ export function SpellRuleCard({
 export function GenericRuleCard({
   title,
   meta,
+  kind,
   description,
   href,
   actions,
@@ -107,6 +161,8 @@ export function GenericRuleCard({
 }: RuleCardBase & {
   title: string;
   meta?: string;
+  /** Tipo de objeto (se muestra como badge en castellano). */
+  kind?: string;
   description?: string | null;
   href?: string;
   titleClassName?: string;
@@ -127,7 +183,15 @@ export function GenericRuleCard({
           ) : (
             <span className={`font-heading rule-card__title ${titleClassName}`}>{title}</span>
           )}
-          {meta && <span className="rule-card__meta tabular-nums">{meta}</span>}
+          <span className="rule-card__chips">
+            {kind && <span className="badge badge-gold">{inventoryKindText(kind)}</span>}
+            {meta &&
+              meta.split(" · ").map((part) => (
+                <strong key={part} className="rule-card__chip-strong tabular-nums">
+                  {part}
+                </strong>
+              ))}
+          </span>
         </span>
         {actions && <span className="rule-card__actions">{actions}</span>}
       </summary>

@@ -52,13 +52,21 @@ export async function upsertEquipmentPack(fd: FormData) {
     gold: Math.max(0, Math.round(num(fd, "gold"))),
     items: parseItems(str(fd, "items_json")),
     class_ids: class_ids?.length ? class_ids : null,
-    active: fd.get("active") !== "false",
     sort_index: Math.round(num(fd, "sort_index", 0)),
   };
 
+  // `active` solo si viene explícito; al editar sin campo no se reactiva el pack.
+  const activeRaw = fd.get("active");
+  const hasActive = activeRaw === "true" || activeRaw === "false";
+
   const { error } = id
-    ? await supabase.from("league_equipment_packs").update(row).eq("id", id)
-    : await supabase.from("league_equipment_packs").insert(row);
+    ? await supabase
+        .from("league_equipment_packs")
+        .update(hasActive ? { ...row, active: activeRaw === "true" } : row)
+        .eq("id", id)
+    : await supabase
+        .from("league_equipment_packs")
+        .insert({ ...row, active: hasActive ? activeRaw === "true" : true });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(`/admin/ligas/${leagueId}`);
   redirect(withMsg(back, "ok", id ? "Pack actualizado." : "Pack creado."));

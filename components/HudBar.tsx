@@ -93,7 +93,7 @@ export function HudBar({
         <form key={l.href} action={l.href} method="post" className="contents">
           <button type="submit" className="hud-btn" {...handlers}>
             <Icon name={l.icon} size={16} />
-            {l.label}
+            <span className="hud-btn-label">{l.label}</span>
           </button>
         </form>
       );
@@ -101,7 +101,7 @@ export function HudBar({
     return (
       <Link key={l.href} href={l.href} className={`hud-btn ${isActive(l.href) ? "is-active" : ""}`} {...handlers}>
         <Icon name={l.icon} size={16} />
-        {l.label}
+        <span className="hud-btn-label">{l.label}</span>
       </Link>
     );
   };
@@ -116,7 +116,7 @@ export function HudBar({
       <form key={l.href} action={l.href} method="post" className="contents">
         <button type="submit" className="hud-btn" aria-label={l.title} title={l.text}>
           <Icon name={l.icon} size={20} />
-          {l.label}
+          <span className="hud-btn-label">{l.label}</span>
         </button>
       </form>
     ) : (
@@ -128,7 +128,7 @@ export function HudBar({
         title={l.text}
       >
         <Icon name={l.icon} size={20} />
-        {l.label}
+        <span className="hud-btn-label">{l.label}</span>
       </Link>
     );
 

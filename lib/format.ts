@@ -1,10 +1,33 @@
-import type { DirectorRequestStatus, EntryStatus, HeroStatus, LeagueStatus, ReportStatus, Role } from "./types";
+import type {
+  DirectorRequestStatus,
+  EntryStatus,
+  HeroStatus,
+  InventoryKind,
+  LeagueStatus,
+  ReportStatus,
+  Role,
+} from "./types";
 
 export const roleLabel: Record<Role, string> = {
   admin: "Gran Maestre",
   director: "Director de Juego",
   jugador: "Aventurero",
 };
+
+/** Etiquetas en castellano para tipos de inventario / catálogo. */
+export const inventoryKindLabel: Record<InventoryKind, string> = {
+  weapon: "Arma",
+  armor: "Armadura",
+  shield: "Escudo",
+  gear: "Equipo",
+  magic: "Mágico",
+  custom: "Personalizado",
+};
+
+export function inventoryKindText(kind: string | null | undefined): string {
+  if (!kind) return "Equipo";
+  return inventoryKindLabel[kind as InventoryKind] ?? kind;
+}
 
 export const heroStatusLabel: Record<HeroStatus, string> = {
   activo: "En activo",
@@ -73,13 +96,20 @@ export function num(fd: FormData, key: string, fallback = 0): number {
 
 /**
  * Solo permite rutas internas relativas (anti open-redirect).
- * Acepta query y hash; rechaza protocol-relative (`//…`) y URLs absolutas.
+ * Acepta query y hash; rechaza protocol-relative (`//…`), backslash y URLs absolutas.
  */
 export function safePath(path: string | null | undefined, fallback = "/"): string {
   if (!path) return fallback;
   const t = path.trim();
   if (!t.startsWith("/") || t.startsWith("//")) return fallback;
-  if (/[\u0000-\u001f]/.test(t)) return fallback;
+  if (/[\u0000-\u001f\\]/.test(t)) return fallback;
+  // Bloquea esquemas embebidos tras decodificar (%2f%2f, javascript:, etc.).
+  try {
+    const decoded = decodeURIComponent(t);
+    if (decoded.startsWith("//") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(decoded)) return fallback;
+  } catch {
+    return fallback;
+  }
   return t;
 }
 

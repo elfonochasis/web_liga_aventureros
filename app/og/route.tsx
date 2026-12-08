@@ -28,6 +28,12 @@ export async function GET(req: Request) {
         <div style={{ fontSize: 28, marginTop: 24, color: "#c9bda6" }}>{subtitle}</div>
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      },
+    },
   );
 }

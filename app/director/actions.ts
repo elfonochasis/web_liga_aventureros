@@ -14,10 +14,26 @@ const reportPath = (id: string) => `${HOME}/informes/${id}`;
 
 // ---------------------------------------------------------------- Grupos
 
+function parseOnlineLocation(fd: FormData) {
+  const isOnline =
+    fd.get("is_online") === "on" || fd.get("is_online") === "true" || fd.get("is_online") === "1";
+  // Mesa online: no se guarda ubicación presencial.
+  if (isOnline) {
+    return { is_online: true, region: null, province: null, city: null };
+  }
+  return {
+    is_online: false,
+    region: str(fd, "region"),
+    province: str(fd, "province"),
+    city: str(fd, "city"),
+  };
+}
+
 export async function createGroup(fd: FormData) {
   const { supabase, user } = await requireRole(["director"], HOME);
   const name = str(fd, "name");
   if (!name) redirect(withMsg(HOME, "err", "La compañía necesita un nombre."));
+  const location = parseOnlineLocation(fd);
   const { data, error } = await supabase
     .from("groups")
     .insert({
@@ -25,10 +41,7 @@ export async function createGroup(fd: FormData) {
       motto: str(fd, "motto"),
       description: str(fd, "description"),
       emblem_url: str(fd, "emblem_url"),
-      region: str(fd, "region"),
-      province: str(fd, "province"),
-      city: str(fd, "city"),
-      is_online: fd.get("is_online") === "on" || fd.get("is_online") === "true" || fd.get("is_online") === "1",
+      ...location,
       director_id: user.id,
     })
     .select("id")
@@ -44,6 +57,7 @@ export async function updateGroup(fd: FormData) {
   const id = str(fd, "group_id")!;
   const name = str(fd, "name");
   if (!name) redirect(withMsg(groupPath(id), "err", "El nombre no puede quedar vacío."));
+  const location = parseOnlineLocation(fd);
   const { error } = await supabase
     .from("groups")
     .update({
@@ -51,10 +65,7 @@ export async function updateGroup(fd: FormData) {
       motto: str(fd, "motto"),
       description: str(fd, "description"),
       emblem_url: str(fd, "emblem_url"),
-      region: str(fd, "region"),
-      province: str(fd, "province"),
-      city: str(fd, "city"),
-      is_online: fd.get("is_online") === "on" || fd.get("is_online") === "true" || fd.get("is_online") === "1",
+      ...location,
     })
     .eq("id", id);
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));

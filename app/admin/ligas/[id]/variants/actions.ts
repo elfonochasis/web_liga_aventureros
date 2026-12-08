@@ -49,12 +49,22 @@ export async function upsertAdventureVariant(fd: FormData) {
     rewards_notes: str(fd, "rewards_notes"),
     director_notes: str(fd, "director_notes"),
     pdf_url: str(fd, "pdf_url"),
-    active: fd.get("active") !== "false",
   };
 
+  // `active` solo via setVariantActive o campo explícito.
+  // Crear sin campo → inactiva (hay que activarla a propósito).
+  // Actualizar sin campo → no tocar el estado actual.
+  const activeRaw = fd.get("active");
+  const hasActive = activeRaw === "true" || activeRaw === "false";
+
   const { error } = id
-    ? await supabase.from("adventure_variants").update(row).eq("id", id)
-    : await supabase.from("adventure_variants").insert(row);
+    ? await supabase
+        .from("adventure_variants")
+        .update(hasActive ? { ...row, active: activeRaw === "true" } : row)
+        .eq("id", id)
+    : await supabase
+        .from("adventure_variants")
+        .insert({ ...row, active: hasActive ? activeRaw === "true" : false });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(`/admin/ligas/${leagueId}`);
   redirect(withMsg(back, "ok", id ? "Variante actualizada." : "Variante creada."));
