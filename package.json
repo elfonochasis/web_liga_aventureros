@@ -10,9 +10,8 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/jacquard-12": "^5.3.0",
-    "@fontsource/jacquard-24": "^5.3.0",
-    "@fontsource/jersey-15": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.0",

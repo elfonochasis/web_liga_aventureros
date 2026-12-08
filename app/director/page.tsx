@@ -6,6 +6,7 @@ import type { Adventure, AdventureAssignment, Group, Hero, MissionReport } from 
 import { Empty, Flash, PageHeading, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "./actions";
+import { WorldMap } from "@/components/WorldMap";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dirección de juego" };
@@ -48,6 +49,22 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-col gap-10 lg:col-span-2">
           <Panel title="Misiones recibidas" icon="treasure-map">
             {inbox.length === 0 && <Empty>El Consejo aún no te ha despachado ninguna misión.</Empty>}
+            {inbox.some((m) => m.adventures?.map_x != null && m.adventures?.map_y != null) && (
+              <div className="mb-6">
+                <WorldMap
+                  height={260}
+                  pins={inbox
+                    .filter((m) => m.adventures?.map_x != null && m.adventures?.map_y != null)
+                    .map((m) => ({
+                      id: m.id,
+                      x: Number(m.adventures!.map_x),
+                      y: Number(m.adventures!.map_y),
+                      title: m.adventures!.title,
+                      label: m.adventures!.map_label || m.adventures!.title,
+                    }))}
+                />
+              </div>
+            )}
             <ul className="flex flex-col gap-4">
               {inbox.map((m) => {
                 const adv = m.adventures;
@@ -62,6 +79,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                         <h3 className="font-heading text-lg text-gold-bright">{adv?.title ?? "Misión"}</h3>
                         <p className={`text-sm ${urgent ? "text-blood-bright" : "text-muted"}`}>
                           {m.groups?.name} · {adv?.leagues?.name ?? "Liga"} · {m.status}
+                          {adv?.map_label && <> · {adv.map_label}</>}
                           {until && <> · hasta {fmtDate(until)}{urgent ? " · ventana cerrando" : ""}</>}
                         </p>
                         {adv?.summary && <p className="mt-2 text-sm text-bone">{adv.summary}</p>}
@@ -167,9 +185,13 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
               <span>Lema</span>
               <input className="input" name="motto" maxLength={120} placeholder="Ni un paso atrás" />
             </label>
+            <label className="field flex items-center gap-2">
+              <input type="checkbox" name="is_online" value="1" />
+              <span>Mesa online (no presencial)</span>
+            </label>
             <label className="field">
               <span>Comunidad / región</span>
-              <input className="input" name="region" placeholder="Castilla y León" />
+              <input className="input" name="region" placeholder="Castilla y León (opcional si online)" />
             </label>
             <label className="field">
               <span>Provincia</span>

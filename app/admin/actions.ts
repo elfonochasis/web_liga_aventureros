@@ -16,6 +16,7 @@ async function admin() {
 
 function leagueFields(fd: FormData) {
   const status = str(fd, "status");
+  const format = str(fd, "format") === "oneshot" ? "oneshot" : "temporada";
   return {
     name: str(fd, "name"),
     tagline: str(fd, "tagline"),
@@ -30,6 +31,14 @@ function leagueFields(fd: FormData) {
     starts_on: str(fd, "starts_on"),
     ends_on: str(fd, "ends_on"),
     status: (["borrador", "inscripcion", "en_curso", "finalizada"].includes(status ?? "") ? status : "borrador") as string,
+    format,
+    max_groups: str(fd, "max_groups") ? Math.round(num(fd, "max_groups")) : null,
+    min_heroes_per_group: str(fd, "min_heroes_per_group") ? Math.round(num(fd, "min_heroes_per_group")) : null,
+    max_heroes_per_group: str(fd, "max_heroes_per_group") ? Math.round(num(fd, "max_heroes_per_group")) : null,
+    registration_closes_on: str(fd, "registration_closes_on"),
+    allow_late_join: fd.get("allow_late_join") === "1" || fd.get("allow_late_join") === "on",
+    require_validated_heroes: fd.get("require_validated_heroes") === "1" || fd.get("require_validated_heroes") === "on",
+    scoring_notes: str(fd, "scoring_notes"),
     points_per_enemy: num(fd, "points_per_enemy", 1),
     points_per_gold: num(fd, "points_per_gold", 0.01),
     points_per_xp: num(fd, "points_per_xp", 0.01),
@@ -107,6 +116,13 @@ export async function deleteLeague(fd: FormData) {
 
 function adventureFields(fd: FormData) {
   const status = str(fd, "status");
+  const tagsRaw = str(fd, "tags") || "";
+  const tags = tagsRaw
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const mapX = str(fd, "map_x");
+  const mapY = str(fd, "map_y");
   return {
     title: str(fd, "title"),
     summary: str(fd, "summary"),
@@ -119,6 +135,13 @@ function adventureFields(fd: FormData) {
     available_from: str(fd, "available_from"),
     available_until: str(fd, "available_until"),
     order_index: Math.round(num(fd, "order_index", 0)),
+    map_x: mapX ? num(fd, "map_x") : null,
+    map_y: mapY ? num(fd, "map_y") : null,
+    map_label: str(fd, "map_label"),
+    points_multiplier: num(fd, "points_multiplier", 1) || 1,
+    estimated_sessions: str(fd, "estimated_sessions") ? Math.round(num(fd, "estimated_sessions")) : null,
+    director_notes: str(fd, "director_notes"),
+    tags,
   };
 }
 

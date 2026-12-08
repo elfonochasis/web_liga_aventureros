@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </p>
           <p className="mt-2 text-xs">
             Reglamentos © sus autores y editores. Esta web es una herramienta de liga; no sustituye los manuales.
-            Iconos de{" "}
+            Tipografías Cinzel y Source Serif 4 (SIL OFL). Iconos de{" "}
             <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>{" "}
             (Lorc, Delapouite y colaboradores,{" "}
             <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">

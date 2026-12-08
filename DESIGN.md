@@ -28,76 +28,76 @@ colors:
   mana-btn: "#14306e"
 typography:
   display:
-    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "clamp(2.1rem, 6vw, 4.5rem)"
-    fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "normal"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "0.02em"
   display-hero:
-    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "112px"
-    fontWeight: 400
-    lineHeight: 1
+    fontWeight: 600
+    lineHeight: 1.05
   display-menu:
-    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "46px"
-    fontWeight: 400
-    lineHeight: 1.15
+    fontWeight: 600
+    lineHeight: 1.2
   drop-cap:
-    fontFamily: "Jacquard 24, Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "64px"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1
   gothic:
-    fontFamily: "Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "30px"
-    fontWeight: 400
-    lineHeight: 1
+    fontWeight: 600
+    lineHeight: 1.2
   gothic-hud:
-    fontFamily: "Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "28px"
-    fontWeight: 400
-    lineHeight: 1
+    fontWeight: 600
+    lineHeight: 1.2
   gothic-rank:
-    fontFamily: "Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "26px"
-    fontWeight: 400
-    lineHeight: 1
+    fontWeight: 600
+    lineHeight: 1.2
   gothic-btn:
-    fontFamily: "Jacquard 12, serif"
+    fontFamily: "Cinzel, Georgia, serif"
     fontSize: "22px"
-    fontWeight: 400
-    lineHeight: 1
+    fontWeight: 600
+    lineHeight: 1.2
   body:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
-    fontSize: "20px"
-    fontWeight: 400
-    lineHeight: 1.45
-  body-parchment:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
-    fontSize: "21px"
-    fontWeight: 400
-    lineHeight: 1.6
-  body-sm:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
-    fontSize: "19px"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
     fontSize: "18px"
     fontWeight: 400
-    lineHeight: 1.2
-  label-sm:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
+    lineHeight: 1.55
+  body-parchment:
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.65
+  body-sm:
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
     fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1
-  label-xs:
-    fontFamily: "Jersey 15, system-ui, sans-serif"
+    lineHeight: 1.5
+  label:
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
     fontSize: "16px"
     fontWeight: 400
-    lineHeight: 1
+    lineHeight: 1.25
+  label-sm:
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.2
+  label-xs:
+    fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.2
 rounded:
   none: "0px"
 spacing:
@@ -150,7 +150,7 @@ components:
 
 **Creative North Star: "The Ironbound CRPG Console"**
 
-La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía pixel, y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus **principios de interacción** (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.
+La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía editorial legible (Cinzel + Source Serif 4), y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus **principios de interacción** (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.
 
 La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro.
 
@@ -158,7 +158,7 @@ La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas
 - Consola HUD fija inferior con orbes y cuadro de info
 - Piedra/hierro texturizados + biseles de 1–2 px (sin soft glow)
 - Color semántico tipo rareza de objeto
-- Tipografías pixel self-hosted (Jacquard + Jersey)
+- Tipografías self-hosted: Cinzel (títulos/UI) + Source Serif 4 (cuerpo)
 - Pantallas completas (ficha, diario, cementerio), no cards sueltas
 
 ## Colors
@@ -194,20 +194,19 @@ Paleta corta y semántica: cada acento comunica estado de juego; los neutros con
 
 ## Typography
 
-**Display Font:** Jacquard 24 (fallback Jacquard 12)
-**Gothic Font:** Jacquard 12
-**Body Font:** Jersey 15
+**Display / Gothic Font:** Cinzel (400/600)
+**Body Font:** Source Serif 4 (400/600)
 
-**Character:** Gótica pixel para títulos y botones; monoespaciada-jugable Jersey para cuerpo y labels. Sin antialiasing (`-webkit-font-smoothing: none`), `font-synthesis: none`.
+**Character:** Mayúsculas talladas Cinzel para títulos, botones y HUD; Source Serif 4 para lectura larga y labels. Antialiasing suave en body; `font-synthesis: none`.
 
 ### Hierarchy
-- **Display** (400, clamp ~2.1–4.5rem+, line-height 1): `.title-epic`, menú principal; sombra dura `2px 2px 0 #000`.
-- **Gothic / Title** (400, ~26–30px): `.panel-title`, `.btn`, HUD, ranks.
-- **Body** (400, 20px, 1.45): texto general sobre piedra; 21px / 1.6 sobre pergamino.
-- **Label** (400, 17–18px): `.label`, `.field > span`, headers de tabla; color muted.
+- **Display** (600, clamp ~2.1–4.5rem+, line-height ~1.1): `.title-epic`, menú principal; sombra dura `2px 2px 0 #000`.
+- **Gothic / Title** (600, ~22–30px): `.panel-title`, `.btn`, HUD, ranks.
+- **Body** (400, ~18px, 1.55): texto general sobre piedra; ~19px / 1.65 sobre pergamino.
+- **Label** (400, 14–16px): `.label`, `.field > span`, headers de tabla; color muted.
 
 ### Named Rules
-**The Pixel Type Rule.** Solo Jacquard y Jersey, self-hosted. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
+**The Self-Hosted Type Rule.** Solo Cinzel y Source Serif 4 vía `@fontsource`. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
 
 ## Layout
 
@@ -244,7 +243,7 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 
 ### Buttons
 - **Shape:** cuadrados, borde 2px negro, bisel inset.
-- **Primary (`.btn`):** piedra texturizada, texto oro Jacquard 12 (~22px).
+- **Primary (`.btn`):** piedra texturizada, texto oro Cinzel (~22px).
 - **Hover / Focus:** texto `gold-bright`, borde filete `#a8843f`.
 - **Active:** bisel invertido + `translate(1px,1px)`.
 - **Blood / Mana / Ghost / Sm:** variantes semánticas; ghost = socket hundido.
@@ -259,13 +258,13 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **No card chrome** sin interacción: preferir panel o pergamino de pantalla completa.
 
 ### Inputs / Fields
-- **Style:** `.input` en socket negro, 20px Jersey, sin radius.
+- **Style:** `.input` en socket negro, ~18px Source Serif 4, sin radius.
 - **Focus:** borde filete dorado `#a8843f`.
 - **Checkbox:** 18px; checked = blood-bright.
 
 ### Navigation
 - **HUD:** botones gothic 2×N, active con borde filete e inset invertido; info central al hover.
-- **Menú principal:** Jacquard display ~46px (34px móvil), selectores animados a los lados (ocultos en móvil).
+- **Menú principal:** Cinzel display ~46px (34px móvil), selectores animados a los lados (ocultos en móvil).
 - **Admin:** `AdminNav` sobre el mismo vocabulario de botones.
 
 ### Signature: Orbs & Portrait

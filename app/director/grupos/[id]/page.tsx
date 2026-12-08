@@ -256,7 +256,11 @@ export default async function ManageGroupPage({
               <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={group.name} required /></label>
               <label className="field"><span>Lema</span><input className="input" name="motto" defaultValue={group.motto ?? ""} /></label>
               <label className="field"><span>Emblema (URL)</span><input className="input" type="url" name="emblem_url" defaultValue={group.emblem_url ?? ""} /></label>
-              <label className="field"><span>Región</span><input className="input" name="region" defaultValue={group.region ?? ""} placeholder="Castilla y León" /></label>
+              <label className="field flex items-center gap-2 md:col-span-3">
+                <input type="checkbox" name="is_online" value="1" defaultChecked={!!group.is_online} />
+                <span>Mesa online (no presencial)</span>
+              </label>
+              <label className="field"><span>Región</span><input className="input" name="region" defaultValue={group.region ?? ""} placeholder="Opcional si online" /></label>
               <label className="field"><span>Provincia</span><input className="input" name="province" defaultValue={group.province ?? ""} placeholder="León" /></label>
               <label className="field"><span>Ciudad</span><input className="input" name="city" defaultValue={group.city ?? ""} placeholder="Robleda" /></label>
               <label className="field"><span>Historia</span><textarea className="input" name="description" rows={4} defaultValue={group.description ?? ""} /></label>

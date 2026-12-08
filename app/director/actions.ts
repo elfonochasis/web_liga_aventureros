@@ -26,6 +26,7 @@ export async function createGroup(fd: FormData) {
       region: str(fd, "region"),
       province: str(fd, "province"),
       city: str(fd, "city"),
+      is_online: fd.get("is_online") === "on" || fd.get("is_online") === "true" || fd.get("is_online") === "1",
       director_id: user.id,
     })
     .select("id")
@@ -51,6 +52,7 @@ export async function updateGroup(fd: FormData) {
       region: str(fd, "region"),
       province: str(fd, "province"),
       city: str(fd, "city"),
+      is_online: fd.get("is_online") === "on" || fd.get("is_online") === "true" || fd.get("is_online") === "1",
     })
     .eq("id", id);
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
@@ -311,4 +313,44 @@ export async function deleteReport(fd: FormData) {
   if (error) redirect(withMsg(reportPath(rid), "err", humanError(error.message)));
   revalidatePath(groupPath(gid));
   redirect(withMsg(groupPath(gid), "ok", "Informe descartado."));
+}
+
+/** Feedback del director al Consejo tras una gesta validada. */
+export async function submitMissionFeedback(fd: FormData) {
+  const { supabase, user } = await requireRole(["director"], HOME);
+  const rid = str(fd, "report_id")!;
+  const back = reportPath(rid);
+  const rating = Math.min(5, Math.max(1, Math.round(num(fd, "rating", 3))));
+  const difficulty_felt = str(fd, "difficulty_felt")
+    ? Math.min(5, Math.max(1, Math.round(num(fd, "difficulty_felt"))))
+    : null;
+  const duration_hours = str(fd, "duration_hours") ? num(fd, "duration_hours") : null;
+  const body = str(fd, "body");
+
+  const { data: report } = await supabase
+    .from("mission_reports")
+    .select("id, status, group_id, league_id, adventure_id")
+    .eq("id", rid)
+    .eq("status", "validado")
+    .maybeSingle();
+  if (!report) redirect(withMsg(back, "err", "Solo puedes valorar informes ya validados."));
+
+  const { error } = await supabase.from("mission_feedback").upsert(
+    {
+      report_id: rid,
+      group_id: report.group_id,
+      league_id: report.league_id,
+      adventure_id: report.adventure_id,
+      author_id: user.id,
+      rating,
+      difficulty_felt,
+      duration_hours,
+      body,
+    },
+    { onConflict: "report_id" },
+  );
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  revalidatePath(`/admin/ligas/${report.league_id}/stats`);
+  redirect(withMsg(back, "ok", "Feedback enviado al Consejo. Gracias."));
 }

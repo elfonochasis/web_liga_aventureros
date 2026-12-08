@@ -31,6 +31,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     pendingDirs,
     { count: openAssignments },
     { data: openMissionRows },
+    { data: leagueRows },
   ] = await Promise.all([
     count("profiles"),
     count("leagues"),
@@ -49,6 +50,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       .in("status", ["enviada", "aceptada", "jugada"])
       .order("assigned_at", { ascending: false })
       .limit(12),
+    supabase.from("leagues").select("id, name, slug, format, status").order("name"),
   ]);
 
   const pendingEntries = (entries ?? []) as unknown as { id: string; requested_at: string; leagues: { name: string } | null; groups: { id: string; name: string } | null }[];
@@ -191,6 +193,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <Link href={`/grupos/${g.id}`} className="font-semibold">{g.name}</Link>
                   <p className="text-sm text-muted">
                     {[g.city, g.province, g.region].filter(Boolean).join(" · ") || "Sin región"}
+                    {g.is_online ? " · Online" : ""}
                     {" · "}Dir. {g.profiles?.display_name}
                   </p>
                 </div>
@@ -207,6 +210,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div className="mt-4 text-right">
             <Link href="/companias" className="btn btn-ghost btn-sm">Directorio completo →</Link>
           </div>
+        </Panel>
+
+        <Panel title="Estadísticas por liga" icon="podium">
+          {(leagueRows ?? []).length === 0 && <Empty>No hay ligas.</Empty>}
+          <ul className="flex flex-col gap-3">
+            {(leagueRows ?? []).map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <Link href={`/admin/ligas/${l.id}`} className="font-heading">{l.name}</Link>
+                  <p className="text-sm text-muted">
+                    {l.format === "oneshot" ? "One-shot" : "Temporada"} · {l.status}
+                  </p>
+                </div>
+                <Link href={`/admin/ligas/${l.id}/stats`} className="btn btn-ghost btn-sm">
+                  Ver stats
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Panel>
       </div>
     </div>

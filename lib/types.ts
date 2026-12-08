@@ -18,6 +18,8 @@ export interface Profile {
   created_at: string;
 }
 
+export type LeagueFormat = "temporada" | "oneshot";
+
 export interface League {
   id: string;
   slug: string;
@@ -39,6 +41,14 @@ export interface League {
   points_per_xp: number;
   points_per_mission: number;
   death_penalty: number;
+  format: LeagueFormat;
+  max_groups: number | null;
+  min_heroes_per_group: number | null;
+  max_heroes_per_group: number | null;
+  registration_closes_on: string | null;
+  allow_late_join: boolean;
+  require_validated_heroes: boolean;
+  scoring_notes: string | null;
   created_at: string;
 }
 
@@ -57,6 +67,13 @@ export interface Adventure {
   available_from: string | null;
   available_until: string | null;
   order_index: number;
+  map_x: number | null;
+  map_y: number | null;
+  map_label: string | null;
+  points_multiplier: number;
+  estimated_sessions: number | null;
+  director_notes: string | null;
+  tags: string[];
 }
 
 export interface AdventureAssignment {
@@ -80,6 +97,21 @@ export interface Group {
   region: string | null;
   province: string | null;
   city: string | null;
+  is_online: boolean;
+  created_at: string;
+}
+
+export interface MissionFeedback {
+  id: string;
+  report_id: string;
+  group_id: string;
+  league_id: string;
+  adventure_id: string;
+  author_id: string;
+  rating: number;
+  difficulty_felt: number | null;
+  duration_hours: number | null;
+  body: string | null;
   created_at: string;
 }
 

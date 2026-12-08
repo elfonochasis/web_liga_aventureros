@@ -12,7 +12,7 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 - **Datos en zócalos hundidos** y etiquetas discretas, como la hoja de personaje.
 - **Pantallas completas**: el héroe es un *registro de personaje* (retrato con barra de estado, atributos y biografía), la compañía es un *grupo* con retratos en fila y las crónicas son un *diario* con iniciales iluminadas.
 - **Portada como menú principal**, con selector animado a ambos lados de la opción.
-- Tipografías pixel: Jacquard 24 y Jacquard 12 (gótica) para títulos y botones, Jersey 15 para el texto.
+- Tipografías: **Cinzel** (títulos, botones, HUD) y **Source Serif 4** (cuerpo), self-hosted vía `@fontsource`.
 
 **Stack:** Next.js 16 (App Router, Server Actions) · Supabase (Postgres, Auth, RLS) · Tailwind CSS 4 · despliegue en Vercel.
 
@@ -36,7 +36,9 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 6. El Director ve **Misiones recibidas**, abre el briefing/PDF y registra el **informe**.
 7. Al **validar** el informe, datos a clasificación, niveles y cementerio. Anular revierte niveles, bajas y puntos.
 
-Directorio público: `/companias` (filtro por región). Muro social: `/gestas` (actividad + gestas públicas `/gestas/[id]`). Compartir: Telegram, WhatsApp, X, copiar y Web Share; Open Graph/Twitter cards.
+Directorio público: `/companias` (filtro por región u online). Muro social: `/gestas` (actividad + gestas públicas `/gestas/[id]`). Compartir: Telegram, WhatsApp, X, copiar y Web Share; Open Graph/Twitter cards.
+
+Ligas **temporada** o **one-shot**; misiones con pin en el mapa de la Marca (`public/maps/marca-del-este.jpg`). El campo **× puntos** de cada aventura (`points_multiplier`) multiplica la contribución de esa gesta en la clasificación. Tras validar un informe, el director puede enviar **feedback** al Consejo; stats por liga en `/admin/ligas/[id]/stats`.
 
 La puntuación es configurable por liga: puntos por enemigo, por moneda de oro, por PX, por misión completada y penalización por héroe caído.
 
@@ -161,6 +163,7 @@ python3 scripts/pixelize-icons.py
 ## Créditos y licencias
 
 - Iconos: [game-icons.net](https://game-icons.net), de Lorc, Delapouite y colaboradores, bajo licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adaptados a pixel art. La atribución aparece en el pie de la web; mantenla si reutilizas los iconos.
-- Tipografías (servidas desde la propia web, sin llamadas a Google Fonts): Jacquard 24, Jacquard 12 y Jersey 15, bajo licencia SIL Open Font License.
+- Tipografías (servidas desde la propia web, sin llamadas a Google Fonts): Cinzel y Source Serif 4, bajo licencia SIL Open Font License.
+- Mapa de apoyo: `public/maps/marca-del-este.jpg` (material de apoyo a la Liga; no sustituye mapas oficiales de los manuales).
 - Texturas de la interfaz: originales, generadas con `scripts/generate-textures.py`.
 - *Aventuras en la Marca del Este* y *Crónicas de la Marca del Este* son juegos de La Marca del Este. Esta web es herramienta de liga; los datos de reglas no sustituyen los manuales.

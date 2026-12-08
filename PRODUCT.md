@@ -31,8 +31,8 @@ No es un gestor genérico de campañas: es una **liga competitiva con reglas de 
 3. Un Director funda su compañía (región) y comparte el código de invitación.
 4. Los jugadores se unen, crean héroes según las pautas de la liga y el Director valida las hojas.
 5. El Director solicita inscripción; el Gran Maestre la admite.
-6. El Director recibe la misión en bandeja, juega la mesa y abre un informe (enemigos, oro, PX, nivel, caídas).
-7. Los datos alimentan rankings; los caídos van al cementerio. Anular un informe revierte niveles, bajas y puntos.
+6. El Director recibe la misión en bandeja (con pin en el mapa de la Marca si está situado), juega la mesa y abre un informe (enemigos, oro, PX, nivel, caídas).
+7. Los datos alimentan rankings; los caídos van al cementerio. Anular un informe revierte niveles, bajas y puntos. Tras validar, el director puede enviar feedback (rating, dificultad sentida, horas, comentario) al Consejo.
 
 Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, negrita/cursiva).
 
@@ -44,11 +44,14 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Paneles privados: `/jugador`, `/director`, `/admin` (y subrutas), con gate de rol en proxy y layouts.
 - Solicitud de Director: tabla `director_requests` (pendiente/aprobada/rechazada); una pendiente por usuario.
 - Despacho de misiones: `adventure_assignments` + PDF en bucket `adventure-pdfs` o `pdf_url`.
-- Región en `groups`; directorio `/companias`.
-- Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro; `hero_inventory` y `hero_spells`; catálogos en tablas `rule_*` (seed JSON `lib/rules`, fallback si BD vacía).
+- Región y flag `is_online` en `groups`; directorio `/companias` (filtro online).
+- Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro; `hero_inventory` y `hero_spells`; catálogos en tablas `rule_*` (seed JSON `lib/rules`, fallback si BD vacía); asistente de forja multipaso.
+- Ligas `format` temporada|oneshot + cupos/fechas/scoring_notes; misiones con `map_x/y`, `map_label`, multiplicador, tags, notas de director.
+- Mapa público/admin/director: pins % sobre `marca-del-este.jpg`.
+- Feedback `mission_feedback` + dashboard `/admin/ligas/[id]/stats`.
 - Social: `activity_events`, likes, comentarios, `group_follows`; muro `/gestas`; gesta pública `/gestas/[id]` (solo validados); ShareButtons + OG.
 - Dominio público: ligas, rankings, cementerio, crónicas, compañías, gestas, fichas héroe/compañía.
-- Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído.
+- Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído; cada gesta se multiplica por `adventures.points_multiplier` en las vistas `hero_league_stats` / `group_league_stats`.
 - Estados: liga (`borrador`→`finalizada`), héroe (`activo`/`retirado`/`caido`), informe (`pendiente`/`validado`/`rechazado`), inscripción (`pendiente`/`aprobada`/`rechazada`), aventura (`borrador`/`publicada`/`archivada`), assignment (`enviada`→`reportada`).
 
 **Constraints**

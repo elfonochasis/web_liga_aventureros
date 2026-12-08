@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import type { Hero, MissionReport, ReportResult } from "@/lib/types";
+import type { Hero, MissionFeedback, MissionReport, ReportResult } from "@/lib/types";
 import { Empty, Flash, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { RichText } from "@/components/RichText";
 import { Icon } from "@/components/Icon";
-import { deleteReport, saveReport } from "../../actions";
+import { deleteReport, saveReport, submitMissionFeedback } from "../../actions";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { WorldMap } from "@/components/WorldMap";
 
 export const metadata: Metadata = { title: "Informe de misión" };
 
@@ -25,25 +26,34 @@ export default async function ReportPage({
 
   const { data } = await supabase
     .from("mission_reports")
-    .select("*, adventures(title, difficulty), groups(id, name), leagues(name, slug)")
+    .select("*, adventures(title, difficulty, map_x, map_y, map_label), groups(id, name), leagues(name, slug)")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
   const report = data as MissionReport & {
-    adventures: { title: string; difficulty: number } | null;
+    adventures: {
+      title: string;
+      difficulty: number;
+      map_x: number | null;
+      map_y: number | null;
+      map_label: string | null;
+    } | null;
     groups: { id: string; name: string } | null;
     leagues: { name: string; slug: string } | null;
   };
 
-  const [{ data: rr }, { data: h }] = await Promise.all([
+  const [{ data: rr }, { data: h }, { data: existingFbRaw }] = await Promise.all([
     supabase.from("report_results").select("*").eq("report_id", id),
     supabase.from("heroes").select("*").eq("group_id", report.group_id).eq("validated", true).order("name"),
+    supabase.from("mission_feedback").select("*").eq("report_id", id).maybeSingle(),
   ]);
   const results = (rr ?? []) as ReportResult[];
   const resultByHero = new Map(results.map((r) => [r.hero_id, r]));
   // Héroes elegibles: activos y validados, más los que ya figuran en el informe
   const heroes = ((h ?? []) as Hero[]).filter((x) => x.status === "activo" || resultByHero.has(x.id));
   const editable = report.status === "pendiente";
+  const adv = report.adventures;
+  const existingFb = (existingFbRaw ?? null) as MissionFeedback | null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
@@ -117,6 +127,14 @@ export default async function ReportPage({
         <div className="flex flex-col gap-10">
           {report.summary && <article className="parchment"><RichText text={report.summary} dropCap /></article>}
           {report.review_notes && <Panel title="Notas del Gran Maestre"><p>{report.review_notes}</p></Panel>}
+          {adv?.map_x != null && adv.map_y != null && (
+            <Panel title="Lugar en la Marca">
+              <WorldMap
+                height={280}
+                pins={[{ id: "m", x: Number(adv.map_x), y: Number(adv.map_y), label: adv.map_label || adv.title, title: adv.title }]}
+              />
+            </Panel>
+          )}
           <Panel title="Resultados" icon="podium">
             <div className="overflow-x-auto">
               <table className="table-rpg">
@@ -139,6 +157,49 @@ export default async function ReportPage({
               </table>
             </div>
           </Panel>
+          {report.status === "validado" && (
+            <Panel title="Feedback al Consejo" icon="quill-ink">
+              <p className="mb-4 text-sm text-muted">
+                Ayuda a mejorar la liga: valoración de la misión y comentarios (opcional).
+                {existingFb ? " Ya enviaste feedback; puedes actualizarlo." : ""}
+              </p>
+              <form action={submitMissionFeedback} className="grid gap-4 md:grid-cols-3">
+                <input type="hidden" name="report_id" value={id} />
+                <label className="field">
+                  <span>Valoración</span>
+                  <select className="input" name="rating" defaultValue={existingFb?.rating ?? 4}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n} ★
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Dificultad sentida</span>
+                  <select className="input" name="difficulty_felt" defaultValue={existingFb?.difficulty_felt ?? ""}>
+                    <option value="">—</option>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Horas de mesa</span>
+                  <input className="input" type="number" step="0.5" min={0} name="duration_hours" defaultValue={existingFb?.duration_hours ?? ""} />
+                </label>
+                <label className="field md:col-span-3">
+                  <span>Comentario</span>
+                  <textarea className="input" name="body" rows={3} defaultValue={existingFb?.body ?? ""} placeholder="Qué funcionó, qué sobró, ideas…" />
+                </label>
+                <div className="md:col-span-3">
+                  <SubmitButton>{existingFb ? "Actualizar feedback" : "Enviar feedback"}</SubmitButton>
+                </div>
+              </form>
+            </Panel>
+          )}
         </div>
       )}
 

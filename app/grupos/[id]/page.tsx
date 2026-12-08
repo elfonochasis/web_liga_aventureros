@@ -68,7 +68,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         )}
         <h1 className="title-epic text-5xl sm:text-6xl md:text-8xl">{group.name}</h1>
         {group.motto && <p className="subtitle-flavor text-xl">«{group.motto}»</p>}
-        <p className="text-sm text-muted">Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}</p>
+        <p className="text-sm text-muted">
+          Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}
+          {group.is_online ? " · Online" : ""}
+          {[group.city, group.province, group.region].filter(Boolean).length
+            ? ` · ${[group.city, group.province, group.region].filter(Boolean).join(" · ")}`
+            : ""}
+        </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <ShareButtons url={absoluteUrl(`/grupos/${id}`)} title={group.name} text={`Compañía ${group.name}`} />
           {profile && <FollowGroupForm groupId={id} path={`/grupos/${id}`} following={following} />}

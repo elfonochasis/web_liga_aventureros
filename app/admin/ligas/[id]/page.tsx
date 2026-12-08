@@ -7,6 +7,7 @@ import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { LeagueFormFields } from "@/components/LeagueForm";
+import { AdventureMapPicker } from "@/components/AdventureMapPicker";
 import { deleteAdventure, deleteLeague, dispatchAdventure, saveAdventure, updateLeague } from "../../actions";
 import { fmtDate } from "@/lib/format";
 
@@ -34,12 +35,24 @@ function AdventureFields({ a, nextIndex }: { a?: Adventure; nextIndex: number })
           <option value="archivada">Archivada</option>
         </select>
       </label>
+      <label className="field">
+        <span>× puntos</span>
+        <input className="input" type="number" step="0.1" min={0} name="points_multiplier" defaultValue={a?.points_multiplier ?? 1} />
+        <small>Multiplica la gesta en la clasificación.</small>
+      </label>
+      <label className="field"><span>Sesiones est.</span><input className="input" type="number" min={1} name="estimated_sessions" defaultValue={a?.estimated_sessions ?? ""} /></label>
+      <label className="field md:col-span-4"><span>Etiquetas (coma)</span><input className="input" name="tags" defaultValue={(a?.tags ?? []).join(", ")} placeholder="hexcrawl, urbano…" /></label>
       <label className="field md:col-span-6"><span>Gancho / resumen (público)</span><input className="input" name="summary" defaultValue={a?.summary ?? ""} /></label>
       <label className="field md:col-span-6"><span>Descripción</span><textarea className="input" name="description" rows={3} defaultValue={a?.description ?? ""} /></label>
       <label className="field md:col-span-6">
         <span>Briefing de mesa (solo Directores despachados)</span>
         <textarea className="input" name="briefing" rows={4} defaultValue={a?.briefing ?? ""} placeholder="Notas de DJ, secretos, recompensas sugeridas…" />
       </label>
+      <label className="field md:col-span-6">
+        <span>Notas internas (Consejo / director)</span>
+        <textarea className="input" name="director_notes" rows={2} defaultValue={a?.director_notes ?? ""} />
+      </label>
+      <AdventureMapPicker mapX={a?.map_x} mapY={a?.map_y} mapLabel={a?.map_label} />
       <label className="field md:col-span-3">
         <span>PDF externo (URL)</span>
         <input className="input" type="url" name="pdf_url" defaultValue={a?.pdf_url ?? ""} placeholder="https://…" />
@@ -86,10 +99,17 @@ export default async function AdminLeaguePage({
       <AdminNav current="/admin/ligas" />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="title-epic text-3xl md:text-4xl">{league.name}</h1>
-        <Link href={`/ligas/${league.slug}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/admin/ligas/${league.id}/stats`} className="btn btn-sm">Estadísticas</Link>
+          <Link href={`/ligas/${league.slug}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
+        </div>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
-      <p className="mb-6 text-sm text-muted">{enrolled ?? 0} compañí{(enrolled ?? 0) === 1 ? "a" : "as"} admitidas en la liga.</p>
+      <p className="mb-6 text-sm text-muted">
+        {league.format === "oneshot" ? "Liga one-shot · " : "Temporada · "}
+        {enrolled ?? 0} compañí{(enrolled ?? 0) === 1 ? "a" : "as"} admitidas.
+        {league.format === "oneshot" && adventures.length === 0 && " Crea la misión única abajo."}
+      </p>
 
       <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10">
         <form action={updateLeague} className="flex flex-col gap-6">

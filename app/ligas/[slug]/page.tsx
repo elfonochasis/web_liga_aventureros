@@ -10,6 +10,7 @@ import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { ShareButtons } from "@/components/ShareButtons";
+import { WorldMap } from "@/components/WorldMap";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 
@@ -110,6 +111,7 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
             <div className="flex flex-col gap-8">
               <Panel title="Datos de la liga" icon="spell-book">
                 <dl className="text-sm">
+                  <div className="stat-line"><dt>Formato</dt><dd>{league.format === "oneshot" ? "One-shot" : "Temporada"}</dd></div>
                   <div className="stat-line"><dt>Sistema</dt><dd><SystemSeal system={league.game_system} /></dd></div>
                   <div className="stat-line"><dt>Periodicidad</dt><dd>{league.periodicity ?? "—"}</dd></div>
                   <div className="stat-line"><dt>Nivel máximo</dt><dd>{league.max_level ?? "—"}</dd></div>
@@ -124,6 +126,12 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
                   <div className="stat-line"><dt>Por misión</dt><dd>{fmtNum(league.points_per_mission, 2)}</dd></div>
                   <div className="stat-line"><dt>Por héroe caído</dt><dd className="text-blood-bright">−{fmtNum(league.death_penalty, 2)}</dd></div>
                 </dl>
+                <p className="mt-3 text-xs text-muted">
+                  Cada misión puede llevar un multiplicador de puntos (definido por el Consejo).
+                </p>
+                {league.scoring_notes && (
+                  <p className="mt-2 text-sm text-muted">{league.scoring_notes}</p>
+                )}
               </Panel>
               <Panel title="Premios" icon="open-treasure-chest">
                 {league.prizes ? <div className="text-sm"><RichText text={league.prizes} /></div> : <Empty>Esta liga se disputa por la gloria.</Empty>}
@@ -170,26 +178,45 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
         )}
 
         {current === "aventuras" && (
-          <div className="grid gap-6 md:grid-cols-2">
-            {adventures.length === 0 && <Empty>No hay aventuras publicadas en esta liga.</Empty>}
-            {adventures.map((a, i) => (
-              <Panel key={a.id}>
-                <div className="flex items-center gap-3">
-                  <IconSlot name={a.difficulty >= 5 ? "dragon-head" : a.difficulty >= 3 ? "crowned-skull" : "dungeon-gate"} size={44} tone={a.difficulty >= 4 ? "blood" : "gold"} />
-                  <p className="label">Misión {i + 1}</p>
-                </div>
-                <h3 className="mt-1 text-xl">{a.title}</h3>
-                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted">
-                  <Skulls n={a.difficulty} />
-                  {a.recommended_level && <span>Nivel {a.recommended_level}</span>}
-                  {(a.available_from || a.available_until) && (
-                    <span>{fmtDate(a.available_from, { day: "numeric", month: "short" })} – {fmtDate(a.available_until, { day: "numeric", month: "short" })}</span>
-                  )}
-                </div>
-                {a.summary && <p className="subtitle-flavor mt-3">{a.summary}</p>}
-                {a.description && <div className="mt-3 text-sm"><RichText text={a.description} /></div>}
+          <div className="flex flex-col gap-8">
+            {adventures.some((a) => a.map_x != null && a.map_y != null) && (
+              <Panel title="Mapa de la Marca">
+                <WorldMap
+                  height={380}
+                  pins={adventures
+                    .filter((a) => a.map_x != null && a.map_y != null)
+                    .map((a) => ({
+                      id: a.id,
+                      x: Number(a.map_x),
+                      y: Number(a.map_y),
+                      title: a.title,
+                      label: a.map_label || a.title,
+                    }))}
+                />
               </Panel>
-            ))}
+            )}
+            <div className="grid gap-6 md:grid-cols-2">
+              {adventures.length === 0 && <Empty>No hay aventuras publicadas en esta liga.</Empty>}
+              {adventures.map((a, i) => (
+                <Panel key={a.id}>
+                  <div className="flex items-center gap-3">
+                    <IconSlot name={a.difficulty >= 5 ? "dragon-head" : a.difficulty >= 3 ? "crowned-skull" : "dungeon-gate"} size={44} tone={a.difficulty >= 4 ? "blood" : "gold"} />
+                    <p className="label">Misión {i + 1}{league.format === "oneshot" ? " · one-shot" : ""}</p>
+                  </div>
+                  <h3 className="mt-1 text-xl">{a.title}</h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted">
+                    <Skulls n={a.difficulty} />
+                    {a.recommended_level && <span>Nivel {a.recommended_level}</span>}
+                    {a.map_label && <span>{a.map_label}</span>}
+                    {(a.available_from || a.available_until) && (
+                      <span>{fmtDate(a.available_from, { day: "numeric", month: "short" })} – {fmtDate(a.available_until, { day: "numeric", month: "short" })}</span>
+                    )}
+                  </div>
+                  {a.summary && <p className="subtitle-flavor mt-3">{a.summary}</p>}
+                  {a.description && <div className="mt-3 text-sm"><RichText text={a.description} /></div>}
+                </Panel>
+              ))}
+            </div>
           </div>
         )}
 
