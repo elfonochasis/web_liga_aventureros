@@ -10,13 +10,13 @@ web
 
 - **Aventurero (`jugador`)**: jugador de rol que crea y gestiona héroes, se une a una compañía, escribe epitafios de caídos y puede **solicitar** el rango de Director.
 - **Director de Juego (`director`)**: organiza una compañía, valida hojas de héroes, inscribe el grupo en ligas y registra informes de misión.
-- **Gran Maestre (`admin`)**: convoca ligas, publica aventuras, admite inscripciones, **aprueba o rechaza solicitudes de Director**, otorga rangos, escribe crónicas y valida/anula informes.
+- **Gran Maestre (`admin`)**: convoca ligas, publica aventuras, admite inscripciones, **aprueba o rechaza solicitudes de Director**, otorga rangos, escribe crónicas, valida/anula informes y **edita catálogos de reglas** (AME/Crónicas).
 
-Público general (sin cuenta): consulta ligas, rankings, cementerio, crónicas y fichas públicas de héroes y compañías.
+Público general (sin cuenta): consulta ligas, rankings, cementerio, crónicas, **muro de gestas**, gestas públicas y fichas de héroes/compañías; puede compartir enlaces (OG/Twitter).
 
 ## Product Purpose
 
-**La Liga de Aventureros** organiza una competición de rol ambientada en *La Marca del Este*: distintas compañías cumplen misiones, registran enemigos derrotados, tesoros y experiencia, y la web genera clasificaciones, una narrativa común (crónicas) y un cementerio de héroes caídos.
+**La Liga de Aventureros** es el juego organizado de *La Marca del Este* para **Aventuras en la Marca del Este** y **Crónicas de la Marca del Este**: fichas completas por reglamento, misiones, clasificaciones, crónicas y cementerio.
 
 Éxito: que cada sesión de mesa se traduzca en datos confiables (informe validado), clasificación actualizada y memoria compartida (gestas, caídos, crónicas) sin que un jugador pueda falsear resultados ajenos a su rol.
 
@@ -45,7 +45,9 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Solicitud de Director: tabla `director_requests` (pendiente/aprobada/rechazada); una pendiente por usuario.
 - Despacho de misiones: `adventure_assignments` + PDF en bucket `adventure-pdfs` o `pdf_url`.
 - Región en `groups`; directorio `/companias`.
-- Dominio público: ligas, rankings, cementerio, crónicas, compañías, fichas héroe/compañía.
+- Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro; `hero_inventory` y `hero_spells`; catálogos en tablas `rule_*` (seed JSON `lib/rules`, fallback si BD vacía).
+- Social: `activity_events`, likes, comentarios, `group_follows`; muro `/gestas`; gesta pública `/gestas/[id]` (solo validados); ShareButtons + OG.
+- Dominio público: ligas, rankings, cementerio, crónicas, compañías, gestas, fichas héroe/compañía.
 - Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído.
 - Estados: liga (`borrador`→`finalizada`), héroe (`activo`/`retirado`/`caido`), informe (`pendiente`/`validado`/`rechazado`), inscripción (`pendiente`/`aprobada`/`rechazada`), aventura (`borrador`/`publicada`/`archivada`), assignment (`enviada`→`reportada`).
 
@@ -93,7 +95,8 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 
 1. **Confianza por rol**: cada dato competitivo pasa por quien corresponde (jugador propone, director valida, gran maestre arbitra).
 2. **La base de datos es la ley**: RLS y triggers protegen integridad aunque la UI falle.
-3. **La competición deja memoria**: rankings, cementerio y crónicas son tan importantes como el registro de sesión.
+3. **La competición deja memoria**: rankings, cementerio, crónicas y el muro de gestas son tan importantes como el registro de sesión.
+6. **Reglamentos de apoyo**: los catálogos AME/Crónicas ayudan a la liga; no sustituyen los manuales.
 4. **Interfaz de juego, no de SaaS**: la UI debe sentirse consola de CRPG, no dashboard genérico.
 5. **Configuración por liga**: pesos de puntuación y pautas de creación son de la liga, no globales hardcodeados.
 

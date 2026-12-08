@@ -5,8 +5,7 @@ import { requireRole } from "@/lib/auth";
 import type { DirectorRequest, Hero, HeroStatus } from "@/lib/types";
 import { Empty, Flash, HeroStatusBadge, PageHeading, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { HeroFormFields } from "@/components/HeroForm";
-import { createHero, joinGroup, leaveGroup, requestDirector, updateProfile } from "./actions";
+import { joinGroup, leaveGroup, requestDirector, updateProfile } from "./actions";
 import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Mis héroes" };
@@ -21,7 +20,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const { supabase, user, profile } = await requireRole("any", "/jugador");
 
-  const [{ data: h }, { data: m }, { data: reqData }] = await Promise.all([
+  const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }] = await Promise.all([
     supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
     supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
     profile.role === "jugador"
@@ -33,9 +32,17 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
           .limit(1)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("group_follows")
+      .select("group_id, groups(id, name, motto)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
   ]);
   const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
   const groups = ((m ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
+    .map((x) => x.groups)
+    .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
+  const following = ((followsData ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
     .map((x) => x.groups)
     .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
   const latestRequest = (reqData as DirectorRequest | null) ?? null;
@@ -74,14 +81,12 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
 
           <Panel title="Forjar un nuevo héroe" icon="anvil-impact" id="nuevo">
             <p className="subtitle-flavor mb-5">
-              Consulta las pautas de creación de la liga antes de tirar los dados. Tu director validará la hoja.
+              Asistente completo según <span className="text-gold">Aventuras</span> o{" "}
+              <span className="text-gold">Crónicas</span> de la Marca: atributos, equipo, objetos mágicos y grimoire.
             </p>
-            <form action={createHero} className="flex flex-col gap-5">
-              <HeroFormFields groups={groups} />
-              <div className="text-right">
-                <SubmitButton variant="btn-blood" pendingText="Forjando…"><Icon name="anvil-impact" /> Forjar héroe</SubmitButton>
-              </div>
-            </form>
+            <Link href="/jugador/heroes/nuevo" className="btn btn-blood inline-flex">
+              <Icon name="anvil-impact" /> Abrir asistente
+            </Link>
           </Panel>
         </div>
 
@@ -102,6 +107,21 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
+            {following.length > 0 && (
+              <div className="mb-6">
+                <p className="label mb-2">Siguiendo</p>
+                <ul className="flex flex-col gap-2">
+                  {following.map((g) => (
+                    <li key={g.id}>
+                      <Link href={`/grupos/${g.id}`} className="font-heading text-gold-bright">
+                        {g.name}
+                      </Link>
+                      {g.motto && <span className="text-sm text-muted"> · «{g.motto}»</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <form action={joinGroup} className="flex flex-col gap-3">
               <label className="field">
                 <span>Código de invitación</span>

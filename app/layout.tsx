@@ -3,9 +3,23 @@ import "./globals.css";
 import { Hud } from "@/components/Hud";
 
 export const metadata: Metadata = {
-  title: { default: "La Liga de Aventureros · La Marca del Este", template: "%s · Liga de Aventureros" },
+  title: { default: "La Marca del Este · Liga de Aventureros", template: "%s · Marca del Este" },
   description:
-    "Competición de compañías de aventureros de La Marca del Este: misiones, clasificaciones, crónicas y el cementerio de los héroes caídos.",
+    "Juego organizado de Aventuras en la Marca del Este y Crónicas de la Marca del Este: ligas, fichas, misiones, clasificaciones y cementerio.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "La Marca del Este · Liga de Aventureros",
+    title: "La Marca del Este · Liga de Aventureros",
+    description:
+      "Juego organizado de Aventuras y Crónicas de la Marca del Este: ligas, gestas, fichas y cementerio.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "La Marca del Este · Liga de Aventureros",
+    description: "Ligas, gestas y crónicas de la Marca del Este.",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -18,17 +32,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenido" className="flex-1" tabIndex={-1}>
           {children}
         </main>
-        <footer className="mx-auto mt-16 max-w-3xl px-4 py-6 text-center text-sm text-muted">
-          <p>
-            La Liga de Aventureros es una competición de <span className="text-gold">La Marca del Este</span>.
+        <footer className="mx-auto mt-16 max-w-3xl px-4 py-6 text-center text-sm text-muted-strong">
+          <p className="text-bone">
+            <span className="text-gold">La Marca del Este</span> · Liga de Aventureros — juego organizado de{" "}
+            <em>Aventuras en la Marca del Este</em> y <em>Crónicas de la Marca del Este</em>.
           </p>
-          <p className="mt-1 text-xs">
-            Iconos de <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>{" "}
+          <p className="mt-2 text-xs">
+            Reglamentos © sus autores y editores. Esta web es una herramienta de liga; no sustituye los manuales.
+            Iconos de{" "}
+            <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>{" "}
             (Lorc, Delapouite y colaboradores,{" "}
             <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">
               CC BY 3.0
             </a>
-            ), adaptados a pixel art. Los enlaces externos se abren en una ventana nueva.
+            ), adaptados a pixel art.
           </p>
         </footer>
         <Hud />

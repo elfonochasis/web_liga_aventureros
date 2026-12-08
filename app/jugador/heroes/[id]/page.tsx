@@ -3,12 +3,15 @@ import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import type { Hero } from "@/lib/types";
+import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Flash, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { HeroFormFields } from "@/components/HeroForm";
+import { HeroGearPanels } from "@/components/HeroGearPanels";
+import { SystemSeal } from "@/components/SystemSeal";
+import { attrMod } from "@/lib/rules";
 import { deleteHero, retireHero, setEpitaph, unretireHero, updateHero } from "../../actions";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, fmtNum } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Editar héroe" };
 
@@ -27,10 +30,18 @@ export default async function EditHeroPage({
   if (!data) notFound();
   const hero = data as Hero;
 
-  const { data: m } = await supabase.from("group_members").select("groups(id, name)").eq("player_id", user.id);
+  const [{ data: m }, { data: inv }, { data: spRows }] = await Promise.all([
+    supabase.from("group_members").select("groups(id, name)").eq("player_id", user.id),
+    supabase.from("hero_inventory").select("*").eq("hero_id", id).order("created_at"),
+    supabase.from("hero_spells").select("*").eq("hero_id", id).order("created_at"),
+  ]);
   const groups = ((m ?? []) as unknown as { groups: { id: string; name: string } | null }[])
     .map((x) => x.groups)
     .filter((g): g is { id: string; name: string } => !!g);
+  const inventory = (inv ?? []) as HeroInventoryItem[];
+  const spells = (spRows ?? []) as HeroSpellRow[];
+
+  const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
@@ -40,11 +51,31 @@ export default async function EditHeroPage({
       <div className="grid gap-10 md:grid-cols-[240px_1fr]">
         <aside className="mx-auto flex w-full max-w-[220px] flex-col gap-4 md:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
+          <div className={`hp-bar ${hero.status === "caido" ? "hp-dead" : "hp-ok"}`}>
+            <span style={{ width: `${hero.status === "caido" ? 100 : hpPct}%` }} />
+          </div>
+          <p className="text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {hero.ac ?? "—"}</p>
           <div className="flex flex-wrap gap-2">
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
           </div>
-          <p className="text-sm text-muted">Nivel {hero.level}. El nivel lo actualizan los informes de misión validados.</p>
+          <SystemSeal system={hero.game_system} short />
+          <p className="text-sm text-muted-strong">Nivel {hero.level} · {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX</p>
+          <dl className="text-sm">
+            {([
+              ["FUE", hero.attr_str],
+              ["DES", hero.attr_dex],
+              ["CON", hero.attr_con],
+              ["INT", hero.attr_int],
+              ["SAB", hero.attr_wis],
+              ["CAR", hero.attr_cha],
+            ] as const).map(([l, v]) => (
+              <div key={l} className="stat-line">
+                <dt>{l}</dt>
+                <dd>{v} ({attrMod(v) >= 0 ? "+" : ""}{attrMod(v)})</dd>
+              </div>
+            ))}
+          </dl>
           <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">Ver ficha pública</Link>
         </aside>
 
@@ -74,19 +105,22 @@ export default async function EditHeroPage({
               </form>
             </Panel>
           ) : (
-            <Panel title="Hoja de personaje" icon="spell-book">
-              {hero.validated && (
-                <p className="dialog-box mb-5 text-sm">
-                  <span className="dialog-icon"><Icon name="cracked-shield" size={16} /></span>
-                  Si cambias nombre, linaje, clase o compañía, el héroe volverá a quedar pendiente de validación.
-                </p>
-              )}
-              <form action={updateHero} className="flex flex-col gap-5">
-                <input type="hidden" name="hero_id" value={hero.id} />
-                <HeroFormFields hero={hero} groups={groups} />
-                <div className="text-right"><SubmitButton>Guardar cambios</SubmitButton></div>
-              </form>
-            </Panel>
+            <>
+              <Panel title="Hoja de personaje" icon="spell-book">
+                {hero.validated && (
+                  <p className="dialog-box mb-5 text-sm">
+                    <span className="dialog-icon"><Icon name="cracked-shield" size={16} /></span>
+                    Si cambias nombre, linaje, clase, atributos o CA, el héroe volverá a quedar pendiente de validación.
+                  </p>
+                )}
+                <form action={updateHero} className="flex flex-col gap-5">
+                  <input type="hidden" name="hero_id" value={hero.id} />
+                  <HeroFormFields hero={hero} groups={groups} />
+                  <div className="text-right"><SubmitButton>Guardar cambios</SubmitButton></div>
+                </form>
+              </Panel>
+              <HeroGearPanels hero={hero} inventory={inventory} spells={spells} />
+            </>
           )}
 
           <Panel title="Destino del héroe" icon="hourglass">
@@ -110,7 +144,7 @@ export default async function EditHeroPage({
                 </form>
               )}
             </div>
-            <p className="mt-4 text-sm text-muted">
+            <p className="mt-4 text-sm text-muted-strong">
               La muerte en combate solo la certifica tu director al validar el informe de la misión.
             </p>
           </Panel>

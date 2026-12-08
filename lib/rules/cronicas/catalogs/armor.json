@@ -1,0 +1,343 @@
+[
+  {
+    "id": "crm-armor-armadura-cuero-acolchado",
+    "name": "Armadura de cuero acolchado",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "5 mo",
+    "costGold": 5,
+    "acBonus": 1,
+    "weightKg": 5,
+    "encumbrance": 2
+  },
+  {
+    "id": "crm-armor-armadura-cuero-endurecido",
+    "name": "Armadura de cuero endurecido",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "20 mo",
+    "costGold": 20,
+    "acBonus": 2,
+    "weightKg": 7,
+    "encumbrance": 2
+  },
+  {
+    "id": "crm-armor-armadura-cuero-tachonado",
+    "name": "Armadura de cuero tachonado",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "30 mo",
+    "costGold": 30,
+    "acBonus": 3,
+    "weightKg": 10,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-armor-cota-escamas",
+    "name": "Cota de escamas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "65 mo",
+    "costGold": 65,
+    "acBonus": 4,
+    "weightKg": 16,
+    "encumbrance": 4,
+    "notes": "Incluye yelmo sin coste adicional (cofia de cuero con la cota de escamas, cofia de mallas con la cota de mallas, yelmo con la armadura de placas y mallas, yelmo completo con la armadura completa)."
+  },
+  {
+    "id": "crm-armor-armadura-anillas",
+    "name": "Armadura de anillas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "85 mo",
+    "costGold": 85,
+    "acBonus": 4,
+    "weightKg": 14,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-armor-camisote-mallas",
+    "name": "Camisote de mallas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "100 mo",
+    "costGold": 100,
+    "acBonus": 4,
+    "weightKg": 12,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-armor-armadura-varillas",
+    "name": "Armadura de varillas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "200 mo",
+    "costGold": 200,
+    "acBonus": 4,
+    "weightKg": 10,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-armor-armadura-laminada",
+    "name": "Armadura laminada",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "100 mo",
+    "costGold": 100,
+    "acBonus": 5,
+    "weightKg": 22,
+    "encumbrance": 4
+  },
+  {
+    "id": "crm-armor-cota-mallas",
+    "name": "Cota de mallas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "150 mo",
+    "costGold": 150,
+    "acBonus": 5,
+    "weightKg": 18,
+    "encumbrance": 4,
+    "notes": "Incluye yelmo sin coste adicional (cofia de cuero con la cota de escamas, cofia de mallas con la cota de mallas, yelmo con la armadura de placas y mallas, yelmo completo con la armadura completa)."
+  },
+  {
+    "id": "crm-armor-peto-coraza",
+    "name": "Peto de coraza",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "300 mo",
+    "costGold": 300,
+    "acBonus": 5,
+    "weightKg": 15,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-armor-cota-bandas",
+    "name": "Cota de bandas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "250 mo",
+    "costGold": 250,
+    "acBonus": 6,
+    "weightKg": 20,
+    "encumbrance": 4
+  },
+  {
+    "id": "crm-armor-armadura-placas-mallas",
+    "name": "Armadura de placas y mallas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "600 mo",
+    "costGold": 600,
+    "acBonus": 7,
+    "weightKg": 22,
+    "encumbrance": 4,
+    "notes": "Incluye yelmo sin coste adicional (cofia de cuero con la cota de escamas, cofia de mallas con la cota de mallas, yelmo con la armadura de placas y mallas, yelmo completo con la armadura completa)."
+  },
+  {
+    "id": "crm-armor-armadura-completa",
+    "name": "Armadura completa",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "1000 mo",
+    "costGold": 1000,
+    "acBonus": 8,
+    "weightKg": 25,
+    "encumbrance": 4,
+    "notes": "Incluye yelmo sin coste adicional (cofia de cuero con la cota de escamas, cofia de mallas con la cota de mallas, yelmo con la armadura de placas y mallas, yelmo completo con la armadura completa)."
+  },
+  {
+    "id": "crm-shield-broquel-rodela",
+    "name": "Broquel/Rodela",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "acBonus": 1,
+    "attackers": "1",
+    "weightKg": 1,
+    "encumbrance": 2,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-pequeno-madera",
+    "name": "Escudo pequeño - madera",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "acBonus": 1,
+    "attackers": "1",
+    "weightKg": 1.5,
+    "encumbrance": 2,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-pequeno-metal",
+    "name": "Escudo pequeño - metal",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "acBonus": 1,
+    "attackers": "1",
+    "weightKg": 2.5,
+    "encumbrance": 2,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-medio-madera",
+    "name": "Escudo medio – madera",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "acBonus": 1,
+    "attackers": "2",
+    "weightKg": 3,
+    "encumbrance": 3,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-medio-metal",
+    "name": "Escudo medio – metal",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "acBonus": 1,
+    "attackers": "2",
+    "weightKg": 5,
+    "encumbrance": 3,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-pesado-madera",
+    "name": "Escudo pesado – madera",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "7 mo",
+    "costGold": 7,
+    "acBonus": 1,
+    "attackers": "3",
+    "weightKg": 5,
+    "encumbrance": 4,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-pesado-metal",
+    "name": "Escudo pesado – metal",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "acBonus": 1,
+    "attackers": "3",
+    "weightKg": 8,
+    "encumbrance": 4,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-shield-escudo-paves",
+    "name": "Escudo pavés",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "55 mo",
+    "costGold": 55,
+    "acBonus": 6,
+    "attackers": "todos",
+    "weightKg": 22,
+    "encumbrance": 12,
+    "notes": "«Atacantes» = contra cuántos contrincantes diferentes protege durante un mismo asalto."
+  },
+  {
+    "id": "crm-armor-cofia-cuero",
+    "name": "Cofia de cuero",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "acBonusHead": 1,
+    "weightKg": 1,
+    "encumbrance": 1,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  },
+  {
+    "id": "crm-armor-bacinete",
+    "name": "Bacinete",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "acBonusHead": 2,
+    "weightKg": 2,
+    "encumbrance": 1,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  },
+  {
+    "id": "crm-armor-celada",
+    "name": "Celada",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "acBonusHead": 3,
+    "weightKg": 3,
+    "encumbrance": 1,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  },
+  {
+    "id": "crm-armor-cofia-mallas",
+    "name": "Cofia de mallas",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "acBonusHead": 4,
+    "weightKg": 2.5,
+    "encumbrance": 1,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  },
+  {
+    "id": "crm-armor-yelmo",
+    "name": "Yelmo",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "acBonusHead": 5,
+    "weightKg": 2,
+    "encumbrance": 1,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  },
+  {
+    "id": "crm-armor-yelmo-completo",
+    "name": "Yelmo completo",
+    "kind": "armor",
+    "category": "yelmo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "acBonusHead": 7,
+    "weightKg": 4,
+    "encumbrance": 2,
+    "tags": [
+      "yelmo"
+    ],
+    "notes": "El bonus de CA sólo se aplica contra golpes dirigidos a la cabeza. Sólo suma VE si se carga sin llevarlo puesto."
+  }
+]

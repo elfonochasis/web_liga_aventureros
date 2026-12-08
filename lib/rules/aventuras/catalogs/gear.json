@@ -1,0 +1,995 @@
+[
+  {
+    "id": "ame-gear-aceite",
+    "name": "Aceite (frasco)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mp",
+    "costGold": 0.1,
+    "weightKg": 0.5,
+    "notes": "Además de para recargar un farol, un frasco de aceite puede ser utilizado como arma incendiaria de oportunidad, causando 1d8 por turno que se esté en llamas si se usa con éxito."
+  },
+  {
+    "id": "ame-gear-ajo",
+    "name": "Ajo (3 cabezas)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 0,
+    "notes": "El ajo es excepcionalmente caro en el mundo de la Marca del Este."
+  },
+  {
+    "id": "ame-gear-agua-bendita",
+    "name": "Agua bendita (frasco)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "25 mo",
+    "costGold": 25,
+    "weightKg": 0.5,
+    "notes": "Se trata de agua normal empero bendecida por un clérigo. Se utiliza en rituales litúrgicos y resulta muy eficaz contra criaturas no-muertas."
+  },
+  {
+    "id": "ame-gear-alforjas",
+    "name": "Alforjas",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mp",
+    "costGold": 0.1,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-antorchas",
+    "name": "Antorchas (8)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "3 mp",
+    "costGold": 0.3,
+    "weightKg": 4,
+    "notes": "Este es uno de esos objetos imprescindibles para todo aventurero que se precie, capaz de iluminar un área de diez metros en derredor, ardiendo durante una hora aproximadamente. Resultará evidente, que es posible emplear este objeto como un arma de manera ocasional, causando 1d4 de daño y la probabilidad de prender cualquier objeto susceptible de inflamarse (que dejamos a la discreción del Narrador dependiendo de las circunstancias)."
+  },
+  {
+    "id": "ame-gear-arnica",
+    "name": "Árnica",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "weightKg": 0
+  },
+  {
+    "id": "ame-gear-barra",
+    "name": "Barra",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "weightKg": 2,
+    "notes": "Una barra sencilla metálica, también conocida como palan- queta o pata de cabra, es un listón de medio metro de largo forjado de hierro sólido con su punta ligeramente curvada. Se utiliza para forzar puertas o abrir objetos cerrados."
+  },
+  {
+    "id": "ame-gear-botella-vino-cristal",
+    "name": "Botella, vino, cristal",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "weightKg": 0.5,
+    "notes": "En este tipo de embarcación ligera se pueden transportar hasta mil quinientos kilos. Su longitud oscila en torno a los tres metros de ancho y entre ocho y diez metros de largo. Los botes avanzan con remos o pértigas, y algunos puede disponer de una pequeña vela. Su precio se incrementa en una mil monedas de oro si dispone de techo."
+  },
+  {
+    "id": "ame-gear-cadena",
+    "name": "Cadena (3 m)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "30 mo",
+    "costGold": 30,
+    "weightKg": 2
+  },
+  {
+    "id": "ame-gear-catalejo",
+    "name": "Catalejo",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1.000 mo",
+    "costGold": 1000,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-cerrojo",
+    "name": "Cerrojo",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "weightKg": 0.5,
+    "notes": "Es un objeto común de hierro que se abre y se cierra por medio de una llave."
+  },
+  {
+    "id": "ame-gear-cuerda",
+    "name": "Cuerda (15 m)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 5,
+    "notes": "Ningún aventurero debería prescindir de este elemento con multitud de aplicaciones. Su precio puede variar en base a su longitud y el material con el que esté fabricada."
+  },
+  {
+    "id": "ame-gear-escala",
+    "name": "Escala (3 m)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 2
+  },
+  {
+    "id": "ame-gear-escarpia",
+    "name": "Escarpia",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0.5,
+    "notes": "Una escarpia es una especie de clavo de hierro de cabeza curva y alargada. Pueden tener varias aplicaciones, desde anclar una cuerda, hasta servir de improvisadas escalas para trepar."
+  },
+  {
+    "id": "ame-gear-espejo",
+    "name": "Espejo",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-estacas",
+    "name": "Estacas (3)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mc",
+    "costGold": 0.05,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-estuche",
+    "name": "Estuche (mapa, pergamino)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-farol-aceite",
+    "name": "Farol de aceite",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "9 mo",
+    "costGold": 9,
+    "weightKg": 1,
+    "notes": "También conocido como fanal, consiste en un pequeño objeto con aceite en su interior que al prenderlo ilumina un radio de diez metros. Suele durar en torno a las cuatro horas antes de que sea necesario recargarlo. Su ventaja reside en que puede cerrarse para ocultar la luz."
+  },
+  {
+    "id": "ame-gear-frasco",
+    "name": "Frasco (vacío)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "3 mc",
+    "costGold": 0.03,
+    "weightKg": 0.5,
+    "notes": "Además de para recargar un farol, un frasco de aceite puede ser utilizado como arma incendiaria de oportunidad, causando 1d8 por turno que se esté en llamas si se usa con éxito."
+  },
+  {
+    "id": "ame-gear-grilletes",
+    "name": "Grilletes",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "weightKg": 1,
+    "notes": "Se utilizan para inmovilizar pies y manos de un prisionero. Son de hierro y se abren y cierran por medio de un cerrojo."
+  },
+  {
+    "id": "ame-gear-herramientas-ladron",
+    "name": "Herramientas de ladrón",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "30 mo",
+    "costGold": 30,
+    "weightKg": 1,
+    "notes": "Este equipo se compone de una serie de herramientas básicas que un ladrón necesita para cometer sus fechorías, incluyendo ganzúas, punzones, agujas, llaves maestras y demás quincalla útil para los profesionales de lo ajeno."
+  },
+  {
+    "id": "ame-gear-libro-conjuros",
+    "name": "Libro de conjuros",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "weightKg": 1,
+    "notes": "Un libro de conjuros está compuesto por unos cien pergaminos en blanco. En cada página se puede inscribir un hechizo por nivel del conjuro. Por ejemplo, un conjuro de nivel uno ocupa una página; un sortilegio de nivel dos ocupa dos páginas... y así sucesivamente. Este libro sólo puede ser utilizado por un practicante de la magia."
+  },
+  {
+    "id": "ame-gear-manta",
+    "name": "Manta",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mp",
+    "costGold": 0.5,
+    "weightKg": 1
+  },
+  {
+    "id": "ame-gear-martillo",
+    "name": "Martillo",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mp",
+    "costGold": 0.5,
+    "weightKg": 1,
+    "notes": "A diferencia del martillo de combate, esta herramienta es más pequeña pero puede causar 1d4 de daño. Su uso está pensado para la forja y la construcción."
+  },
+  {
+    "id": "ame-gear-mochila",
+    "name": "Mochila (vacía)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 1,
+    "notes": "Este objeto es imprescindible para cualquier aventurero que quiera transportar, de manera cómoda, cierta cantidad de objetos. La mochila deja libres los brazos para actuar con libertad. En ella se pueden transportar hasta veinte kilos de material."
+  },
+  {
+    "id": "ame-gear-silla-monta",
+    "name": "Silla de monta",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "25 mo",
+    "costGold": 25,
+    "weightKg": 15
+  },
+  {
+    "id": "ame-gear-odre",
+    "name": "Odre",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 2,
+    "notes": "Este envase, fabricado con pieles, puede contener hasta dos litros de bebida."
+  },
+  {
+    "id": "ame-gear-pala",
+    "name": "Pala",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "weightKg": 4
+  },
+  {
+    "id": "ame-gear-pergamino",
+    "name": "Pergamino",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "4 mp",
+    "costGold": 0.4,
+    "weightKg": 0
+  },
+  {
+    "id": "ame-gear-pertiga",
+    "name": "Pértiga (3 m)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "2 mp",
+    "costGold": 0.2,
+    "weightKg": 4
+  },
+  {
+    "id": "ame-gear-petate",
+    "name": "Petate",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mp",
+    "costGold": 0.1,
+    "weightKg": 2
+  },
+  {
+    "id": "ame-gear-pica",
+    "name": "Pica (escalada)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "weightKg": 5
+  },
+  {
+    "id": "ame-gear-pluma",
+    "name": "Pluma",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mp",
+    "costGold": 0.1,
+    "weightKg": 0
+  },
+  {
+    "id": "ame-gear-polea",
+    "name": "Polea",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 2
+  },
+  {
+    "id": "ame-gear-puas-abrojos",
+    "name": "Púas/abrojos (12 piezas)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 3
+  },
+  {
+    "id": "ame-gear-racion-comida",
+    "name": "Ración de comida",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "4 mp",
+    "costGold": 0.4,
+    "weightKg": 0.5,
+    "notes": "Consiste en comida secada y protegida para servir como alimento durante largos viajes."
+  },
+  {
+    "id": "ame-gear-saco-grande",
+    "name": "Saco grande",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "2 mp",
+    "costGold": 0.2,
+    "weightKg": 0.5,
+    "notes": "Sencilla funda entrelazada que puede contener hasta treinta kilos de peso."
+  },
+  {
+    "id": "ame-gear-saco-pequeno",
+    "name": "Saco pequeño",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mp",
+    "costGold": 0.1,
+    "weightKg": 0.5,
+    "notes": "Más pequeño que el anterior, y puede contener hasta diez kilos de peso."
+  },
+  {
+    "id": "ame-gear-simbolo-sagrado-madera",
+    "name": "Símbolo sagrado, madera",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0,
+    "notes": "Los clérigos están obligados a llevar un símbolo que repre- sente a su deidad. Normalmente van prendidos del cuello y son de diferentes formas y materiales dependiendo del dios al que oren."
+  },
+  {
+    "id": "ame-gear-simbolo-sagrado-plata",
+    "name": "Símbolo sagrado, plata",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "25 mo",
+    "costGold": 25,
+    "weightKg": 0.5,
+    "notes": "Los clérigos están obligados a llevar un símbolo que repre- sente a su deidad. Normalmente van prendidos del cuello y son de diferentes formas y materiales dependiendo del dios al que oren."
+  },
+  {
+    "id": "ame-gear-tinta",
+    "name": "Tinta (vial)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "weightKg": 0,
+    "notes": "Por lo general, se trata de un líquido viscoso de color negro. Si uno quiere comprarla de otro color, debe pagar una cantidad adicional a discreción del Narrador."
+  },
+  {
+    "id": "ame-gear-velas",
+    "name": "Velas (10)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "10 mc",
+    "costGold": 0.1,
+    "weightKg": 0,
+    "notes": "Con este sencillo cilindro de cera se puede iluminar tenuemente un área de unos dos metros de radio. Su duración es escasa, pues la cera se consume en una hora."
+  },
+  {
+    "id": "ame-gear-vial",
+    "name": "Vial (vacío)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0.5,
+    "notes": "Un vial puede almacenar un cuarto de litro de líquido y generalmente se fabrican en vidrio, metal, arcilla o piel curtida e impermeabilizada."
+  },
+  {
+    "id": "ame-gear-vino",
+    "name": "Vino (2 pintas)",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-gear-yesca-pedernal",
+    "name": "Yesca y pedernal",
+    "kind": "gear",
+    "category": "equipo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "weightKg": 0,
+    "notes": "Con estas dos sencillas herramientas se puede encender un fuego, prender una antorcha, o encender una hoguera. Utilizar yesca y pedernal precisará de un turno completo."
+  },
+  {
+    "id": "ame-gear-burro",
+    "name": "Burro",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "8 mo",
+    "costGold": 8
+  },
+  {
+    "id": "ame-gear-caballo",
+    "name": "Caballo",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "75 mo",
+    "costGold": 75
+  },
+  {
+    "id": "ame-gear-caballo-guerra",
+    "name": "Caballo de guerra",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "250 mo",
+    "costGold": 250
+  },
+  {
+    "id": "ame-gear-carro",
+    "name": "Carro",
+    "kind": "gear",
+    "category": "transporte-terrestre",
+    "cost": "100 mo",
+    "costGold": 100,
+    "notes": "Los carros necesitan de un buen camino para transitar. Normalmente van tirados por uno o dos animales de arrastre, desplazándose a una media de veinte metros por asalto según el tipo de firme. En un carro normal se pueden transportar hasta doscientos cincuenta kilos de carga."
+  },
+  {
+    "id": "ame-gear-carromato",
+    "name": "Carromato",
+    "kind": "gear",
+    "category": "transporte-terrestre",
+    "cost": "200 mo",
+    "costGold": 200,
+    "notes": "Los carros necesitan de un buen camino para transitar. Normalmente van tirados por uno o dos animales de arrastre, desplazándose a una media de veinte metros por asalto según el tipo de firme. En un carro normal se pueden transportar hasta doscientos cincuenta kilos de carga."
+  },
+  {
+    "id": "ame-gear-mula",
+    "name": "Mula",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "30 mo",
+    "costGold": 30
+  },
+  {
+    "id": "ame-gear-perro",
+    "name": "Perro",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "3 mp",
+    "costGold": 0.3
+  },
+  {
+    "id": "ame-gear-perro-guardian",
+    "name": "Perro guardián",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "25 mo",
+    "costGold": 25
+  },
+  {
+    "id": "ame-gear-pienso",
+    "name": "Pienso (por día)",
+    "kind": "gear",
+    "category": "transporte-terrestre",
+    "cost": "5 mc",
+    "costGold": 0.05
+  },
+  {
+    "id": "ame-gear-poni",
+    "name": "Poni",
+    "kind": "gear",
+    "category": "animal",
+    "tags": [
+      "montura"
+    ],
+    "cost": "30 mo",
+    "costGold": 30
+  },
+  {
+    "id": "ame-gear-balsa",
+    "name": "Balsa",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "notes": "Es una sencilla construcción de troncos de madera atados entre sí, que sirve para navegar en aguas con poca corriente. No suelen ser superiores a 15x15 metros, pero pueden llegar a transportar hasta quinientos kilos de carga y son capaces de transportar en ella hasta seis humanoides de tamaño medio. Construirse una pequeña balsa puede llevar entre uno y tres días."
+  },
+  {
+    "id": "ame-gear-barcaza",
+    "name": "Barcaza",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "17.000 mo",
+    "costGold": 17000,
+    "notes": "Esta es una estrecha embarcación con capacidad para transportar hasta dos mil kilos de carga. Tiene de tres a ocho metros de ancho y unos veinte o treinta de largo. Requiere de la fuerza de sesenta remeros para desplazarse, aunque también puede hacerlo con velas si sopla suficiente viento. Su tripulación suele estar compuesta por un capitán y setenta y cinco marineros."
+  },
+  {
+    "id": "ame-gear-barco-vela-grande",
+    "name": "Barco de vela, grande",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "22.000 mo",
+    "costGold": 22000,
+    "notes": "Esta enorme embarcación puede transportar hasta quince mil kilos de carga útil y mide de treinta a cincuenta metros de largo. Necesita una tripulación de ochenta marineros y un capitán. Se desplaza gracias a tres grandes mástiles y suele estar armado con dos catapultas."
+  },
+  {
+    "id": "ame-gear-barco-vela-pequeno",
+    "name": "Barco de vela, pequeño",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "7.000 mo",
+    "costGold": 7000,
+    "notes": "Similar a su versión mayor, pero con una capacidad de carga en torno a los cinco mil kilos y unas medidas de unos veinte o treinta metros de largo. Dispone de un solo mástil para dada su escasez. desplazarse."
+  },
+  {
+    "id": "ame-gear-barco-vela-transporte",
+    "name": "Barco de vela para transporte",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "30.000 mo",
+    "costGold": 30000,
+    "notes": "Es idéntico en características a su versión grande. Sin embargo, está especialmente diseñado para transportar tropas, monturas y equipo bélico."
+  },
+  {
+    "id": "ame-gear-bote",
+    "name": "Bote",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "3.000 mo",
+    "costGold": 3000,
+    "notes": "En este tipo de embarcación ligera se pueden transportar hasta mil quinientos kilos. Su longitud oscila en torno a los tres metros de ancho y entre ocho y diez metros de largo. Los botes avanzan con remos o pértigas, y algunos puede disponer de una pequeña vela. Su precio se incrementa en una mil monedas de oro si dispone de techo."
+  },
+  {
+    "id": "ame-gear-bote-salvavidas",
+    "name": "Bote salvavidas",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "800 mo",
+    "costGold": 800,
+    "notes": "En este tipo de embarcación ligera se pueden transportar hasta mil quinientos kilos. Su longitud oscila en torno a los tres metros de ancho y entre ocho y diez metros de largo. Los botes avanzan con remos o pértigas, y algunos puede disponer de una pequeña vela. Su precio se incrementa en una mil monedas de oro si dispone de techo."
+  },
+  {
+    "id": "ame-gear-canoa",
+    "name": "Canoa",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "55 mo",
+    "costGold": 55,
+    "notes": "La canoa es un pequeño bote que pesa alrededor de veinte o treinta kilos. Se pueden transportar hasta trescientos kilos de material y mide unos seis u ocho metros de largo."
+  },
+  {
+    "id": "ame-gear-galera-grande",
+    "name": "Galera grande",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "32.000 mo",
+    "costGold": 32000,
+    "notes": "Esta gran embarcación tiene suficiente fuerza como para transportar una carga de dos mil kilos o más. En su lado más ancho puede llegar a medir entre siete y diez metros por cincuenta a setenta metros de largo. El barco se mueve gracias al impulso de algo menos de doscientos remeros. Además del capitán, la tripulación de a bordo suele estar compuesta por setenta marineros. Ocasionalmente esta embarcación está equipada con dos catapultas y balistas."
+  },
+  {
+    "id": "ame-gear-galera-pequena",
+    "name": "Galera pequeña",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "notes": "Muy similar a la anterior, pero de calado ligeramente inferior (entre tres y cinco metros de ancho y de veinte a treinta metros de largo). Además sólo son necesarios cincuenta remeros y su tripulación suele estar compuesta por un capitán y cuarenta marineros. Puede estar armada con una catapulta y balistas."
+  },
+  {
+    "id": "ame-gear-galera-guerra",
+    "name": "Galera de guerra",
+    "kind": "gear",
+    "category": "transporte-maritimo",
+    "cost": "65.000 mo",
+    "costGold": 65000,
+    "notes": "Es la galera más grande de todas. Con capacidad para transportar hasta tres mi kilos de carga y unas medidas de siete a diez metros de ancho por cuarenta o cincuenta metros de largo. Para moverla hacen falta unos trescientos galeotes remeros. Su tripulación se compone de un capitán y cien marineros. Estas embarcaciones están equipadas con tres catapultas y balistas pesadas."
+  },
+  {
+    "id": "ame-gear-tesoro-jaspe",
+    "name": "Jaspe",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "50 mo",
+    "costGold": 50,
+    "valueGold": 50,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-estatua-plata",
+    "name": "Estatua de plata",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "50 mo",
+    "costGold": 50,
+    "valueGold": 50,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-anillo-oro",
+    "name": "Anillo de oro",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "50 mo",
+    "costGold": 50,
+    "valueGold": 50,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-onice",
+    "name": "Ónice",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "100 mo",
+    "costGold": 100,
+    "valueGold": 100,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-capa-hilos-oro",
+    "name": "Capa con hilos de oro",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "100 mo",
+    "costGold": 100,
+    "valueGold": 100,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-brazalete-plata",
+    "name": "Brazalete de plata",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "100 mo",
+    "costGold": 100,
+    "valueGold": 100,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-jade",
+    "name": "Jade",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "200 mo",
+    "costGold": 200,
+    "valueGold": 200,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-tela-hilos-platino",
+    "name": "Tela con hilos de platino",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "200 mo",
+    "costGold": 200,
+    "valueGold": 200,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-gargantilla-oro",
+    "name": "Gargantilla de oro",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "200 mo",
+    "costGold": 200,
+    "valueGold": 200,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-perla-blanca",
+    "name": "Perla blanca",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "500 mo",
+    "costGold": 500,
+    "valueGold": 500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-daga-enjoyada",
+    "name": "Daga enjoyada",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "500 mo",
+    "costGold": 500,
+    "valueGold": 500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-diadema-plata-jade",
+    "name": "Diadema de plata con jade",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "500 mo",
+    "costGold": 500,
+    "valueGold": 500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-agua-marina",
+    "name": "Agua marina",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "1000 mo",
+    "costGold": 1000,
+    "valueGold": 1000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-vajilla-oro",
+    "name": "Vajilla de oro",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "1000 mo",
+    "costGold": 1000,
+    "valueGold": 1000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-estatuilla-marfil",
+    "name": "Estatuilla de marfil",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "1000 mo",
+    "costGold": 1000,
+    "valueGold": 1000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-perla-negra",
+    "name": "Perla negra",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-tapiz-hilo-oro",
+    "name": "Tapiz con hilo de oro",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-brazalete-platino",
+    "name": "Brazalete de platino",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-esmeralda",
+    "name": "Esmeralda",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-talla-dragon-marfil",
+    "name": "Talla de dragón de marfil",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-collar-perlas",
+    "name": "Collar de perlas",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-zafiro",
+    "name": "Zafiro",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "5000 mo",
+    "costGold": 5000,
+    "valueGold": 5000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-manto-seda-platino",
+    "name": "Manto de seda y platino",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "5000 mo",
+    "costGold": 5000,
+    "valueGold": 5000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-colgante-platino-perla-negra",
+    "name": "Colgante de platino con una perla negra",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "5000 mo",
+    "costGold": 5000,
+    "valueGold": 5000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-rubi",
+    "name": "Rubí",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "7500 mo",
+    "costGold": 7500,
+    "valueGold": 7500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-ajedrez-oro-platino",
+    "name": "Ajedrez de oro y platino",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "7500 mo",
+    "costGold": 7500,
+    "valueGold": 7500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-gargantilla-esmeraldas",
+    "name": "Gargantilla de esmeraldas",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "7500 mo",
+    "costGold": 7500,
+    "valueGold": 7500,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-diamante-azulado",
+    "name": "Diamante azulado",
+    "kind": "gear",
+    "category": "tesoro-gema",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-copa-ceremonial-rubies",
+    "name": "Copa ceremonial con rubíes",
+    "kind": "gear",
+    "category": "tesoro-objeto-de-arte",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "tags": [
+      "tesoro"
+    ]
+  },
+  {
+    "id": "ame-gear-tesoro-anillo-diamantes",
+    "name": "Anillo de diamantes",
+    "kind": "gear",
+    "category": "tesoro-joya",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "tags": [
+      "tesoro"
+    ]
+  }
+]

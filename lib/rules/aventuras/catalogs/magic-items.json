@@ -1,0 +1,818 @@
+[
+  {
+    "id": "ame-magic-afilada",
+    "name": "Afilada",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "En ocasiones es conveniente amolar un arma, especialmente las de filo cortante, para que no pierdan sus cualidades ofensivas. A discreción del Narrador, éste podría aplicar algún tipo de penalizador si un aventurero descuidara su equipo."
+  },
+  {
+    "id": "ame-magic-armadura-1",
+    "name": "Armadura +1",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-arma-1",
+    "name": "Arma +1",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-armadura-2",
+    "name": "Armadura +2",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "6000 mo",
+    "costGold": 6000,
+    "valueGold": 6000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-arma-2",
+    "name": "Arma +2",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-armadura-3",
+    "name": "Armadura +3",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "valueGold": 12000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-arma-3",
+    "name": "Arma +3",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "20.000 mo",
+    "costGold": 20000,
+    "valueGold": 20000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-armadura-4",
+    "name": "Armadura +4",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "24.000 mo",
+    "costGold": 24000,
+    "valueGold": 24000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-arma-4",
+    "name": "Arma +4",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "40.000 mo",
+    "costGold": 40000,
+    "valueGold": 40000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-armadura-5",
+    "name": "Armadura +5",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "48.000 mo",
+    "costGold": 48000,
+    "valueGold": 48000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-arma-5",
+    "name": "Arma +5",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "80.000 mo",
+    "costGold": 80000,
+    "valueGold": 80000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-escudo-1",
+    "name": "Escudo +1",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-defensiva",
+    "name": "Defensiva",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "40.000 mo",
+    "costGold": 40000,
+    "valueGold": 40000,
+    "notes": "Un arma con esta característica concede un bonificador de -2 a la categoría de armadura del portador."
+  },
+  {
+    "id": "ame-magic-escudo-2",
+    "name": "Escudo +2",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "6000 mo",
+    "costGold": 6000,
+    "valueGold": 6000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-detectar-muertos-vivientes",
+    "name": "Detectar muertos vivientes",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "20.000 mo",
+    "costGold": 20000,
+    "valueGold": 20000,
+    "notes": "Un arma con esta habilidad se ilumina cuando hay algún muerto viviente en un radio de veinte metros a su alrededor. D e f e n s i va Un arma con esta característica concede un bonificador de -2 a la categoría de armadura del portador. Valo r Valo r"
+  },
+  {
+    "id": "ame-magic-escudo-3",
+    "name": "Escudo +3",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "valueGold": 12000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-luz",
+    "name": "Luz",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "notes": "El arma ilumina como si estuviera bajo los efectos del conjuro del mismo nombre."
+  },
+  {
+    "id": "ame-magic-escudo-4",
+    "name": "Escudo +4",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "24.000 mo",
+    "costGold": 24000,
+    "valueGold": 24000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-vorpalina",
+    "name": "Vorpalina",
+    "kind": "magic",
+    "category": "arma",
+    "cost": "80.000 mo",
+    "costGold": 80000,
+    "valueGold": 80000,
+    "notes": "Un arma vorpalina dobla el rango de tiradas para un crítico del arma, es decir si el aventurero saca un 19 o un 20 en la tirada de ataque, consigue un golpe crítico automático, además ha de volver a lanzar 1d20 y, si con la tirada vuelve a obtener un resultado de 19 o 20 cortará la cabeza de la criatura a la que se enfrente y la misma morirá en el acto."
+  },
+  {
+    "id": "ame-magic-escudo-5",
+    "name": "Escudo +5",
+    "kind": "magic",
+    "category": "armadura-escudo",
+    "cost": "48.000 mo",
+    "costGold": 48000,
+    "valueGold": 48000,
+    "notes": "El bonificador es aplicable a cualquier tipo de arma, armadura o escudo convencional (p. ej. un hacha +3 o una daga +3). Un bonificador puede canjearse por capacidades especiales a razón de una capacidad por +1; el máximo es +5 (en AME los bonificadores de armadura se aplican restando a la CA descendente)."
+  },
+  {
+    "id": "ame-magic-almacenar-conjuros",
+    "name": "Almacenar conjuros",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "50.000 mo",
+    "costGold": 50000,
+    "valueGold": 50000,
+    "notes": "Este objeto tiene la apariencia de un viejo anillo de cobre. Permite al portador almacenar un máximo de tres conjuros que conozca. No se pueden almacenar dos conjuros del mismo nivel, así a nivel 1 sólo se podría almacenar un conjuro de nivel 1 y a nivel 5 un conjuro de nivel 1, otro de nivel 2 y un tercero de nivel 3."
+  },
+  {
+    "id": "ame-magic-caida-pluma",
+    "name": "Caída de pluma",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "2200 mo",
+    "costGold": 2200,
+    "valueGold": 2200,
+    "notes": "Este objeto parece un anillo de oro normal. En la parte interior tiene grabadas tres plumas. Permite al portador, en caso de caída desde una altura superior a dos metros y pronunciando la palabra de mando, caer como si fuera una pluma y evitar todo el daño que pudiera sufrir por la caída."
+  },
+  {
+    "id": "ame-magic-comandar-elementales-agua",
+    "name": "Comandar elementales de agua",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "200.000 mo",
+    "costGold": 200000,
+    "valueGold": 200000,
+    "notes": "Este anillo forjado de un extraño metal azul, permite al portador, usando la palabra de mando adecuada, convocar un elemental de agua una vez al día, con las características que aparecen en el capítulo de monstruos. El elemental permanecerá hasta que se vea reducido a cero puntos de golpe o hasta que el portador pronuncie de nuevo la palabra de mando y lo devuelva a su plano."
+  },
+  {
+    "id": "ame-magic-invisibilidad",
+    "name": "Invisibilidad",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "20.000 mo",
+    "costGold": 20000,
+    "valueGold": 20000,
+    "notes": "Aparentemente es un anillo de plata convencional, pero permite al portador volverse invisible como si se tratara del conjuro de mismo nombre, hasta un máximo de tres veces diarias."
+  },
+  {
+    "id": "ame-magic-nadar",
+    "name": "Nadar",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "2500 mo",
+    "costGold": 2500,
+    "valueGold": 2500,
+    "notes": "Este anillo de coral permite al portador nadar sin tener en cuenta el peso de su equipo, sin fatigarse y no teniendo en consideración que el portador no sepa nadar."
+  },
+  {
+    "id": "ame-magic-proteccion-1",
+    "name": "Protección +1",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "Tiene la apariencia de un simple anillo de oro. Concede al portador un bonificador de mejora de armadura de -1, -2 o -3 según el tipo."
+  },
+  {
+    "id": "ame-magic-proteccion-2",
+    "name": "Protección +2",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "8000 mo",
+    "costGold": 8000,
+    "valueGold": 8000,
+    "notes": "Tiene la apariencia de un simple anillo de oro. Concede al portador un bonificador de mejora de armadura de -1, -2 o -3 según el tipo."
+  },
+  {
+    "id": "ame-magic-proteccion-3",
+    "name": "Protección +3",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "18.000 mo",
+    "costGold": 18000,
+    "valueGold": 18000,
+    "notes": "Tiene la apariencia de un simple anillo de oro. Concede al portador un bonificador de mejora de armadura de -1, -2 o -3 según el tipo."
+  },
+  {
+    "id": "ame-magic-resistencia-elementos",
+    "name": "Resistencia a los elementos",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "44.000 mo",
+    "costGold": 44000,
+    "valueGold": 44000,
+    "notes": "Existen un total de cinco tipos diferentes de anillos dependiendo de la clase de energía que se trate. Confieren al portador una resistencia de veinte puntos de golpe contra el daño causado por el tipo de energía correspondiente. Los diferentes anillos pueden ser de resistencia al fuego, frío, electricidad, ácido o sonido. Por ejemplo, si un aventurero recibe la descarga de un rayo lanzado por un malvado mago, que le causaría normalmente 28 puntos de golpe, el aventurero ignoraría los 20 primeros puntos de golpe y sólo recibiría 8. Si el daño causado hubiera sido, por ejemplo, de 16, el aventurero no recibiría daño alguno portando el anillo."
+  },
+  {
+    "id": "ame-magic-tres-deseos",
+    "name": "Tres deseos",
+    "kind": "magic",
+    "category": "anillo",
+    "cost": "97.950 mo",
+    "costGold": 97950,
+    "valueGold": 97950,
+    "notes": "Forjado en platino y con tres rubíes incrustados, concede al portador tres deseos con las limitaciones propias del conjuro de mismo nombre. Cada vez que se pide un conjuro, uno de los rubíes es consumido y desaparece."
+  },
+  {
+    "id": "ame-magic-baston-defensa",
+    "name": "Bastón de defensa",
+    "kind": "magic",
+    "category": "bastón",
+    "cost": "58.250 mo",
+    "costGold": 58250,
+    "valueGold": 58250,
+    "notes": "Fabricado en madera de roble muy resistente, concede al portador el uso de los siguientes conjuros (como si fueran lanzados por un conjurador de nivel 12): Escudo (1 carga), Muro de piedra (1 carga), Escudo protector contra la magia (3 cargas). Además, cuando el portador lleva el bastón en una de sus manos concede un bonificador de armadura de -2."
+  },
+  {
+    "id": "ame-magic-cetro-maravillas",
+    "name": "Cetro de las maravillas",
+    "kind": "magic",
+    "category": "cetro",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "valueGold": 12000,
+    "notes": "Este cetro de aspecto sencillo, cuya apariencia es la de un trozo de metal mal forjado, es impredecible y cuando es usado desencadena uno de los siguientes efectos al azar: 1-20%: inmoviliza a la criatura señalada durante diez asaltos (tirada de salvación contra conjuros para anular el efecto). 21-40%: conjuro de Rayo eléctrico hacia la criatura señalada, 6d6 pg, tirada de salvación para mitad de daño. 41-60%: el portador del cetro se vuelve invisible. 61-80%: lanza una bola de fuego que explota en la criatura señalada y causa 6d6 al objetivo y a todos los que se encuentren en un radio de tres metros del centro de la explosión, con tirada de salvación para mitad de daño. 81-100%: la criatura señalada se vuelve de color azul, lo que le causa confusión durante tres asaltos (penalizador a la armadura y al ataque de -2)."
+  },
+  {
+    "id": "ame-magic-baston-luz",
+    "name": "Bastón de luz",
+    "kind": "magic",
+    "category": "bastón",
+    "cost": "48.250 mo",
+    "costGold": 48250,
+    "valueGold": 48250,
+    "notes": "Bastón de madera chapado en platino, con incrustaciones de oro que representan soles llameantes, concede al portador el uso de los siguientes conjuros, como si fueran lanzados por un conjurador de nivel 8: Luz permanente (1 carga), Luz (1 carga), Disipar magia (3 cargas). Si se usa como arma, causa el doble de daño contra muertos vivientes y criaturas que se vean afectadas por la luz solar, además concede un bonificador +1 al ataque."
+  },
+  {
+    "id": "ame-magic-cetro-gobierno",
+    "name": "Cetro de gobierno",
+    "kind": "magic",
+    "category": "cetro",
+    "cost": "60.000 mo",
+    "costGold": 60000,
+    "valueGold": 60000,
+    "notes": "De apariencia magnífica, sólo los materiales con los que está fabricado tienen un valor de 5.000 mo. Permite al portador obtener la obediencia y lealtad de todas las criaturas que se encuentren en un radio de cien metros. Todas las criaturas tienen derecho a una tirada de salvación contra conjuros para no ser sometidas. Quienes no superen la tirada verán al portador como su gobernante, pero no seguirán órdenes contrarias a su alineamiento. El cetro puede ser usado durante diez horas antes de descargarse."
+  },
+  {
+    "id": "ame-magic-baston-poder",
+    "name": "Bastón de poder",
+    "kind": "magic",
+    "category": "bastón",
+    "cost": "211.000 mo",
+    "costGold": 211000,
+    "valueGold": 211000,
+    "notes": "Este bastón forjado de mitral, con incrustaciones de oro y plata y con un diamante en su parte superior, concede al portador el uso de los siguientes conjuros, como si fueran lanzados por un conjurador de nivel 15: Proyectil mágico (1 carga), Levitar (1 carga), Rayo eléctrico (1 carga), Bola de fuego (2 cargas) y Resistencia al frío (3 cargas). Además el portador gana un bonificador de +2 a todas sus tiradas de salvación y un bonificador de +3 al ataque si se usa como arma."
+  },
+  {
+    "id": "ame-magic-cetro-truenos-relampagos",
+    "name": "Cetro de truenos y relámpagos",
+    "kind": "magic",
+    "category": "cetro",
+    "cost": "33.000 mo",
+    "costGold": 33000,
+    "valueGold": 33000,
+    "notes": "Formado por una aleación de hierro y plata, el cetro puede ser usado como una maza ligera +2. Además concede los siguientes poderes al portador: Trueno: una vez al día, a elección del portador, el cetro golpea como una maza ligera +3 y, si tiene éxito en la tirada de ataque, deja sordo durante tres asaltos al oponente. Relámpago: una vez al día, a elección del portador, cuando el cetro golpea con éxito, puede causar 3d6 pg de daño adicional por electricidad."
+  },
+  {
+    "id": "ame-magic-varita-curacion",
+    "name": "Varita de curación",
+    "kind": "magic",
+    "category": "varita",
+    "cost": "21.000 mo",
+    "costGold": 21000,
+    "valueGold": 21000,
+    "notes": "Cada uso de la varita permite al lanzador curar 3d6 pg a la criatura seleccionada."
+  },
+  {
+    "id": "ame-magic-varita-inmovilizar-persona",
+    "name": "Varita de inmovilizar persona",
+    "kind": "magic",
+    "category": "varita",
+    "cost": "4500 mo",
+    "costGold": 4500,
+    "valueGold": 4500,
+    "notes": "Cada uso de la varita lanza sobre la criatura designada por el portador un conjuro de Inmovilizar persona, como si lo hubiera lanzado un mago de nivel 7."
+  },
+  {
+    "id": "ame-magic-varita-proyectiles-magicos",
+    "name": "Varita de proyectiles mágicos",
+    "kind": "magic",
+    "category": "varita",
+    "cost": "6750 mo",
+    "costGold": 6750,
+    "valueGold": 6750,
+    "notes": "La varita lanza sobre la criatura designada por el portador un conjuro de Proyectil mágico, como si lo hubiera lanzado un mago de nivel 12."
+  },
+  {
+    "id": "ame-magic-varita-rayo-relampagueante",
+    "name": "Varita de rayo relampagueante",
+    "kind": "magic",
+    "category": "varita",
+    "cost": "13.500 mo",
+    "costGold": 13500,
+    "valueGold": 13500,
+    "notes": "Cada uso de la varita proyecta contra la criatura designada por el portador un conjuro de Rayo eléctrico, como si lo hubiera lanzado un mago de nivel 15."
+  },
+  {
+    "id": "ame-magic-botas-elficas",
+    "name": "Botas élficas",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "valueGold": 12000,
+    "notes": "Estas botas de manufactura élfica y aspecto normal permiten al portador moverse tres veces al día al triple de su capacidad de movimiento."
+  },
+  {
+    "id": "ame-magic-bote-plegable",
+    "name": "Bote plegable",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "7200 mo",
+    "costGold": 7200,
+    "valueGold": 7200,
+    "notes": "Tiene el aspecto de una pequeña caja de madera que, al pronunciar la palabra de mando, se transforma en un bote de 3 x 1 x 1 metros, con un par de remos, ancla, vela y mástil. Permite la navegación de cinco criaturas humanoides y navega a una velocidad de tres metros por asalto. Con otra palabra de mando se transforma en una barcaza de dimensiones 10 x 3 x 2 metros con cubierta, seis puestos de remo, ancla, cabina de mando, mástil y vela. Se pueden transportar hasta quince individuos de tamaño humanoide. Con una tercera palabra de mando el bote o barcaza vuelve a su tamaño original."
+  },
+  {
+    "id": "ame-magic-brasero-elementales-fuego",
+    "name": "Brasero de elementales de fuego",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "100.000 mo",
+    "costGold": 100000,
+    "valueGold": 100000,
+    "notes": "Tiene el aspecto de un brasero normal, pero si una vez encendido se vierte sobre él un poco de azufre, aparece un elemental de fuego que obedece al portador. El elemental permanecerá hasta que sus puntos de golpe se vean reducidos a cero o se extingan las brasas. Se puede convocar un elemental al día."
+  },
+  {
+    "id": "ame-magic-brazales-4",
+    "name": "Brazales +4",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "16.000 mo",
+    "costGold": 16000,
+    "valueGold": 16000,
+    "notes": "Los brazales tienen el aspecto de unos brazaletes ornamentales, pero en realidad conceden al portador un -4 a la CA. Hay que tener en cuenta que este beneficio a la CA no es aplicable si el aventurero lleva armadura."
+  },
+  {
+    "id": "ame-magic-brazales-8",
+    "name": "Brazales +8",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "64.000 mo",
+    "costGold": 64000,
+    "valueGold": 64000,
+    "notes": "Igual que los brazales +4, pero conceden un bonificador de +8. 1 37"
+  },
+  {
+    "id": "ame-magic-carcaj-esmeril",
+    "name": "Carcaj de Esmeril",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "1800 mo",
+    "costGold": 1800,
+    "valueGold": 1800,
+    "notes": "Tiene la apariencia de un carcaj de flechas convencional. Una vez que se mete dentro una sola flecha, se podrán sacar infinitas flechas de su interior. Si la flecha introducida fuera mágica, ésta sólo saldría la primera vez, el resto serían flechas normales."
+  },
+  {
+    "id": "ame-magic-cuerda-enmaranar",
+    "name": "Cuerda de enmarañar",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "21.000 mo",
+    "costGold": 21000,
+    "valueGold": 21000,
+    "notes": "Parece una cuerda de cáñamo normal de doce metros de longitud. Sin embargo, a una orden del portador, la cuerda se lanza hacia la víctima y trata de enmarañarla como si se tratara del conjuro de Telaraña lanzado por un mago de nivel 12."
+  },
+  {
+    "id": "ame-magic-diadema-intelecto",
+    "name": "Diadema de intelecto",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "notes": "**Es** una cadena fina de joyería con una gema incrustada que se usa como diadema. Una vez puesta, el portador mejora su puntuación de inteligencia en +2."
+  },
+  {
+    "id": "ame-magic-figuritas-maravilloso-poder",
+    "name": "Figuritas de maravilloso poder",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "20.000 mo",
+    "costGold": 20000,
+    "valueGold": 20000,
+    "notes": "Cada una de esta figuritas aparenta ser una estatua diminuta de aproximadamente treinta centímetros de alto. Si se lanza la figurita al tiempo que se pronuncia la palabra de mando, la misma se convertirá en el animal real que representa la figura. Leones de marfil: aparecen en parejas y se convierten en leones machos adultos con las características que aparecen en el capítulo de monstruos. Pueden ser usados una vez al día durante una hora. Si muriese alguno de ellos durante el combate, no podrán volver a ser convocados durante cinco días. Perro de arcilla: cuando se lanza y se pronuncia la palabra de mando aparece un perro de monta, dotado de inteligencia, lo cual le permite comunicarse con su amo. También tiene visión en la oscuridad. Puede ser usado una vez al día durante una hora. Si muriese durante el combate, no podrá volver a ser convocado durante cinco días."
+  },
+  {
+    "id": "ame-magic-gafas-noche",
+    "name": "Gafas de noche",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "12.000 mo",
+    "costGold": 12000,
+    "valueGold": 12000,
+    "notes": "Aparentemente son dos lentes oscuras con una montura de cobre. Cuando se utilizan conceden al portador visión en la oscuridad con un alcance de veinte metros."
+  },
+  {
+    "id": "ame-magic-guanteletes-destreza",
+    "name": "Guanteletes de destreza",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "notes": "De excelente manufactura y fabricados de cuero fino, obsequian al portador con un +2 a la puntuación de DES."
+  },
+  {
+    "id": "ame-magic-guanteletes-fuerza",
+    "name": "Guanteletes de fuerza",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "notes": "Con un aspecto rudimentario de cuero duro con algunos remaches de metal, conceden al portador un +2 a la FUE."
+  },
+  {
+    "id": "ame-magic-piedra-buena-suerte",
+    "name": "Piedra de la buena suerte",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "20.000 mo",
+    "costGold": 20000,
+    "valueGold": 20000,
+    "notes": "Esta piedra de obsidiana perfectamente pulida concede al portador un bonificador +1 a todas sus tiradas de salvación. Una vez al día permite que el portador pueda repetir una tirada de salvación de su elección. Esta segunda tirada será definitiva aunque el resultado sea peor que el de la primera."
+  },
+  {
+    "id": "ame-magic-presea-sabiduria",
+    "name": "Presea de sabiduría",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "notes": "Esta presea consta de una cadena en la que se ha incrustado una perla. Una vez puesta concede un bonificador de +2 a la sabiduría. Una presea es una suerte de medallón."
+  },
+  {
+    "id": "ame-magic-saco-fistan",
+    "name": "Saco de Fistan",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "2000 mo",
+    "costGold": 2000,
+    "valueGold": 2000,
+    "notes": "Aparentemente se asemeja a una bolsa de cuero endurecido y encerado para impermeabilizarlo. No obstante, este objeto maravilloso guarda en su interior un espacio dimensional enorme que nos permitirá guardar multitud de objetos, pudiendo alojar hasta un máximo de quinientos kilos de peso en su interior. El saco de Fistan, independientemente de la carga que guarde en su interior, nunca superará los treinta kilos de peso."
+  },
+  {
+    "id": "ame-magic-toga-resistencia-conjuros",
+    "name": "Toga de resistencia a conjuros",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "90.000 mo",
+    "costGold": 90000,
+    "valueGold": 90000,
+    "notes": "Realizada de tejido grueso y color rojo, se lleva por encima de la armadura o la vestimenta normal. Concede al portador un +4 a sus tiradas de salvación contra conjuros."
+  },
+  {
+    "id": "ame-magic-tunica-archimago",
+    "name": "Túnica de archimago",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "75.000 mo",
+    "costGold": 75000,
+    "valueGold": 75000,
+    "notes": "La túnica puede ser de diferente color según el alineamiento: blanca (legal), gris (neutral) o negra (caótico). Si el portador tiene un alineamiento diferente al de la túnica obtiene tres niveles negativos, es decir, si el mago tuviera nivel 9 y usara esta túnica con un alineamiento diverso del color de la misma, su nivel efectivo de mago sería de 6. Por el contrario, si el alineamiento coincide y el portador es un mago o elfo, la túnica concede los siguientes poderes: bonificador de -5 a la CA; permite añadir un conjuro más por nivel a la lista de conjuros diarios del mago/elfo; bonificador de +4 a todas las tiradas de salvación."
+  },
+  {
+    "id": "ame-magic-tunica-colores-hipnoticos",
+    "name": "Túnica de colores hipnóticos",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "27.000 mo",
+    "costGold": 27000,
+    "valueGold": 27000,
+    "notes": "Objeto maravilloso (tabla de tesoro AME, 27.000 mo). El OCR del PDF no conserva la descripción narrativa completa; efecto típico: patrones hipnóticos que pueden fascinar u obstaculizar a quienes miran al portador (detalle a discreción del Narrador según el manual)."
+  },
+  {
+    "id": "ame-magic-yelmo-teletransporte",
+    "name": "Yelmo de teletransporte",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "cost": "73.500 mo",
+    "costGold": 73500,
+    "valueGold": 73500,
+    "notes": "Parece un yelmo viejo, abollado y oxidado, sin embargo concede al portador la capacidad de teleportarse dos veces al día como si hubiera lanzado el conjuro de mismo nombre."
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-1",
+    "name": "Pergamino de conjuro de nivel 1",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "50 mo",
+    "costGold": 50,
+    "valueGold": 50,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 1
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-2",
+    "name": "Pergamino de conjuro de nivel 2",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "200 mo",
+    "costGold": 200,
+    "valueGold": 200,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 2
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-3",
+    "name": "Pergamino de conjuro de nivel 3",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "400 mo",
+    "costGold": 400,
+    "valueGold": 400,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 3
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-4",
+    "name": "Pergamino de conjuro de nivel 4",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "800 mo",
+    "costGold": 800,
+    "valueGold": 800,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 4
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-5",
+    "name": "Pergamino de conjuro de nivel 5",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "1500 mo",
+    "costGold": 1500,
+    "valueGold": 1500,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 5
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-6",
+    "name": "Pergamino de conjuro de nivel 6",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "2500 mo",
+    "costGold": 2500,
+    "valueGold": 2500,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 6
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-7",
+    "name": "Pergamino de conjuro de nivel 7",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "4000 mo",
+    "costGold": 4000,
+    "valueGold": 4000,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 7
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-8",
+    "name": "Pergamino de conjuro de nivel 8",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "6000 mo",
+    "costGold": 6000,
+    "valueGold": 6000,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 8
+  },
+  {
+    "id": "ame-magic-pergamino-conjuro-nivel-9",
+    "name": "Pergamino de conjuro de nivel 9",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "9000 mo",
+    "costGold": 9000,
+    "valueGold": 9000,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador).",
+    "spellLevel": 9
+  },
+  {
+    "id": "ame-magic-pergamino-resurreccion",
+    "name": "Pergamino de resurrección",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "25.000 mo",
+    "costGold": 25000,
+    "valueGold": 25000,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador)."
+  },
+  {
+    "id": "ame-magic-pergamino-deseo",
+    "name": "Pergamino de deseo",
+    "kind": "magic",
+    "category": "pergamino",
+    "cost": "50.000 mo",
+    "costGold": 50000,
+    "valueGold": 50000,
+    "notes": "Valor de inscribir un conjuro de ese nivel en un pergamino (orientativo, a discreción del Narrador)."
+  },
+  {
+    "id": "ame-magic-pocion-curacion",
+    "name": "Poción de curación",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "300 mo",
+    "costGold": 300,
+    "valueGold": 300,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-curar-enfermedad",
+    "name": "Poción de curar enfermedad",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "750 mo",
+    "costGold": 750,
+    "valueGold": 750,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-invisibilidad",
+    "name": "Poción de invisibilidad",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "300 mo",
+    "costGold": 300,
+    "valueGold": 300,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-lentificar-veneno",
+    "name": "Poción de lentificar veneno",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "300 mo",
+    "costGold": 300,
+    "valueGold": 300,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-levitar",
+    "name": "Poción de levitar",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "300 mo",
+    "costGold": 300,
+    "valueGold": 300,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-quitar-miedo",
+    "name": "Poción de quitar el miedo",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "50 mo",
+    "costGold": 50,
+    "valueGold": 50,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-respirar-bajo-agua",
+    "name": "Poción de respirar bajo el agua",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "750 mo",
+    "costGold": 750,
+    "valueGold": 750,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-resurreccion",
+    "name": "Poción de resurrección",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "25.000 mo",
+    "costGold": 25000,
+    "valueGold": 25000,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-sanar",
+    "name": "Poción de sanar",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "10.000 mo",
+    "costGold": 10000,
+    "valueGold": 10000,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-pocion-volar",
+    "name": "Poción de volar",
+    "kind": "magic",
+    "category": "pocion",
+    "cost": "750 mo",
+    "costGold": 750,
+    "valueGold": 750,
+    "notes": "Las pociones funcionan igual que los conjuros homónimos."
+  },
+  {
+    "id": "ame-magic-tunica-huesos",
+    "name": "Túnica de huesos",
+    "kind": "magic",
+    "category": "objeto-maravilloso",
+    "notes": "Esta túnica de color negro parece totalmente normal y sólo el portador se percatará de las figuras que lleva bordadas y que representan a varios muertos vivientes. Cada asalto el portador puede despegar uno de los bordados y lanzarlo. Automáticamente el mismo se convierte en el muerto viviente que representa y actúa bajo las órdenes del portador. Cuando la túnica se queda sin bordados pasa a ser una túnica normal. El Narrador decidirá la cantidad y tipo de muertos vivientes en los bordados. Los muertos vivientes que lleva bordados son los siguientes: esqueleto, zombi, sombra, momia, necrófago."
+  }
+]

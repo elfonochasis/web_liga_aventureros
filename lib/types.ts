@@ -6,6 +6,8 @@ export type EntryStatus = "pendiente" | "aprobada" | "rechazada";
 export type DirectorRequestStatus = "pendiente" | "aprobada" | "rechazada";
 export type AdventureStatus = "borrador" | "publicada" | "archivada";
 export type AssignmentStatus = "enviada" | "aceptada" | "jugada" | "reportada";
+export type GameSystemId = "aventuras" | "cronicas";
+export type InventoryKind = "weapon" | "armor" | "shield" | "gear" | "magic" | "custom";
 
 export interface Profile {
   id: string;
@@ -100,6 +102,41 @@ export interface Hero {
   death_cause: string | null;
   epitaph: string | null;
   created_at: string;
+  game_system: GameSystemId;
+  attr_str: number;
+  attr_dex: number;
+  attr_con: number;
+  attr_int: number;
+  attr_wis: number;
+  attr_cha: number;
+  hp: number;
+  hp_max: number;
+  ac: number | null;
+  xp: number;
+  gold: number;
+  deity: string | null;
+  appearance: string | null;
+  sheet: Record<string, unknown>;
+}
+
+export interface HeroInventoryItem {
+  id: string;
+  hero_id: string;
+  catalog_id: string | null;
+  name: string;
+  kind: InventoryKind;
+  qty: number;
+  equipped: boolean;
+  notes: string | null;
+  stats: Record<string, unknown>;
+}
+
+export interface HeroSpellRow {
+  id: string;
+  hero_id: string;
+  catalog_id: string;
+  prepared: boolean;
+  notes: string | null;
 }
 
 export interface MissionReport {

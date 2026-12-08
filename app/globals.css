@@ -33,10 +33,12 @@
   --color-stone-light: #2a241d;
   --color-parchment: #d3b880;
   --color-ink: #2b1d0e;
-  --color-bone: #d6cbb3;
-  --color-muted: #8f8370;
+  --color-bone: #e4dcc8;
+  /* muted decorativo; muted-strong para ayudas/labels legibles */
+  --color-muted: #a89a82;
+  --color-muted-strong: #c9bda6;
   --color-venom: #7fbf5a;
-  --color-ash: #8a8170;
+  --color-ash: #9a917f;
 }
 
 :root {
@@ -110,8 +112,12 @@
   }
   h1, h2, h3 { text-wrap: balance; }
   .gothic { font-family: var(--font-gothic); font-weight: 400; }
-  .subtitle-flavor { color: var(--color-muted); }
-  .label, .field > span { font-family: var(--font-heading); font-weight: 400; font-size: 18px; color: var(--color-muted); }
+  .subtitle-flavor { color: var(--color-muted-strong); }
+  .label, .field > span {
+    font-family: var(--font-heading); font-weight: 400; font-size: 18px;
+    color: var(--color-muted-strong);
+  }
+  .empty, .text-muted { color: var(--color-muted-strong); }
   /* Colores con significado, como los objetos de Diablo */
   .t-white  { color: #f2ede2; }
   .t-magic  { color: var(--color-mana); }
@@ -223,21 +229,22 @@
 
   /* ---------------------------------------------------------- formularios */
   .field { display: flex; flex-direction: column; gap: .3rem; }
-  .field small { color: var(--color-muted); font-size: 17px; }
+  .field small { color: var(--color-muted-strong); font-size: 17px; }
   .input {
     width: 100%;
     background: #0b0908;
     border: 2px solid transparent;
     box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
-    color: #f2ede2;
+    color: #f5f0e6;
     padding: .45rem .7rem;
     font-family: var(--font-body);
     font-size: 20px;
     outline: none;
   }
+  .input::placeholder { color: var(--color-muted-strong); opacity: 1; }
   .input:focus, .input:focus-visible { border-color: #a8843f; outline: none; }
   textarea.input { min-height: 7rem; resize: vertical; }
-  select.input option { background: #0b0908; }
+  select.input option { background: #0b0908; color: #f5f0e6; }
   .check {
     appearance: none; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer;
     background: #0b0908; border: 2px solid #000; box-shadow: inset -2px -2px 0 #3a3229;
@@ -259,13 +266,13 @@
   .badge-ghost { color: var(--color-ash); }
 
   /* ---------------------------------------------------------- tablas (listas grabadas) */
-  .table-rpg { width: 100%; border-collapse: collapse; font-size: 19px; }
+  .table-rpg { width: 100%; border-collapse: collapse; font-size: 19px; color: var(--color-bone); }
   .table-rpg th {
     font-family: var(--font-heading); font-weight: 400; font-size: 17px;
-    color: var(--color-muted); text-align: left; padding: .4rem .55rem;
+    color: var(--color-gold); text-align: left; padding: .4rem .55rem;
     border-bottom: 2px solid #000; box-shadow: 0 2px 0 #3a3229;
   }
-  .table-rpg td { padding: .5rem .55rem; vertical-align: middle; border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; }
+  .table-rpg td { padding: .5rem .55rem; vertical-align: middle; border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; color: var(--color-bone); }
   .table-rpg tbody tr:hover { background: rgba(200, 168, 92, .07); }
   .table-rpg .num { text-align: right; font-variant-numeric: tabular-nums; color: #f2ede2; }
   .rank { font-family: var(--font-gothic); font-size: 26px; width: 2.5rem; text-align: center; color: var(--color-ash); }
@@ -286,7 +293,7 @@
   .orb-soul { background-image: url("/ui/orb-green.png"); }
   .orb-value { position: relative; z-index: 1; font-family: var(--font-heading); font-size: 24px; color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; line-height: 1; }
   .orb-icon { display: none; }
-  .orb-label { display: block; margin-top: .3rem; font-family: var(--font-heading); font-size: 17px; color: var(--color-muted); text-align: center; }
+  .orb-label { display: block; margin-top: .3rem; font-family: var(--font-heading); font-size: 17px; color: var(--color-muted-strong); text-align: center; }
 
   /* ---------------------------------------------------------- retratos, casillas y barras */
   .portrait {
@@ -441,7 +448,12 @@
   .rows > *:first-child { padding-top: 0; }
   .rows > *:last-child { border-bottom: 0; box-shadow: none; padding-bottom: 0; }
   .stat-line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem 0; }
-  .stat-line dt { color: var(--color-muted); font-size: 18px; }
+  .stat-line dt { color: var(--color-muted-strong); font-size: 18px; }
+  .catalog-row { border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; padding: .55rem 0; }
+  .system-seal {
+    display: inline-block; font-family: var(--font-gothic); font-size: 22px;
+    color: var(--color-gold-bright); letter-spacing: .02em;
+  }
   .stat-line dd { color: #f2ede2; text-align: right; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; padding: .1rem .6rem; min-width: 5.5rem; }
   .nav-link { font-weight: 400; }
   .torch-glow { }

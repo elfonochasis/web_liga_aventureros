@@ -1,6 +1,6 @@
 # La Liga de Aventureros · La Marca del Este
 
-Web para organizar **La Liga de Aventureros**: una competición en la que distintas compañías (grupos de juego) cumplen las misiones que se les encargan y registran después enemigos derrotados, tesoros recuperados y experiencia ganada. Con esos datos la web genera clasificaciones, una narrativa común a través de crónicas y un cementerio con todos los héroes caídos.
+Web de **juego organizado de La Marca del Este**: la **Liga de Aventureros** para *Aventuras en la Marca del Este* y *Crónicas de la Marca del Este*. Las compañías cumplen misiones, forjan fichas completas (atributos, equipo, grimoire) y registran gestas; la web genera clasificaciones, crónicas y cementerio.
 
 ### Diseño
 
@@ -22,7 +22,7 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 
 | Perfil | Qué puede hacer |
 | --- | --- |
-| **Gran Maestre** (`admin`) | Crear y editar ligas, enriquecer aventuras (briefing/PDF), **despachar misiones** a compañías inscritas, admitir inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas y validar/anular informes. |
+| **Gran Maestre** (`admin`) | Crear y editar ligas, enriquecer aventuras (briefing/PDF), **despachar misiones** a compañías inscritas, admitir inscripciones, **aprobar solicitudes de Director**, otorgar rangos, escribir crónicas, validar/anular informes y **editar catálogos de reglas** (`/admin/reglas`). |
 | **Director de Juego** (`director`) | Fundar compañías (con región), invitar jugadores, recibir misiones en bandeja, inscribir la compañía, validar héroes, registrar y validar informes. |
 | **Aventurero** (`jugador`) | Crear y gestionar sus héroes, unirse a compañías, escribir epitafios, editar su perfil y **solicitar el rango de Director** desde su panel. |
 
@@ -36,7 +36,7 @@ La interfaz sigue los principios de los CRPG de 1996-1998 (Diablo, Baldur's Gate
 6. El Director ve **Misiones recibidas**, abre el briefing/PDF y registra el **informe**.
 7. Al **validar** el informe, datos a clasificación, niveles y cementerio. Anular revierte niveles, bajas y puntos.
 
-Directorio público: `/companias` (filtro por región).
+Directorio público: `/companias` (filtro por región). Muro social: `/gestas` (actividad + gestas públicas `/gestas/[id]`). Compartir: Telegram, WhatsApp, X, copiar y Web Share; Open Graph/Twitter cards.
 
 La puntuación es configurable por liga: puntos por enemigo, por moneda de oro, por PX, por misión completada y penalización por héroe caído.
 
@@ -59,8 +59,8 @@ Todas las reglas de permisos viven en la base de datos (Row Level Security y tri
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, ejecuta las migraciones de `supabase/migrations/` en orden (o con la CLI: `supabase link --project-ref TU_REF && supabase db push`).
-   Incluye las de `20261207*` (reversión de niveles, `director_requests`, misiones/región/Storage `adventure-pdfs`).
-3. (Opcional) Ejecuta `supabase/seed.sql` para un escenario demo rico (ligas, compañías, héroes, informes, fama/cementerio).
+   Incluye las de `20261207*` (reversión de niveles, `director_requests`, misiones/región/Storage) y `20261208*` (ficha, inventario, **social**, **catálogos rule_*** + bucket `rule-assets`).
+3. (Opcional) Ejecuta `supabase/seed.sql` **solo después** de `20261208*` (ficha/inventario). El seed ahora añade esas columnas si faltan, pero conviene aplicar las migraciones primero. Tras `rule_*`, el Consejo puede **Importar desde JSON** en `/admin/reglas`.
 4. En **Authentication → URL Configuration**:
    - **Site URL**: la URL de producción (p. ej. `https://liga.lamarcadeleste.com`).
    - **Redirect URLs**: añade `https://TU-DOMINIO/auth/callback` y `http://localhost:3000/auth/callback`.
@@ -122,22 +122,30 @@ app/
   rankings/                 Salón de la fama
   companias/                Directorio de mesas (filtro por región)
   cementerio/               Héroes caídos
+  gestas/                   Muro de actividad + gesta pública /gestas/[id]
   cronicas/ [slug]/         Narrativa de la competición
-  heroes/[id]/  grupos/[id]/ Fichas públicas
-  jugador/                  Panel del aventurero (+ actions.ts)
+  heroes/[id]/  grupos/[id]/ Fichas públicas (likes/comentarios; seguir compañía)
+  jugador/                  Panel del aventurero (+ actions.ts, siguiendo)
   director/                 Mesa: misiones recibidas, compañías e informes (+ actions.ts)
-  admin/                    Consejo: inbox, ligas, despacho PDF, informes, usuarios, crónicas
+  admin/                    Consejo: inbox, ligas, informes, usuarios, crónicas, **reglas**
+  og/                       Imagen Open Graph dinámica
   auth/                     Login, registro, callback y cierre de sesión
-components/                 UI retro (consola, ventanas, orbes, lápidas, iconos, formularios)
+components/                 UI retro + ShareButtons + SocialBlock
 public/ui/                  Texturas pixel art (piedra, muro, pergamino, marco de hierro, orbes)
-lib/                        Cliente Supabase, auth, tipos, formato e iconos pixel
+lib/                        Cliente Supabase, auth, tipos, formato, reglas, social
 supabase/
-  migrations/               Esquema, RLS, triggers y vistas de clasificación
-  seed.sql                  Datos de ejemplo
+  migrations/               Esquema, RLS, social, rule_*, Storage
+  seed.sql                  Datos de ejemplo (demo AME/Crónicas)
+lib/rules/                  Catálogos AME/Crónicas (JSON seed; carga preferente desde BD)
+scripts/extract-marca-catalogs.mjs  Regenera catálogos desde markdown/OCR
+scripts/audit-aventuras-catalog.mjs  Diff/parches OCR Caja Roja
+scripts/audit-cronicas-catalog.mjs   Diff/parches OCR Crónicas
 scripts/pixelize-icons.py   Convierte iconos de game-icons.net en pixel art
 scripts/generate-textures.py Genera las texturas de public/ui
 proxy.ts                    Refresco de sesión y protección de rutas privadas
 ```
+
+Los catálogos de **Aventuras** y **Crónicas** son datos de apoyo a la Liga: no sustituyen los manuales. Tras `db push`, importa JSON desde el Consejo si las tablas `rule_*` están vacías (fallback a JSON en disco).
 
 Los textos largos (reglas, pautas, crónicas, relatos) admiten un markdown ligero: `## título`, listas con `-`, `**negrita**` y `*cursiva*`.
 
@@ -155,4 +163,4 @@ python3 scripts/pixelize-icons.py
 - Iconos: [game-icons.net](https://game-icons.net), de Lorc, Delapouite y colaboradores, bajo licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adaptados a pixel art. La atribución aparece en el pie de la web; mantenla si reutilizas los iconos.
 - Tipografías (servidas desde la propia web, sin llamadas a Google Fonts): Jacquard 24, Jacquard 12 y Jersey 15, bajo licencia SIL Open Font License.
 - Texturas de la interfaz: originales, generadas con `scripts/generate-textures.py`.
-- *Aventuras en la Marca del Este* es un juego de La Marca del Este.
+- *Aventuras en la Marca del Este* y *Crónicas de la Marca del Este* son juegos de La Marca del Este. Esta web es herramienta de liga; los datos de reglas no sustituyen los manuales.

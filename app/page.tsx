@@ -24,14 +24,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   const supabase = await createClient();
   const { profile } = await getViewer();
 
-  const [{ data: leaguesData }, { data: chroniclesData }, { data: fallenData }] = await Promise.all([
+  const [{ data: leaguesData }, { data: chroniclesData }, { data: fallenData }, { data: wallData }] = await Promise.all([
     supabase.from("leagues").select("*").neq("status", "borrador").order("starts_on", { ascending: false }),
     supabase.from("chronicles").select("*").eq("published", true).order("published_at", { ascending: false }).limit(4),
     supabase.from("fallen_heroes").select("*").order("died_at", { ascending: false }).limit(5),
+    supabase
+      .from("activity_events")
+      .select("id, kind, title, summary, url_path, created_at")
+      .order("created_at", { ascending: false })
+      .limit(6),
   ]);
   const leagues = (leaguesData ?? []) as League[];
   const chronicles = (chroniclesData ?? []) as Chronicle[];
   const fallen = (fallenData ?? []) as FallenHero[];
+  const wall = wallData ?? [];
 
   const featured = leagues.find((l) => l.status === "en_curso") ?? leagues.find((l) => l.status === "inscripcion") ?? leagues[0];
   let groupRanking: GroupStats[] = [];
@@ -49,16 +55,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             <Flash ok={sp.ok} err={sp.err} />
           </div>
         )}
-        <p className="gothic text-3xl text-gold">La Marca del Este</p>
-        <h1 className="title-epic mt-1 text-6xl sm:text-7xl md:text-[112px]">Liga de Aventureros</h1>
-        <p className="mt-4 max-w-xl text-muted">
-          Las compañías aceptan misiones, vuelven con botín o no vuelven. Aquí queda constancia de todo.
+        <h1 className="title-epic text-6xl sm:text-7xl md:text-[104px]">La Marca del Este</h1>
+        <p className="gothic mt-3 text-3xl text-gold-bright sm:text-4xl">Liga de Aventureros</p>
+        <p className="mt-5 max-w-2xl text-lg text-bone">
+          Juego organizado de <span className="text-gold">Aventuras en la Marca del Este</span> y{" "}
+          <span className="text-gold">Crónicas de la Marca del Este</span>: compañías, misiones, gestas y cementerio.
         </p>
         <ul className="main-menu mt-10">
           <MenuItem href="/ligas">Ligas</MenuItem>
           <MenuItem href="/rankings">Salón de la Fama</MenuItem>
           <MenuItem href="/companias">Compañías</MenuItem>
           <MenuItem href="/cronicas">Crónicas</MenuItem>
+          <MenuItem href="/gestas">Muro de gestas</MenuItem>
           <MenuItem href="/cementerio">Cementerio</MenuItem>
           {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
         </ul>
@@ -108,6 +116,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
                   </li>
                 ))}
               </ul>
+            </Panel>
+
+            <Panel title="Últimas gestas del muro">
+              {wall.length === 0 && <Empty>El muro aún está en silencio.</Empty>}
+              <ul className="flex flex-col">
+                {wall.map((ev) => (
+                  <li key={ev.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <Link href={ev.url_path} className="text-lg font-semibold">
+                        {ev.title}
+                      </Link>
+                      <span className="text-sm text-muted">{fmtDate(ev.created_at)}</span>
+                    </div>
+                    {ev.summary && <p className="line-clamp-2 text-muted">{ev.summary}</p>}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 text-right">
+                <Link href="/gestas" className="btn btn-sm">
+                  Muro completo
+                </Link>
+              </div>
             </Panel>
           </div>
 

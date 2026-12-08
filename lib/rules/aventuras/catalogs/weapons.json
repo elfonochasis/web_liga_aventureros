@@ -1,0 +1,420 @@
+[
+  {
+    "id": "ame-weapon-flechas",
+    "name": "Flechas (10)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "3 mo",
+    "costGold": 3,
+    "weightKg": 0.5,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Munición para arcos."
+  },
+  {
+    "id": "ame-weapon-arco-corto",
+    "name": "Arco corto",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d6",
+    "weightKg": 1,
+    "tags": [
+      "distancia",
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-alabarda",
+    "name": "Alabarda",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "damage": "1d8",
+    "weightKg": 5,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-arco-largo",
+    "name": "Arco largo",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "25 mo",
+    "costGold": 25,
+    "damage": "1d8",
+    "weightKg": 1.5,
+    "tags": [
+      "distancia",
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-ballesta-pesada",
+    "name": "Ballesta pesada",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "40 mo",
+    "costGold": 40,
+    "damage": "1d8",
+    "weightKg": 2,
+    "tags": [
+      "distancia",
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-virotes",
+    "name": "Virotes (20)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 1,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Munición para ballestas."
+  },
+  {
+    "id": "ame-weapon-ballesta-ligera",
+    "name": "Ballesta ligera",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "25 mo",
+    "costGold": 25,
+    "damage": "1d6",
+    "weightKg": 1,
+    "tags": [
+      "distancia",
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-ballesta-repeticion",
+    "name": "Ballesta de repetición",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "200 mo",
+    "costGold": 200,
+    "damage": "1d8",
+    "weightKg": 3,
+    "tags": [
+      "distancia",
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-baston",
+    "name": "Bastón",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d4",
+    "weightKg": 4
+  },
+  {
+    "id": "ame-weapon-bumeran",
+    "name": "Bumerán",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d4",
+    "weightKg": 1,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-cachiporra",
+    "name": "Cachiporra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "damage": "1d6",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-cerbatana",
+    "name": "Cerbatana",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d4 + veneno",
+    "weightKg": 1.5,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-cimitarra",
+    "name": "Cimitarra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d8",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-daga",
+    "name": "Daga",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d4",
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-weapon-daga-plata",
+    "name": "Daga de plata",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "30 mo",
+    "costGold": 30,
+    "damage": "1d4",
+    "weightKg": 0.5
+  },
+  {
+    "id": "ame-weapon-dardo",
+    "name": "Dardo",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "5 mp",
+    "costGold": 0.5,
+    "damage": "1d4",
+    "weightKg": 0.5,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-espada-corta",
+    "name": "Espada corta",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 1
+  },
+  {
+    "id": "ame-weapon-espada-larga",
+    "name": "Espada larga",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "damage": "1d8",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-espada-bastarda",
+    "name": "Espada bastarda",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "damage": "2d4",
+    "weightKg": 3
+  },
+  {
+    "id": "ame-weapon-espada-dos-manos",
+    "name": "Espada de dos manos",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d10",
+    "weightKg": 8,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-garrote",
+    "name": "Garrote",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d4",
+    "weightKg": 1
+  },
+  {
+    "id": "ame-weapon-hacha-batalla",
+    "name": "Hacha de batalla",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "7 mo",
+    "costGold": 7,
+    "damage": "1d10",
+    "weightKg": 3
+  },
+  {
+    "id": "ame-weapon-hacha-mano",
+    "name": "Hacha de mano",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d8",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-hacha-arrojadiza",
+    "name": "Hacha arrojadiza",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d6",
+    "weightKg": 1.5,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-honda",
+    "name": "Honda",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "2 mo",
+    "costGold": 2,
+    "damage": "1d4",
+    "weightKg": 0,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-jabalina",
+    "name": "Jabalina",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "1 mo",
+    "costGold": 1,
+    "damage": "1d6",
+    "weightKg": 1,
+    "tags": [
+      "distancia"
+    ]
+  },
+  {
+    "id": "ame-weapon-lanza",
+    "name": "Lanza",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d6",
+    "weightKg": 4
+  },
+  {
+    "id": "ame-weapon-latigo",
+    "name": "Látigo",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d6",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-lucero-alba",
+    "name": "Lucero del alba",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 3
+  },
+  {
+    "id": "ame-weapon-martillo-ligero",
+    "name": "Martillo ligero",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "1 mo",
+    "costGold": 1,
+    "damage": "1d4",
+    "weightKg": 1,
+    "notes": "A diferencia del martillo de combate, esta herramienta es más pequeña pero puede causar 1d4 de daño. Su uso está pensado para la forja y la construcción."
+  },
+  {
+    "id": "ame-weapon-martillo-guerra",
+    "name": "Martillo de guerra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "7 mo",
+    "costGold": 7,
+    "damage": "1d6",
+    "weightKg": 3,
+    "notes": "A diferencia del martillo de combate, esta herramienta es más pequeña pero puede causar 1d4 de daño. Su uso está pensado para la forja y la construcción."
+  },
+  {
+    "id": "ame-weapon-maza",
+    "name": "Maza",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-pica-pesada",
+    "name": "Pica pesada",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "damage": "1d8",
+    "weightKg": 3,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-pica-ligera",
+    "name": "Pica ligera",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 2,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "ame-weapon-sable",
+    "name": "Sable",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "damage": "1d8",
+    "weightKg": 2
+  },
+  {
+    "id": "ame-weapon-tridente",
+    "name": "Tridente",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d6",
+    "weightKg": 2
+  }
+]

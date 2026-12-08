@@ -8,6 +8,7 @@ const links: { href: string; label: string; icon: GameIconName; badgeKey?: "dire
   { href: "/admin/informes", label: "Informes", icon: "tied-scroll" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "three-friends", badgeKey: "directorRequests" },
   { href: "/admin/cronicas", label: "Crónicas", icon: "quill-ink" },
+  { href: "/admin/reglas", label: "Reglas", icon: "stone-tablet" },
 ];
 
 /** Navegación del Consejo; carga el contador de solicitudes de Director. */

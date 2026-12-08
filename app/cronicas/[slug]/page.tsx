@@ -5,12 +5,21 @@ import { createClient } from "@/lib/supabase/server";
 import type { Chronicle } from "@/lib/types";
 import { RichText } from "@/components/RichText";
 import { fmtDate } from "@/lib/format";
+import { ShareButtons } from "@/components/ShareButtons";
+import { SocialBlock } from "@/components/SocialBlock";
+import { absoluteUrl } from "@/lib/site";
+import { socialMetadata } from "@/lib/og-meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
   const { data } = await supabase.from("chronicles").select("title, excerpt").eq("slug", slug).maybeSingle();
-  return { title: data?.title ?? "Crónica", description: data?.excerpt ?? undefined };
+  if (!data) return { title: "Crónica" };
+  return socialMetadata({
+    title: data.title,
+    description: data.excerpt || "Crónica de La Marca del Este",
+    path: `/cronicas/${slug}`,
+  });
 }
 
 /** Una crónica se lee como una entrada del diario de Baldur's Gate. */
@@ -30,6 +39,9 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
           {c.leagues && <> · <Link href={`/ligas/${c.leagues.slug}`}>{c.leagues.name}</Link></>}
         </span>
       </div>
+      <div className="mb-4 flex justify-center">
+        <ShareButtons url={absoluteUrl(`/cronicas/${slug}`)} title={c.title} text={c.excerpt || c.title} />
+      </div>
       <article className="parchment">
         <h1 className="!mt-0 !text-4xl md:!text-5xl">{c.title}</h1>
         {c.profiles && <p className="mb-5 text-[#6b5328]">Escrito por {c.profiles.display_name}</p>}
@@ -39,6 +51,9 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
         )}
         <RichText text={c.body} dropCap />
       </article>
+      <div className="mt-8">
+        <SocialBlock targetType="cronica" targetId={c.id} path={`/cronicas/${slug}`} />
+      </div>
     </div>
   );
 }

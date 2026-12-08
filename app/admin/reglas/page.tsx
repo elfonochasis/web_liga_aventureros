@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";
+import { AdminNav } from "@/components/AdminNav";
+import { Flash, PageHeading, Panel } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+import { createClient } from "@/lib/supabase/server";
+import { importRulesFromJson } from "./actions";
+
+export const metadata: Metadata = { title: "Reglas · Consejo" };
+
+/** Panel del Consejo para catálogos de reglas. */
+export default async function AdminReglasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; err?: string; system?: string; tab?: string; q?: string }>;
+}) {
+  await requireRole(["admin"], "/admin");
+  const sp = await searchParams;
+  const system = sp.system === "cronicas" ? "cronicas" : sp.system === "aventuras" ? "aventuras" : "";
+  const tab = sp.tab === "spells" || sp.tab === "classes" || sp.tab === "species" ? sp.tab : "items";
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const supabase = await createClient();
+
+  const counts = await Promise.all([
+    supabase.from("rule_items").select("id", { count: "exact", head: true }),
+    supabase.from("rule_spells").select("id", { count: "exact", head: true }),
+    supabase.from("rule_classes").select("id", { count: "exact", head: true }),
+    supabase.from("rule_species").select("id", { count: "exact", head: true }),
+  ]);
+
+  let rows: { id: string; name: string; active: boolean; extra?: string; href: string }[] = [];
+
+  if (tab === "items") {
+    let query = supabase.from("rule_items").select("id, name, kind, game_system, active").order("name").limit(80);
+    if (system) query = query.eq("game_system", system);
+    const { data } = await query;
+    rows = (data ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        active: r.active,
+        extra: `${r.game_system} · ${r.kind}`,
+        href: `/admin/reglas/item/${r.id}`,
+      }));
+  } else if (tab === "spells") {
+    let query = supabase.from("rule_spells").select("id, name, level, game_system, active").order("level").order("name").limit(100);
+    if (system) query = query.eq("game_system", system);
+    const { data } = await query;
+    rows = (data ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        active: r.active,
+        extra: `${r.game_system} · nv ${r.level}`,
+        href: `/admin/reglas/spell/${r.id}`,
+      }));
+  } else if (tab === "classes") {
+    let query = supabase.from("rule_classes").select("id, name, game_system, active").order("name").limit(80);
+    if (system) query = query.eq("game_system", system);
+    const { data } = await query;
+    rows = (data ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        active: r.active,
+        extra: r.game_system,
+        href: `/admin/reglas/class/${r.id}`,
+      }));
+  } else {
+    let query = supabase.from("rule_species").select("id, name, game_system, active").order("name").limit(80);
+    if (system) query = query.eq("game_system", system);
+    const { data } = await query;
+    rows = (data ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        active: r.active,
+        extra: r.game_system,
+        href: `/admin/reglas/class/${r.id}?kind=species`,
+      }));
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <AdminNav current="/admin/reglas" />
+      <PageHeading title="Catálogos de reglas" subtitle="AME y Crónicas editables desde el Consejo." icon="stone-tablet" />
+      <Flash ok={sp.ok} err={sp.err} />
+
+      <Panel title="Importar desde JSON" className="mb-8">
+        <p className="mb-3 text-sm text-muted">
+          En BD: {counts[0].count ?? 0} objetos · {counts[1].count ?? 0} conjuros · {counts[2].count ?? 0} clases ·{" "}
+          {counts[3].count ?? 0} especies. Si está vacío, el juego usa los JSON de <code>lib/rules</code>.
+        </p>
+        <form action={importRulesFromJson} className="flex flex-wrap gap-2">
+          <SubmitButton>Importar ambos sistemas</SubmitButton>
+          <SubmitButton name="game_system" value="aventuras" className="btn-ghost">
+            Solo Aventuras
+          </SubmitButton>
+          <SubmitButton name="game_system" value="cronicas" className="btn-ghost">
+            Solo Crónicas
+          </SubmitButton>
+        </form>
+      </Panel>
+
+      <nav className="mb-4 flex flex-wrap gap-2">
+        {[
+          ["items", "Objetos"],
+          ["spells", "Conjuros"],
+          ["classes", "Clases"],
+          ["species", "Especies"],
+        ].map(([id, label]) => (
+          <Link
+            key={id}
+            href={`/admin/reglas?tab=${id}${system ? `&system=${system}` : ""}`}
+            className={`btn btn-sm ${tab === id ? "btn-blood" : "btn-ghost"}`}
+          >
+            {label}
+          </Link>
+        ))}
+        <Link href={`/admin/reglas?tab=${tab}`} className={`btn btn-sm ${!system ? "btn-blood" : "btn-ghost"}`}>
+          Todos
+        </Link>
+        <Link
+          href={`/admin/reglas?tab=${tab}&system=aventuras`}
+          className={`btn btn-sm ${system === "aventuras" ? "btn-blood" : "btn-ghost"}`}
+        >
+          Aventuras
+        </Link>
+        <Link
+          href={`/admin/reglas?tab=${tab}&system=cronicas`}
+          className={`btn btn-sm ${system === "cronicas" ? "btn-blood" : "btn-ghost"}`}
+        >
+          Crónicas
+        </Link>
+      </nav>
+
+      <form className="mb-4">
+        <input type="hidden" name="tab" value={tab} />
+        {system && <input type="hidden" name="system" value={system} />}
+        <input className="input" name="q" defaultValue={sp.q} placeholder="Buscar…" />
+      </form>
+
+      <Panel>
+        {rows.length === 0 && <p className="text-muted">Sin filas. Importa desde JSON o crea entradas.</p>}
+        <ul className="flex flex-col gap-2">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-light pb-2">
+              <div>
+                <Link href={r.href} className="font-heading text-gold-bright">
+                  {r.name}
+                </Link>
+                <span className="ml-2 text-xs text-muted">
+                  {r.extra}
+                  {!r.active && " · inactivo"}
+                </span>
+              </div>
+              <code className="text-xs text-muted">{r.id}</code>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/admin/reglas/item/nuevo" className="btn btn-sm">
+            Nuevo objeto
+          </Link>
+          <Link href="/admin/reglas/spell/nuevo" className="btn btn-sm">
+            Nuevo conjuro
+          </Link>
+        </div>
+      </Panel>
+    </div>
+  );
+}

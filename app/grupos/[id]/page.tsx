@@ -7,22 +7,33 @@ import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
 import { IconSlot } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { ShareButtons } from "@/components/ShareButtons";
+import { FollowGroupForm } from "@/components/SocialForms";
+import { getViewer } from "@/lib/auth";
+import { absoluteUrl } from "@/lib/site";
+import { socialMetadata } from "@/lib/og-meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("groups").select("name").eq("id", id).maybeSingle();
-  return { title: data?.name ?? "Compañía" };
+  const { data } = await supabase.from("groups").select("name, motto").eq("id", id).maybeSingle();
+  if (!data) return { title: "Compañía" };
+  return socialMetadata({
+    title: data.name,
+    description: data.motto || `Compañía de La Marca del Este`,
+    path: `/grupos/${id}`,
+  });
 }
 
 export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
+  const { profile } = await getViewer();
   const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle();
   if (!data) notFound();
   const group = data as Group & { profiles: { display_name: string } | null };
 
-  const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }] = await Promise.all([
+  const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }, followRes] = await Promise.all([
     supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
     supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
     supabase.from("league_entries").select("status, leagues(id, name, slug)").eq("group_id", id),
@@ -34,7 +45,11 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       .eq("status", "validado")
       .order("played_on", { ascending: false })
       .limit(10),
+    profile
+      ? supabase.from("group_follows").select("id").eq("user_id", profile.id).eq("group_id", id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const following = !!followRes.data;
   const heroes = (h ?? []) as Hero[];
   const members = ((m ?? []) as unknown as { profiles: { id: string; display_name: string } | null }[]).map((x) => x.profiles).filter(Boolean);
   const entries = (e ?? []) as unknown as { status: EntryStatus; leagues: { id: string; name: string; slug: string } | null }[];
@@ -54,6 +69,10 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         <h1 className="title-epic text-5xl sm:text-6xl md:text-8xl">{group.name}</h1>
         {group.motto && <p className="subtitle-flavor text-xl">«{group.motto}»</p>}
         <p className="text-sm text-muted">Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <ShareButtons url={absoluteUrl(`/grupos/${id}`)} title={group.name} text={`Compañía ${group.name}`} />
+          {profile && <FollowGroupForm groupId={id} path={`/grupos/${id}`} following={following} />}
+        </div>
       </header>
 
       <div className="grid gap-10 lg:grid-cols-3">
@@ -86,7 +105,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               {reports.map((rep) => (
                 <li key={rep.id} className="border-b border-stone-light pb-3 last:border-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-heading text-gold-bright">{rep.adventures?.title}</span>
+                    <Link href={`/gestas/${rep.id}`} className="font-heading text-gold-bright">
+                      {rep.adventures?.title}
+                    </Link>
                     <span className="shrink-0 text-sm text-muted">{fmtDate(rep.played_on)}</span>
                   </div>
                   {rep.summary && <p className="subtitle-flavor mt-1 line-clamp-3">{rep.summary}</p>}

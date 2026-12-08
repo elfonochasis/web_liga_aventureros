@@ -1,6 +1,8 @@
 -- =====================================================================
 --  Seed demo rico (idempotente por UUIDs/slugs fijos).
---  Ejecutar DESPUÉS de todas las migraciones 20261207*.
+--  Ejecutar DESPUÉS de las migraciones 20261207* y 20261208*
+--  (ficha/inventario, social, rule_*). Si falta 20261208140000, el bloque
+--  de fichas aplica ADD COLUMN IF NOT EXISTS como red de seguridad.
 --
 --  Credenciales (password para todos: DemoLiga2027!)
 --    demo-admin@liga.local   → admin (Gran Maestre)
@@ -276,7 +278,7 @@ insert into public.leagues (
   'Liga de Otoño de la Marca',
   'Las hojas caen y las espadas se alzan.',
   'La liga que cerró el ciclo 2025. Sus gestas alimentan el Salón de la Fama y el Cementerio.',
-  'Aventuras en la Marca del Este',
+  'aventuras',
   E'## Reglas\n- Informes en 7 días.\n- Solo cuentan validados.\n\n## Puntuación\n- 1 pt/enemigo, 0.01 oro, 0.01 PX, 10 por misión, -25 por caído.',
   E'- Nivel 1 inicial, Caja Roja.\n- Un héroe activo por jugador y compañía.',
   'Una misión cada dos semanas',
@@ -290,7 +292,7 @@ insert into public.leagues (
   'Liga de Invierno de la Marca',
   'Cuando la nieve cubre Robleda, solo los valientes salen de la taberna.',
   'La liga actual. Inscripciones abiertas; primeras misiones ya despachadas.',
-  'Aventuras en la Marca del Este',
+  'cronicas',
   E'## Reglas generales\n- Cada grupo debe estar dirigido por un Director inscrito.\n- Misiones en el orden publicado.\n- Informe en máximo 7 días.\n\n## Puntuación\n- 1 punto por enemigo.\n- 1 punto por cada 100 mo.\n- 1 punto por cada 100 PX.\n- 10 puntos por misión.\n- -25 por héroe caído.',
   E'- Nivel inicial 1, 4d6 descartando el menor.\n- Razas y clases de la Caja Roja.\n- Un héroe activo por grupo.',
   'Una misión cada dos semanas',
@@ -749,6 +751,90 @@ where id = 'e5555555-5555-4555-8555-555555555521';
 -- Dejar Enya sin validar a propósito
 update public.heroes set validated = false, validated_by = null, validated_at = null, status = 'activo', level = 2
 where id = 'e5555555-5555-4555-8555-555555555522';
+
+-- Fichas demo: asegura columnas de 20261208140000 y rellena atributos
+alter table public.heroes
+  add column if not exists game_system text not null default 'aventuras',
+  add column if not exists attr_str int not null default 10,
+  add column if not exists attr_dex int not null default 10,
+  add column if not exists attr_con int not null default 10,
+  add column if not exists attr_int int not null default 10,
+  add column if not exists attr_wis int not null default 10,
+  add column if not exists attr_cha int not null default 10,
+  add column if not exists hp int not null default 1,
+  add column if not exists hp_max int not null default 1,
+  add column if not exists ac int,
+  add column if not exists xp int not null default 0,
+  add column if not exists gold numeric not null default 0,
+  add column if not exists deity text,
+  add column if not exists appearance text,
+  add column if not exists sheet jsonb not null default '{}'::jsonb;
+
+create table if not exists public.hero_inventory (
+  id           uuid primary key default gen_random_uuid(),
+  hero_id      uuid not null references public.heroes (id) on delete cascade,
+  catalog_id   text,
+  name         text not null,
+  kind         text not null default 'gear',
+  qty          int not null default 1,
+  equipped     boolean not null default false,
+  notes        text,
+  stats        jsonb not null default '{}'::jsonb,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.hero_spells (
+  id           uuid primary key default gen_random_uuid(),
+  hero_id      uuid not null references public.heroes (id) on delete cascade,
+  catalog_id   text not null,
+  prepared     boolean not null default false,
+  notes        text,
+  created_at   timestamptz not null default now(),
+  unique (hero_id, catalog_id)
+);
+
+update public.heroes set
+  game_system = 'aventuras',
+  attr_str = 16, attr_dex = 12, attr_con = 14, attr_int = 10, attr_wis = 11, attr_cha = 13,
+  hp = 28, hp_max = 28, ac = 4, gold = 120, xp = 8000
+where id = 'e5555555-5555-4555-8555-555555555501';
+
+update public.heroes set
+  game_system = 'aventuras',
+  attr_str = 8, attr_dex = 14, attr_con = 10, attr_int = 16, attr_wis = 12, attr_cha = 11,
+  hp = 14, hp_max = 14, ac = 7, gold = 80, xp = 6000
+where id = 'e5555555-5555-4555-8555-555555555502';
+
+update public.heroes set
+  game_system = 'cronicas',
+  attr_str = 15, attr_dex = 12, attr_con = 14, attr_int = 9, attr_wis = 10, attr_cha = 11,
+  hp = 22, hp_max = 22, ac = 5, gold = 200, xp = 4500
+where id in (
+  'e5555555-5555-4555-8555-555555555511',
+  'e5555555-5555-4555-8555-555555555512',
+  'e5555555-5555-4555-8555-555555555521'
+);
+
+delete from public.hero_inventory where hero_id in (
+  'e5555555-5555-4555-8555-555555555501',
+  'e5555555-5555-4555-8555-555555555502',
+  'e5555555-5555-4555-8555-555555555511'
+);
+insert into public.hero_inventory (hero_id, catalog_id, name, kind, qty, equipped) values
+  ('e5555555-5555-4555-8555-555555555501', 'ame-weapon-espada-larga', 'Espada larga', 'weapon', 1, true),
+  ('e5555555-5555-4555-8555-555555555501', 'ame-armor-mallas', 'Cota de mallas', 'armor', 1, true),
+  ('e5555555-5555-4555-8555-555555555502', 'ame-weapon-daga', 'Daga', 'weapon', 1, true),
+  ('e5555555-5555-4555-8555-555555555502', 'ame-gear-libro-conjuros', 'Libro de conjuros', 'gear', 1, false),
+  ('e5555555-5555-4555-8555-555555555511', 'crm-weapon-espada-larga', 'Espada larga', 'weapon', 1, true),
+  ('e5555555-5555-4555-8555-555555555511', 'crm-armor-mallas', 'Cota de mallas', 'armor', 1, true);
+
+delete from public.hero_spells where hero_id = 'e5555555-5555-4555-8555-555555555502';
+-- Conjuros demo (ids del extract AME; si el id no coincide, el insert sigue siendo válido como referencia de catálogo)
+insert into public.hero_spells (hero_id, catalog_id, prepared) values
+  ('e5555555-5555-4555-8555-555555555502', 'ame-spell-proyectil-magico', true),
+  ('e5555555-5555-4555-8555-555555555502', 'ame-spell-detectar-magia', true),
+  ('e5555555-5555-4555-8555-555555555502', 'ame-spell-luz-permanente', true)
+on conflict do nothing;
 
 -- ---------------------------------------------------------------------
 -- 7) Assignments liga actual (sin PDF binario)

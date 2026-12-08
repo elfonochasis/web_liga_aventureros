@@ -15,7 +15,14 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
         </select>
         <small>«En preparación» solo lo ve el Consejo.</small>
       </label>
-      <label className="field"><span>Sistema de juego</span><input className="input" name="game_system" defaultValue={league?.game_system ?? "Aventuras en la Marca del Este"} /></label>
+      <label className="field">
+        <span>Sistema de juego</span>
+        <select className="input" name="game_system" defaultValue={league?.game_system === "cronicas" ? "cronicas" : "aventuras"}>
+          <option value="aventuras">Aventuras en la Marca del Este (Caja Roja)</option>
+          <option value="cronicas">Crónicas de la Marca del Este</option>
+        </select>
+        <small>Determina la ficha, catálogos y conjuros al forjar héroes para esta liga.</small>
+      </label>
       <label className="field"><span>Inicio</span><input className="input" type="date" name="starts_on" defaultValue={league?.starts_on ?? ""} /></label>
       <label className="field"><span>Fin</span><input className="input" type="date" name="ends_on" defaultValue={league?.ends_on ?? ""} /></label>
       <label className="field"><span>Periodicidad</span><input className="input" name="periodicity" defaultValue={league?.periodicity ?? ""} placeholder="Una misión cada dos semanas" /></label>

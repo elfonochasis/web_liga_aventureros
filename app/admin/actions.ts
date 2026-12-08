@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { formBack, humanError, num, slugify, str, withMsg } from "@/lib/format";
 import type { Role } from "@/lib/types";
+import { resolveGameSystem } from "@/lib/rules";
+import { recordActivity } from "@/lib/social";
 
 const ADMIN = "/admin";
 
@@ -18,7 +20,7 @@ function leagueFields(fd: FormData) {
     name: str(fd, "name"),
     tagline: str(fd, "tagline"),
     description: str(fd, "description"),
-    game_system: str(fd, "game_system"),
+    game_system: resolveGameSystem(str(fd, "game_system")),
     rules: str(fd, "rules"),
     hero_creation_guidelines: str(fd, "hero_creation_guidelines"),
     periodicity: str(fd, "periodicity"),
@@ -45,7 +47,19 @@ export async function createLeague(fd: FormData) {
   const slug = str(fd, "slug") ? slugify(str(fd, "slug")!) : slugify(fields.name);
   const { data, error } = await supabase.from("leagues").insert({ ...fields, slug, created_by: user.id }).select("id").single();
   if (error) redirect(withMsg(`${ADMIN}/ligas`, "err", humanError(error.message)));
+  if (fields.status === "inscripcion" || fields.status === "en_curso") {
+    await recordActivity(supabase, {
+      kind: "league_opened",
+      entity_type: "liga",
+      entity_id: data.id,
+      actor_id: user.id,
+      title: fields.name!,
+      summary: fields.tagline,
+      url_path: `/ligas/${slug}`,
+    });
+  }
   revalidatePath("/", "layout");
+  revalidatePath("/gestas");
   redirect(withMsg(`${ADMIN}/ligas/${data.id}`, "ok", "Liga creada. Añade ahora sus aventuras."));
 }
 
@@ -56,9 +70,26 @@ export async function updateLeague(fd: FormData) {
   const fields = leagueFields(fd);
   if (!fields.name) redirect(withMsg(back, "err", "La liga necesita un nombre."));
   const slug = slugify(str(fd, "slug") ?? fields.name);
+  const { data: prevLeague } = await supabase.from("leagues").select("status, slug").eq("id", id).maybeSingle();
   const { error } = await supabase.from("leagues").update({ ...fields, slug }).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  const opened =
+    (fields.status === "inscripcion" || fields.status === "en_curso") &&
+    prevLeague?.status !== fields.status &&
+    prevLeague?.status !== "inscripcion" &&
+    prevLeague?.status !== "en_curso";
+  if (opened) {
+    await recordActivity(supabase, {
+      kind: "league_opened",
+      entity_type: "liga",
+      entity_id: id,
+      title: fields.name!,
+      summary: fields.tagline,
+      url_path: `/ligas/${slug}`,
+    });
+  }
   revalidatePath("/", "layout");
+  revalidatePath("/gestas");
   redirect(withMsg(back, "ok", "Liga actualizada."));
 }
 
@@ -191,13 +222,49 @@ export async function setReportStatus(fd: FormData) {
   const { supabase } = await admin();
   const back = formBack(fd, `${ADMIN}/informes`);
   const status = str(fd, "status");
+  const reportId = str(fd, "report_id")!;
   if (!["pendiente", "validado", "rechazado"].includes(status ?? "")) redirect(withMsg(back, "err", "Estado no válido."));
+
+  const { data: report } = await supabase
+    .from("mission_reports")
+    .select("adventure_id, group_id, summary, adventures(title), groups(name)")
+    .eq("id", reportId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("mission_reports")
     .update({ status, review_notes: str(fd, "review_notes") })
-    .eq("id", str(fd, "report_id")!);
+    .eq("id", reportId);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  // Despacho: reportada al validar; vuelve a jugada si se reabre o anula
+  if (report) {
+    await supabase
+      .from("adventure_assignments")
+      .update({ status: status === "validado" ? "reportada" : "jugada" })
+      .eq("adventure_id", report.adventure_id)
+      .eq("group_id", report.group_id);
+  }
+
+  if (status === "validado" && report) {
+    const advTitle =
+      (report as { adventures?: { title?: string } | null }).adventures?.title ?? "Gesta";
+    const groupName =
+      (report as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
+    await recordActivity(supabase, {
+      kind: "report_validated",
+      entity_type: "gesta",
+      entity_id: reportId,
+      title: advTitle,
+      summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
+      url_path: `/gestas/${reportId}`,
+    });
+  }
+
   revalidatePath("/", "layout");
+  revalidatePath("/gestas");
+  revalidatePath(ADMIN);
+  revalidatePath("/director");
   redirect(
     withMsg(
       back,
@@ -304,7 +371,19 @@ export async function createChronicle(fd: FormData) {
     .select("id")
     .single();
   if (error) redirect(withMsg(`${ADMIN}/cronicas`, "err", humanError(error.message)));
+  if (f.published) {
+    await recordActivity(supabase, {
+      kind: "chronicle_published",
+      entity_type: "cronica",
+      entity_id: data.id,
+      actor_id: user.id,
+      title: f.title!,
+      summary: f.excerpt,
+      url_path: `/cronicas/${slug}`,
+    });
+  }
   revalidatePath("/", "layout");
+  revalidatePath("/gestas");
   redirect(withMsg(`${ADMIN}/cronicas/${data.id}`, "ok", f.published ? "Crónica publicada." : "Borrador guardado."));
 }
 
@@ -314,11 +393,23 @@ export async function updateChronicle(fd: FormData) {
   const back = `${ADMIN}/cronicas/${id}`;
   const f = chronicleFields(fd);
   if (!f.title) redirect(withMsg(back, "err", "La crónica necesita un título."));
-  const { data: prev } = await supabase.from("chronicles").select("published_at").eq("id", id).single();
+  const { data: prev } = await supabase.from("chronicles").select("published_at, slug").eq("id", id).single();
+  const wasPublished = !!prev?.published_at;
   const published_at = f.published ? prev?.published_at ?? new Date().toISOString() : null;
   const { error } = await supabase.from("chronicles").update({ ...f, published_at }).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (f.published && !wasPublished && prev?.slug) {
+    await recordActivity(supabase, {
+      kind: "chronicle_published",
+      entity_type: "cronica",
+      entity_id: id,
+      title: f.title!,
+      summary: f.excerpt,
+      url_path: `/cronicas/${prev.slug}`,
+    });
+  }
   revalidatePath("/", "layout");
+  revalidatePath("/gestas");
   redirect(withMsg(back, "ok", "Crónica guardada."));
 }
 

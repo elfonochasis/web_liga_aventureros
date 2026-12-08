@@ -1,0 +1,125 @@
+[
+  {
+    "id": "ame-armor-armadura-bandas",
+    "name": "Armadura de bandas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "250 mo",
+    "costGold": 250,
+    "acAme": 4,
+    "acAmeAlt": 15,
+    "weightKg": 17
+  },
+  {
+    "id": "ame-armor-armadura-cuero",
+    "name": "Armadura de cuero",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "20 mo",
+    "costGold": 20,
+    "acAme": 7,
+    "acAmeAlt": 12,
+    "weightKg": 8
+  },
+  {
+    "id": "ame-armor-armadura-escamas",
+    "name": "Armadura de escamas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "65 mo",
+    "costGold": 65,
+    "acAme": 5,
+    "acAmeAlt": 14,
+    "weightKg": 20
+  },
+  {
+    "id": "ame-armor-armadura-hueso",
+    "name": "Armadura de hueso",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "75 mo",
+    "costGold": 75,
+    "acAme": 6,
+    "acAmeAlt": 13,
+    "weightKg": 15
+  },
+  {
+    "id": "ame-armor-armadura-placas",
+    "name": "Armadura de placas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "600 mo",
+    "costGold": 600,
+    "acAme": 3,
+    "acAmeAlt": 16,
+    "weightKg": 25
+  },
+  {
+    "id": "ame-armor-armadura-varillas",
+    "name": "Armadura de varillas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "200 mo",
+    "costGold": 200,
+    "acAme": 4,
+    "acAmeAlt": 15,
+    "weightKg": 20
+  },
+  {
+    "id": "ame-gear-barda-montura",
+    "name": "Barda para montura",
+    "kind": "gear",
+    "category": "barda",
+    "cost": "150 mo",
+    "costGold": 150,
+    "weightKg": 30,
+    "tags": [
+      "montura"
+    ],
+    "notes": "Armadura para monturas de combate. Otorga a la cabalgadura una CA de 5 [14]. Pesa unos 30 kilos."
+  },
+  {
+    "id": "ame-armor-cota-mallas",
+    "name": "Cota de mallas",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "150 mo",
+    "costGold": 150,
+    "acAme": 5,
+    "acAmeAlt": 14,
+    "weightKg": 15
+  },
+  {
+    "id": "ame-armor-cuero-tachonado",
+    "name": "Cuero tachonado",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "30 mo",
+    "costGold": 30,
+    "acAme": 6,
+    "acAmeAlt": 13,
+    "weightKg": 10
+  },
+  {
+    "id": "ame-shield-escudo",
+    "name": "Escudo",
+    "kind": "shield",
+    "category": "escudo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "acAme": -1,
+    "weightKg": 5,
+    "notes": "Usando un escudo se reduce la clase de armadura en 1."
+  },
+  {
+    "id": "ame-armor-sin-armadura",
+    "name": "Sin armadura",
+    "kind": "armor",
+    "category": "armadura",
+    "cost": "0 mo",
+    "costGold": 0,
+    "acAme": 9,
+    "acAmeAlt": 10,
+    "weightKg": 0
+  }
+]

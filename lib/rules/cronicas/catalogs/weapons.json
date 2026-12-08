@@ -1,0 +1,554 @@
+[
+  {
+    "id": "crm-weapon-alabarda",
+    "name": "Alabarda",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "damage": "1d10",
+    "weightKg": 5,
+    "encumbrance": 5,
+    "tags": [
+      "2h",
+      "asta"
+    ]
+  },
+  {
+    "id": "crm-weapon-arco-corto",
+    "name": "Arco corto",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d6",
+    "weightKg": 1,
+    "encumbrance": 3,
+    "rangeM": 20,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-arco-corto-compuesto",
+    "name": "Arco corto compuesto",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "25 mo",
+    "costGold": 25,
+    "damage": "1d8",
+    "weightKg": 1,
+    "encumbrance": 3,
+    "rangeM": 25,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-arco-largo",
+    "name": "Arco largo",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "25 mo",
+    "costGold": 25,
+    "damage": "1d6",
+    "weightKg": 1.5,
+    "encumbrance": 4,
+    "rangeM": 30,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-arco-largo-compuesto",
+    "name": "Arco largo compuesto",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "50 mo",
+    "costGold": 50,
+    "damage": "1d8",
+    "weightKg": 1.5,
+    "encumbrance": 4,
+    "rangeM": 35,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-ballesta-ligera",
+    "name": "Ballesta ligera",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "25 mo",
+    "costGold": 25,
+    "damage": "1d6",
+    "weightKg": 3,
+    "encumbrance": 4,
+    "rangeM": 25,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-ballesta-mano",
+    "name": "Ballesta de mano",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "100 mo",
+    "costGold": 100,
+    "damage": "1d4",
+    "weightKg": 1.5,
+    "encumbrance": 2,
+    "rangeM": 10
+  },
+  {
+    "id": "crm-weapon-ballesta-pesada",
+    "name": "Ballesta pesada",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "40 mo",
+    "costGold": 40,
+    "damage": "1d10",
+    "weightKg": 4.5,
+    "encumbrance": 5,
+    "rangeM": 40,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-ballesta-repeticion",
+    "name": "Ballesta de repetición",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "200 mo",
+    "costGold": 200,
+    "damage": "1d8",
+    "weightKg": 5,
+    "encumbrance": 5,
+    "rangeM": 30,
+    "tags": [
+      "2h"
+    ],
+    "notes": "Artefacto ingenioso de los tiradores dragón del ejército de Kang, diseñado en Losang por ingenieros enanos del Reino del Este. Cargador de seis virotes: dispara seis asaltos seguidos sin recargar. Costosa y muy rara."
+  },
+  {
+    "id": "crm-weapon-baston",
+    "name": "Bastón",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d8",
+    "weightKg": 3,
+    "encumbrance": 4,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-cachiporra",
+    "name": "Cachiporra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "2 mo",
+    "costGold": 2,
+    "damage": "1d6",
+    "weightKg": 1,
+    "encumbrance": 2
+  },
+  {
+    "id": "crm-weapon-cerbatana",
+    "name": "Cerbatana",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d4",
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "rangeM": 15
+  },
+  {
+    "id": "crm-weapon-cimitarra",
+    "name": "Cimitarra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d6",
+    "weightKg": 1.5,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-daga",
+    "name": "Daga",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d4",
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "rangeM": 6
+  },
+  {
+    "id": "crm-weapon-daga-plata",
+    "name": "Daga de plata",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "30 mo",
+    "costGold": 30,
+    "damage": "1d4",
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "rangeM": 6
+  },
+  {
+    "id": "crm-weapon-dardo",
+    "name": "Dardo",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "5 mp",
+    "costGold": 0.5,
+    "damage": "1d3",
+    "weightKg": 0.25,
+    "encumbrance": 1,
+    "rangeM": 6
+  },
+  {
+    "id": "crm-weapon-espada-corta",
+    "name": "Espada corta",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 1,
+    "encumbrance": 2
+  },
+  {
+    "id": "crm-weapon-espada-larga",
+    "name": "Espada larga",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "damage": "1d8",
+    "damageTwoHands": "2d4",
+    "weightKg": 1.5,
+    "encumbrance": 3,
+    "tags": [
+      "versatil"
+    ]
+  },
+  {
+    "id": "crm-weapon-espada-bastarda",
+    "name": "Espada bastarda",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "damage": "1d10",
+    "damageTwoHands": "1d12",
+    "weightKg": 2,
+    "encumbrance": 4,
+    "tags": [
+      "versatil"
+    ]
+  },
+  {
+    "id": "crm-weapon-espada-dos-manos",
+    "name": "Espada a dos manos",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "2d6",
+    "weightKg": 3,
+    "encumbrance": 5,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-estoque",
+    "name": "Estoque",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "15 mo",
+    "costGold": 15,
+    "damage": "1d6",
+    "weightKg": 1,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-garrote",
+    "name": "Garrote",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d4",
+    "weightKg": 1,
+    "encumbrance": 2
+  },
+  {
+    "id": "crm-weapon-guadana",
+    "name": "Guadaña",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "18 mo",
+    "costGold": 18,
+    "damage": "2d4",
+    "weightKg": 6,
+    "encumbrance": 4,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-gran-hacha",
+    "name": "Gran hacha",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "20 mo",
+    "costGold": 20,
+    "damage": "1d12",
+    "weightKg": 3.5,
+    "encumbrance": 4,
+    "tags": [
+      "2h"
+    ]
+  },
+  {
+    "id": "crm-weapon-hacha-batalla",
+    "name": "Hacha de batalla",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "7 mo",
+    "costGold": 7,
+    "damage": "1d8",
+    "weightKg": 2,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-hacha-mano",
+    "name": "Hacha de mano",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d6",
+    "weightKg": 1.5,
+    "encumbrance": 2,
+    "rangeM": 6
+  },
+  {
+    "id": "crm-weapon-honda",
+    "name": "Honda",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "2 mo",
+    "costGold": 2,
+    "damage": "1d4",
+    "encumbrance": 1,
+    "rangeM": 15
+  },
+  {
+    "id": "crm-weapon-hoz",
+    "name": "Hoz",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "6 mo",
+    "costGold": 6,
+    "damage": "1d4",
+    "weightKg": 1.5,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-jabalina",
+    "name": "Jabalina",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "1 mo",
+    "costGold": 1,
+    "damage": "1d4",
+    "weightKg": 1,
+    "encumbrance": 2,
+    "rangeM": 9
+  },
+  {
+    "id": "crm-weapon-lanza",
+    "name": "Lanza",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d6",
+    "weightKg": 1.5,
+    "encumbrance": 2,
+    "rangeM": 9,
+    "tags": [
+      "asta"
+    ]
+  },
+  {
+    "id": "crm-weapon-lanza-caballeria",
+    "name": "Lanza de caballería",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "10 mo",
+    "costGold": 10,
+    "damage": "1d8",
+    "weightKg": 5,
+    "encumbrance": 7,
+    "tags": [
+      "caballeria"
+    ]
+  },
+  {
+    "id": "crm-weapon-latigo",
+    "name": "Látigo",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "3 mo",
+    "costGold": 3,
+    "damage": "1d3",
+    "weightKg": 1,
+    "encumbrance": 2,
+    "rangeM": 4
+  },
+  {
+    "id": "crm-weapon-lucero-alba",
+    "name": "Lucero del alba",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "2d4",
+    "weightKg": 4,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-martillo-guerra",
+    "name": "Martillo de guerra",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "7 mo",
+    "costGold": 7,
+    "damage": "1d8",
+    "weightKg": 4,
+    "encumbrance": 4
+  },
+  {
+    "id": "crm-weapon-martillo-ligero",
+    "name": "Martillo ligero",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "1 mo",
+    "costGold": 1,
+    "damage": "1d4",
+    "weightKg": 1,
+    "encumbrance": 2,
+    "rangeM": 9
+  },
+  {
+    "id": "crm-weapon-maza",
+    "name": "Maza",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "5 mo",
+    "costGold": 5,
+    "damage": "1d6",
+    "weightKg": 3,
+    "encumbrance": 3
+  },
+  {
+    "id": "crm-weapon-pica",
+    "name": "Pica",
+    "kind": "weapon",
+    "category": "cuerpo-a-cuerpo",
+    "cost": "8 mo",
+    "costGold": 8,
+    "damage": "1d8",
+    "weightKg": 7,
+    "encumbrance": 6,
+    "tags": [
+      "2h",
+      "asta"
+    ]
+  },
+  {
+    "id": "crm-weapon-tridente",
+    "name": "Tridente",
+    "kind": "weapon",
+    "category": "distancia",
+    "cost": "4 mo",
+    "costGold": 4,
+    "damage": "1d8",
+    "weightKg": 2.5,
+    "encumbrance": 5,
+    "rangeM": 3,
+    "tags": [
+      "2h",
+      "asta"
+    ]
+  },
+  {
+    "id": "crm-weapon-dardos",
+    "name": "Dardos (20)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "10 mo",
+    "costGold": 10,
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Para cerbatana"
+  },
+  {
+    "id": "crm-weapon-flechas",
+    "name": "Flechas (10)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "3 mo",
+    "costGold": 3,
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Para todo tipo de arcos"
+  },
+  {
+    "id": "crm-weapon-virotes",
+    "name": "Virotes (20)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 1,
+    "encumbrance": 2,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Ballestas ligera, pesada y de repetición"
+  },
+  {
+    "id": "crm-weapon-virotes-ligeros",
+    "name": "Virotes ligeros (20)",
+    "kind": "weapon",
+    "category": "municion",
+    "cost": "5 mo",
+    "costGold": 5,
+    "weightKg": 0.5,
+    "encumbrance": 1,
+    "tags": [
+      "municion"
+    ],
+    "notes": "Ballesta de mano"
+  }
+]

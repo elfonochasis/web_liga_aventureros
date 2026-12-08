@@ -47,7 +47,7 @@ export async function Hud() {
 
   const idle = profile
     ? { title: profile.display_name, text: roleLabel[profile.role] }
-    : { title: "Liga de Aventureros", text: "La Marca del Este" };
+    : { title: "La Marca del Este", text: "Liga · Aventuras y Crónicas" };
 
   return (
     <HudBar

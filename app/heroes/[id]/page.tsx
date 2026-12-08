@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Hero, ReportResult } from "@/lib/types";
+import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/types";
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
+import { SystemSeal } from "@/components/SystemSeal";
+import { attrMod, findSpell, resolveGameSystem } from "@/lib/rules";
 import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
+import { ShareButtons } from "@/components/ShareButtons";
+import { SocialBlock } from "@/components/SocialBlock";
+import { absoluteUrl } from "@/lib/site";
+import { socialMetadata } from "@/lib/og-meta";
 
 type Row = ReportResult & {
   mission_reports: {
@@ -20,8 +26,16 @@ type Row = ReportResult & {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("heroes").select("name").eq("id", id).maybeSingle();
-  return { title: data?.name ?? "Héroe" };
+  const { data } = await supabase.from("heroes").select("name, class, ancestry, level").eq("id", id).maybeSingle();
+  if (!data) return { title: "Héroe" };
+  const desc = [[data.ancestry, data.class].filter(Boolean).join(" "), data.level ? `nivel ${data.level}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  return socialMetadata({
+    title: data.name,
+    description: desc || "Héroe de la Liga",
+    path: `/heroes/${id}`,
+  });
 }
 
 function Stat({ label, children, tone = "" }: { label: string; children: React.ReactNode; tone?: string }) {
@@ -44,12 +58,19 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   if (!data) notFound();
   const hero = data as Hero & { owner: { display_name: string } | null; groups: { id: string; name: string } | null };
 
-  const { data: rr } = await supabase
-    .from("report_results")
-    .select("*, mission_reports!inner(id, played_on, status, adventures(title), leagues(name, slug))")
-    .eq("hero_id", id)
-    .eq("mission_reports.status", "validado");
+  const [{ data: rr }, { data: inv }, { data: spellRows }] = await Promise.all([
+    supabase
+      .from("report_results")
+      .select("*, mission_reports!inner(id, played_on, status, adventures(title), leagues(name, slug))")
+      .eq("hero_id", id)
+      .eq("mission_reports.status", "validado"),
+    supabase.from("hero_inventory").select("*").eq("hero_id", id).eq("equipped", true),
+    supabase.from("hero_spells").select("*").eq("hero_id", id),
+  ]);
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
+  const equipped = (inv ?? []) as HeroInventoryItem[];
+  const knownSpells = (spellRows ?? []) as HeroSpellRow[];
+  const system = resolveGameSystem(hero.game_system);
 
   const totals = results.reduce(
     (t, r) => ({ e: t.e + r.enemies_defeated, g: t.g + Number(r.treasure_gold), x: t.x + r.xp_gained }),
@@ -57,6 +78,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   );
   const fallen = hero.status === "caido";
   const nameTone = fallen ? "t-red" : hero.status === "retirado" ? "t-grey" : "";
+  const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const hp = fallen ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok";
 
   return (
@@ -66,24 +88,41 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         <p className="mt-2 text-muted">
           {[hero.ancestry, hero.class].filter(Boolean).join(" ")} · nivel {hero.level} · {heroStatusLabel[hero.status].toLowerCase()}
         </p>
+        <div className="mt-4 flex justify-center">
+          <ShareButtons
+            url={absoluteUrl(`/heroes/${hero.id}`)}
+            title={hero.name}
+            text={`${hero.name} · héroe de La Marca del Este`}
+          />
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr_1fr]">
         <aside className="mx-auto w-full max-w-[220px] lg:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
-          <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : "100%" }} /></div>
+          <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
+          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {hero.ac ?? "—"}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
           </div>
+          <p className="mt-3"><SystemSeal system={hero.game_system} short /></p>
         </aside>
 
         <Panel title="Registro">
           <dl className="flex flex-col gap-1">
+            <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
             <Stat label="Linaje">{hero.ancestry ?? "—"}</Stat>
             <Stat label="Clase">{hero.class ?? "—"}</Stat>
             <Stat label="Nivel">{hero.level}</Stat>
             <Stat label="Alineamiento">{hero.alignment ?? "—"}</Stat>
+            <Stat label="FUE">{hero.attr_str} ({attrMod(hero.attr_str) >= 0 ? "+" : ""}{attrMod(hero.attr_str)})</Stat>
+            <Stat label="DES">{hero.attr_dex} ({attrMod(hero.attr_dex) >= 0 ? "+" : ""}{attrMod(hero.attr_dex)})</Stat>
+            <Stat label="CON">{hero.attr_con} ({attrMod(hero.attr_con) >= 0 ? "+" : ""}{attrMod(hero.attr_con)})</Stat>
+            <Stat label="INT">{hero.attr_int} ({attrMod(hero.attr_int) >= 0 ? "+" : ""}{attrMod(hero.attr_int)})</Stat>
+            <Stat label="SAB">{hero.attr_wis} ({attrMod(hero.attr_wis) >= 0 ? "+" : ""}{attrMod(hero.attr_wis)})</Stat>
+            <Stat label="CAR">{hero.attr_cha} ({attrMod(hero.attr_cha) >= 0 ? "+" : ""}{attrMod(hero.attr_cha)})</Stat>
+            <Stat label="Oro" tone="t-unique">{fmtNum(hero.gold)} mo</Stat>
             <Stat label="Compañía">{hero.groups ? <Link href={`/grupos/${hero.groups.id}`}>{hero.groups.name}</Link> : "Errante"}</Stat>
             <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
             <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
@@ -120,13 +159,43 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         </article>
       )}
 
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <Panel title="Equipo visible">
+          {equipped.length === 0 && <Empty>Nada equipado en público.</Empty>}
+          <ul className="flex flex-col gap-2">
+            {equipped.map((it) => (
+              <li key={it.id} className="catalog-row">
+                <span className="font-heading text-gold">{it.name}</span>
+                <span className="text-sm text-muted-strong"> · {it.kind}</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel title="Conjuros conocidos">
+          {knownSpells.length === 0 && <Empty>Sin conjuros anotados.</Empty>}
+          <ul className="flex flex-col gap-2">
+            {knownSpells.slice(0, 30).map((row) => {
+              const sp = findSpell(system, row.catalog_id);
+              return (
+                <li key={row.id} className="catalog-row">
+                  <span className="font-heading text-mana">{sp?.name ?? row.catalog_id}</span>
+                  <span className="text-sm text-muted-strong"> · nv {sp?.level ?? "?"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      </div>
+
       <Panel title="Diario de misiones" className="mt-8">
         {results.length === 0 && <Empty>Todavía no ha vuelto de ninguna misión.</Empty>}
         <ol className="flex flex-col">
           {results.map((r) => (
             <li key={r.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-semibold text-gold">{r.mission_reports.adventures?.title}</span>
+                <Link href={`/gestas/${r.mission_reports.id}`} className="font-semibold text-gold">
+                  {r.mission_reports.adventures?.title}
+                </Link>
                 <span className="text-sm text-muted">
                   {fmtDate(r.mission_reports.played_on)}
                   {r.mission_reports.leagues && (
@@ -148,6 +217,10 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           ))}
         </ol>
       </Panel>
+
+      <div className="mt-8">
+        <SocialBlock targetType="hero" targetId={id} path={`/heroes/${id}`} />
+      </div>
     </div>
   );
 }

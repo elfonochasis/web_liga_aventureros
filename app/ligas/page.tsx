@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { League } from "@/lib/types";
 import { Empty, LeagueStatusBadge, PageHeading, Panel } from "@/components/ui";
+import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Ligas" };
@@ -33,7 +34,7 @@ export default async function LeaguesPage() {
               <dl className="mt-4 text-sm">
                 <div className="stat-line"><dt>Fechas</dt><dd>{fmtDate(l.starts_on)} — {fmtDate(l.ends_on)}</dd></div>
                 <div className="stat-line"><dt>Periodicidad</dt><dd>{l.periodicity ?? "—"}</dd></div>
-                <div className="stat-line"><dt>Sistema</dt><dd>{l.game_system ?? "—"}</dd></div>
+                <div className="stat-line"><dt>Sistema</dt><dd><SystemSeal system={l.game_system} short /></dd></div>
                 <div className="stat-line"><dt>Premios</dt><dd>{l.prizes ? "Sí" : "Solo gloria"}</dd></div>
               </dl>
             </Panel>

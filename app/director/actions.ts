@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { formBack, humanError, num, str, withMsg } from "@/lib/format";
+import { recordActivity } from "@/lib/social";
 
 const HOME = "/director";
 const groupPath = (id: string) => `${HOME}/grupos/${id}`;
@@ -195,14 +196,6 @@ export async function createReport(fd: FormData) {
     .select("id")
     .single();
   if (error) redirect(withMsg(groupPath(gid), "err", humanError(error.message)));
-  // Si había despacho del Consejo para esta aventura, sácalo de la bandeja abierta
-  await supabase
-    .from("adventure_assignments")
-    .update({ status: "reportada" })
-    .eq("adventure_id", adventureId)
-    .eq("group_id", gid);
-  revalidatePath(HOME);
-  revalidatePath("/admin");
   redirect(withMsg(reportPath(data.id), "ok", "Informe abierto. Anota ahora los resultados de cada héroe."));
 }
 
@@ -251,9 +244,59 @@ export async function saveReport(fd: FormData) {
 
   if (intent === "validate") {
     if (!upserts.length) redirect(withMsg(back, "err", "Un informe necesita al menos un héroe participante."));
+    const { data: report, error: loadErr } = await supabase
+      .from("mission_reports")
+      .select("adventure_id, group_id, summary, adventures(title), groups(name)")
+      .eq("id", rid)
+      .single();
+    if (loadErr || !report) redirect(withMsg(back, "err", humanError(loadErr?.message ?? "Informe no encontrado.")));
+
     const { error } = await supabase.from("mission_reports").update({ status: "validado" }).eq("id", rid);
     if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+    // Solo al validar: cierra el despacho en bandejas (borradores siguen visibles)
+    await supabase
+      .from("adventure_assignments")
+      .update({ status: "reportada" })
+      .eq("adventure_id", report.adventure_id)
+      .eq("group_id", report.group_id);
+
+    const advTitle =
+      (report as { adventures?: { title?: string } | null }).adventures?.title ?? "Gesta";
+    const groupName =
+      (report as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
+    await recordActivity(supabase, {
+      kind: "report_validated",
+      entity_type: "gesta",
+      entity_id: rid,
+      title: advTitle,
+      summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
+      url_path: `/gestas/${rid}`,
+    });
+
+    // Caídos en esta gesta → muro
+    const { data: dead } = await supabase
+      .from("report_results")
+      .select("hero_id, heroes(id, name)")
+      .eq("report_id", rid)
+      .eq("died", true);
+    for (const row of dead ?? []) {
+      const h = (row as unknown as { heroes?: { id: string; name: string } | null }).heroes;
+      if (!h) continue;
+      await recordActivity(supabase, {
+        kind: "hero_fallen",
+        entity_type: "hero",
+        entity_id: h.id,
+        title: `${h.name} ha caído`,
+        summary: `En la gesta «${advTitle}»`,
+        url_path: `/heroes/${h.id}`,
+      });
+    }
+
     revalidatePath("/", "layout");
+    revalidatePath("/gestas");
+    revalidatePath(HOME);
+    revalidatePath("/admin");
     redirect(withMsg(back, "ok", "Informe validado. Las gestas ya figuran en la clasificación y los caídos descansan en el cementerio."));
   }
   revalidatePath(back);

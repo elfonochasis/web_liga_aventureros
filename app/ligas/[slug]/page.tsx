@@ -7,7 +7,11 @@ import type { Adventure, EntryStatus, GroupStats, HeroStats, League, MissionRepo
 import { Empty, EntryStatusBadge, LeagueStatusBadge, Panel, Skulls } from "@/components/ui";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { RichText } from "@/components/RichText";
+import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { ShareButtons } from "@/components/ShareButtons";
+import { absoluteUrl } from "@/lib/site";
+import { socialMetadata } from "@/lib/og-meta";
 
 type Params = { slug: string };
 type Search = { tab?: string };
@@ -25,7 +29,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const supabase = await createClient();
   const { data } = await supabase.from("leagues").select("name, tagline").eq("slug", slug).maybeSingle();
-  return { title: data?.name ?? "Liga", description: data?.tagline ?? undefined };
+  if (!data) return { title: "Liga" };
+  return socialMetadata({
+    title: data.name,
+    description: data.tagline || "Liga de La Marca del Este",
+    path: `/ligas/${slug}`,
+  });
 }
 
 export default async function LeaguePage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }) {
@@ -72,6 +81,13 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
           <p className="mt-4 text-muted">
             {fmtDate(league.starts_on)} – {fmtDate(league.ends_on)}
           </p>
+          <div className="mt-6 flex justify-center">
+            <ShareButtons
+              url={absoluteUrl(`/ligas/${league.slug}`)}
+              title={league.name}
+              text={league.tagline || league.name}
+            />
+          </div>
         </div>
       </section>
 
@@ -94,7 +110,7 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
             <div className="flex flex-col gap-8">
               <Panel title="Datos de la liga" icon="spell-book">
                 <dl className="text-sm">
-                  <div className="stat-line"><dt>Sistema</dt><dd>{league.game_system ?? "—"}</dd></div>
+                  <div className="stat-line"><dt>Sistema</dt><dd><SystemSeal system={league.game_system} /></dd></div>
                   <div className="stat-line"><dt>Periodicidad</dt><dd>{league.periodicity ?? "—"}</dd></div>
                   <div className="stat-line"><dt>Nivel máximo</dt><dd>{league.max_level ?? "—"}</dd></div>
                   <div className="stat-line"><dt>Aventuras</dt><dd>{adventures.length}</dd></div>
@@ -190,7 +206,9 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
             {deeds.map((d) => (
               <Panel key={d.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xl">{d.adventures?.title}</h3>
+                  <h3 className="text-xl">
+                    <Link href={`/gestas/${d.id}`}>{d.adventures?.title}</Link>
+                  </h3>
                   <span className="text-sm text-muted">{fmtDate(d.played_on)}</span>
                 </div>
                 <p className="mt-1 text-sm">
