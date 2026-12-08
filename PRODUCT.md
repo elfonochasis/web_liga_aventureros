@@ -45,7 +45,10 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Solicitud de Director: tabla `director_requests` (pendiente/aprobada/rechazada); una pendiente por usuario.
 - Despacho de misiones: `adventure_assignments` + PDF en bucket `adventure-pdfs` o `pdf_url`.
 - Región y flag `is_online` en `groups`; directorio `/companias` (filtro online).
-- Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro; `hero_inventory` y `hero_spells`; catálogos en tablas `rule_*` (seed JSON `lib/rules`, fallback si BD vacía); asistente de forja multipaso.
+- Sistemas canónicos `aventuras` | `cronicas`; ficha con atributos, CA, PG, oro, XP; `hero_inventory` y `hero_spells`; catálogos `rule_*` + `rule_features` como fuente de verdad (seed `lib/rules` solo si BD vacía / import admin); forja con pool de atributos reordenable y bloqueo de equipo por proficiencia/requisitos.
+- Tienda por liga (`shop_*` en `leagues`, `league_shop_listings`): compra/venta con tasas y variación; pool compartido (ventas de jugadores vuelven al stock).
+- Subida de nivel en panel jugador cuando `xp` alcanza la tabla de la clase; al validar informe se acumula XP/oro en ficha.
+- Export ficha: PDF Liga y JSON Foundry `formatoVersion: 3` (`juego: alme|clme`).
 - Ligas `format` temporada|oneshot + cupos/fechas/scoring_notes; misiones con `map_x/y`, `map_label`, multiplicador, tags, notas de director.
 - Mapa público/admin/director: pins % sobre `marca-del-este.jpg`.
 - Feedback `mission_feedback` + dashboard `/admin/ligas/[id]/stats`.

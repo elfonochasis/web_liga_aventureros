@@ -276,6 +276,22 @@ export async function saveReport(fd: FormData) {
       url_path: `/gestas/${rid}`,
     });
 
+    // Acumular PX (y oro de botín) en la ficha del héroe
+    for (const u of upserts) {
+      const { data: hero } = await supabase.from("heroes").select("id, xp, gold, status").eq("id", u.hero_id).maybeSingle();
+      if (!hero || hero.status === "caido") continue;
+      const patch: { xp: number; gold?: number; status?: string; died_at?: string; death_cause?: string | null } = {
+        xp: Number(hero.xp ?? 0) + u.xp_gained,
+      };
+      if (u.treasure_gold > 0) patch.gold = Number(hero.gold ?? 0) + u.treasure_gold;
+      if (u.died) {
+        patch.status = "caido";
+        patch.died_at = new Date().toISOString();
+        patch.death_cause = u.death_cause;
+      }
+      await supabase.from("heroes").update(patch).eq("id", u.hero_id);
+    }
+
     // Caídos en esta gesta → muro
     const { data: dead } = await supabase
       .from("report_results")

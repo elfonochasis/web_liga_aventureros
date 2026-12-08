@@ -1,13 +1,15 @@
 /**
  * Tipos del módulo de reglas de la Marca del Este.
- * Los catálogos JSON (lib/rules/<sistema>/catalogs) se generan con
- * scripts/extract-marca-catalogs.mjs y respetan estas formas.
+ * Fuente de verdad en runtime: tablas rule_* (Postgres).
+ * Los JSON/TS en lib/rules sirven solo como seed/importación.
  */
 
 /** Identificador canónico de sistema de juego de la Marca. */
 export type GameSystemId = "aventuras" | "cronicas";
 
 export type ItemKind = "weapon" | "armor" | "shield" | "gear" | "magic" | "custom";
+
+export type ProficiencyMode = "all" | "none" | "list";
 
 export interface AttrBlock {
   str: number;
@@ -39,6 +41,35 @@ export interface StartingGold {
   max: number;
 }
 
+/** Nivel de progresión de clase (XP acumulada para alcanzar ese nivel). */
+export interface ClassProgressionRow {
+  level: number;
+  /** PX totales necesarios para este nivel (desde 0). */
+  xp: number;
+  featureIds?: string[];
+  /** Texto de rasgos que se ganan al llegar. */
+  features?: string[];
+}
+
+/** Rasgo / habilidad de catálogo (rule_features). */
+export interface FeatureDef {
+  id: string;
+  name: string;
+  description?: string;
+  source: "class" | "species" | "general";
+  /** Nivel mínimo si aplica. */
+  level?: number;
+}
+
+/** Requisitos para usar/equipar un objeto. */
+export interface ItemRequirements {
+  minAttrs?: Partial<AttrBlock>;
+  allowedClassIds?: string[];
+  forbiddenClassIds?: string[];
+  /** Tags que la clase debe permitir (p. ej. "metal", "ranged"). */
+  requiredTags?: string[];
+}
+
 export interface ClassDef {
   id: string;
   name: string;
@@ -51,8 +82,14 @@ export interface ClassDef {
   maxLevel?: number;
   /** Alineamientos permitidos (si no se indica: cualquiera). */
   alignments?: string[];
+  /** Texto legacy de armas (mostrar); la regla dura usa weaponMode. */
   weapons?: string[];
   armor?: string[];
+  weaponMode?: ProficiencyMode;
+  armorMode?: ProficiencyMode;
+  /** Tags de arma permitidos si weaponMode=list. */
+  weaponTags?: string[];
+  armorTags?: string[];
   /** Listas de conjuros (ids de `Spell.lists`). */
   spellLists?: string[];
   /** Nivel de personaje a partir del cual lanza conjuros (por defecto 1). */
@@ -63,6 +100,13 @@ export interface ClassDef {
   notes?: string;
   /** En AME, algunas «clases» son raza-como-clase. */
   raceAsClass?: boolean;
+  /** Rasgos embebidos (texto) — preferir featureIds. */
+  features?: string[];
+  featureIds?: string[];
+  /** Tabla de progresión XP (nivel → px acumulados). */
+  progression?: ClassProgressionRow[];
+  /** Atajo: PX por nivel [nv1=0, nv2, …]. */
+  xpTable?: number[];
 }
 
 export interface SpeciesDef {
@@ -79,6 +123,9 @@ export interface SpeciesDef {
   favoredClasses?: string[] | "todas";
   /** Texto de bonificadores a habilidades (explorador, asesino/ladrón…). */
   skillNotes?: string[];
+  /** Rasgos raciales / de especie (resumen para forja / ficha). */
+  traits?: string[];
+  featureIds?: string[];
 }
 
 export interface CatalogItem {
@@ -114,6 +161,7 @@ export interface CatalogItem {
   spellLevel?: number;
   notes?: string;
   tags?: string[];
+  requirements?: ItemRequirements;
 }
 
 /** Alias semánticos: todos son `CatalogItem` discriminados por `kind`. */
@@ -165,6 +213,7 @@ export interface SystemBundle {
   shortLabel: string;
   classes: ClassDef[];
   species: SpeciesDef[];
+  features: FeatureDef[];
   alignments: string[];
   catalogs: SystemCatalogs;
 }

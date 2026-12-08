@@ -18,7 +18,10 @@ export default async function AdminReglasPage({
   await requireRole(["admin"], "/admin");
   const sp = await searchParams;
   const system = sp.system === "cronicas" ? "cronicas" : sp.system === "aventuras" ? "aventuras" : "";
-  const tab = sp.tab === "spells" || sp.tab === "classes" || sp.tab === "species" ? sp.tab : "items";
+  const tab =
+    sp.tab === "spells" || sp.tab === "classes" || sp.tab === "species" || sp.tab === "features"
+      ? sp.tab
+      : "items";
   const q = (sp.q ?? "").trim().toLowerCase();
   const supabase = await createClient();
 
@@ -27,6 +30,7 @@ export default async function AdminReglasPage({
     supabase.from("rule_spells").select("id", { count: "exact", head: true }),
     supabase.from("rule_classes").select("id", { count: "exact", head: true }),
     supabase.from("rule_species").select("id", { count: "exact", head: true }),
+    supabase.from("rule_features").select("id", { count: "exact", head: true }),
   ]);
 
   let rows: { id: string; name: string; active: boolean; extra?: string; href: string }[] = [];
@@ -70,7 +74,7 @@ export default async function AdminReglasPage({
         extra: r.game_system,
         href: `/admin/reglas/class/${r.id}`,
       }));
-  } else {
+  } else if (tab === "species") {
     let query = supabase.from("rule_species").select("id, name, game_system, active").order("name").limit(80);
     if (system) query = query.eq("game_system", system);
     const { data } = await query;
@@ -83,6 +87,19 @@ export default async function AdminReglasPage({
         extra: r.game_system,
         href: `/admin/reglas/class/${r.id}?kind=species`,
       }));
+  } else {
+    let query = supabase.from("rule_features").select("id, name, game_system, source, active").order("name").limit(100);
+    if (system) query = query.eq("game_system", system);
+    const { data } = await query;
+    rows = (data ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        active: r.active,
+        extra: `${r.game_system} · ${r.source}`,
+        href: `/admin/reglas/feature/${r.id}`,
+      }));
   }
 
   return (
@@ -94,7 +111,8 @@ export default async function AdminReglasPage({
       <Panel title="Importar desde JSON" className="mb-8">
         <p className="mb-3 text-sm text-muted">
           En BD: {counts[0].count ?? 0} objetos · {counts[1].count ?? 0} conjuros · {counts[2].count ?? 0} clases ·{" "}
-          {counts[3].count ?? 0} especies. Si está vacío, el juego usa los JSON de <code>lib/rules</code>.
+          {counts[3].count ?? 0} especies · {counts[4].count ?? 0} rasgos. Con filas activas, el runtime lee solo la BD;
+          el seed de <code>lib/rules</code> sirve para importar.
         </p>
         <form action={importRulesFromJson} className="flex flex-wrap gap-2">
           <SubmitButton>Importar ambos sistemas</SubmitButton>
@@ -113,6 +131,7 @@ export default async function AdminReglasPage({
           ["spells", "Conjuros"],
           ["classes", "Clases"],
           ["species", "Especies"],
+          ["features", "Rasgos"],
         ].map(([id, label]) => (
           <Link
             key={id}
@@ -169,6 +188,15 @@ export default async function AdminReglasPage({
           </Link>
           <Link href="/admin/reglas/spell/nuevo" className="btn btn-sm">
             Nuevo conjuro
+          </Link>
+          <Link href="/admin/reglas/class/nuevo" className="btn btn-sm">
+            Nueva clase
+          </Link>
+          <Link href="/admin/reglas/class/nuevo?kind=species" className="btn btn-sm">
+            Nueva especie
+          </Link>
+          <Link href="/admin/reglas/feature/nuevo" className="btn btn-sm">
+            Nuevo rasgo
           </Link>
         </div>
       </Panel>

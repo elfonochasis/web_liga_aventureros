@@ -14,6 +14,7 @@ export const cronicasBundle: SystemBundle = {
   shortLabel: "Crónicas",
   classes: cronicasClasses,
   species: cronicasSpecies,
+  features: [],
   alignments: cronicasAlignments,
   catalogs: {
     weapons: weapons as SystemBundle["catalogs"]["weapons"],

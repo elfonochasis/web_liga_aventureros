@@ -105,6 +105,15 @@ export function ValidatedBadge({ validated }: { validated: boolean }) {
   );
 }
 
+/** Indica que el héroe tiene PX para subir de nivel. */
+export function LevelUpReadyBadge() {
+  return (
+    <span className="badge badge-venom">
+      <Icon name="upgrade" /> Puedes subir
+    </span>
+  );
+}
+
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="subtitle-flavor py-6 text-center">{children}</p>;
 }

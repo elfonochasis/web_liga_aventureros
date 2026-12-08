@@ -101,6 +101,7 @@ export default async function AdminLeaguePage({
         <h1 className="title-epic text-3xl md:text-4xl">{league.name}</h1>
         <div className="flex flex-wrap gap-2">
           <Link href={`/admin/ligas/${league.id}/stats`} className="btn btn-sm">Estadísticas</Link>
+          <Link href={`/admin/ligas/${league.id}/tienda`} className="btn btn-sm">Tienda</Link>
           <Link href={`/ligas/${league.slug}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
         </div>
       </div>

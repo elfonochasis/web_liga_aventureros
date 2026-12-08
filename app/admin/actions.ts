@@ -44,6 +44,11 @@ function leagueFields(fd: FormData) {
     points_per_xp: num(fd, "points_per_xp", 0.01),
     points_per_mission: num(fd, "points_per_mission", 10),
     death_penalty: num(fd, "death_penalty", 25),
+    shop_enabled: fd.get("shop_enabled") === "1" || fd.get("shop_enabled") === "on",
+    shop_buy_rate: num(fd, "shop_buy_rate", 1),
+    shop_sell_rate: Math.min(num(fd, "shop_sell_rate", 0.5), num(fd, "shop_buy_rate", 1) * 0.99),
+    shop_buy_variance_pct: num(fd, "shop_buy_variance_pct", 10),
+    shop_sell_variance_pct: num(fd, "shop_sell_variance_pct", 10),
   };
 }
 

@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import {
   attrModFor,
+  canUseItem,
   getBundle,
   parseDiceExpr,
   roll3d6RerollLow,
@@ -32,6 +33,21 @@ const STEPS = ["Sistema", "Atributos", "Identidad", "Equipo", "Conjuros", "Revis
 
 function emptyAttrs(): Attrs {
   return { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+}
+
+/** Lista de rasgos / habilidades en el asistente. */
+function TraitList({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="mt-2">
+      <p className="label mb-1">{title}</p>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-bone">
+        {items.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function meetsMins(attrs: Attrs, cls?: ClassDef): boolean {
@@ -70,6 +86,8 @@ export function HeroWizard({
   const [spellPage, setSpellPage] = useState(0);
   const [method, setMethod] = useState<"3d6" | "4d6">("3d6");
   const [attrs, setAttrs] = useState(emptyAttrs);
+  /** Tirada única; se reasigna a FUE…CAR sin relanzar ni editar a mano. */
+  const [rolledPool, setRolledPool] = useState<number[] | null>(null);
   const [rolled, setRolled] = useState(false);
   const [name, setName] = useState("");
   const [ancestry, setAncestry] = useState("");
@@ -143,12 +161,28 @@ export function HeroWizard({
   }
 
   function rollAttrs() {
+    const pool = ATTRS.map(() => (method === "3d6" ? roll3d6RerollLow() : roll4d6DropLowest()));
+    setRolledPool(pool);
     const next = emptyAttrs();
-    for (const a of ATTRS) {
-      next[a.key] = method === "3d6" ? roll3d6RerollLow() : roll4d6DropLowest();
-    }
+    ATTRS.forEach((a, i) => {
+      next[a.key] = pool[i]!;
+    });
     setAttrs(next);
     setRolled(true);
+  }
+
+  /** Intercambia el valor de un atributo con otro del pool (misma tirada). */
+  function assignAttr(key: AttrKey, value: number) {
+    if (!rolledPool) return;
+    const current = attrs[key];
+    if (current === value) return;
+    const donor = ATTRS.find((a) => a.key !== key && attrs[a.key] === value);
+    if (!donor) return;
+    const next = { ...attrs, [key]: value, [donor.key]: current };
+    setAttrs(next);
+    if (classDef) {
+      setCart((prev) => prev.filter((row) => canUseItem(row.item, classDef, next).ok));
+    }
   }
 
   function rollGold() {
@@ -157,6 +191,12 @@ export function HeroWizard({
   }
 
   function addItem(item: CatalogItem) {
+    const check = canUseItem(item, classDef, attrs);
+    if (!check.ok) {
+      setErr(check.reason);
+      return;
+    }
+    setErr(null);
     setCart((prev) => {
       const i = prev.findIndex((p) => p.item.id === item.id);
       if (i >= 0) {
@@ -174,7 +214,7 @@ export function HeroWizard({
 
   function validateStep(i: number): string | null {
     if (i === 0) return null;
-    if (i === 1 && !rolled) return "Tira los atributos (o ajústalos) antes de seguir.";
+    if (i === 1 && !rolled) return "Tira los atributos antes de seguir.";
     if (i >= 2) {
       if (!name.trim()) return "El héroe necesita un nombre.";
       if (!klass) return "Elige una clase.";
@@ -182,6 +222,13 @@ export function HeroWizard({
       if (classDef && !meetsMins(attrs, classDef)) return "Los atributos no cumplen los requisitos de la clase.";
     }
     if (i >= 3 && gold <= 0 && classDef) return "Tira el dinero inicial antes de comprar equipo.";
+    if (i >= 3) {
+      if (spent > gold) return "Has gastado más oro del disponible.";
+      for (const c of cart) {
+        const check = canUseItem(c.item, classDef, attrs);
+        if (!check.ok) return `${c.item.name}: ${check.reason}`;
+      }
+    }
     return null;
   }
 
@@ -268,6 +315,12 @@ export function HeroWizard({
         hit_die: classDef.hitDie,
         roll_method: method,
         primaries: classDef.primaries ?? [],
+        class_features: classDef.features ?? [],
+        class_weapons: classDef.weapons ?? [],
+        class_armor: classDef.armor ?? [],
+        species_traits: speciesDef?.traits ?? [],
+        species_skill_notes: speciesDef?.skillNotes ?? [],
+        species_languages: speciesDef?.languages ?? [],
       }),
     );
 
@@ -373,18 +426,29 @@ export function HeroWizard({
 
         {step === 1 && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-3">
-              <label className="field">
-                <span>Método</span>
-                <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
-                  <option value="3d6">3d6 (reroll ≤5)</option>
-                  <option value="4d6">4d6 descartando el menor</option>
-                </select>
-              </label>
-              <button type="button" className="btn self-end" onClick={rollAttrs}>
-                Tirar atributos
-              </button>
-            </div>
+            {!rolled ? (
+              <div className="flex flex-wrap gap-3">
+                <label className="field">
+                  <span>Método</span>
+                  <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
+                    <option value="3d6">3d6 (reroll ≤5)</option>
+                    <option value="4d6">4d6 descartando el menor</option>
+                  </select>
+                </label>
+                <button type="button" className="btn self-end" onClick={rollAttrs}>
+                  Tirar atributos
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">
+                Tirada fija ({method}). Asigna cada valor a un atributo; no se puede relanzar ni editar a mano.
+              </p>
+            )}
+            {rolledPool && (
+              <p className="text-sm text-bone">
+                Pool: {rolledPool.slice().sort((a, b) => b - a).join(" · ")}
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
               {ATTRS.map((a) => (
                 <label key={a.key} className="field">
@@ -392,17 +456,25 @@ export function HeroWizard({
                     {a.label} ({mod(a.key) >= 0 ? "+" : ""}
                     {mod(a.key)})
                   </span>
-                  <input
-                    className="input"
-                    type="number"
-                    min={3}
-                    max={25}
-                    value={attrs[a.key]}
-                    onChange={(e) => {
-                      setAttrs({ ...attrs, [a.key]: Number(e.target.value) });
-                      setRolled(true);
-                    }}
-                  />
+                  {rolled && rolledPool ? (
+                    <select
+                      className="input"
+                      value={attrs[a.key]}
+                      onChange={(e) => assignAttr(a.key, Number(e.target.value))}
+                    >
+                      {ATTRS.map((other) => {
+                        const v = attrs[other.key];
+                        return (
+                          <option key={`${a.key}-${other.key}-${v}`} value={v}>
+                            {v}
+                            {other.key !== a.key ? ` (← ${other.label})` : ""}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  ) : (
+                    <input className="input" type="number" value={attrs[a.key]} disabled readOnly />
+                  )}
                 </label>
               ))}
             </div>
@@ -428,17 +500,43 @@ export function HeroWizard({
                       onClick={() => setAncestry(s.name)}
                     >
                       <p className="font-heading text-gold">{s.name}</p>
-                      {s.modifiers && (
+                      {s.modifiers && Object.keys(s.modifiers).length > 0 && (
                         <p className="text-xs text-muted">
                           {Object.entries(s.modifiers)
                             .map(([k, v]) => `${k.toUpperCase()} ${v! >= 0 ? "+" : ""}${v}`)
                             .join(" · ")}
                         </p>
                       )}
-                      {s.notes && <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{s.notes}</p>}
+                      <p className="text-xs text-muted">
+                        {[s.size, s.movement != null ? `${s.movement} m` : null].filter(Boolean).join(" · ")}
+                      </p>
+                      {(s.traits?.[0] || s.notes) && (
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{s.traits?.[0] ?? s.notes}</p>
+                      )}
                     </button>
                   ))}
                 </div>
+                {speciesDef && (
+                  <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
+                    <p className="font-heading text-gold-bright">Rasgos de {speciesDef.name}</p>
+                    {speciesDef.notes && <p className="mt-1 text-sm text-bone">{speciesDef.notes}</p>}
+                    <TraitList title="Rasgos" items={speciesDef.traits ?? []} />
+                    <TraitList title="Bonificadores de habilidad" items={speciesDef.skillNotes ?? []} />
+                    {speciesDef.languages?.length ? (
+                      <p className="mt-2 text-sm text-muted">
+                        Idiomas: {speciesDef.languages.join(", ")}
+                      </p>
+                    ) : null}
+                    {speciesDef.favoredClasses && (
+                      <p className="mt-1 text-sm text-muted">
+                        Clases predilectas:{" "}
+                        {speciesDef.favoredClasses === "todas"
+                          ? "todas"
+                          : speciesDef.favoredClasses.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -457,6 +555,11 @@ export function HeroWizard({
                         setKlass(c.id);
                         setSpellIds([]);
                         setGold(0);
+                        // Quita del carrito lo que la nueva clase no puede usar
+                        setCart((prev) =>
+                          prev.filter((row) => canUseItem(row.item, c, attrs).ok),
+                        );
+                        if (system === "aventuras" && c.raceAsClass) setAncestry(c.name);
                       }}
                     >
                       <p className="font-heading text-gold">
@@ -472,12 +575,41 @@ export function HeroWizard({
                               .join(", ")}`
                           : ""}
                       </p>
-                      {c.notes && <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{c.notes}</p>}
+                      {c.features?.[0] && (
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{c.features[0]}</p>
+                      )}
                       {!ok && <p className="mt-1 text-xs t-red">No cumples requisitos</p>}
                     </button>
                   );
                 })}
               </div>
+              {classDef && (
+                <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
+                  <p className="font-heading text-gold-bright">Habilidades de {classDef.name}</p>
+                  {classDef.notes && <p className="mt-1 text-sm text-bone">{classDef.notes}</p>}
+                  <TraitList title="Rasgos y poderes" items={classDef.features ?? []} />
+                  {classDef.weapons?.length ? (
+                    <p className="mt-2 text-sm text-muted">Armas: {classDef.weapons.join("; ")}</p>
+                  ) : null}
+                  {classDef.armor?.length ? (
+                    <p className="mt-1 text-sm text-muted">Armadura: {classDef.armor.join("; ")}</p>
+                  ) : null}
+                  {classDef.spellLists?.length ? (
+                    <p className="mt-1 text-sm text-muted">
+                      Conjuros: {classDef.spellLists.join(", ")}
+                      {classDef.spellcastingStartLevel && classDef.spellcastingStartLevel > 1
+                        ? ` (desde nv ${classDef.spellcastingStartLevel})`
+                        : ""}
+                    </p>
+                  ) : null}
+                  {classDef.alignments?.length ? (
+                    <p className="mt-1 text-sm text-muted">Alineamientos: {classDef.alignments.join(", ")}</p>
+                  ) : null}
+                  {classDef.maxLevel != null && (
+                    <p className="mt-1 text-sm text-muted">Nivel máximo: {classDef.maxLevel}</p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -522,9 +654,6 @@ export function HeroWizard({
                 <input className="input" type="url" value={portrait} onChange={(e) => setPortrait(e.target.value)} />
               </label>
             </div>
-            {speciesDef?.skillNotes?.length ? (
-              <p className="text-sm text-muted">{speciesDef.skillNotes.join(" · ")}</p>
-            ) : null}
           </div>
         )}
 
@@ -568,22 +697,31 @@ export function HeroWizard({
               <input className="input" value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="espada, cuero…" />
             </label>
             <div className="max-h-72 overflow-auto border border-stone-light p-2">
-              {shop.slice(0, 80).map((item) => (
-                <div key={item.id} className="catalog-row flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-heading text-gold">{item.name}</p>
-                    <p className="text-sm text-muted-strong">
-                      {item.costGold ?? 0} mo
-                      {item.damage ? ` · ${item.damage}` : ""}
-                      {item.acBonus != null ? ` · CA +${item.acBonus}` : ""}
-                      {item.acAme != null ? ` · CA ${item.acAme}` : ""}
-                    </p>
+              {shop.slice(0, 80).map((item) => {
+                const use = canUseItem(item, classDef, attrs);
+                return (
+                  <div key={item.id} className="catalog-row flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className={`font-heading ${use.ok ? "text-gold" : "text-muted"}`}>{item.name}</p>
+                      <p className="text-sm text-muted-strong">
+                        {item.costGold ?? 0} mo
+                        {item.damage ? ` · ${item.damage}` : ""}
+                        {item.acBonus != null ? ` · CA +${item.acBonus}` : ""}
+                        {item.acAme != null ? ` · CA ${item.acAme}` : ""}
+                      </p>
+                      {!use.ok && <p className="text-xs t-red">{use.reason}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={!use.ok || (item.costGold ?? 0) > remaining}
+                      onClick={() => addItem(item)}
+                    >
+                      Añadir
+                    </button>
                   </div>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => addItem(item)}>
-                    Añadir
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
             {cart.length > 0 && (
               <ul className="rows">
@@ -704,6 +842,26 @@ export function HeroWizard({
                   .join(", ")}
               </p>
             )}
+            {classDef?.features?.length ? (
+              <>
+                <h3>Rasgos de clase</h3>
+                <ul>
+                  {classDef.features.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+            {speciesDef && (speciesDef.traits?.length || speciesDef.skillNotes?.length) ? (
+              <>
+                <h3>Rasgos de especie</h3>
+                <ul>
+                  {[...(speciesDef.traits ?? []), ...(speciesDef.skillNotes ?? [])].map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             {appearance && <p className="mt-3 italic">{appearance}</p>}
             {backstory && <p className="mt-2">{backstory}</p>}
           </article>

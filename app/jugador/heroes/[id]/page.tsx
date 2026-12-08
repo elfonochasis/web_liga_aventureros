@@ -76,7 +76,20 @@ export default async function EditHeroPage({
               </div>
             ))}
           </dl>
-          <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">Ver ficha pública</Link>
+          <div className="flex flex-col gap-2">
+            <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">
+              Ver ficha pública
+            </Link>
+            <Link href={`/jugador/heroes/${hero.id}/nivel`} className="btn btn-sm">
+              Subida de nivel
+            </Link>
+            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
+              PDF Liga
+            </a>
+            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm">
+              JSON Foundry
+            </a>
+          </div>
         </aside>
 
         <div className="flex flex-col gap-10">

@@ -82,12 +82,17 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
           <p className="mt-4 text-muted">
             {fmtDate(league.starts_on)} – {fmtDate(league.ends_on)}
           </p>
-          <div className="mt-6 flex justify-center">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <ShareButtons
               url={absoluteUrl(`/ligas/${league.slug}`)}
               title={league.name}
               text={league.tagline || league.name}
             />
+            {league.shop_enabled && (
+              <Link href={`/ligas/${league.slug}/tienda`} className="btn btn-sm">
+                <Icon name="open-treasure-chest" /> Tienda
+              </Link>
+            )}
           </div>
         </div>
       </section>

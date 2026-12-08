@@ -49,6 +49,26 @@ export interface League {
   allow_late_join: boolean;
   require_validated_heroes: boolean;
   scoring_notes: string | null;
+  shop_enabled: boolean;
+  shop_buy_rate: number;
+  shop_sell_rate: number;
+  shop_buy_variance_pct: number;
+  shop_sell_variance_pct: number;
+  created_at: string;
+}
+
+export interface LeagueShopListing {
+  id: string;
+  league_id: string;
+  catalog_item_id: string | null;
+  name: string;
+  kind: string;
+  base_price: number;
+  stock: number | null;
+  source: "admin" | "player_sale";
+  sold_by_hero_id: string | null;
+  stats: Record<string, unknown>;
+  active: boolean;
   created_at: string;
 }
 

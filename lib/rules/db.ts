@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   CatalogItem,
   ClassDef,
+  FeatureDef,
   GameSystemId,
   ItemKind,
   Spell,
@@ -10,6 +11,8 @@ import type {
 } from "./types";
 import { aventurasBundle } from "./aventuras";
 import { cronicasBundle } from "./cronicas";
+import { inferProficiencyModes } from "./proficiency";
+import { defaultXpTableFor } from "./xp";
 
 const staticBundles: Record<GameSystemId, SystemBundle> = {
   aventuras: aventurasBundle,
@@ -74,7 +77,16 @@ function mapSpell(row: {
   } as Spell;
 }
 
-/** Carga el bundle desde Supabase; si no hay filas, usa JSON estático. Cache 60s. */
+function normalizeClass(raw: ClassDef): ClassDef {
+  const c = inferProficiencyModes(raw);
+  return { ...c, xpTable: c.xpTable?.length ? c.xpTable : defaultXpTableFor(c) };
+}
+
+/**
+ * Carga el bundle desde Supabase.
+ * Si hay filas activas para el sistema → solo BD (sin mezclar seed).
+ * Si el catálogo está vacío → seed estático (primer arranque).
+ */
 export async function getBundleAsync(system: GameSystemId): Promise<SystemBundle> {
   const hit = cache.get(system);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.bundle;
@@ -82,28 +94,34 @@ export async function getBundleAsync(system: GameSystemId): Promise<SystemBundle
   const fallback = staticBundles[system];
   try {
     const supabase = await createClient();
-    const [{ data: classes }, { data: species }, { data: items }, { data: spells }] = await Promise.all([
-      supabase.from("rule_classes").select("*").eq("game_system", system).eq("active", true),
-      supabase.from("rule_species").select("*").eq("game_system", system).eq("active", true),
-      supabase.from("rule_items").select("*").eq("game_system", system).eq("active", true),
-      supabase.from("rule_spells").select("*").eq("game_system", system).eq("active", true),
-    ]);
+    const [{ data: classes }, { data: species }, { data: items }, { data: spells }, { data: features }] =
+      await Promise.all([
+        supabase.from("rule_classes").select("*").eq("game_system", system).eq("active", true),
+        supabase.from("rule_species").select("*").eq("game_system", system).eq("active", true),
+        supabase.from("rule_items").select("*").eq("game_system", system).eq("active", true),
+        supabase.from("rule_spells").select("*").eq("game_system", system).eq("active", true),
+        supabase.from("rule_features").select("*").eq("game_system", system).eq("active", true),
+      ]);
 
-    if (!classes?.length && !items?.length && !spells?.length) {
+    const hasDb = !!(classes?.length || items?.length || spells?.length || species?.length);
+    if (!hasDb) {
       cache.set(system, { at: Date.now(), bundle: fallback });
       return fallback;
     }
 
     const mappedItems = (items ?? []).map(mapItem);
+    const mappedFeatures: FeatureDef[] = (features ?? []).map((f) => ({
+      id: f.id,
+      name: f.name,
+      description: f.description ?? undefined,
+      source: (f.source as FeatureDef["source"]) ?? "general",
+      ...((f.data as object) ?? {}),
+    }));
+
     const bundle: SystemBundle = {
       ...fallback,
-      classes: (classes ?? []).map(
-        (c) =>
-          ({
-            ...(c.data as ClassDef),
-            id: c.id,
-            name: c.name,
-          }) as ClassDef,
+      classes: (classes ?? []).map((c) =>
+        normalizeClass({ ...(c.data as ClassDef), id: c.id.replace(new RegExp(`^${system}-`), ""), name: c.name }),
       ),
       species: (species ?? []).map(
         (s) =>
@@ -113,6 +131,7 @@ export async function getBundleAsync(system: GameSystemId): Promise<SystemBundle
             name: s.name,
           }) as SpeciesDef,
       ),
+      features: mappedFeatures,
       catalogs: {
         weapons: mappedItems.filter((i) => i.kind === "weapon"),
         armor: mappedItems.filter((i) => i.kind === "armor" || i.kind === "shield"),

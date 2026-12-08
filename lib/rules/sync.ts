@@ -1,15 +1,56 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aventurasBundle } from "./aventuras";
 import { cronicasBundle } from "./cronicas";
-import type { CatalogItem, GameSystemId, Spell, SystemBundle } from "./types";
+import type { CatalogItem, ClassDef, FeatureDef, GameSystemId, Spell, SpeciesDef, SystemBundle } from "./types";
 import { invalidateRulesCache } from "./db";
+import { inferProficiencyModes } from "./proficiency";
+import { defaultXpTableFor } from "./xp";
 
 const bundles: Record<GameSystemId, SystemBundle> = {
   aventuras: aventurasBundle,
   cronicas: cronicasBundle,
 };
 
-function itemRows(system: GameSystemId, items: CatalogItem[], kind: string) {
+function slugPart(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+}
+
+function prepareClass(c: ClassDef): ClassDef {
+  const withProf = inferProficiencyModes(c);
+  const xpTable = withProf.xpTable?.length ? withProf.xpTable : defaultXpTableFor(withProf);
+  const featureIds =
+    withProf.featureIds?.length
+      ? withProf.featureIds
+      : (withProf.features ?? []).map((f, i) => `${withProf.id}-feat-${i + 1}-${slugPart(f)}`);
+  return { ...withProf, xpTable, featureIds };
+}
+
+function featuresFromClass(sys: GameSystemId, c: ClassDef): FeatureDef[] {
+  return (c.features ?? []).map((text, i) => ({
+    id: c.featureIds?.[i] ?? `${c.id}-feat-${i + 1}-${slugPart(text)}`,
+    name: text.slice(0, 80),
+    description: text,
+    source: "class" as const,
+  }));
+}
+
+function featuresFromSpecies(sys: GameSystemId, s: SpeciesDef): FeatureDef[] {
+  const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
+  return texts.map((text, i) => ({
+    id: s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(text)}`,
+    name: text.slice(0, 80),
+    description: text,
+    source: "species" as const,
+  }));
+}
+
+function itemRows(system: GameSystemId, items: CatalogItem[]) {
   return items.map((i) => ({
     id: i.id,
     game_system: system,
@@ -45,14 +86,23 @@ function spellRows(system: GameSystemId, spells: Spell[]) {
   }));
 }
 
-/** Importa/actualiza catálogos JSON → tablas rule_*. */
+/** Importa/actualiza catálogos seed → tablas rule_*. */
 export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSystemId) {
   const systems: GameSystemId[] = system ? [system] : ["aventuras", "cronicas"];
   let upserted = 0;
 
   for (const sys of systems) {
     const b = bundles[sys];
-    const classes = b.classes.map((c) => ({
+    const preparedClasses = b.classes.map(prepareClass);
+    const featureMap = new Map<string, FeatureDef>();
+    for (const c of preparedClasses) {
+      for (const f of featuresFromClass(sys, c)) featureMap.set(f.id, f);
+    }
+    for (const s of b.species) {
+      for (const f of featuresFromSpecies(sys, s)) featureMap.set(f.id, f);
+    }
+
+    const classesPlain = preparedClasses.map((c) => ({
       id: c.id,
       game_system: sys,
       name: c.name,
@@ -60,29 +110,48 @@ export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSyste
       active: true,
       updated_at: new Date().toISOString(),
     }));
-    const species = b.species.map((s) => ({
-      id: s.id,
+    const species = b.species.map((s) => {
+      const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
+      const featureIds = texts.map((t, i) => s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(t)}`);
+      return {
+        id: s.id,
+        game_system: sys,
+        name: s.name,
+        data: { ...s, featureIds },
+        active: true,
+        updated_at: new Date().toISOString(),
+      };
+    });
+    const features = [...featureMap.values()].map((f) => ({
+      id: f.id,
       game_system: sys,
-      name: s.name,
-      data: s,
+      name: f.name,
+      description: f.description ?? null,
+      source: f.source,
+      data: f,
       active: true,
       updated_at: new Date().toISOString(),
     }));
     const items = [
-      ...itemRows(sys, b.catalogs.weapons, "weapon"),
-      ...itemRows(sys, b.catalogs.armor, "armor"),
-      ...itemRows(sys, b.catalogs.gear, "gear"),
-      ...itemRows(sys, b.catalogs.magicItems, "magic"),
+      ...itemRows(sys, b.catalogs.weapons),
+      ...itemRows(sys, b.catalogs.armor),
+      ...itemRows(sys, b.catalogs.gear),
+      ...itemRows(sys, b.catalogs.magicItems),
     ];
     const spells = spellRows(sys, b.catalogs.spells);
 
-    for (const chunk of chunked(classes, 100)) {
+    for (const chunk of chunked(classesPlain, 100)) {
       const { error } = await supabase.from("rule_classes").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }
     for (const chunk of chunked(species, 100)) {
       const { error } = await supabase.from("rule_species").upsert(chunk, { onConflict: "id" });
+      if (error) throw new Error(error.message);
+      upserted += chunk.length;
+    }
+    for (const chunk of chunked(features, 100)) {
+      const { error } = await supabase.from("rule_features").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }

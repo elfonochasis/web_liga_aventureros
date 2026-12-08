@@ -3,10 +3,21 @@ import { Icon, type GameIconName } from "@/components/Icon";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import type { DirectorRequest, Hero, HeroStatus } from "@/lib/types";
-import { Empty, Flash, HeroStatusBadge, PageHeading, Panel, Portrait, ValidatedBadge } from "@/components/ui";
+import {
+  Empty,
+  Flash,
+  HeroStatusBadge,
+  LevelUpReadyBadge,
+  PageHeading,
+  Panel,
+  Portrait,
+  ValidatedBadge,
+} from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { joinGroup, leaveGroup, requestDirector, updateProfile } from "./actions";
 import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
+import { loadWizardCatalogs } from "@/lib/rules/db";
+import { heroesReadyToLevelUp } from "@/lib/heroes/level-ready";
 
 export const metadata: Metadata = { title: "Mis héroes" };
 
@@ -20,7 +31,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const { supabase, user, profile } = await requireRole("any", "/jugador");
 
-  const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }] = await Promise.all([
+  const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }, catalogs] = await Promise.all([
     supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
     supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
     profile.role === "jugador"
@@ -37,6 +48,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
       .select("group_id, groups(id, name, motto)")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false }),
+    loadWizardCatalogs(),
   ]);
   const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
   const groups = ((m ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
@@ -47,6 +59,21 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
     .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
   const latestRequest = (reqData as DirectorRequest | null) ?? null;
   const canRequestDirector = profile.role === "jugador" && latestRequest?.status !== "pendiente";
+
+  const groupIds = [...new Set(heroes.map((x) => x.group_id).filter(Boolean))] as string[];
+  let leagueMaxByGroup: { group_id: string; max_level: number | null }[] = [];
+  if (groupIds.length) {
+    const { data: entries } = await supabase
+      .from("league_entries")
+      .select("group_id, leagues(max_level)")
+      .in("group_id", groupIds)
+      .eq("status", "aprobada");
+    leagueMaxByGroup = (entries ?? []).map((e) => ({
+      group_id: e.group_id as string,
+      max_level: (e as { leagues?: { max_level?: number | null } | null }).leagues?.max_level ?? null,
+    }));
+  }
+  const readyLevel = heroesReadyToLevelUp(heroes, catalogs, leagueMaxByGroup);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
@@ -62,7 +89,11 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                 {list.length === 0 && <Empty>{s.empty}</Empty>}
                 <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
                   {list.map((hero) => (
-                    <Link key={hero.id} href={`/jugador/heroes/${hero.id}`} className="card-link text-center hover:no-underline">
+                    <Link
+                      key={hero.id}
+                      href={readyLevel.has(hero.id) ? `/jugador/heroes/${hero.id}/nivel` : `/jugador/heroes/${hero.id}`}
+                      className="card-link text-center hover:no-underline"
+                    >
                       <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
                       <p className="mt-2 font-heading text-gold-bright">{hero.name}</p>
                       <p className="text-xs text-muted">
@@ -71,6 +102,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                       <p className="text-xs text-muted">{hero.groups?.name ?? "Errante"}</p>
                       <div className="mt-2 flex flex-col items-center gap-1">
                         {hero.status === "activo" ? <ValidatedBadge validated={hero.validated} /> : <HeroStatusBadge status={hero.status} />}
+                        {readyLevel.has(hero.id) && <LevelUpReadyBadge />}
                       </div>
                     </Link>
                   ))}

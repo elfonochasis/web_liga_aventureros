@@ -38,9 +38,16 @@ export default async function AdminRuleItemPage({
     ve: number | null;
     description: string | null;
     image_url: string | null;
+    tags: string[] | null;
+    data: Record<string, unknown> | null;
     active: boolean;
   } | null;
   const back = `/admin/reglas/item/${id}`;
+  const req = (row?.data?.requirements ?? {}) as {
+    minAttrs?: Partial<Record<"str" | "dex" | "con" | "int" | "wis" | "cha", number>>;
+    allowedClassIds?: string[];
+  };
+  const min = req.minAttrs ?? {};
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -99,12 +106,42 @@ export default async function AdminRuleItemPage({
             <input className="input" name="ve" type="number" step="0.1" defaultValue={row?.ve ?? ""} />
           </label>
           <label className="label">
+            Etiquetas (coma)
+            <input className="input" name="tags" defaultValue={(row?.tags ?? []).join(", ")} />
+          </label>
+          <label className="label">
             Descripción
             <textarea className="input" name="description" rows={4} defaultValue={row?.description ?? ""} />
           </label>
+          <fieldset className="grid gap-2 border border-stone-light p-3 md:grid-cols-3">
+            <legend className="px-1 text-sm text-muted">Requisitos mínimos</legend>
+            {(
+              [
+                ["req_str", "FUE", min.str],
+                ["req_dex", "DES", min.dex],
+                ["req_con", "CON", min.con],
+                ["req_int", "INT", min.int],
+                ["req_wis", "SAB", min.wis],
+                ["req_cha", "CAR", min.cha],
+              ] as const
+            ).map(([name, label, val]) => (
+              <label key={name} className="label">
+                {label}
+                <input className="input" name={name} type="number" defaultValue={val ?? ""} />
+              </label>
+            ))}
+            <label className="label md:col-span-3">
+              Clases permitidas (ids, coma)
+              <input className="input" name="allowed_classes" defaultValue={(req.allowedClassIds ?? []).join(", ")} />
+            </label>
+          </fieldset>
           <label className="label">
             Imagen URL (rule-assets)
             <input className="input" name="image_url" defaultValue={row?.image_url ?? ""} />
+          </label>
+          <label className="label">
+            JSON avanzado (fusiona en data)
+            <textarea className="input font-mono text-sm" name="data_json" rows={4} defaultValue="" />
           </label>
           <SubmitButton>Guardar</SubmitButton>
         </form>

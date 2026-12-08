@@ -14,6 +14,7 @@ export const aventurasBundle: SystemBundle = {
   shortLabel: "Aventuras (Caja Roja)",
   classes: aventurasClasses,
   species: aventurasSpecies,
+  features: [],
   alignments: aventurasAlignments,
   catalogs: {
     weapons: weapons as SystemBundle["catalogs"]["weapons"],

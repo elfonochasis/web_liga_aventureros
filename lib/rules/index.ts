@@ -4,6 +4,8 @@ import type { CatalogItem, ClassDef, GameSystemId, Spell, SpeciesDef, SystemBund
 
 export * from "./types";
 export * from "./mods";
+export * from "./xp";
+export * from "./proficiency";
 export { aventurasBundle, cronicasBundle };
 export {
   CRONICAS_COINS_PER_VE,

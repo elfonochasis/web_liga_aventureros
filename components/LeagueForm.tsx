@@ -61,6 +61,30 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
         <label className="field"><span>Por misión</span><input className="input" type="number" step="0.1" name="points_per_mission" defaultValue={league?.points_per_mission ?? 10} /></label>
         <label className="field"><span>Penaliz. por caído</span><input className="input" type="number" step="0.1" name="death_penalty" defaultValue={league?.death_penalty ?? 25} /></label>
       </fieldset>
+      <fieldset className="grid gap-4 border border-gold-dark/50 p-4 md:col-span-2 md:grid-cols-3">
+        <legend className="label px-2">Tienda de la liga</legend>
+        <label className="field flex items-center gap-2 md:col-span-3">
+          <input type="checkbox" name="shop_enabled" value="1" defaultChecked={!!league?.shop_enabled} />
+          <span>Activar mercado compartido de la liga</span>
+        </label>
+        <label className="field">
+          <span>Multiplicador compra</span>
+          <input className="input" type="number" step="0.01" name="shop_buy_rate" defaultValue={league?.shop_buy_rate ?? 1} />
+        </label>
+        <label className="field">
+          <span>Multiplicador venta</span>
+          <input className="input" type="number" step="0.01" name="shop_sell_rate" defaultValue={league?.shop_sell_rate ?? 0.5} />
+          <small>Debe ser menor que la compra.</small>
+        </label>
+        <label className="field">
+          <span>Variación compra %</span>
+          <input className="input" type="number" step="1" name="shop_buy_variance_pct" defaultValue={league?.shop_buy_variance_pct ?? 10} />
+        </label>
+        <label className="field">
+          <span>Variación venta %</span>
+          <input className="input" type="number" step="1" name="shop_sell_variance_pct" defaultValue={league?.shop_sell_variance_pct ?? 10} />
+        </label>
+      </fieldset>
     </div>
   );
 }
