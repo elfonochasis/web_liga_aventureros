@@ -6,7 +6,9 @@ import { getViewer } from "@/lib/auth";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero, HeroInventoryItem, League, LeagueShopListing } from "@/lib/types";
+import { findItem, resolveGameSystem } from "@/lib/rules";
 import { priceBuy, priceSell } from "@/lib/shop";
+import { ItemRuleCard, GenericRuleCard } from "@/components/RuleCard";
 import { buyFromShop, sellToShop } from "./actions";
 
 export const metadata: Metadata = { title: "Tienda de la liga" };
@@ -50,6 +52,7 @@ export default async function LeagueShopPage({
       : Promise.resolve({ data: [] as { id: string; name: string; gold: number; status: string; group_id: string | null }[] }),
   ]);
   const shop = (listings ?? []) as LeagueShopListing[];
+  const gameSystem = resolveGameSystem(L.game_system);
   const heroes = (heroesRes.data ?? []) as Pick<Hero, "id" | "name" | "gold" | "status" | "group_id">[];
   const heroId = sp.hero && heroes.some((h) => h.id === sp.hero) ? sp.hero : heroes[0]?.id;
   const hero = heroes.find((h) => h.id === heroId);
@@ -118,26 +121,36 @@ export default async function LeagueShopPage({
         <ul className="flex flex-col gap-2">
           {shop.map((r) => {
             const preview = priceBuy(Number(r.base_price), L, () => 0.5);
+            const stockLabel = r.stock == null ? "∞" : r.stock;
+            const shopMeta = `~${preview} mo · stock ${stockLabel}${r.source === "player_sale" ? " · venta de aventurero" : ""}`;
+            const catalogItem =
+              r.catalog_item_id ? findItem(gameSystem, r.catalog_item_id) : undefined;
+            const buyActions =
+              hero &&
+              (r.stock === 0 ? (
+                <span className="text-xs text-muted">Agotado</span>
+              ) : (
+                <form action={buyFromShop}>
+                  <input type="hidden" name="listing_id" value={r.id} />
+                  <input type="hidden" name="hero_id" value={hero.id} />
+                  <input type="hidden" name="league_slug" value={slug} />
+                  <SubmitButton className="btn-sm">Comprar</SubmitButton>
+                </form>
+              ));
             return (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-light pb-2">
-                <div>
-                  <p className="font-heading text-gold">{r.name}</p>
-                  <p className="text-xs text-muted">
-                    ~{preview} mo · stock {r.stock == null ? "∞" : r.stock}
-                    {r.source === "player_sale" ? " · venta de aventurero" : ""}
-                  </p>
-                </div>
-                {hero && (
-                  <form action={buyFromShop}>
-                    <input type="hidden" name="listing_id" value={r.id} />
-                    <input type="hidden" name="hero_id" value={hero.id} />
-                    <input type="hidden" name="league_slug" value={slug} />
-                    {r.stock === 0 ? (
-                      <span className="text-xs text-muted">Agotado</span>
-                    ) : (
-                      <SubmitButton className="btn-sm">Comprar</SubmitButton>
-                    )}
-                  </form>
+              <li key={r.id}>
+                {catalogItem ? (
+                  <ItemRuleCard
+                    item={catalogItem}
+                    actions={
+                      <>
+                        <span className="text-xs text-muted tabular-nums">{shopMeta}</span>
+                        {buyActions}
+                      </>
+                    }
+                  />
+                ) : (
+                  <GenericRuleCard title={r.name} meta={shopMeta} actions={buyActions || undefined} />
                 )}
               </li>
             );

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import type { Adventure, EntryStatus, Group, Hero, League, MissionReport } from "@/lib/types";
 import { Empty, EntryStatusBadge, Flash, HeroStatusBadge, Panel, Portrait, ReportStatusBadge, ValidatedBadge } from "@/components/ui";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import {
   createReport,
@@ -17,6 +18,8 @@ import {
   validateHero,
   withdrawEntry,
 } from "../../actions";
+import { closePost, createPost } from "@/app/reclutamiento/actions";
+import type { RecruitmentPost } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Gestionar compañía" };
@@ -38,13 +41,20 @@ export default async function ManageGroupPage({
   const group = data as Group & { group_invites: { code: string } | null };
   if (group.director_id !== user.id && profile.role !== "admin") notFound();
 
-  const [{ data: m }, { data: h }, { data: e }, { data: l }, { data: r }] = await Promise.all([
+  const [{ data: m }, { data: h }, { data: e }, { data: l }, { data: r }, { data: recruitData }] = await Promise.all([
     supabase.from("group_members").select("player_id, joined_at, profiles(display_name)").eq("group_id", id),
     supabase.from("heroes").select("*, owner:profiles!heroes_owner_id_fkey(display_name)").eq("group_id", id).order("status").order("name"),
     supabase.from("league_entries").select("id, status, league_id, leagues(name, slug)").eq("group_id", id),
     supabase.from("leagues").select("*").in("status", ["inscripcion", "en_curso"]).order("starts_on"),
     supabase.from("mission_reports").select("*, adventures(title)").eq("group_id", id).order("played_on", { ascending: false }),
+    supabase
+      .from("recruitment_posts")
+      .select("*")
+      .eq("group_id", id)
+      .eq("status", "abierto")
+      .order("created_at", { ascending: false }),
   ]);
+  const openRecruitment = (recruitData ?? []) as RecruitmentPost[];
   const members = (m ?? []) as unknown as { player_id: string; joined_at: string; profiles: { display_name: string } | null }[];
   const heroes = (h ?? []) as (Hero & { owner: { display_name: string } | null })[];
   const entries = (e ?? []) as unknown as { id: string; status: EntryStatus; league_id: string; leagues: { name: string; slug: string } | null }[];
@@ -210,7 +220,13 @@ export default async function ManageGroupPage({
                       <form action={withdrawEntry}>
                         <input type="hidden" name="entry_id" value={en.id} />
                         <input type="hidden" name="group_id" value={id} />
-                        <button className="text-xs text-muted hover:text-blood-bright" type="submit" title="Retirar solicitud">✕</button>
+                        <button
+                          className="btn btn-ghost btn-sm"
+                          type="submit"
+                          title="Retirar solicitud de inscripción"
+                        >
+                          Retirar
+                        </button>
                       </form>
                     )}
                   </span>
@@ -243,11 +259,87 @@ export default async function ManageGroupPage({
                   <form action={removeMember}>
                     <input type="hidden" name="group_id" value={id} />
                     <input type="hidden" name="player_id" value={mem.player_id} />
-                    <button className="text-xs text-muted hover:text-blood-bright" type="submit">Expulsar</button>
+                    <ConfirmSubmitButton
+                      variant="btn-ghost"
+                      className="btn-sm"
+                      message={`¿Expulsar a ${mem.profiles?.display_name ?? "este jugador"} de la compañía?`}
+                      pendingText="…"
+                    >
+                      Expulsar
+                    </ConfirmSubmitButton>
                   </form>
                 </li>
               ))}
             </ul>
+          </Panel>
+
+          <Panel title="Reclutar jugadores" icon="three-friends">
+            {openRecruitment.length > 0 && (
+              <ul className="mb-5 flex flex-col gap-2">
+                {openRecruitment.map((post) => (
+                  <li key={post.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <Link href="/reclutamiento" className="font-heading text-gold-bright">
+                      {post.title}
+                    </Link>
+                    <form action={closePost}>
+                      <input type="hidden" name="post_id" value={post.id} />
+                      <input type="hidden" name="back" value={path} />
+                      <SubmitButton variant="btn-ghost" className="btn-sm" pendingText="…">
+                        Cerrar
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form action={createPost} className="flex flex-col gap-4">
+              <input type="hidden" name="kind" value="company_seeking_players" />
+              <input type="hidden" name="group_id" value={id} />
+              <input type="hidden" name="back" value={path} />
+              <label className="field">
+                <span>Título del cartel</span>
+                <input className="input" name="title" required maxLength={120} placeholder="Buscamos 2 héroes para la liga de primavera" />
+              </label>
+              <label className="field">
+                <span>Modalidad</span>
+                <select className="input" name="modality" defaultValue={group.is_online ? "online" : "ambas"}>
+                  <option value="online">Online</option>
+                  <option value="presencial">Presencial</option>
+                  <option value="ambas">Online o presencial</option>
+                </select>
+              </label>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className="field">
+                  <span>Región</span>
+                  <input className="input" name="region" defaultValue={group.region ?? ""} />
+                </label>
+                <label className="field">
+                  <span>Provincia</span>
+                  <input className="input" name="province" defaultValue={group.province ?? ""} />
+                </label>
+                <label className="field">
+                  <span>Ciudad</span>
+                  <input className="input" name="city" defaultValue={group.city ?? ""} />
+                </label>
+              </div>
+              <label className="field">
+                <span>Plazas (opcional)</span>
+                <input className="input" type="number" name="slots_needed" min={1} max={20} />
+              </label>
+              <label className="field">
+                <span>Detalle</span>
+                <textarea className="input" name="body" rows={3} placeholder="Horarios, tono de mesa, experiencia deseada…" />
+              </label>
+              <label className="field">
+                <span>Contacto</span>
+                <input className="input" name="contact_note" placeholder="Telegram, Discord, email…" />
+              </label>
+              <label className="field">
+                <span>Válido hasta (opcional)</span>
+                <input className="input" type="date" name="expires_on" />
+              </label>
+              <SubmitButton pendingText="Publicando…">Colgar en el tablón</SubmitButton>
+            </form>
           </Panel>
 
           <Panel title="Estandarte" icon="black-flag">

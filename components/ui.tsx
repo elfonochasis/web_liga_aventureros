@@ -4,7 +4,19 @@ import { Icon, type GameIconName } from "./Icon";
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
 
 /** Ventana ornamentada al estilo de los inventarios clásicos. */
-export function Panel({ title, icon: _icon, children, className = "", id }: { title?: ReactNode; icon?: GameIconName; children: ReactNode; className?: string; id?: string }) {
+export function Panel({
+  title,
+  icon,
+  children,
+  className = "",
+  id,
+}: {
+  title?: ReactNode;
+  icon?: GameIconName;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
     <section id={id} className={`panel ${className}`}>
       <span className="panel-corner tl" />
@@ -12,7 +24,10 @@ export function Panel({ title, icon: _icon, children, className = "", id }: { ti
       <span className="panel-corner bl" />
       <span className="panel-corner br" />
       {title && (
-        <h2 className="panel-title">{title}</h2>
+        <h2 className="panel-title">
+          {icon ? <Icon name={icon} size={18} /> : null}
+          {title}
+        </h2>
       )}
       {children}
     </section>
@@ -30,10 +45,24 @@ export function Flash({ ok, err }: { ok?: string; err?: string }) {
   );
 }
 
-export function PageHeading({ title, subtitle, icon: _icon, children }: { title: string; subtitle?: string; icon?: GameIconName; children?: ReactNode }) {
+export function PageHeading({
+  title,
+  subtitle,
+  icon,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  icon?: GameIconName;
+  children?: ReactNode;
+}) {
   return (
     <header className="mb-10 pt-6 text-center">
-
+      {icon ? (
+        <div className="mb-3 flex justify-center text-gold" aria-hidden>
+          <Icon name={icon} size={40} />
+        </div>
+      ) : null}
       <h1 className="title-epic text-5xl md:text-7xl">{title}</h1>
       {subtitle && <p className="subtitle-flavor mx-auto mt-3 max-w-2xl">{subtitle}</p>}
       {children}

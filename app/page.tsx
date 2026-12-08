@@ -49,44 +49,67 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      {/* Pantalla de título */}
+      {/* Pantalla de título: marca + menú en un solo primer viewport */}
       <section className="mx-auto flex min-h-[calc(100vh-var(--hud-h)-24px)] max-w-4xl flex-col items-center justify-center px-4 py-12 text-center">
         {(sp.ok || sp.err) && (
-          <div className="mb-6 w-full max-w-xl text-left">
+          <div className="motion-rise mb-6 w-full max-w-xl text-left">
             <Flash ok={sp.ok} err={sp.err} />
           </div>
         )}
-        <h1 className="title-epic text-6xl sm:text-7xl md:text-[104px]">La Marca del Este</h1>
-        <p className="gothic mt-3 text-3xl text-gold-bright sm:text-4xl">Liga de Aventureros</p>
-        <p className="mt-5 max-w-2xl text-lg text-bone">
-          Juego organizado de <span className="text-gold">Aventuras en la Marca del Este</span> y{" "}
-          <span className="text-gold">Crónicas de la Marca del Este</span>: compañías, misiones, gestas y cementerio.
+        <h1 className="title-epic text-6xl sm:text-7xl md:text-[104px] motion-rise">La Marca del Este</h1>
+        <p className="gothic mt-3 text-3xl text-gold-bright sm:text-4xl motion-rise motion-rise-delay-1">
+          Liga de Aventureros
         </p>
-        <ul className="main-menu mt-10">
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-bone motion-rise motion-rise-delay-2">
+          La Liga de Aventureros de la Marca: compañías de mesa, héroes con ficha oficial, misiones puntuadas y memoria de quienes no volvieron.
+        </p>
+        {!profile && (
+          <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">
+            Para empezar:{" "}
+            <Link href="/registro" className="t-unique">
+              crea tu cuenta
+            </Link>
+            , pide el código a tu mesa (o mira el{" "}
+            <Link href="/reclutamiento" className="t-unique">
+              tablón de reclutamiento
+            </Link>
+            ) y forja tu héroe.
+          </p>
+        )}
+        {/* Menú de título: pocas entradas primarias; el resto vive en la consola inferior. */}
+        <ul className="main-menu mt-10 motion-rise motion-rise-delay-2">
+          {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
           <MenuItem href="/ligas">Ligas</MenuItem>
           <MenuItem href="/rankings">Salón de la Fama</MenuItem>
           <MenuItem href="/companias">Compañías</MenuItem>
           <MenuItem href="/cronicas">Crónicas</MenuItem>
           <MenuItem href="/gestas">Muro de gestas</MenuItem>
-          <MenuItem href="/cementerio">Cementerio</MenuItem>
-          {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
         </ul>
         {featured && (
-          <p className="mt-10 text-sm text-muted">
-            <span className="t-unique">{featured.name}</span> · <LeagueStatusBadge status={featured.status} />
+          <p className="mt-10 motion-rise motion-rise-delay-2">
+            <Link href={`/ligas/${featured.slug}`} className="btn btn-sm">
+              {featured.name}
+            </Link>
+            <span className="ml-3 align-middle text-sm text-muted-strong">
+              <LeagueStatusBadge status={featured.status} />
+            </span>
           </p>
         )}
+      </section>
+
+      {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
+      <div className="mx-auto max-w-4xl px-4">
         <AdminActions
-          className="mt-6"
+          className="mb-8 justify-center"
           actions={[
             { href: "/admin/ligas#nueva", label: "Convocar liga", variant: "btn-blood" },
             { href: "/admin/cronicas#nueva", label: "Nueva crónica" },
             { href: "/admin", label: "Salón del Consejo" },
           ]}
         />
-      </section>
+      </div>
 
-      <div className="mx-auto max-w-7xl px-4">
+      <div className="mx-auto max-w-7xl px-4 pb-12">
 
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="flex flex-col gap-8 lg:col-span-2">
@@ -108,12 +131,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </Panel>
             ) : (
               <Panel title="Ligas">
-                <Empty>Todavía no hay ninguna liga convocada.</Empty>
+                <Empty>Aún no hay Liga convocada. Cuando el Gran Maestre abra inscripciones, la verás aquí.</Empty>
               </Panel>
             )}
 
             <Panel title="Crónicas">
-              {chronicles.length === 0 && <Empty>Aún no se ha escrito ninguna crónica.</Empty>}
+              {chronicles.length === 0 && <Empty>Todavía no hay Crónicas publicadas. El Consejo irá contando la campaña en esta sección.</Empty>}
               <ul className="flex flex-col">
                 {chronicles.map((c) => (
                   <li key={c.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
@@ -128,7 +151,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </Panel>
 
             <Panel title="Últimas gestas del muro">
-              {wall.length === 0 && <Empty>El muro aún está en silencio.</Empty>}
+              {wall.length === 0 && <Empty>Aún no hay gestas en el muro. Aparecerán cuando se validen informes de misión.</Empty>}
               <ul className="flex flex-col">
                 {wall.map((ev) => (
                   <li key={ev.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
@@ -152,7 +175,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
           <div className="flex flex-col gap-8">
             <Panel title="Convocatorias">
-              {leagues.length === 0 && <Empty>Sin ligas.</Empty>}
+              {leagues.length === 0 && <Empty>No hay Ligas visibles en este momento.</Empty>}
               <ul className="flex flex-col gap-3">
                 {leagues.map((l) => (
                   <li key={l.id}>
@@ -167,7 +190,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </Panel>
 
             <Panel title="Últimos caídos">
-              {fallen.length === 0 && <Empty>Nadie ha caído todavía.</Empty>}
+              {fallen.length === 0 && <Empty>El Cementerio está vacío. Que siga así un tiempo.</Empty>}
               <ul className="flex flex-col gap-3">
                 {fallen.map((f) => (
                   <li key={f.id}>

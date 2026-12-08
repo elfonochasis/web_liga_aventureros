@@ -45,25 +45,38 @@ export function WorldMap({
       ? [{ id: "_draft", x: value.x, y: value.y, title: "Posición", label: "Aquí" }, ...pins.filter((p) => p.id !== "_draft")]
       : pins;
 
+  const pinSummary = allPins
+    .map((p) => p.title || p.label)
+    .filter(Boolean)
+    .join("; ");
+
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          aria-label="Acercar mapa"
+          onClick={() => setZoom((z) => Math.min(2.5, z + 0.25))}
+        >
           +
         </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          aria-label="Alejar mapa"
+          onClick={() => setZoom((z) => Math.max(1, z - 0.25))}
+        >
           −
         </button>
         {editable && <span className="text-sm text-muted">Clic en el mapa para situar la misión</span>}
       </div>
-      <div
-        className="overflow-auto border-2 border-black bg-black"
-        style={{ maxHeight: height }}
-      >
+      <div className="overflow-auto border-2 border-black bg-black" style={{ maxHeight: height }}>
         <div
           ref={ref}
           role={editable ? "button" : "img"}
           aria-label="Mapa de La Marca del Este"
+          aria-describedby={pinSummary ? "world-map-pins" : undefined}
           className={`relative ${editable ? "cursor-crosshair" : ""}`}
           style={{
             width: `${zoom * 100}%`,
@@ -78,6 +91,8 @@ export function WorldMap({
             alt="Mapa hexagonal de La Marca del Este"
             className="block h-auto w-full select-none"
             draggable={false}
+            loading="lazy"
+            decoding="async"
             style={{ imageRendering: "auto" }}
           />
           {allPins.map((p) => (
@@ -89,7 +104,7 @@ export function WorldMap({
             >
               <span className="block h-0 w-0 border-x-[7px] border-b-[12px] border-x-transparent border-b-blood-bright drop-shadow-[1px_1px_0_#000]" />
               {(p.label || p.title) && (
-                <span className="mt-0.5 block whitespace-nowrap bg-black/85 px-1 text-xs text-gold">
+                <span className="mt-0.5 block whitespace-nowrap bg-black/85 px-1 text-sm text-gold">
                   {p.label || p.title}
                 </span>
               )}
@@ -97,6 +112,11 @@ export function WorldMap({
           ))}
         </div>
       </div>
+      {pinSummary ? (
+        <p id="world-map-pins" className="sr-only">
+          Marcadores en el mapa: {pinSummary}.
+        </p>
+      ) : null}
     </div>
   );
 }

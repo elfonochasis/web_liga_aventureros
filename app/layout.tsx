@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="text-gold">La Marca del Este</span> · Liga de Aventureros — juego organizado de{" "}
             <em>Aventuras en la Marca del Este</em> y <em>Crónicas de la Marca del Este</em>.
           </p>
-          <p className="mt-2 text-xs">
+          <p className="mt-2 text-sm leading-relaxed">
             Reglamentos © sus autores y editores. Esta web es una herramienta de liga; no sustituye los manuales.
             Tipografías Cinzel y Source Serif 4 (SIL OFL). Iconos de{" "}
             <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>{" "}

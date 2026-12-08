@@ -45,6 +45,14 @@ export default async function CompaniasPage({
         icon="swords-emblem"
       />
 
+      <p className="subtitle-flavor mb-6 text-center">
+        ¿Buscas jugadores o una mesa nueva? Mira el{" "}
+        <Link href="/reclutamiento" className="text-gold">
+          tablón de reclutamiento
+        </Link>
+        .
+      </p>
+
       <form className="mb-8 grid gap-3 sm:grid-cols-[1fr_12rem_10rem_auto]" action="/companias">
         <label className="field">
           <span>Buscar por nombre</span>

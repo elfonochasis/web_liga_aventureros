@@ -9,8 +9,10 @@ colors:
   blood-bright: "#e04a3a"
   mana: "#8a8aff"
   venom: "#7fbf5a"
-  ash: "#8a8170"
-  bone: "#d6cbb3"
+  ash: "#9a917f"
+  bone: "#e4dcc8"
+  muted: "#a89a82"
+  muted-strong: "#c9bda6"
   parchment: "#d3b880"
   ink: "#2b1d0e"
   stone: "#16130f"
@@ -85,26 +87,29 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
-    fontSize: "16px"
-    fontWeight: 400
+    fontSize: "14px"
+    fontWeight: 600
     lineHeight: 1.25
   label-sm:
     fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
-    fontSize: "15px"
-    fontWeight: 400
+    fontSize: "13px"
+    fontWeight: 600
     lineHeight: 1.2
   label-xs:
     fontFamily: "Source Serif 4, Iowan Old Style, Georgia, serif"
-    fontSize: "14px"
-    fontWeight: 400
+    fontSize: "13px"
+    fontWeight: 600
     lineHeight: 1.2
 rounded:
   none: "0px"
 spacing:
   socket-pad: "0.2rem 0.6rem"
-  btn-pad: "0.45rem 1rem"
+  btn-pad: "0.55rem 1rem"
   panel-pad: "1.1rem 1.25rem 1.25rem"
   hud-gap: "14px"
+  rule-body-pad: "0.65rem 0.75rem"
+  rating-opt: "2.75rem"
+  touch-min: "2.75rem"
 components:
   button-primary:
     backgroundColor: "{colors.stone-light}"
@@ -142,6 +147,26 @@ components:
     textColor: "{colors.gold}"
     rounded: "{rounded.none}"
     padding: "0.25rem 0.45rem"
+  rule-card:
+    backgroundColor: "transparent"
+    textColor: "{colors.bone}"
+    rounded: "{rounded.none}"
+    padding: "0.35rem 0"
+  rule-card-body:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.bone}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.rule-body-pad}"
+  rating-opt:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.ash}"
+    rounded: "{rounded.none}"
+    size: "{spacing.rating-opt}"
+  rating-opt-on:
+    backgroundColor: "{colors.socket}"
+    textColor: "{colors.gold-bright}"
+    rounded: "{rounded.none}"
+    size: "{spacing.rating-opt}"
 ---
 
 # Design System: La Liga de Aventureros
@@ -152,7 +177,7 @@ components:
 
 La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía editorial legible (Cinzel + Source Serif 4), y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus **principios de interacción** (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.
 
-La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro.
+La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro. En catálogos y feedback, la interacción se siente como sellos e inventarios tallados, no como UI SaaS.
 
 **Key Characteristics:**
 - Consola HUD fija inferior con orbes y cuadro de info
@@ -160,29 +185,32 @@ La densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas
 - Color semántico tipo rareza de objeto
 - Tipografías self-hosted: Cinzel (títulos/UI) + Source Serif 4 (cuerpo)
 - Pantallas completas (ficha, diario, cementerio), no cards sueltas
+- Catálogos expandibles (RuleCard) y sellos 1–5 (RatingScale)
+- Entrada pública con `motion-rise` (anulable por reduced-motion)
 
 ## Colors
 
-Paleta corta y semántica: cada acento comunica estado de juego; los neutros construyen el material.
+Paleta corta y semántica: cada acento comunica estado de juego; los neutros construyen el material. Fuente normativa: `@theme` en `app/globals.css`.
 
 ### Primary
 - **League Gold** (`#c8a85c`): enlaces, títulos, botones de piedra, acciones por defecto.
-- **Bright Relic** (`#f0d48a`): hover, rank 1, drop-cap; el oro “activo”.
+- **Bright Relic** (`#f0d48a`): hover, rank 1, drop-cap, sello de rating activo.
 - **Dim Filigree** (`#6b5328`): eyebrows, iconos HUD en reposo.
 
 ### Secondary
 - **Blood Crust** (`#8e140e`) / **Open Wound** (`#e04a3a`): peligro, caídos, botones destructivos, `.t-red`.
-- **Mana Glow** (`#8a8aff`): experiencia, estados pendientes, `.t-magic`.
+- **Mana Glow** (`#8a8aff`): experiencia, estados pendientes, títulos de conjuro, `.t-magic`.
 
 ### Tertiary
 - **Venom Mark** (`#7fbf5a`): éxito, activo, validado.
-- **Ash Grey** (`#8a8170`): retirado, ranks bajos, `.t-grey`.
+- **Ash Grey** (`#9a917f`): meta de RuleCard, rating en reposo, ranks bajos, `.t-grey`.
 
 ### Neutral
 - **Dungeon Void** (`#070605`): fondo body con textura `wall.png`.
 - **Cut Stone** (`#16130f`) / **Raised Stone** (`#2a241d`): paneles y relieves.
-- **Socket Black** (`#0b0908`): zócalos hundidos, inputs, badges.
-- **Bone Dust** (`#d6cbb3`): texto body.
+- **Socket Black** (`#0b0908`): zócalos hundidos, inputs, badges, cuerpo de RuleCard, sellos.
+- **Bone Dust** (`#e4dcc8`): texto body.
+- **Muted** (`#a89a82`) / **Muted Strong** (`#c9bda6`): ayudas y labels; strong para `stat-line` dt.
 - **Parchment** (`#d3b880`) / **Ink** (`#2b1d0e`): diarios y crónicas.
 - **Bone White** (`#f2ede2`): números y énfasis en piedra.
 - **Gold Fillet** (`#a8843f`): focus rings y filetes del HUD.
@@ -197,38 +225,42 @@ Paleta corta y semántica: cada acento comunica estado de juego; los neutros con
 **Display / Gothic Font:** Cinzel (400/600)
 **Body Font:** Source Serif 4 (400/600)
 
-**Character:** Mayúsculas talladas Cinzel para títulos, botones y HUD; Source Serif 4 para lectura larga y labels. Antialiasing suave en body; `font-synthesis: none`.
+**Character:** Mayúsculas talladas Cinzel para títulos, botones, HUD y sellos de rating; Source Serif 4 para lectura larga y labels. Antialiasing suave en body; `font-synthesis: none`.
 
 ### Hierarchy
 - **Display** (600, clamp ~2.1–4.5rem+, line-height ~1.1): `.title-epic`, menú principal; sombra dura `2px 2px 0 #000`.
-- **Gothic / Title** (600, ~22–30px): `.panel-title`, `.btn`, HUD, ranks.
-- **Body** (400, ~18px, 1.55): texto general sobre piedra; ~19px / 1.65 sobre pergamino.
-- **Label** (400, 14–16px): `.label`, `.field > span`, headers de tabla; color muted.
+- **Gothic / Title** (600, ~22–30px): `.panel-title`, `.btn`, HUD, ranks, opciones de RatingScale.
+- **Rule title** (heading, ~1.05rem): título de RuleCard dentro del catálogo.
+- **Body** (400, ~17–18px, 1.55): texto general sobre piedra; ~19px / 1.65 sobre pergamino.
+- **Label** (600, ~14px / 0.875rem): `.label`, `.field > span`, headers de tabla; color muted-strong. Suelo de legibilidad ≥13px en UI densa (HUD compacto).
 
 ### Named Rules
 **The Self-Hosted Type Rule.** Solo Cinzel y Source Serif 4 vía `@fontsource`. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
 
 ## Layout
 
-Shell: `main` flexible + footer muted + HUD fijo (`--hud-h: 124px`; `70px` bajo 1100px). El body reserva `padding-bottom: calc(var(--hud-h) + 8px)`.
+Shell: `main` flexible + footer muted + HUD fijo (`--hud-h: 124px`; `78px` bajo 1100px). El body reserva `padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom) + 8px)`.
 
-- **Portada:** primer viewport a altura útil (`100vh − HUD`); menú centrado tipo título Diablo; contenido secundario debajo en grid `max-w-7xl`.
+- **Portada:** primer viewport a altura útil (`100vh − HUD`); marca + un headline + menú; `motion-rise` en capas; contenido secundario debajo en grid `max-w-7xl`.
 - **Páginas internas:** `PageHeading` centrado + contenedor `max-w-4xl|5xl|6xl|7xl` + paneles o `article.parchment`.
-- **Ficha de héroe:** retrato 3:4 + barra HP + stats en zócalos + biografía en pergamino.
+- **Ligas / Crónicas:** hero tipográfico con icono de sistema + listados en panel/pergamino; ShareButtons bajo el título.
+- **Ficha de héroe:** retrato 3:4 + barra HP + stats en zócalos + biografía en pergamino; catálogos vía RuleCard.
 - **Cementerio:** grid de lápidas (`clip-path: --tomb-shape`).
 - **HUD desktop:** grid orbe | botones | info | botones | orbe (`max-width: 1280px`).
-- **HUD &lt;1100px:** fila compacta de 5 + sheet expandible.
+- **HUD &lt;1100px:** fila compacta de 5 (targets ~60px) + sheet expandible; `--hud-h: 78px`.
+- **≤640px:** paneles/pergaminos con marco 12px y padding reducido; menú principal con targets ≥48px.
 
-Ritmo: gaps de panel ~1rem; filas `.rows` con línea grabada; sin cards flotantes en hero.
+Ritmo: gaps de panel ~1rem; filas `.rows` / `.rule-card` con línea grabada; sin cards flotantes en hero. Touch floor ~44px en botones y sellos.
 
 ## Elevation & Depth
 
-Profundidad estructural por **biseles inset** y sombras duras pixeladas, no por blur ambient.
+Profundidad estructural por **biseles inset** y sombras duras pixeladas, no por blur ambient. El motion público es un rise-fade corto, no parallax ni glow.
 
 ### Shadow Vocabulary
 - **Panel lift** (`box-shadow: 8px 8px 0 rgba(0,0,0,.55)`): paneles y pergaminos.
 - **Raised bevel** (`inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09`): botones y HUD.
-- **Socket sink** (`inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229`): inputs, sockets, info HUD.
+- **Socket sink** (`inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229`): inputs, sockets, info HUD, cuerpo de RuleCard, sellos de rating.
+- **Row etch** (`border-bottom: 2px solid #000` + `box-shadow: 0 1px 0 #2a241d`): filas de catálogo y RuleCard.
 - **HUD fillet stack** (`0 -2px 0 #000, 0 -4px 0 #a8843f, 0 -6px 0 #5a4319, 0 -8px 0 #000`): borde superior de la consola.
 - **Type stamp** (`text-shadow: 2px 2px 0 #000`): títulos display y valores de orbe.
 
@@ -237,7 +269,7 @@ Profundidad estructural por **biseles inset** y sombras duras pixeladas, no por 
 
 ## Shapes
 
-Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` de marco de hierro (16px paneles, 6px retratos/icon-slots). Silueta firma: lápida (`--tomb-shape` polygon) y orbes circulares por asset PNG. Sin pills `rounded-full`.
+Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` de marco de hierro (16px paneles, 6px retratos/icon-slots). Silueta firma: lápida (`--tomb-shape` polygon) y orbes circulares por asset PNG. Sellos de rating: cuadrados 2.5rem. Sin pills `rounded-full`.
 
 ## Components
 
@@ -246,7 +278,7 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **Primary (`.btn`):** piedra texturizada, texto oro Cinzel (~22px).
 - **Hover / Focus:** texto `gold-bright`, borde filete `#a8843f`.
 - **Active:** bisel invertido + `translate(1px,1px)`.
-- **Blood / Mana / Ghost / Sm:** variantes semánticas; ghost = socket hundido.
+- **Blood / Mana / Ghost / Sm:** variantes semánticas; ghost = socket hundido (también ShareButtons).
 
 ### Chips / Badges
 - **Style:** socket hundido, texto de color semántico (gold/blood/mana/venom/ghost), sin píldora redondeada.
@@ -274,14 +306,34 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 ### Signature: Tomb
 - Lápida con clip-path, velas con flicker (anulable por reduced-motion), epitafio en bone.
 
+### Signature: RuleCard
+- Fila de catálogo expandible (`<details>`): summary con título gothic + meta ash + acciones; cuerpo en socket con `RichText` y dl de stats.
+- Línea grabada entre ítems (mismo etch que `.rows`); sin marco de panel por ítem.
+- Variantes: ítem, conjuro (título mana), genérico con link opcional.
+
+### Signature: RatingScale
+- Cinco sellos cuadrados 2.5rem (1–5) en socket; activo = oro brillante + filete + bisel invertido.
+- Labels: Muy pobre → Excelente; input hidden para server actions.
+- No estrellas ni sliders genéricos.
+
+### Signature: ShareButtons
+- Grupo de `btn btn-ghost btn-sm` (nativo / Telegram / WhatsApp / X / copiar) bajo títulos públicos; copy desde `lib/share-copy`.
+
+### Motion
+- **`motion-rise`:** `rise-fade` 0.55s `cubic-bezier(0.2, 0, 0, 1)`; delays 0.1s / 0.2s.
+- **Pentacle spin / candle flicker / btn press:** firmas previas del HUD y cementerio.
+- Todo anulado bajo `prefers-reduced-motion`.
+
 ## Do's and Don'ts
 
 ### Do:
-- **Do** reutilizar `.panel`, `.btn`, `.parchment`, `.socket`, badges y `Hud` existentes.
+- **Do** reutilizar `.panel`, `.btn`, `.parchment`, `.socket`, badges, `Hud`, `RuleCard` y `RatingScale`.
 - **Do** asignar color solo con significado (oro / sangre / mana / venom / ash).
 - **Do** generar texturas nuevas vía `scripts/generate-textures.py` e iconos vía `scripts/pixelize-icons.py`.
 - **Do** respetar `prefers-reduced-motion` y el espacio reservado al HUD.
 - **Do** renderizar textos largos con `RichText` (markdown ligero), no HTML libre.
+- **Do** usar ShareButtons + `lib/share-copy` en superficies públicas compartibles.
+- **Do** mantener targets táctiles ≥44px y texto de UI ≥13px (body ≥16px) en móvil.
 
 ### Don't:
 - **Don't** introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.
@@ -289,3 +341,4 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **Don't** sustituir el HUD inferior por una nav superior genérica.
 - **Don't** copiar assets o arte de Diablo/Baldur's Gate (principios sí; IP no).
 - **Don't** inventar acentos de color fuera de la semántica documentada.
+- **Don't** usar selects/estrellas genéricos para valoración ni cards chrome para filas de catálogo.

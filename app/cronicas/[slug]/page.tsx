@@ -9,7 +9,9 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { SocialBlock } from "@/components/SocialBlock";
 import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
+import { shareCronica } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
+import { Icon } from "@/components/Icon";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -30,29 +32,49 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
   const { data } = await supabase.from("chronicles").select("*, leagues(name, slug), profiles(display_name)").eq("slug", slug).maybeSingle();
   if (!data) notFound();
   const c = data as Chronicle & { leagues: { name: string; slug: string } | null; profiles: { display_name: string } | null };
+  const cronicaShare = shareCronica({ title: c.title, excerpt: c.excerpt });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-10">
-      <div className="mb-4 flex items-center justify-between gap-3 text-sm">
-        <Link href="/cronicas" className="btn btn-ghost btn-sm">Diario</Link>
-        <span className="text-muted">
+    <div className="mx-auto max-w-3xl px-4 pb-12">
+      <header className="flex min-h-[min(36vh,calc(100vh-var(--hud-h)-18rem))] flex-col items-center justify-center py-10 text-center">
+        <Link href="/cronicas" className="btn btn-ghost btn-sm motion-rise">
+          <Icon name="scroll-unfurled" /> Diario de crónicas
+        </Link>
+        <p className="label mt-6 tracking-[0.12em] text-muted motion-rise motion-rise-delay-1">
           {fmtDate(c.published_at)}
-          {c.leagues && <> · <Link href={`/ligas/${c.leagues.slug}`}>{c.leagues.name}</Link></>}
-        </span>
-      </div>
-      <div className="mb-4 flex flex-col items-center gap-3">
-        <ShareButtons url={absoluteUrl(`/cronicas/${slug}`)} title={c.title} text={c.excerpt || c.title} />
-        <AdminActions actions={[{ href: `/admin/cronicas/${c.id}`, label: "Editar crónica", variant: "btn-blood" }]} />
-      </div>
+          {c.leagues && (
+            <>
+              {" "}
+              ·{" "}
+              <Link href={`/ligas/${c.leagues.slug}`} className="text-gold hover:text-gold-bright">
+                {c.leagues.name}
+              </Link>
+            </>
+          )}
+        </p>
+        <h1 className="title-epic mt-3 text-4xl md:text-5xl motion-rise motion-rise-delay-1">{c.title}</h1>
+        {c.profiles && (
+          <p className="mt-3 text-sm text-muted motion-rise motion-rise-delay-2">Por {c.profiles.display_name}</p>
+        )}
+        <div className="mt-6 flex flex-col items-center gap-3 motion-rise motion-rise-delay-2">
+          <ShareButtons
+            url={absoluteUrl(`/cronicas/${slug}`)}
+            title={cronicaShare.title}
+            text={cronicaShare.text}
+            textX={cronicaShare.textX}
+          />
+          <AdminActions actions={[{ href: `/admin/cronicas/${c.id}`, label: "Editar crónica", variant: "btn-blood" }]} />
+        </div>
+      </header>
+
       <article className="parchment">
-        <h1 className="!mt-0 !text-4xl md:!text-5xl">{c.title}</h1>
-        {c.profiles && <p className="mb-5 text-[#6b5328]">Escrito por {c.profiles.display_name}</p>}
         {c.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={c.cover_url} alt="" className="mb-5 w-full border-2 border-black" />
         )}
         <RichText text={c.body} dropCap />
       </article>
+
       <div className="mt-8">
         <SocialBlock targetType="cronica" targetId={c.id} path={`/cronicas/${slug}`} />
       </div>

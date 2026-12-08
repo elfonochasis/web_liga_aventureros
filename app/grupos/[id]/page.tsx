@@ -12,6 +12,7 @@ import { FollowGroupForm } from "@/components/SocialForms";
 import { getViewer } from "@/lib/auth";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
+import { shareGroup } from "@/lib/share-copy";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -32,6 +33,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle();
   if (!data) notFound();
   const group = data as Group & { profiles: { display_name: string } | null };
+  const groupPlace = [group.city, group.province, group.region].filter(Boolean).join(" · ") || null;
+  const groupShare = shareGroup({
+    name: group.name,
+    motto: group.motto,
+    place: groupPlace,
+    directorName: group.profiles?.display_name,
+  });
 
   const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }, followRes] = await Promise.all([
     supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
@@ -76,7 +84,12 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             : ""}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <ShareButtons url={absoluteUrl(`/grupos/${id}`)} title={group.name} text={`Compañía ${group.name}`} />
+          <ShareButtons
+            url={absoluteUrl(`/grupos/${id}`)}
+            title={groupShare.title}
+            text={groupShare.text}
+            textX={groupShare.textX}
+          />
           {profile && <FollowGroupForm groupId={id} path={`/grupos/${id}`} following={following} />}
         </div>
       </header>

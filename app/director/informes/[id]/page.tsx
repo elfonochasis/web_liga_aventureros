@@ -5,6 +5,8 @@ import { requireRole } from "@/lib/auth";
 import type { Hero, MissionFeedback, MissionReport, ReportResult } from "@/lib/types";
 import { Empty, Flash, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
+import { RatingScale } from "@/components/RatingScale";
 import { RichText } from "@/components/RichText";
 import { Icon } from "@/components/Icon";
 import { deleteReport, saveReport, submitMissionFeedback } from "../../actions";
@@ -165,16 +167,9 @@ export default async function ReportPage({
               </p>
               <form action={submitMissionFeedback} className="grid gap-4 md:grid-cols-3">
                 <input type="hidden" name="report_id" value={id} />
-                <label className="field">
-                  <span>Valoración</span>
-                  <select className="input" name="rating" defaultValue={existingFb?.rating ?? 4}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <option key={n} value={n}>
-                        {n} ★
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <div className="md:col-span-3">
+                  <RatingScale name="rating" defaultValue={existingFb?.rating ?? 0} label="Valoración de la misión" />
+                </div>
                 <label className="field">
                   <span>Dificultad sentida</span>
                   <select className="input" name="difficulty_felt" defaultValue={existingFb?.difficulty_felt ?? ""}>
@@ -192,10 +187,10 @@ export default async function ReportPage({
                 </label>
                 <label className="field md:col-span-3">
                   <span>Comentario</span>
-                  <textarea className="input" name="body" rows={3} defaultValue={existingFb?.body ?? ""} placeholder="Qué funcionó, qué sobró, ideas…" />
+                  <textarea className="input" name="body" rows={3} defaultValue={existingFb?.body ?? ""} placeholder="Qué funcionó, qué sobró…" />
                 </label>
                 <div className="md:col-span-3">
-                  <SubmitButton>{existingFb ? "Actualizar feedback" : "Enviar feedback"}</SubmitButton>
+                  <SubmitButton>{existingFb ? "Actualizar valoración" : "Enviar valoración"}</SubmitButton>
                 </div>
               </form>
             </Panel>
@@ -207,7 +202,14 @@ export default async function ReportPage({
         <form action={deleteReport} className="mt-10 text-center">
           <input type="hidden" name="report_id" value={id} />
           <input type="hidden" name="group_id" value={report.group_id} />
-          <SubmitButton variant="btn-ghost" className="btn-sm">Descartar este informe</SubmitButton>
+          <ConfirmSubmitButton
+            variant="btn-ghost"
+            className="btn-sm"
+            message="¿Descartar este informe? No se puede recuperar."
+            pendingText="Descartando…"
+          >
+            Descartar este informe
+          </ConfirmSubmitButton>
         </form>
       )}
     </div>

@@ -25,16 +25,18 @@ export async function Hud() {
     { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias, reglas, aventuras y premios" },
     { href: "/rankings", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación de compañías y héroes" },
     { href: "/companias", label: "Mesas", icon: "swords-emblem", title: "Compañías", text: "Mesas por toda la geografía de la Marca" },
+    { href: "/reclutamiento", label: "Recluta", icon: "three-friends", title: "Reclutamiento", text: "Tablón: mesas y jugadores buscando partida" },
+    { href: "/gestas", label: "Gestas", icon: "scroll-quill", title: "Muro de gestas", text: "Informes validados y hazañas compartidas" },
     { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga, capítulo a capítulo" },
   ];
 
   const right: HudLink[] = [
-    { href: "/cementerio", label: "Cementerio", icon: "tombstone", title: "Cementerio", text: "Aquí descansan los héroes caídos" },
+    { href: "/cementerio", label: "Caídos", icon: "tombstone", title: "Cementerio", text: "Aquí descansan los héroes caídos" },
   ];
   if (profile) {
     right.push({ href: "/jugador", label: "Héroes", icon: "visored-helm", title: "Mis héroes", text: "Tus personajes, tus compañías y tu perfil" });
     if (profile.role === "director" || profile.role === "admin") {
-      right.push({ href: "/director", label: "Dirección", icon: "rolling-dices", title: "Mesa del Director", text: "Compañías, validaciones e informes de misión" });
+      right.push({ href: "/director", label: "Mesa", icon: "rolling-dices", title: "Mesa del Director", text: "Compañías, validaciones e informes de misión" });
     }
     if (profile.role === "admin") {
       right.push({ href: "/admin", label: "Consejo", icon: "crown", title: "Consejo", text: "Ligas, usuarios, informes y crónicas" });
@@ -55,8 +57,8 @@ export async function Hud() {
       right={right}
       idle={idle}
       orbs={{
-        left: { value: compact(totals.e), label: "Enemigos" },
-        right: { value: compact(totals.x), label: "Experiencia" },
+        left: { value: compact(totals.e), label: "Enemigos (liga)" },
+        right: { value: compact(totals.x), label: "XP (liga)" },
       }}
     />
   );

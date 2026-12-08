@@ -5,6 +5,7 @@ import { Empty, Panel } from "@/components/ui";
 import { ShareButtons } from "@/components/ShareButtons";
 import { fmtDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
+import { shareGestasWall } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
 
 export const metadata: Metadata = socialMetadata({
@@ -41,6 +42,8 @@ export default async function GestasWallPage({
   const { data } = await q;
   const events = data ?? [];
 
+  const wallShare = shareGestasWall();
+
   const filters = [
     { href: "/gestas", label: "Todo" },
     { href: "/gestas?kind=report_validated", label: "Gestas" },
@@ -58,8 +61,9 @@ export default async function GestasWallPage({
         <div className="mt-4 flex justify-center">
           <ShareButtons
             url={absoluteUrl("/gestas")}
-            title="Muro de gestas · La Marca del Este"
-            text="Sigue las gestas de la Liga"
+            title={wallShare.title}
+            text={wallShare.text}
+            textX={wallShare.textX}
           />
         </div>
       </header>

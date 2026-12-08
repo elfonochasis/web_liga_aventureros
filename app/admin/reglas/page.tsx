@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { GenericRuleCard } from "@/components/RuleCard";
 import { createClient } from "@/lib/supabase/server";
 import { importRulesFromJson } from "./actions";
 
@@ -168,17 +169,14 @@ export default async function AdminReglasPage({
         {rows.length === 0 && <p className="text-muted">Sin filas. Importa desde JSON o crea entradas.</p>}
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-light pb-2">
-              <div>
-                <Link href={r.href} className="font-heading text-gold-bright">
-                  {r.name}
-                </Link>
-                <span className="ml-2 text-xs text-muted">
-                  {r.extra}
-                  {!r.active && " · inactivo"}
-                </span>
-              </div>
-              <code className="text-xs text-muted">{r.id}</code>
+            <li key={r.id}>
+              <GenericRuleCard
+                title={r.name}
+                href={r.href}
+                titleClassName="text-gold-bright"
+                meta={`${r.extra ?? ""}${!r.active ? " · inactivo" : ""}`}
+                actions={<code className="text-xs text-muted">{r.id}</code>}
+              />
             </li>
           ))}
         </ul>

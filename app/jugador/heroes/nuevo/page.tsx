@@ -90,8 +90,8 @@ export default async function NuevoHeroePage({
   const catalogsBySystem = await loadWizardCatalogs();
   const title = leagueCtx ? `Forjar para ${leagueCtx.name}` : "Forjar un nuevo héroe";
   const subtitle = leagueCtx
-    ? `Reglas de la liga · nivel ${leagueCtx.starting_level}${leagueCtx.equipment_mode === "packs" ? " · packs de equipo" : ""}.`
-    : "Ficha completa según Aventuras o Crónicas de la Marca del Este.";
+    ? `Forja acorde a ${leagueCtx.name}: nivel ${leagueCtx.starting_level}${leagueCtx.equipment_mode === "packs" ? ", equipo por packs" : ", equipo libre"}.`
+    : "Elige Aventuras o Crónicas y completa la ficha paso a paso.";
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
@@ -101,7 +101,9 @@ export default async function NuevoHeroePage({
       <PageHeading title={title} subtitle={subtitle} icon="horned-helm" />
       <Flash ok={sp.ok} err={sp.err} />
       {sp.liga && !leagueCtx && (
-        <p className="dialog-box err mb-4 text-sm">No se encontró la liga «{sp.liga}». Forja libre.</p>
+        <p className="dialog-box err mb-4 text-sm">
+          No encontramos la Liga «{sp.liga}». Puedes forjar igual; revisa el enlace con tu Director o elige liga desde la ficha de la Liga.
+        </p>
       )}
       <Panel title="Asistente de creación" icon="quill-ink">
         <HeroWizard

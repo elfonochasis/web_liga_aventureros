@@ -15,6 +15,8 @@ import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { getViewer } from "@/lib/auth";
+import { shareLeague } from "@/lib/share-copy";
+import { systemLabel } from "@/lib/rules";
 
 type Params = { slug: string };
 type Search = { tab?: string };
@@ -70,6 +72,11 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
   const deeds = (reports ?? []) as unknown as (MissionReport & { adventures: { title: string } | null; groups: { name: string } | null })[];
 
   const current = tabs.some((t) => t.id === tab) ? tab : "resumen";
+  const leagueShare = shareLeague({
+    name: league.name,
+    tagline: league.tagline,
+    systemLabel: systemLabel(league.game_system),
+  });
 
   return (
     <>
@@ -78,18 +85,24 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
           // eslint-disable-next-line @next/next/no-img-element
           <img src={league.banner_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         )}
-        <div className="relative mx-auto max-w-5xl px-4 py-16 text-center">
-          <LeagueStatusBadge status={league.status} />
-          <h1 className="title-epic mt-4 text-4xl md:text-6xl">{league.name}</h1>
-          {league.tagline && <p className="subtitle-flavor mx-auto mt-4 max-w-2xl text-xl">{league.tagline}</p>}
-          <p className="mt-4 text-muted">
+        <div className="relative mx-auto flex min-h-[min(48vh,calc(100vh-var(--hud-h)-10rem))] max-w-5xl flex-col items-center justify-center px-4 py-14 text-center">
+          <p className="label motion-rise">Convocatoria de liga</p>
+          <div className="motion-rise motion-rise-delay-1">
+            <LeagueStatusBadge status={league.status} />
+          </div>
+          <h1 className="title-epic mt-4 text-4xl md:text-6xl motion-rise motion-rise-delay-1">{league.name}</h1>
+          {league.tagline && (
+            <p className="subtitle-flavor mx-auto mt-4 max-w-2xl text-lg md:text-xl motion-rise motion-rise-delay-2">{league.tagline}</p>
+          )}
+          <p className="mt-4 text-muted motion-rise motion-rise-delay-2">
             {fmtDate(league.starts_on)} – {fmtDate(league.ends_on)}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <div className="mt-8 flex flex-wrap justify-center gap-2 motion-rise motion-rise-delay-2">
             <ShareButtons
               url={absoluteUrl(`/ligas/${league.slug}`)}
-              title={league.name}
-              text={league.tagline || league.name}
+              title={leagueShare.title}
+              text={leagueShare.text}
+              textX={leagueShare.textX}
             />
             {league.shop_enabled && (
               <Link href={`/ligas/${league.slug}/tienda`} className="btn btn-sm">
@@ -103,7 +116,7 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
             )}
           </div>
           <AdminActions
-            className="mt-4"
+            className="mt-4 motion-rise motion-rise-delay-2"
             actions={[
               { href: `/admin/ligas/${league.id}`, label: "Editar liga", variant: "btn-blood" },
               { href: `/admin/ligas/${league.id}/tienda`, label: "Tienda (admin)" },

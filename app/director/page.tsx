@@ -13,6 +13,15 @@ export const metadata: Metadata = { title: "Dirección de juego" };
 
 type MissionRow = AdventureAssignment & {
   adventures: (Adventure & { leagues?: { name: string } | null }) | null;
+  adventure_variants: {
+    name: string;
+    briefing: string | null;
+    rewards: unknown;
+    rewards_notes: string | null;
+    director_notes: string | null;
+    pdf_path: string | null;
+    pdf_url: string | null;
+  } | null;
   groups: { name: string } | null;
 };
 
@@ -30,7 +39,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         supabase.from("mission_reports").select("*, adventures(title), groups(name)").in("group_id", ids).eq("status", "pendiente").order("played_on", { ascending: false }),
         supabase
           .from("adventure_assignments")
-          .select("*, adventures(*, leagues(name)), groups(name)")
+          .select("*, adventures(*, leagues(name)), adventure_variants(*), groups(name)")
           .in("group_id", ids)
           .in("status", ["enviada", "aceptada", "jugada"])
           .order("assigned_at", { ascending: false }),
@@ -42,13 +51,21 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <PageHeading icon="rolling-dices" title="Mesa del Director" subtitle="Inscribe a tus compañías, recibe misiones del Consejo y da fe de sus gestas." />
+      <PageHeading
+        icon="rolling-dices"
+        title="Mesa del Director"
+        subtitle="Funda tu Compañía, valida Héroes, acepta Aventuras del Consejo y envía el Informe cuando hayáis jugado la mesa."
+      />
       <Flash ok={sp.ok} err={sp.err} />
 
       <div className="grid gap-10 lg:grid-cols-3">
         <div className="flex flex-col gap-10 lg:col-span-2">
           <Panel title="Misiones recibidas" icon="treasure-map">
-            {inbox.length === 0 && <Empty>El Consejo aún no te ha despachado ninguna misión.</Empty>}
+            {inbox.length === 0 && (
+              <Empty>
+                No tienes Aventuras pendientes. Cuando tu Compañía esté inscrita en una Liga, el Gran Maestre enviará misiones a esta bandeja.
+              </Empty>
+            )}
             {inbox.some((m) => m.adventures?.map_x != null && m.adventures?.map_y != null) && (
               <div className="mb-6">
                 <WorldMap
@@ -83,18 +100,42 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                           {until && <> · hasta {fmtDate(until)}{urgent ? " · ventana cerrando" : ""}</>}
                         </p>
                         {adv?.summary && <p className="mt-2 text-sm text-bone">{adv.summary}</p>}
-                        {adv?.briefing && (
+                        {m.adventure_variants && (
+                          <p className="mt-1 text-sm text-gold">Variante: {m.adventure_variants.name}</p>
+                        )}
+                        {(m.adventure_variants?.briefing || adv?.briefing) && (
                           <details className="mt-2">
-                            <summary className="cursor-pointer text-sm text-gold">Briefing de mesa</summary>
-                            <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{adv.briefing}</p>
+                            <summary className="cursor-pointer text-sm text-gold">Material para Director (briefing)</summary>
+                            <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
+                              {m.adventure_variants?.briefing || adv?.briefing}
+                            </p>
+                            {m.adventure_variants?.rewards_notes && (
+                              <p className="mt-2 whitespace-pre-wrap text-sm text-bone">{m.adventure_variants.rewards_notes}</p>
+                            )}
+                            {Array.isArray(m.adventure_variants?.rewards) && (m.adventure_variants!.rewards as unknown[]).length > 0 && (
+                              <ul className="mt-2 list-disc pl-5 text-sm text-muted">
+                                {(m.adventure_variants!.rewards as { kind: string; amount?: number; name?: string; qty?: number; notes?: string }[]).map((r, i) => (
+                                  <li key={i}>
+                                    {r.kind === "gold" && `${r.amount ?? 0} mo`}
+                                    {r.kind === "xp" && `${r.amount ?? 0} PX`}
+                                    {r.kind === "item" && `${r.qty ?? 1}× ${r.name ?? "objeto"}`}
+                                    {r.kind === "other" && (r.name || r.notes || "otro")}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {m.adventure_variants?.director_notes && (
+                              <p className="mt-2 text-sm text-muted">{m.adventure_variants.director_notes}</p>
+                            )}
                           </details>
                         )}
+                        <p className="mt-2 text-xs text-muted">Tus aventureros solo ven título y brief de jugadores; prepáralos en la mesa con este material.</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {(adv?.pdf_path || adv?.pdf_url) && (
+                        {(m.adventure_variants?.pdf_path || m.adventure_variants?.pdf_url || adv?.pdf_path || adv?.pdf_url) && (
                           <form action={openAdventurePdf}>
                             <input type="hidden" name="adventure_id" value={m.adventure_id} />
-                            <SubmitButton variant="btn-ghost" className="btn-sm">PDF</SubmitButton>
+                            <SubmitButton variant="btn-ghost" className="btn-sm">Ver PDF</SubmitButton>
                           </form>
                         )}
                         {m.status === "enviada" && (
@@ -108,7 +149,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                           href={`/director/grupos/${m.group_id}?adventure=${m.adventure_id}`}
                           className="btn btn-sm"
                         >
-                          Abrir informe
+                          Rellenar Informe
                         </Link>
                       </div>
                     </div>
@@ -119,7 +160,9 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           </Panel>
 
           <Panel title="Mis compañías" icon="swords-emblem">
-            {groups.length === 0 && <Empty>Aún no diriges ninguna compañía. Funda la primera.</Empty>}
+            {groups.length === 0 && (
+              <Empty>Aún no diriges ninguna Compañía. Créala con el formulario de la derecha y comparte el código con tus jugadores.</Empty>
+            )}
             <div className="grid gap-5 md:grid-cols-2">
               {groups.map((grp) => (
                 <Link key={grp.id} href={`/director/grupos/${grp.id}`} className="card-link border border-gold-dark/60 bg-black/30 p-5 hover:no-underline">
@@ -135,7 +178,9 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           </Panel>
 
           <Panel title="Héroes pendientes de validar" icon="wax-seal">
-            {pendingHeroes.length === 0 && <Empty>No hay hojas de personaje esperando tu sello.</Empty>}
+            {pendingHeroes.length === 0 && (
+              <Empty>No hay Héroes pendientes de validar. Cuando un aventurero forje o edite una ficha, aparecerá aquí.</Empty>
+            )}
             <ul className="flex flex-col gap-4">
               {pendingHeroes.map((h) => (
                 <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-black pb-4 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
@@ -159,8 +204,11 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             </ul>
           </Panel>
 
-          <Panel title="Informes en borrador" icon="tied-scroll">
-            {pendingReports.length === 0 && <Empty>No hay informes pendientes.</Empty>}
+          <Panel title="Informes por enviar" icon="tied-scroll">
+            <p className="mb-3 text-sm text-muted">Borradores de Informe de misión que aún no has enviado al Consejo para validar.</p>
+            {pendingReports.length === 0 && (
+              <Empty>No hay Informes en curso. Tras jugar una Aventura, rellénalo desde «Rellenar Informe» en la misión recibida.</Empty>
+            )}
             <ul className="flex flex-col gap-3">
               {pendingReports.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3">
@@ -176,6 +224,9 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         </div>
 
         <Panel title="Fundar una compañía" icon="black-flag">
+          <p className="mb-4 text-sm text-muted">
+            Crea la Compañía, comparte el código de invitación con tus jugadores e inscríbela en una Liga desde su ficha.
+          </p>
           <form action={createGroup} className="flex flex-col gap-4">
             <label className="field">
               <span>Nombre</span>

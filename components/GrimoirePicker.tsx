@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Spell } from "@/lib/rules";
 import { SubmitButton } from "@/components/SubmitButton";
+import { SpellRuleCard } from "@/components/RuleCard";
 import { toggleHeroSpell } from "@/app/jugador/actions";
 
 const PAGE = 40;
@@ -54,23 +55,27 @@ export function GrimoirePicker({
             placeholder="nombre, lista, nivel…"
           />
         </label>
-        <div className="max-h-80 overflow-auto">
+        <div className="max-h-80 overflow-auto flex flex-col">
           {slice.map((sp) => (
-            <form key={sp.id} action={toggleHeroSpell} className="catalog-row flex items-center justify-between gap-2">
-              <input type="hidden" name="hero_id" value={heroId} />
-              <input type="hidden" name="catalog_id" value={sp.id} />
-              <input type="hidden" name="known" value="1" />
-              <input type="hidden" name="prepared" value="1" />
-              <span className="text-sm">
-                <span className="text-mana">{sp.name}</span> · nv {sp.level}
-                {known.has(sp.id) ? " ✓" : ""}
-              </span>
-              {!known.has(sp.id) && (
-                <SubmitButton variant="btn-ghost" className="btn-sm">
-                  Aprender
-                </SubmitButton>
-              )}
-            </form>
+            <SpellRuleCard
+              key={sp.id}
+              spell={sp}
+              actions={
+                known.has(sp.id) ? (
+                  <span className="text-sm text-muted-strong">Conocido ✓</span>
+                ) : (
+                  <form action={toggleHeroSpell}>
+                    <input type="hidden" name="hero_id" value={heroId} />
+                    <input type="hidden" name="catalog_id" value={sp.id} />
+                    <input type="hidden" name="known" value="1" />
+                    <input type="hidden" name="prepared" value="1" />
+                    <SubmitButton variant="btn-ghost" className="btn-sm">
+                      Aprender
+                    </SubmitButton>
+                  </form>
+                )
+              }
+            />
           ))}
           {slice.length === 0 && <p className="text-sm text-muted">Sin coincidencias.</p>}
         </div>

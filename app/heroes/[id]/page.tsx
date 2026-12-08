@@ -12,6 +12,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
+import { shareHero } from "@/lib/share-copy";
 
 type Row = ReportResult & {
   mission_reports: {
@@ -87,6 +88,13 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   };
   const classFeatures = sheet.class_features ?? [];
   const speciesTraits = [...(sheet.species_traits ?? []), ...(sheet.species_skill_notes ?? [])];
+  const heroShare = shareHero({
+    name: hero.name,
+    className: hero.class,
+    ancestry: hero.ancestry,
+    groupName: hero.groups?.name,
+    status: hero.status,
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8">
@@ -98,8 +106,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <ShareButtons
             url={absoluteUrl(`/heroes/${hero.id}`)}
-            title={hero.name}
-            text={`${hero.name} · héroe de La Marca del Este`}
+            title={heroShare.title}
+            text={heroShare.text}
+            textX={heroShare.textX}
           />
           <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
             PDF Liga

@@ -15,6 +15,7 @@ export interface Profile {
   role: Role;
   avatar_url: string | null;
   bio: string | null;
+  karma: number;
   created_at: string;
 }
 
@@ -102,12 +103,26 @@ export interface LeagueShopListing {
   created_at: string;
 }
 
+/** Entrada del motor de recompensas de una variante. */
+export type AdventureRewardKind = "gold" | "xp" | "item" | "other";
+
+export interface AdventureReward {
+  kind: AdventureRewardKind;
+  amount?: number;
+  catalog_id?: string | null;
+  name?: string;
+  qty?: number;
+  notes?: string;
+}
+
 export interface Adventure {
   id: string;
   league_id: string;
   title: string;
   summary: string | null;
   description: string | null;
+  /** Texto corto para jugadores despachados. */
+  player_brief: string | null;
   briefing: string | null;
   pdf_path: string | null;
   pdf_url: string | null;
@@ -126,6 +141,21 @@ export interface Adventure {
   tags: string[];
 }
 
+export interface AdventureVariant {
+  id: string;
+  adventure_id: string;
+  name: string;
+  sort_index: number;
+  briefing: string | null;
+  rewards: AdventureReward[];
+  rewards_notes: string | null;
+  director_notes: string | null;
+  pdf_path: string | null;
+  pdf_url: string | null;
+  active: boolean;
+  created_at: string;
+}
+
 export interface AdventureAssignment {
   id: string;
   adventure_id: string;
@@ -135,6 +165,7 @@ export interface AdventureAssignment {
   assigned_at: string;
   assigned_by: string | null;
   notes: string | null;
+  variant_id: string | null;
 }
 
 export interface Group {
@@ -158,9 +189,20 @@ export interface MissionFeedback {
   league_id: string;
   adventure_id: string;
   author_id: string;
+  role: "director" | "player";
   rating: number;
   difficulty_felt: number | null;
   duration_hours: number | null;
+  body: string | null;
+  created_at: string;
+}
+
+export interface LeagueFeedback {
+  id: string;
+  league_id: string;
+  author_id: string;
+  role: "director" | "player";
+  rating: number;
   body: string | null;
   created_at: string;
 }
@@ -305,6 +347,28 @@ export interface GroupStats {
   xp_gained: number;
   fallen: number;
   points: number;
+}
+
+export type RecruitmentKind = "company_seeking_players" | "player_seeking_table";
+export type RecruitmentModality = "online" | "presencial" | "ambas";
+export type RecruitmentStatus = "abierto" | "cerrado";
+
+export interface RecruitmentPost {
+  id: string;
+  author_id: string;
+  kind: RecruitmentKind;
+  group_id: string | null;
+  modality: RecruitmentModality;
+  region: string | null;
+  province: string | null;
+  city: string | null;
+  title: string;
+  body: string | null;
+  slots_needed: number | null;
+  contact_note: string | null;
+  status: RecruitmentStatus;
+  expires_on: string | null;
+  created_at: string;
 }
 
 export interface FallenHero {

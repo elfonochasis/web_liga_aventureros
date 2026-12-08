@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       <div className="mb-8 flex flex-col items-center text-center">
         <Crest size={72} />
         <h1 className="title-epic mt-4 text-3xl">Firma en el Libro de la Liga</h1>
-        <p className="subtitle-flavor mt-2">Todo aventurero empieza como un nombre en un registro polvoriento.</p>
+        <p className="subtitle-flavor mt-2">Regístrate gratis. Luego podrás unirte a una Compañía y forjar tu primer Héroe.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
       <Panel title="Nuevo aventurero" icon="quill-ink">
@@ -30,12 +30,16 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <label className="field">
             <span>Contraseña</span>
             <input className="input" type="password" name="password" required minLength={8} autoComplete="new-password" />
-            <small>Al menos 8 caracteres.</small>
+            <small>Mínimo 8 caracteres. Guárdala: la usarás cada vez que entres.</small>
           </label>
-          <SubmitButton variant="btn-blood" className="mt-2 w-full" pendingText="Creando…">Crear cuenta</SubmitButton>
+          <SubmitButton variant="btn-blood" className="mt-2 w-full" pendingText="Firmando en el libro…">Crear cuenta</SubmitButton>
         </form>
         <p className="mt-5 text-center text-sm text-muted">
-          Todos los nuevos miembros entran como <strong className="text-gold">Aventurero</strong>. Si vas a dirigir un grupo, pide al Gran Maestre el rango de Director.
+          Empiezas con rango <strong className="text-gold">Aventurero</strong>. Si vas a dirigir una Compañía, solicita el rango de Director desde{" "}
+          <Link href="/jugador" className="text-gold">
+            tu panel de jugador
+          </Link>{" "}
+          cuando hayas entrado.
         </p>
         <p className="mt-3 text-center text-sm">
           ¿Ya estás registrado? <Link href="/login">Entrar</Link>

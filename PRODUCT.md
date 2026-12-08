@@ -53,7 +53,9 @@ Textos largos (reglas, pautas, crónicas) usan markdown ligero (`##`, listas, ne
 - Export ficha: PDF Liga y JSON Foundry `formatoVersion: 3` (`juego: alme|clme`).
 - Ligas `format` temporada|oneshot + cupos/fechas/scoring_notes; misiones con `map_x/y`, `map_label`, multiplicador, tags, notas de director.
 - Mapa público/admin/director: pins % sobre `marca-del-este.jpg`.
-- Feedback `mission_feedback` + dashboard `/admin/ligas/[id]/stats`.
+- Feedback `mission_feedback` (jugador y director) + `league_feedback` al finalizar; `RatingScale` 1–5; karma en perfil (`karma_events`).
+- Dashboard `/admin/ligas/[id]/stats`.
+- Reclutamiento `/reclutamiento`; variantes de aventura con rewards estructurados; share-copy por entidad.
 - Social: `activity_events`, likes, comentarios, `group_follows`; muro `/gestas`; gesta pública `/gestas/[id]` (solo validados); ShareButtons + OG.
 - Dominio público: ligas, rankings, cementerio, crónicas, compañías, gestas, fichas héroe/compañía.
 - Puntuación por liga: puntos por enemigo, oro, PX, misión; penalización por héroe caído; cada gesta se multiplica por `adventures.points_multiplier` en las vistas `hero_league_stats` / `group_league_stats`.

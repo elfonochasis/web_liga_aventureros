@@ -152,6 +152,7 @@ function adventureFields(fd: FormData) {
     title: str(fd, "title"),
     summary: str(fd, "summary"),
     description: str(fd, "description"),
+    player_brief: str(fd, "player_brief"),
     briefing: str(fd, "briefing"),
     pdf_url: str(fd, "pdf_url"),
     status: (["borrador", "publicada", "archivada"].includes(status ?? "") ? status : "publicada") as string,
@@ -225,43 +226,101 @@ export async function dispatchAdventure(fd: FormData) {
   const adventureId = str(fd, "adventure_id")!;
   const back = `${ADMIN}/ligas/${leagueId}#aventuras`;
   const notes = str(fd, "notes");
+  const mode = str(fd, "variant_mode") === "manual" ? "manual" : "random";
 
+  const selected = fd.getAll("group_ids").map(String).filter(Boolean);
   const { data: entries, error: e1 } = await supabase
     .from("league_entries")
     .select("group_id")
     .eq("league_id", leagueId)
     .eq("status", "aprobada");
   if (e1) redirect(withMsg(back, "err", humanError(e1.message)));
-  const groups = (entries ?? []).map((e) => e.group_id as string);
-  if (!groups.length) redirect(withMsg(back, "err", "No hay compañías inscritas y admitidas en esta liga."));
+  const approved = (entries ?? []).map((e) => e.group_id as string);
+  const groups = selected.length ? selected.filter((g) => approved.includes(g)) : approved;
+  if (!groups.length) redirect(withMsg(back, "err", "Elige al menos una compañía admitida."));
 
-  const rows = groups.map((group_id) => ({
-    adventure_id: adventureId,
-    group_id,
-    league_id: leagueId,
-    status: "enviada",
-    assigned_by: user.id,
-    notes,
-  }));
+  const { data: variantRows } = await supabase
+    .from("adventure_variants")
+    .select("id")
+    .eq("adventure_id", adventureId)
+    .eq("active", true)
+    .order("sort_index");
+  const activeVariants = (variantRows ?? []).map((v) => v.id as string);
+
+  // Shuffle para modo al azar
+  const shuffled = [...activeVariants];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
+  }
+
+  const rows = groups.map((group_id, i) => {
+    let variant_id: string | null = null;
+    if (activeVariants.length) {
+      if (mode === "manual") {
+        const picked = str(fd, `variant_for_${group_id}`);
+        variant_id = picked && activeVariants.includes(picked) ? picked : activeVariants[i % activeVariants.length]!;
+      } else {
+        variant_id = shuffled[i % shuffled.length]!;
+      }
+    }
+    return {
+      adventure_id: adventureId,
+      group_id,
+      league_id: leagueId,
+      status: "enviada",
+      assigned_by: user.id,
+      notes,
+      variant_id,
+    };
+  });
+
   const { error } = await supabase.from("adventure_assignments").upsert(rows, { onConflict: "adventure_id,group_id" });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
 
   await supabase.from("adventures").update({ status: "publicada" }).eq("id", adventureId);
   revalidatePath("/director");
+  revalidatePath("/jugador");
   revalidatePath("/", "layout");
-  redirect(withMsg(back, "ok", `Misión despachada a ${groups.length} compañí${groups.length === 1 ? "a" : "as"}.`));
+  redirect(
+    withMsg(
+      back,
+      "ok",
+      `Misión despachada a ${groups.length} compañí${groups.length === 1 ? "a" : "as"}${activeVariants.length ? ` (${mode === "random" ? "variantes al azar" : "variantes manuales"})` : ""}.`,
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- Inscripciones e informes
 
 export async function decideEntry(fd: FormData) {
   const { supabase } = await admin();
+  const entryId = str(fd, "entry_id")!;
   const decision = str(fd, "decision") === "aprobada" ? "aprobada" : "rechazada";
+  const { data: entry } = await supabase
+    .from("league_entries")
+    .select("id, group_id, league_id")
+    .eq("id", entryId)
+    .maybeSingle();
   const { error } = await supabase
     .from("league_entries")
     .update({ status: decision, decided_at: new Date().toISOString() })
-    .eq("id", str(fd, "entry_id")!);
+    .eq("id", entryId);
   if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
+
+  if (decision === "aprobada" && entry) {
+    const { awardKarma, KARMA } = await import("@/lib/karma");
+    const { data: grp } = await supabase.from("groups").select("director_id").eq("id", entry.group_id).maybeSingle();
+    if (grp?.director_id) {
+      await awardKarma(supabase, grp.director_id, KARMA.league_join, "league_join", "league_entry", entry.id);
+    }
+    const { data: members } = await supabase.from("group_members").select("player_id").eq("group_id", entry.group_id);
+    for (const mem of members ?? []) {
+      if (mem.player_id === grp?.director_id) continue;
+      await awardKarma(supabase, mem.player_id, KARMA.league_join, "league_join", "league_entry", entry.id);
+    }
+  }
+
   revalidatePath("/", "layout");
   redirect(withMsg(ADMIN, "ok", decision === "aprobada" ? "Compañía admitida en la liga." : "Inscripción rechazada."));
 }

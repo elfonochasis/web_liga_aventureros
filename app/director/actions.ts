@@ -63,7 +63,7 @@ export async function updateGroup(fd: FormData) {
   redirect(withMsg(groupPath(id), "ok", "Estandarte actualizado."));
 }
 
-/** Abre el PDF de una misión despachada (URL externa o signed URL de Storage). */
+/** Abre el PDF de una misión despachada (variante primero, luego aventura). */
 export async function openAdventurePdf(fd: FormData) {
   const { supabase, user } = await requireRole(["director"], HOME);
   const adventureId = str(fd, "adventure_id");
@@ -75,18 +75,21 @@ export async function openAdventurePdf(fd: FormData) {
 
   const { data: assign } = await supabase
     .from("adventure_assignments")
-    .select("id, adventures(pdf_path, pdf_url)")
+    .select("id, variant_id, adventures(pdf_path, pdf_url), adventure_variants(pdf_path, pdf_url)")
     .eq("adventure_id", adventureId)
     .in("group_id", gids)
     .limit(1)
     .maybeSingle();
 
   if (!assign) redirect(withMsg(HOME, "err", "Esa misión no está despachada a tus compañías."));
+  const variant = assign.adventure_variants as unknown as { pdf_path: string | null; pdf_url: string | null } | null;
   const adv = assign.adventures as unknown as { pdf_path: string | null; pdf_url: string | null } | null;
-  if (adv?.pdf_url) redirect(adv.pdf_url);
-  if (!adv?.pdf_path) redirect(withMsg(HOME, "err", "Esta misión aún no tiene PDF adjunto."));
+  const pdfUrl = variant?.pdf_url || adv?.pdf_url;
+  const pdfPath = variant?.pdf_path || adv?.pdf_path;
+  if (pdfUrl) redirect(pdfUrl);
+  if (!pdfPath) redirect(withMsg(HOME, "err", "Esta misión aún no tiene PDF adjunto."));
 
-  const { data, error } = await supabase.storage.from("adventure-pdfs").createSignedUrl(adv.pdf_path, 120);
+  const { data, error } = await supabase.storage.from("adventure-pdfs").createSignedUrl(pdfPath, 120);
   if (error || !data?.signedUrl) redirect(withMsg(HOME, "err", humanError(error?.message ?? "No se pudo abrir el PDF.")));
   redirect(data.signedUrl);
 }
@@ -352,7 +355,9 @@ export async function submitMissionFeedback(fd: FormData) {
   const { supabase, user } = await requireRole(["director"], HOME);
   const rid = str(fd, "report_id")!;
   const back = reportPath(rid);
-  const rating = Math.min(5, Math.max(1, Math.round(num(fd, "rating", 3))));
+  const ratingRaw = Math.round(num(fd, "rating", 0));
+  if (ratingRaw < 1 || ratingRaw > 5) redirect(withMsg(back, "err", "Elige una valoración del 1 al 5."));
+  const rating = ratingRaw;
   const difficulty_felt = str(fd, "difficulty_felt")
     ? Math.min(5, Math.max(1, Math.round(num(fd, "difficulty_felt"))))
     : null;
@@ -374,15 +379,20 @@ export async function submitMissionFeedback(fd: FormData) {
       league_id: report.league_id,
       adventure_id: report.adventure_id,
       author_id: user.id,
+      role: "director",
       rating,
       difficulty_felt,
       duration_hours,
       body,
     },
-    { onConflict: "report_id" },
+    { onConflict: "report_id,author_id" },
   );
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  const { awardKarma, KARMA } = await import("@/lib/karma");
+  await awardKarma(supabase, user.id, KARMA.mission_feedback, "mission_feedback", "report", rid);
+
   revalidatePath(back);
   revalidatePath(`/admin/ligas/${report.league_id}/stats`);
-  redirect(withMsg(back, "ok", "Feedback enviado al Consejo. Gracias."));
+  redirect(withMsg(back, "ok", "Valoración enviada al Consejo."));
 }

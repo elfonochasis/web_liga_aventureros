@@ -9,6 +9,8 @@ import { RichText } from "@/components/RichText";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
+import { shareGesta } from "@/lib/share-copy";
+import { clipText } from "@/lib/rules/display";
 
 type ResultRow = {
   id: string;
@@ -76,6 +78,12 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
 
   const title = report.adventures?.title ?? "Gesta";
   const url = absoluteUrl(`/gestas/${id}`);
+  const gestaShare = shareGesta({
+    title,
+    groupName: report.groups?.name,
+    leagueName: report.leagues?.name,
+    detail: report.summary ? clipText(report.summary, 160) : null,
+  });
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-8">
@@ -101,7 +109,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
           <ValidatedBadge validated />
         </div>
         <div className="mt-6 flex justify-center">
-          <ShareButtons url={url} title={title} text={`Gesta: ${title}`} />
+          <ShareButtons url={url} title={gestaShare.title} text={gestaShare.text} textX={gestaShare.textX} />
         </div>
       </header>
 

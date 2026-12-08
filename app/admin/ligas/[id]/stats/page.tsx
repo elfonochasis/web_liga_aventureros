@@ -63,12 +63,25 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
   const fbList = (feedback ?? []) as {
     id: string;
     rating: number;
+    role?: string;
     difficulty_felt: number | null;
     duration_hours: number | null;
     body: string | null;
     created_at: string;
     adventures: { title: string } | null;
     groups: { name: string } | null;
+    profiles: { display_name: string } | null;
+  }[];
+  const { data: leagueFb } = await supabase
+    .from("league_feedback")
+    .select("*, profiles(display_name)")
+    .eq("league_id", id)
+    .order("created_at", { ascending: false });
+  const leagueFbList = (leagueFb ?? []) as {
+    id: string;
+    rating: number;
+    role: string;
+    body: string | null;
     profiles: { display_name: string } | null;
   }[];
 
@@ -144,17 +157,18 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
         </Panel>
       </div>
 
-      <Panel title="Feedback de mesas" className="mt-8">
-        {fbList.length === 0 && <Empty>Ningún director ha enviado feedback aún.</Empty>}
+      <Panel title="Valoraciones de misión" className="mt-8">
+        {fbList.length === 0 && <Empty>Aún no hay sellos de valoración.</Empty>}
         <ul className="flex flex-col gap-4">
           {fbList.map((f) => (
             <li key={f.id} className="border-b border-stone-light pb-3">
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="font-heading text-gold">
                   {f.adventures?.title} · {f.groups?.name}
+                  {f.role ? ` · ${f.role}` : ""}
                 </span>
-                <span className="text-sm text-muted">
-                  {f.rating}★
+                <span className="text-sm text-muted tabular-nums">
+                  {f.rating}/5
                   {f.difficulty_felt != null ? ` · dificultad ${f.difficulty_felt}` : ""}
                   {f.duration_hours != null ? ` · ${f.duration_hours} h` : ""}
                 </span>
@@ -163,6 +177,19 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
                 {f.profiles?.display_name} · {fmtDate(f.created_at)}
               </p>
               {f.body && <p className="mt-1 text-bone/90">{f.body}</p>}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <Panel title="Encuesta de liga" className="mt-8">
+        {leagueFbList.length === 0 && <Empty>Nadie ha valorado la liga aún.</Empty>}
+        <ul className="flex flex-col gap-3">
+          {leagueFbList.map((f) => (
+            <li key={f.id} className="border-b border-stone-light pb-2">
+              <span className="font-heading text-gold">{f.profiles?.display_name}</span>
+              <span className="text-sm text-muted"> · {f.role} · {f.rating}/5</span>
+              {f.body && <p className="mt-1 text-sm text-bone">{f.body}</p>}
             </li>
           ))}
         </ul>

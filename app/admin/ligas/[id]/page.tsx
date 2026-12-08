@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import type { Adventure, AdventureAssignment, League, LeagueEquipmentPack } from "@/lib/types";
+import type {
+  Adventure,
+  AdventureAssignment,
+  AdventureVariant,
+  League,
+  LeagueEquipmentPack,
+} from "@/lib/types";
 import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
@@ -10,6 +16,11 @@ import { LeagueFormFields } from "@/components/LeagueForm";
 import { AdventureMapPicker } from "@/components/AdventureMapPicker";
 import { deleteAdventure, deleteLeague, dispatchAdventure, saveAdventure, updateLeague } from "../../actions";
 import { addCatalogItemToPack, setPackActive, upsertEquipmentPack } from "./packs/actions";
+import {
+  deleteAdventureVariant,
+  setVariantActive,
+  upsertAdventureVariant,
+} from "./variants/actions";
 import { fmtDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Editar liga · Administración" };
@@ -46,8 +57,18 @@ function AdventureFields({ a, nextIndex }: { a?: Adventure; nextIndex: number })
       <label className="field md:col-span-6"><span>Gancho / resumen (público)</span><input className="input" name="summary" defaultValue={a?.summary ?? ""} /></label>
       <label className="field md:col-span-6"><span>Descripción</span><textarea className="input" name="description" rows={3} defaultValue={a?.description ?? ""} /></label>
       <label className="field md:col-span-6">
-        <span>Briefing de mesa (solo Directores despachados)</span>
-        <textarea className="input" name="briefing" rows={4} defaultValue={a?.briefing ?? ""} placeholder="Notas de DJ, secretos, recompensas sugeridas…" />
+        <span>Brief para jugadores (compañías despachadas)</span>
+        <textarea
+          className="input"
+          name="player_brief"
+          rows={2}
+          defaultValue={a?.player_brief ?? ""}
+          placeholder="Solo título + este texto verán los jugadores."
+        />
+      </label>
+      <label className="field md:col-span-6">
+        <span>Briefing base de mesa (Directores; las variantes pueden sobrescribirlo)</span>
+        <textarea className="input" name="briefing" rows={4} defaultValue={a?.briefing ?? ""} placeholder="Notas de DJ, secretos…" />
       </label>
       <label className="field md:col-span-6">
         <span>Notas internas (Consejo / director)</span>
@@ -81,23 +102,47 @@ export default async function AdminLeaguePage({
   if (!data) notFound();
   const league = data as League;
   const system = league.game_system === "cronicas" ? "cronicas" : "aventuras";
-  const [{ data: adv }, { data: assigns }, { count: enrolled }, { data: packRows }, { data: catalog }] =
-    await Promise.all([
-      supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
-      supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
-      supabase.from("league_entries").select("id", { count: "exact", head: true }).eq("league_id", id).eq("status", "aprobada"),
-      supabase.from("league_equipment_packs").select("*").eq("league_id", id).order("sort_index").order("name"),
-      supabase.from("rule_items").select("id, name, kind, cost").eq("game_system", system).eq("active", true).order("name").limit(300),
-    ]);
+  const [
+    { data: adv },
+    { data: assigns },
+    { count: enrolled },
+    { data: packRows },
+    { data: catalog },
+    { data: variantRows },
+    { data: enrolledGroups },
+  ] = await Promise.all([
+    supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
+    supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
+    supabase.from("league_entries").select("id", { count: "exact", head: true }).eq("league_id", id).eq("status", "aprobada"),
+    supabase.from("league_equipment_packs").select("*").eq("league_id", id).order("sort_index").order("name"),
+    supabase.from("rule_items").select("id, name, kind, cost").eq("game_system", system).eq("active", true).order("name").limit(300),
+    supabase.from("adventure_variants").select("*").order("sort_index").order("name"),
+    supabase
+      .from("league_entries")
+      .select("group_id, groups(id, name)")
+      .eq("league_id", id)
+      .eq("status", "aprobada"),
+  ]);
   const adventures = (adv ?? []) as Adventure[];
   const assignments = (assigns ?? []) as (AdventureAssignment & { groups: { name: string } | null })[];
   const packs = (packRows ?? []) as LeagueEquipmentPack[];
+  const allVariants = (variantRows ?? []) as AdventureVariant[];
+  const groupsOk = (enrolledGroups ?? [])
+    .map((e) => e.groups as unknown as { id: string; name: string } | null)
+    .filter(Boolean) as { id: string; name: string }[];
   const nextIndex = (adventures.at(-1)?.order_index ?? 0) + 1;
   const byAdventure = new Map<string, typeof assignments>();
   for (const a of assignments) {
     const list = byAdventure.get(a.adventure_id) ?? [];
     list.push(a);
     byAdventure.set(a.adventure_id, list);
+  }
+  const variantsByAdv = new Map<string, AdventureVariant[]>();
+  for (const v of allVariants) {
+    if (!adventures.some((a) => a.id === v.adventure_id)) continue;
+    const list = variantsByAdv.get(v.adventure_id) ?? [];
+    list.push(v);
+    variantsByAdv.set(v.adventure_id, list);
   }
 
   return (
@@ -230,22 +275,118 @@ export default async function AdminLeaguePage({
                   <AdventureFields a={a} nextIndex={nextIndex} />
                   <div className="text-right"><SubmitButton className="btn-sm">Guardar aventura</SubmitButton></div>
                 </form>
-                <form action={dispatchAdventure} className="mt-4 flex flex-wrap items-end gap-3 border-t border-gold-dark/40 pt-4">
+
+                {/* Variantes con recompensas estructuradas */}
+                <div className="mt-4 border-t border-gold-dark/40 pt-4">
+                  <p className="label mb-2">Variantes de misión</p>
+                  {(variantsByAdv.get(a.id) ?? []).map((v) => (
+                    <details key={v.id} className="mb-3 border border-stone-light p-3">
+                      <summary className="cursor-pointer font-heading text-gold">
+                        {v.name}
+                        {!v.active && <span className="ml-2 text-sm text-muted">(inactiva)</span>}
+                      </summary>
+                      <form action={upsertAdventureVariant} className="mt-3 grid gap-3 md:grid-cols-2">
+                        <input type="hidden" name="league_id" value={league.id} />
+                        <input type="hidden" name="adventure_id" value={a.id} />
+                        <input type="hidden" name="variant_id" value={v.id} />
+                        <label className="field"><span>Nombre</span><input className="input" name="name" defaultValue={v.name} required /></label>
+                        <label className="field"><span>Orden</span><input className="input" type="number" name="sort_index" defaultValue={v.sort_index} /></label>
+                        <label className="field md:col-span-2"><span>Briefing DJ</span><textarea className="input" name="briefing" rows={3} defaultValue={v.briefing ?? ""} /></label>
+                        <label className="field md:col-span-2">
+                          <span>Rewards JSON</span>
+                          <textarea className="input font-mono text-sm" name="rewards_json" rows={3} defaultValue={JSON.stringify(v.rewards ?? [])} />
+                          <small>{`[{"kind":"gold","amount":50},{"kind":"xp","amount":100},{"kind":"item","name":"Poción","qty":1}]`}</small>
+                        </label>
+                        <label className="field md:col-span-2"><span>Notas de recompensa (markdown)</span><textarea className="input" name="rewards_notes" rows={2} defaultValue={v.rewards_notes ?? ""} /></label>
+                        <label className="field md:col-span-2"><span>Notas DJ</span><textarea className="input" name="director_notes" rows={2} defaultValue={v.director_notes ?? ""} /></label>
+                        <label className="field md:col-span-2"><span>PDF URL</span><input className="input" name="pdf_url" type="url" defaultValue={v.pdf_url ?? ""} /></label>
+                        <div className="md:col-span-2 flex flex-wrap gap-2">
+                          <SubmitButton className="btn-sm">Guardar variante</SubmitButton>
+                        </div>
+                      </form>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <form action={setVariantActive}>
+                          <input type="hidden" name="league_id" value={league.id} />
+                          <input type="hidden" name="variant_id" value={v.id} />
+                          <input type="hidden" name="active" value={v.active ? "false" : "true"} />
+                          <SubmitButton variant="btn-ghost" className="btn-sm">{v.active ? "Desactivar" : "Activar"}</SubmitButton>
+                        </form>
+                        <form action={deleteAdventureVariant}>
+                          <input type="hidden" name="league_id" value={league.id} />
+                          <input type="hidden" name="variant_id" value={v.id} />
+                          <SubmitButton variant="btn-blood" className="btn-sm">Eliminar</SubmitButton>
+                        </form>
+                      </div>
+                    </details>
+                  ))}
+                  <form action={upsertAdventureVariant} className="mt-2 grid gap-3 border border-dashed border-gold-dark p-3 md:grid-cols-2">
+                    <input type="hidden" name="league_id" value={league.id} />
+                    <input type="hidden" name="adventure_id" value={a.id} />
+                    <label className="field"><span>Nueva variante</span><input className="input" name="name" required placeholder="Variante A" /></label>
+                    <label className="field"><span>Orden</span><input className="input" type="number" name="sort_index" defaultValue={(variantsByAdv.get(a.id)?.length ?? 0) + 1} /></label>
+                    <label className="field md:col-span-2"><span>Briefing DJ</span><textarea className="input" name="briefing" rows={2} /></label>
+                    <label className="field md:col-span-2">
+                      <span>Rewards JSON</span>
+                      <textarea className="input font-mono text-sm" name="rewards_json" rows={2} defaultValue='[{"kind":"gold","amount":25}]' />
+                    </label>
+                    <label className="field md:col-span-2"><span>Notas recompensa</span><textarea className="input" name="rewards_notes" rows={1} /></label>
+                    <div className="md:col-span-2 text-right"><SubmitButton className="btn-sm">Añadir variante</SubmitButton></div>
+                  </form>
+                </div>
+
+                <form action={dispatchAdventure} className="mt-4 flex flex-col gap-3 border-t border-gold-dark/40 pt-4">
                   <input type="hidden" name="league_id" value={league.id} />
                   <input type="hidden" name="adventure_id" value={a.id} />
-                  <label className="field flex-1">
+                  <p className="text-sm text-muted">Compañías admitidas (vacío = todas)</p>
+                  <div className="flex flex-wrap gap-3">
+                    {groupsOk.map((g) => (
+                      <label key={g.id} className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="group_ids" value={g.id} className="check" defaultChecked />
+                        {g.name}
+                      </label>
+                    ))}
+                    {groupsOk.length === 0 && <p className="text-sm text-muted">No hay compañías admitidas.</p>}
+                  </div>
+                  <label className="field max-w-xs">
+                    <span>Reparto de variantes</span>
+                    <select className="input" name="variant_mode" defaultValue="random">
+                      <option value="random">Al azar</option>
+                      <option value="manual">Manual por compañía</option>
+                    </select>
+                  </label>
+                  {(variantsByAdv.get(a.id) ?? []).filter((v) => v.active).length > 0 && (
+                    <div className="grid gap-2 md:grid-cols-2">
+                      {groupsOk.map((g) => (
+                        <label key={`v-${g.id}`} className="field">
+                          <span>Variante → {g.name}</span>
+                          <select className="input" name={`variant_for_${g.id}`} defaultValue="">
+                            <option value="">— Auto / ciclo —</option>
+                            {(variantsByAdv.get(a.id) ?? [])
+                              .filter((v) => v.active)
+                              .map((v) => (
+                                <option key={v.id} value={v.id}>{v.name}</option>
+                              ))}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  <label className="field">
                     <span>Nota al despachar (opcional)</span>
                     <input className="input" name="notes" placeholder="Plazo sugerido, canal de dudas…" />
                   </label>
-                  <SubmitButton variant="btn-mana" className="btn-sm" pendingText="Enviando…">
-                    Despachar a inscritas
-                  </SubmitButton>
+                  <div>
+                    <SubmitButton variant="btn-mana" className="btn-sm" pendingText="Enviando…">
+                      Despachar misión
+                    </SubmitButton>
+                  </div>
                 </form>
                 {sent.length > 0 && (
                   <ul className="mt-3 text-sm text-muted">
                     {sent.map((s) => (
                       <li key={s.id}>
-                        {s.groups?.name ?? "Compañía"} · {s.status} · {fmtDate(s.assigned_at)}
+                        {s.groups?.name ?? "Compañía"} · {s.status}
+                        {s.variant_id ? ` · var ${s.variant_id.slice(0, 8)}` : ""} · {fmtDate(s.assigned_at)}
                       </li>
                     ))}
                   </ul>

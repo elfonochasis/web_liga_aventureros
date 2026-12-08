@@ -15,6 +15,7 @@ import {
   type Spell,
 } from "@/lib/rules";
 import { createHeroFull } from "@/app/jugador/actions";
+import { ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { SystemSeal } from "@/components/SystemSeal";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
 import type { LeagueEquipmentPack } from "@/lib/types";
@@ -48,7 +49,7 @@ const ATTRS: { key: AttrKey; label: string }[] = [
   { key: "cha", label: "CAR" },
 ];
 
-const STEPS = ["Sistema", "Atributos", "Identidad", "Equipo", "Conjuros", "Revisión"] as const;
+const STEPS = ["Reglamento", "Atributos", "Identidad", "Equipo", "Conjuros", "Revisión"] as const;
 
 function foldId(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -378,22 +379,29 @@ export function HeroWizard({
 
   function submit() {
     setErr(null);
-    const msg = validateStep(2);
-    if (msg) {
-      setErr(msg);
-      return;
+    // Revalida identidad + equipo antes de forjar (no confiar solo en la navegación por pasos).
+    for (const s of [0, 1, 2, 3] as const) {
+      const msg = validateStep(s);
+      if (msg) {
+        setErr(msg);
+        setStep(s);
+        return;
+      }
     }
     if (!classDef) {
       setErr("Elige una clase.");
+      setStep(2);
       return;
     }
 
     if (packsMode && !packId) {
       setErr("Elige un pack de equipo de la liga.");
+      setStep(3);
       return;
     }
     if (league?.allowed_alignments?.length && !alignment) {
       setErr("Elige un alineamiento permitido por la liga.");
+      setStep(2);
       return;
     }
 
@@ -476,24 +484,24 @@ export function HeroWizard({
     });
   }
 
-  const preview = (
-    <aside className="panel sticky top-4 hidden lg:block">
+  const draftInner = (
+    <>
       <h3 className="panel-title !mx-0 !mt-0">Borrador</h3>
       <p className="font-heading text-xl text-gold-bright">{name || "Sin nombre"}</p>
-      <p className="mt-1 text-sm text-muted">
+      <p className="mt-1 text-sm text-muted-strong">
         <SystemSeal system={system} />
         {classDef ? ` · ${classDef.name}` : ""}
         {ancestry ? ` · ${ancestry}` : ""}
         {` · nv ${forgeLevel}`}
       </p>
-      {league && <p className="mt-1 text-xs text-gold">Liga: {league.name}</p>}
+      {league && <p className="mt-1 text-sm text-gold">Liga: {league.name}</p>}
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
         {ATTRS.map((a) => (
           <div key={a.key} className={`rounded-none border border-stone-light p-1 ${classDef?.primaries?.includes(a.key) ? "border-gold" : ""}`}>
-            <dt className="text-muted">{a.label}</dt>
+            <dt className="text-muted-strong">{a.label}</dt>
             <dd>
               {attrs[a.key]}{" "}
-              <span className="text-muted">
+              <span className="text-muted-strong">
                 ({mod(a.key) >= 0 ? "+" : ""}
                 {mod(a.key)})
               </span>
@@ -504,19 +512,29 @@ export function HeroWizard({
       <p className="mt-3 text-sm">
         PG {hpEst} · CA {acEst ?? "—"} · {remaining} mo
       </p>
-      <p className="text-sm text-muted">{cart.length} objetos · {spellIds.length} conjuros</p>
-    </aside>
+      <p className="text-sm text-muted-strong">
+        {cart.length} objetos · {spellIds.length} conjuros
+      </p>
+    </>
   );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
+      {/* Resumen compacto en móvil (el sticky lateral solo aparece en lg+). */}
+      <aside className="panel lg:hidden" aria-label="Borrador del héroe">
+        {draftInner}
+      </aside>
       <div className="flex flex-col gap-6">
+        <p className="text-sm text-muted-strong">
+          Sigue los pasos en orden. Al final guardarás el Héroe; tu Director deberá validarlo antes de jugar en Liga.
+        </p>
         <ol className="flex flex-wrap gap-2" aria-label="Pasos del asistente">
           {STEPS.map((label, i) => (
             <li key={label}>
               <button
                 type="button"
                 className={`badge ${i === step ? "badge-gold" : i < step ? "badge-venom" : "badge-ghost"}`}
+                aria-current={i === step ? "step" : undefined}
                 onClick={() => goTo(i)}
               >
                 {i + 1}. {label}
@@ -525,7 +543,11 @@ export function HeroWizard({
           ))}
         </ol>
 
-        {err && <p className="dialog-box err text-sm">{err}</p>}
+        {err && (
+          <p className="dialog-box err text-sm" role="alert" aria-live="assertive">
+            {err}
+          </p>
+        )}
 
         {step === 0 && (
           <div className="flex flex-col gap-4">
@@ -545,12 +567,12 @@ export function HeroWizard({
                   {
                     id: "aventuras" as const,
                     title: "Aventuras (Caja Roja)",
-                    blurb: "Raza-como-clase, CA descendente, grimoire clásico OSR.",
+                    blurb: "Sistema clásico OSR de la Marca. Elige esto si tu mesa juega la caja roja.",
                   },
                   {
                     id: "cronicas" as const,
                     title: "Crónicas de la Marca",
-                    blurb: "Especie + clase, CA aditiva, valor de estorbo y listas propias.",
+                    blurb: "Reglamento ampliado: especie y clase por separado. Elige esto si tu mesa juega Crónicas.",
                   },
                 ] as const
               ).map((opt) => (
@@ -558,6 +580,7 @@ export function HeroWizard({
                   key={opt.id}
                   type="button"
                   disabled={leagueLocked && league?.game_system !== opt.id}
+                  aria-pressed={system === opt.id}
                   className={`panel text-left transition disabled:opacity-40 ${system === opt.id ? "ring-2 ring-gold" : ""}`}
                   onClick={() => {
                     if (leagueLocked) return;
@@ -586,7 +609,9 @@ export function HeroWizard({
         {step === 1 && (
           <div className="flex flex-col gap-4">
             {!rolled ? (
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-muted">Elige cómo tirar, pulsa «Tirar atributos» y asigna cada resultado a FUE, DES, CON, INT, SAB y CAR.</p>
+                <div className="flex flex-wrap gap-3">
                 <label className="field">
                   <span>Método</span>
                   <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
@@ -597,6 +622,7 @@ export function HeroWizard({
                 <button type="button" className="btn self-end" onClick={rollAttrs}>
                   Tirar atributos
                 </button>
+                </div>
               </div>
             ) : (
               <p className="text-sm text-muted">
@@ -655,6 +681,7 @@ export function HeroWizard({
                     <button
                       key={s.id}
                       type="button"
+                      aria-pressed={ancestry === s.name}
                       className={`border border-stone-light p-3 text-left ${ancestry === s.name ? "border-gold bg-black/40" : ""}`}
                       onClick={() => setAncestry(s.name)}
                     >
@@ -709,6 +736,7 @@ export function HeroWizard({
                       key={c.id}
                       type="button"
                       disabled={!ok}
+                      aria-pressed={klass === c.id}
                       className={`border border-stone-light p-3 text-left disabled:opacity-40 ${klass === c.id ? "border-gold bg-black/40" : ""}`}
                       onClick={() => {
                         setKlass(c.id);
@@ -790,13 +818,14 @@ export function HeroWizard({
               <label className="field md:col-span-2">
                 <span>Compañía</span>
                 <select className="input" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-                  <option value="">— Errante —</option>
+                  <option value="">— Errante (sin compañía aún) —</option>
                   {groups.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
                     </option>
                   ))}
                 </select>
+                <small>Si todavía no te has unido con el código de invitación, deja Errante y asígnalo cuando estés en la Compañía.</small>
               </label>
               <label className="field md:col-span-2">
                 <span>Apariencia</span>
@@ -819,7 +848,7 @@ export function HeroWizard({
             {packsMode ? (
               <>
                 <p className="text-sm text-muted">
-                  Esta liga exige un pack de equipo: no hay compra libre en la forja.
+                  Esta Liga asigna un pack fijo de equipo: elige uno de la lista (no hay tienda libre en la forja).
                 </p>
                 {!availablePacks.length ? (
                   <p className="dialog-box err text-sm">No hay packs activos para tu clase. Avisa al Consejo.</p>
@@ -829,6 +858,7 @@ export function HeroWizard({
                       <button
                         key={p.id}
                         type="button"
+                        aria-pressed={packId === p.id}
                         className={`border border-stone-light p-3 text-left ${packId === p.id ? "border-gold bg-black/40" : ""}`}
                         onClick={() => selectPack(p)}
                       >
@@ -854,9 +884,10 @@ export function HeroWizard({
               </>
             ) : (
               <>
+                <p className="text-sm text-muted">Primero tira el oro inicial de tu clase; luego compra armas, armadura y pertrechos sin pasarte del presupuesto.</p>
                 <div className="flex flex-wrap items-end gap-3">
                   <button type="button" className="btn" onClick={rollGold} disabled={!klass}>
-                    Tirar dinero ({classDef?.startingGoldDice ?? "—"})
+                    Tirar oro inicial ({classDef?.startingGoldDice ?? "—"})
                   </button>
                   <p className="text-bone">
                     Bolsa: <span className="text-gold">{gold}</span> mo · Gastado {spent} · Quedan{" "}
@@ -891,30 +922,28 @@ export function HeroWizard({
                   <span>Buscar</span>
                   <input className="input" value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="espada, cuero…" />
                 </label>
-                <div className="max-h-72 overflow-auto border border-stone-light p-2">
+                <div className="max-h-72 overflow-auto border border-stone-light p-2 flex flex-col">
                   {shop.slice(0, 80).map((item) => {
                     const use = canUseItem(item, classDef, attrs);
                     return (
-                      <div key={item.id} className="catalog-row flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <p className={`font-heading ${use.ok ? "text-gold" : "text-muted"}`}>{item.name}</p>
-                          <p className="text-sm text-muted-strong">
-                            {item.costGold ?? 0} mo
-                            {item.damage ? ` · ${item.damage}` : ""}
-                            {item.acBonus != null ? ` · CA +${item.acBonus}` : ""}
-                            {item.acAme != null ? ` · CA ${item.acAme}` : ""}
-                          </p>
-                          {!use.ok && <p className="text-xs t-red">{use.reason}</p>}
-                        </div>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          disabled={!use.ok || (item.costGold ?? 0) > remaining}
-                          onClick={() => addItem(item)}
-                        >
-                          Añadir
-                        </button>
-                      </div>
+                      <ItemRuleCard
+                        key={item.id}
+                        item={item}
+                        titleClassName={use.ok ? "text-gold" : "text-muted"}
+                        actions={
+                          <>
+                            {!use.ok && <span className="text-xs t-red">{use.reason}</span>}
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              disabled={!use.ok || (item.costGold ?? 0) > remaining}
+                              onClick={() => addItem(item)}
+                            >
+                              Añadir
+                            </button>
+                          </>
+                        }
+                      />
                     );
                   })}
                 </div>
@@ -967,24 +996,26 @@ export function HeroWizard({
                     placeholder="luz, mago…"
                   />
                 </label>
-                <div className="max-h-96 overflow-auto border border-stone-light p-2">
+                <div className="max-h-96 overflow-auto border border-stone-light p-2 flex flex-col">
                   {pagedSpells.map((s) => (
-                    <label key={s.id} className="catalog-row flex cursor-pointer items-start gap-3">
-                      <input
-                        className="check mt-1"
-                        type="checkbox"
-                        checked={spellIds.includes(s.id)}
-                        onChange={() => toggleSpell(s.id)}
-                      />
-                      <span>
-                        <span className="font-heading text-mana">{s.name}</span>
-                        <span className="text-sm text-muted-strong">
-                          {" "}
-                          · nv {s.level} · {s.lists.join(", ")}
-                        </span>
-                        <p className="mt-1 line-clamp-3 text-sm text-bone">{s.description}</p>
-                      </span>
-                    </label>
+                    <SpellRuleCard
+                      key={s.id}
+                      spell={s}
+                      actions={
+                        <label
+                          className="flex cursor-pointer items-center gap-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            className="check"
+                            type="checkbox"
+                            checked={spellIds.includes(s.id)}
+                            onChange={() => toggleSpell(s.id)}
+                          />
+                          <span className="sr-only">Seleccionar {s.name}</span>
+                        </label>
+                      }
+                    />
                   ))}
                 </div>
                 {spellPages > 1 && (
@@ -1019,7 +1050,7 @@ export function HeroWizard({
         {step === 5 && (
           <article className="parchment">
             <h2 className="!mt-0">{name || "Sin nombre"}</h2>
-            <p className="mb-4 text-[#6b5328]">
+            <p className="mb-4 text-gold-dark">
               {[ancestry, classDef?.name, alignment].filter(Boolean).join(" · ")} ·{" "}
               {system === "cronicas" ? "Crónicas" : "Aventuras"} · nv {forgeLevel}
               {league ? ` · ${league.name}` : ""}
@@ -1029,7 +1060,7 @@ export function HeroWizard({
               {startingBuild ? ` · ${startingBuild.xp} PX` : ""}
             </p>
             {startingBuild && startingBuild.hpRolls.length > 1 && (
-              <p className="mt-1 text-sm text-[#6b5328]">
+              <p className="mt-1 text-sm text-gold-dark">
                 PG por nivel:{" "}
                 {startingBuild.hpRolls.map((r) => `nv${r.level}+${r.gained}`).join(", ")}
               </p>
@@ -1090,7 +1121,9 @@ export function HeroWizard({
           )}
         </div>
       </div>
-      {preview}
+      <aside className="panel sticky top-4 hidden lg:block" aria-label="Borrador del héroe">
+        {draftInner}
+      </aside>
     </div>
   );
 }

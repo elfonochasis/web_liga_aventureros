@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="mb-8 flex flex-col items-center text-center">
         <Crest size={72} />
         <h1 className="title-epic mt-4 text-3xl">Las puertas de la Liga</h1>
-        <p className="subtitle-flavor mt-2">«¿Quién osa llamar a estas horas?»</p>
+        <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
       <Panel title="Identifícate, viajero" icon="dungeon-gate">
@@ -28,10 +28,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <span>Contraseña</span>
             <input className="input" type="password" name="password" required autoComplete="current-password" />
           </label>
-          <SubmitButton className="mt-2 w-full" pendingText="Abriendo las puertas…">Entrar</SubmitButton>
+          <SubmitButton className="mt-2 w-full" pendingText="Abriendo las puertas…">Entrar en la Liga</SubmitButton>
         </form>
         <p className="mt-5 text-center text-sm text-muted">
-          ¿Aún no tienes nombre en los registros? <Link href="/registro">Únete a la Liga</Link>
+          ¿Primera vez aquí? <Link href="/registro">Crea tu cuenta de aventurero</Link>
         </p>
       </Panel>
     </div>

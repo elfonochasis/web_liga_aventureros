@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T12:40:00Z",
+  "generatedAt": "2026-12-08T20:10:00Z",
   "title": "Design System: La Liga de Aventureros",
   "extensions": {
     "colorMeta": {
@@ -49,14 +49,26 @@
       "ash": {
         "role": "tertiary",
         "displayName": "Ash Grey",
-        "canonical": "#8a8170",
-        "tonalRamp": ["#1e1c19", "#3a3631", "#4a453d", "#6b655b", "#8a8170", "#a89f8e", "#c9c4b8", "#e0dcd2"]
+        "canonical": "#9a917f",
+        "tonalRamp": ["#1e1c19", "#3a3631", "#4a453d", "#6b655b", "#9a917f", "#b0a894", "#c9c4b8", "#e0dcd2"]
       },
       "bone": {
         "role": "neutral",
         "displayName": "Bone Dust",
-        "canonical": "#d6cbb3",
-        "tonalRamp": ["#2b1d0e", "#4a3a28", "#6b5a44", "#8f8370", "#b0a48c", "#d6cbb3", "#e8e0d0", "#f2ede2"]
+        "canonical": "#e4dcc8",
+        "tonalRamp": ["#2b1d0e", "#4a3a28", "#6b5a44", "#8f8370", "#b0a48c", "#e4dcc8", "#eee8da", "#f2ede2"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Bone",
+        "canonical": "#a89a82",
+        "tonalRamp": ["#2b1d0e", "#4a3a28", "#6b5a44", "#8a8170", "#a89a82", "#c9bda6", "#e4dcc8", "#f2ede2"]
+      },
+      "muted-strong": {
+        "role": "neutral",
+        "displayName": "Muted Strong",
+        "canonical": "#c9bda6",
+        "tonalRamp": ["#2b1d0e", "#4a3a28", "#6b5a44", "#8f8370", "#a89a82", "#c9bda6", "#e4dcc8", "#f2ede2"]
       },
       "parchment": {
         "role": "neutral",
@@ -98,7 +110,7 @@
         "role": "neutral",
         "displayName": "Bone White",
         "canonical": "#f2ede2",
-        "tonalRamp": ["#3a3631", "#6b655b", "#8a8170", "#a89f8e", "#c9c4b8", "#d6cbb3", "#e8e0d0", "#f2ede2"]
+        "tonalRamp": ["#3a3631", "#6b655b", "#8a8170", "#a89f8e", "#c9c4b8", "#e4dcc8", "#e8e0d0", "#f2ede2"]
       },
       "fillet": {
         "role": "neutral",
@@ -150,7 +162,7 @@
       },
       "gothic": {
         "displayName": "Gothic",
-        "purpose": "Panel titles, stone buttons, HUD labels, ranks."
+        "purpose": "Panel titles, stone buttons, HUD labels, ranks, rating seals."
       },
       "gothic-btn": {
         "displayName": "Gothic Button",
@@ -162,7 +174,7 @@
       },
       "body-parchment": {
         "displayName": "Body Parchment",
-        "purpose": "Chronicle body at 21px / 1.6."
+        "purpose": "Chronicle body at ~19px / 1.65."
       },
       "label": {
         "displayName": "Label",
@@ -170,7 +182,7 @@
       },
       "label-sm": {
         "displayName": "Label Small",
-        "purpose": "Badge and table header size (~17px)."
+        "purpose": "Badge and table header size (~15px)."
       }
     },
     "shadows": [
@@ -187,7 +199,12 @@
       {
         "name": "socket-sink",
         "value": "inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229",
-        "purpose": "Recessed wells for data, inputs, and HUD info."
+        "purpose": "Recessed wells for data, inputs, RuleCard body, and rating seals."
+      },
+      {
+        "name": "row-etch",
+        "value": "border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d",
+        "purpose": "Etched divider between catalog rows and RuleCards."
       },
       {
         "name": "hud-fillet-stack",
@@ -202,6 +219,11 @@
     ],
     "motion": [
       {
+        "name": "motion-rise",
+        "value": "rise-fade .55s cubic-bezier(0.2, 0, 0, 1) both",
+        "purpose": "Public surface entrance; delays .1s / .2s; disabled under prefers-reduced-motion."
+      },
+      {
         "name": "pentacle-spin",
         "value": "spin 1.6s steps(8) infinite",
         "purpose": "Main-menu selector rotation; disabled under prefers-reduced-motion."
@@ -215,6 +237,11 @@
         "name": "btn-press",
         "value": "transform: translate(1px, 1px)",
         "purpose": "Physical press on stone buttons."
+      },
+      {
+        "name": "rating-press",
+        "value": "transform: scale(0.96)",
+        "purpose": "Active press on rating seals."
       }
     ],
     "breakpoints": [
@@ -227,9 +254,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Carved stone action button with gold Jacquard label.",
+      "description": "Carved stone action button with gold Cinzel label.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">Inscribir</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-family: \"Jacquard 12\", serif; font-weight: 400; font-size: 22px; line-height: 1; color: #c8a85c; padding: 0.45rem 1rem 0.5rem; background: #3a3127; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-primary:hover, .ds-btn-primary:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-btn-primary:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; color: #c8a85c; padding: 0.45rem 1rem; background: #2a241d; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; cursor: pointer; border-radius: 0; } .ds-btn-primary:hover, .ds-btn-primary:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-btn-primary:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }"
     },
     {
       "name": "Blood Button",
@@ -237,7 +264,7 @@
       "refersTo": "button-blood",
       "description": "Destructive or death-adjacent stone button.",
       "html": "<button class=\"ds-btn-blood\" type=\"button\">Anular</button>",
-      "css": ".ds-btn-blood { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #f4d6c8; padding: 0.45rem 1rem 0.5rem; background: #6a120c; border: 2px solid #000; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-blood:hover, .ds-btn-blood:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-blood:active { box-shadow: inset 2px 2px 0 #2a0402, inset -2px -2px 0 #b03a2c; transform: translate(1px, 1px); }"
+      "css": ".ds-btn-blood { display: inline-flex; align-items: center; justify-content: center; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; color: #f4d6c8; padding: 0.45rem 1rem; background: #8e140e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; text-shadow: 1px 1px 0 #000; cursor: pointer; border-radius: 0; } .ds-btn-blood:hover, .ds-btn-blood:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-blood:active { box-shadow: inset 2px 2px 0 #2a0402, inset -2px -2px 0 #b03a2c; transform: translate(1px, 1px); }"
     },
     {
       "name": "Mana Button",
@@ -245,15 +272,15 @@
       "refersTo": "button-mana",
       "description": "Magic / experience-adjacent action button.",
       "html": "<button class=\"ds-btn-mana\" type=\"button\">Validar</button>",
-      "css": ".ds-btn-mana { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #d8e2ff; padding: 0.45rem 1rem 0.5rem; background: #14306e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #4a6cc0, inset -2px -2px 0 #050d24; text-shadow: 1px 1px 0 #000; cursor: pointer; } .ds-btn-mana:hover, .ds-btn-mana:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-mana:active { box-shadow: inset 2px 2px 0 #050d24, inset -2px -2px 0 #4a6cc0; transform: translate(1px, 1px); }"
+      "css": ".ds-btn-mana { display: inline-flex; align-items: center; justify-content: center; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; color: #d8e2ff; padding: 0.45rem 1rem; background: #14306e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #4a6cc0, inset -2px -2px 0 #050d24; text-shadow: 1px 1px 0 #000; cursor: pointer; border-radius: 0; } .ds-btn-mana:hover, .ds-btn-mana:focus-visible { border-color: #a8843f; outline: none; } .ds-btn-mana:active { box-shadow: inset 2px 2px 0 #050d24, inset -2px -2px 0 #4a6cc0; transform: translate(1px, 1px); }"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Recessed secondary action inside sockets.",
-      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Cancelar</button>",
-      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; font-family: \"Jacquard 12\", serif; font-size: 20px; line-height: 1; color: #c8a85c; padding: 0.35rem 0.8rem 0.4rem; background: #0b0908; border: 2px solid #000; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; cursor: pointer; } .ds-btn-ghost:hover, .ds-btn-ghost:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; }"
+      "description": "Recessed secondary action; also used by ShareButtons.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Telegram</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 18px; line-height: 1.2; color: #c8a85c; padding: 0.35rem 0.8rem; background: #0b0908; border: 2px solid #000; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; cursor: pointer; border-radius: 0; } .ds-btn-ghost:hover, .ds-btn-ghost:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; }"
     },
     {
       "name": "Stone Panel",
@@ -261,7 +288,7 @@
       "refersTo": "panel",
       "description": "Iron-framed stone window for inventories and dashboards.",
       "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Clasificación</h2><p class=\"ds-panel-body\">Las compañías se ordenan por puntos de la liga.</p></section>",
-      "css": ".ds-panel { position: relative; background: #16130f; border: 4px solid #3a3229; padding: 1.1rem 1.25rem 1.25rem; box-shadow: 8px 8px 0 rgba(0,0,0,.55); color: #d6cbb3; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 20px; } .ds-panel-title { margin: -1.1rem -1.25rem 1.1rem; padding: 0.35rem 1rem 0.45rem; font-family: \"Jacquard 12\", serif; font-size: 30px; font-weight: 400; line-height: 1; color: #c8a85c; background: #0b0908; border-bottom: 2px solid #000; box-shadow: 0 2px 0 #3a3229, inset 0 -2px 0 #1d1915; text-shadow: 2px 2px 0 #000; text-align: center; } .ds-panel-body { margin: 0; color: #d6cbb3; }"
+      "css": ".ds-panel { position: relative; background: #16130f; border: 4px solid #3a3229; padding: 1.1rem 1.25rem 1.25rem; box-shadow: 8px 8px 0 rgba(0,0,0,.55); color: #e4dcc8; font-family: \"Source Serif 4\", Georgia, serif; font-size: 18px; border-radius: 0; } .ds-panel-title { margin: -1.1rem -1.25rem 1.1rem; padding: 0.35rem 1rem 0.45rem; font-family: \"Cinzel\", Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.2; color: #c8a85c; background: #0b0908; border-bottom: 2px solid #000; box-shadow: 0 2px 0 #3a3229, inset 0 -2px 0 #1d1915; text-shadow: 2px 2px 0 #000; text-align: center; } .ds-panel-body { margin: 0; color: #e4dcc8; }"
     },
     {
       "name": "Socket Input",
@@ -269,7 +296,7 @@
       "refersTo": "input",
       "description": "Sunken field for forms on stone surfaces.",
       "html": "<label class=\"ds-field\"><span>Nombre del héroe</span><input class=\"ds-input\" type=\"text\" value=\"Aldric\" /></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.3rem; font-family: \"Jersey 15\", system-ui, sans-serif; } .ds-field span { font-size: 18px; color: #8f8370; } .ds-input { width: 100%; background: #0b0908; border: 2px solid transparent; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; color: #f2ede2; padding: 0.45rem 0.7rem; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 20px; outline: none; border-radius: 0; } .ds-input:hover { border-color: #3a3229; } .ds-input:focus, .ds-input:focus-visible { border-color: #a8843f; }"
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.3rem; font-family: \"Source Serif 4\", Georgia, serif; } .ds-field span { font-size: 16px; color: #c9bda6; } .ds-input { width: 100%; background: #0b0908; border: 2px solid transparent; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; color: #f2ede2; padding: 0.45rem 0.7rem; font-family: \"Source Serif 4\", Georgia, serif; font-size: 18px; outline: none; border-radius: 0; } .ds-input:hover { border-color: #3a3229; } .ds-input:focus, .ds-input:focus-visible { border-color: #a8843f; }"
     },
     {
       "name": "Status Badge",
@@ -277,7 +304,23 @@
       "refersTo": "badge",
       "description": "Recessed semantic status label (not a pill).",
       "html": "<span class=\"ds-badge ds-badge-venom\">Activo</span>",
-      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 17px; line-height: 1; padding: 0.25rem 0.45rem; background: #0b0908; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229; white-space: nowrap; } .ds-badge-venom { color: #7fbf5a; } .ds-badge-blood { color: #e04a3a; } .ds-badge-mana { color: #8a8aff; } .ds-badge-gold { color: #c8a85c; } .ds-badge-ghost { color: #8a8170; }"
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-family: \"Source Serif 4\", Georgia, serif; font-size: 15px; line-height: 1; padding: 0.25rem 0.45rem; background: #0b0908; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229; white-space: nowrap; border-radius: 0; } .ds-badge-venom { color: #7fbf5a; } .ds-badge-blood { color: #e04a3a; } .ds-badge-mana { color: #8a8aff; } .ds-badge-gold { color: #c8a85c; } .ds-badge-ghost { color: #9a917f; }"
+    },
+    {
+      "name": "Rule Card",
+      "kind": "custom",
+      "refersTo": "rule-card",
+      "description": "Expandable catalog row for items, spells, and shop listings.",
+      "html": "<details class=\"ds-rule-card\" open><summary class=\"ds-rule-summary\"><span class=\"ds-rule-main\"><span class=\"ds-rule-title\">Espada larga</span><span class=\"ds-rule-meta\">15 po · 1d8</span></span></summary><div class=\"ds-rule-body\"><p>Arma de una mano. Requiere Fuerza 10.</p><dl class=\"ds-rule-dl\"><div class=\"ds-rule-row\"><dt>Tipo</dt><dd>Arma</dd></div><div class=\"ds-rule-row\"><dt>Daño</dt><dd>1d8</dd></div></dl></div></details>",
+      "css": ".ds-rule-card { border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; padding: 0.35rem 0; color: #e4dcc8; font-family: \"Source Serif 4\", Georgia, serif; } .ds-rule-summary { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 0.75rem; list-style: none; cursor: pointer; min-height: 2.5rem; padding: 0.35rem 0; } .ds-rule-summary::-webkit-details-marker { display: none; } .ds-rule-main { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; } .ds-rule-title { font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 1.05rem; color: #c8a85c; } .ds-rule-meta { font-size: 0.85rem; color: #9a917f; font-variant-numeric: tabular-nums; } .ds-rule-body { margin: 0.35rem 0 0.55rem; padding: 0.65rem 0.75rem; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; } .ds-rule-body p { margin: 0; font-size: 0.95rem; } .ds-rule-dl { margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.25rem; } .ds-rule-row { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; font-size: 0.85rem; } .ds-rule-row dt { color: #9a917f; min-width: 5.5rem; } .ds-rule-row dd { color: #e4dcc8; margin: 0; }"
+    },
+    {
+      "name": "Rating Scale",
+      "kind": "custom",
+      "refersTo": "rating-opt",
+      "description": "1–5 stone seal radiogroup for mission and league feedback.",
+      "html": "<div class=\"ds-rating\" role=\"radiogroup\" aria-label=\"Valoración\"><button class=\"ds-rating-opt\" type=\"button\" role=\"radio\" aria-checked=\"false\">1</button><button class=\"ds-rating-opt\" type=\"button\" role=\"radio\" aria-checked=\"false\">2</button><button class=\"ds-rating-opt\" type=\"button\" role=\"radio\" aria-checked=\"false\">3</button><button class=\"ds-rating-opt is-on\" type=\"button\" role=\"radio\" aria-checked=\"true\">4</button><button class=\"ds-rating-opt\" type=\"button\" role=\"radio\" aria-checked=\"false\">5</button></div>",
+      "css": ".ds-rating { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; } .ds-rating-opt { appearance: none; width: 2.5rem; height: 2.5rem; min-width: 2.5rem; padding: 0; border: 2px solid #000; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; color: #9a917f; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 1.1rem; cursor: pointer; border-radius: 0; transition: color 0.12s ease-out, border-color 0.12s ease-out, transform 0.08s ease-out; } .ds-rating-opt:hover, .ds-rating-opt:focus-visible { color: #f0d48a; border-color: #a8843f; outline: 2px solid #a8843f; outline-offset: 2px; } .ds-rating-opt.is-on, .ds-rating-opt[aria-checked=\"true\"] { color: #f0d48a; border-color: #a8843f; box-shadow: inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000; } .ds-rating-opt:active { transform: scale(0.96); }"
     },
     {
       "name": "HUD Button",
@@ -285,34 +328,20 @@
       "refersTo": "button-primary",
       "description": "Fixed console navigation button with active fillet state.",
       "html": "<a class=\"ds-hud-btn ds-hud-btn-active\" href=\"#\"><svg class=\"ds-hud-ico\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M2 2h4v4H2zm8 0h4v4h-4zM2 10h4v4H2zm8 0h4v4h-4z\"/></svg>Ligas</a>",
-      "css": ".ds-hud-btn { display: flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 0.6rem 2px; font-family: \"Jacquard 12\", serif; font-size: 22px; line-height: 1; color: #c8a85c; background: #2c251e; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; text-decoration: none; } .ds-hud-btn:hover, .ds-hud-btn:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-hud-btn-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; } .ds-hud-ico { color: #6b5328; } .ds-hud-btn:hover .ds-hud-ico, .ds-hud-btn-active .ds-hud-ico { color: #c8a85c; }"
-    },
-    {
-      "name": "Life Orb",
-      "kind": "custom",
-      "refersTo": "panel",
-      "description": "Console orb showing league-wide defeated enemies.",
-      "html": "<div class=\"ds-orb\"><span class=\"ds-orb-value\">128</span><span class=\"ds-orb-label\">Enemigos</span></div>",
-      "css": ".ds-orb { position: relative; width: 104px; height: 104px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e04a3a 0%, #8e140e 45%, #2a0402 100%); box-shadow: inset 2px 2px 0 #ff8a78, inset -3px -3px 0 #000, 2px 2px 0 #000; } .ds-orb-value { font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 24px; color: #fff; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; line-height: 1; } .ds-orb-label { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 16px; color: #8f8370; white-space: nowrap; text-shadow: 1px 1px 0 #000; }"
-    },
-    {
-      "name": "Parchment Article",
-      "kind": "custom",
-      "refersTo": "panel",
-      "description": "Chronicle / diary surface with illuminated drop cap.",
-      "html": "<article class=\"ds-parchment\"><p class=\"ds-drop\">En las tierras del Este, las compañías juraron lealtad a la Liga y marcharon hacia la marca.</p></article>",
-      "css": ".ds-parchment { color: #2b1d0e; font-family: \"Jersey 15\", system-ui, sans-serif; font-size: 21px; line-height: 1.6; padding: 1.6rem 2rem; background: #d3b880; border: 4px solid #3a3229; box-shadow: 8px 8px 0 rgba(0,0,0,.55); } .ds-drop::first-letter { float: left; font-family: \"Jacquard 24\", serif; font-size: 64px; line-height: 1; color: #f0d48a; background: #5a140e; border: 2px solid #000; box-shadow: inset 0 0 0 2px #a8843f, 3px 3px 0 rgba(0,0,0,.4); padding: 6px 10px 2px; margin: 4px 12px 0 0; text-shadow: 2px 2px 0 #000; }"
+      "css": ".ds-hud-btn { display: flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 0.6rem 2px; font-family: \"Cinzel\", Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.2; color: #c8a85c; background: #2a241d; border: 2px solid #000; box-shadow: inset 2px 2px 0 #7a6e5c, inset -2px -2px 0 #0d0b09; text-shadow: 1px 1px 0 #000; text-decoration: none; border-radius: 0; } .ds-hud-btn:hover, .ds-hud-btn:focus-visible { color: #f0d48a; border-color: #a8843f; outline: none; } .ds-hud-btn-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; } .ds-hud-ico { color: #6b5328; } .ds-hud-btn:hover .ds-hud-ico, .ds-hud-btn-active .ds-hud-ico { color: #c8a85c; }"
     }
   ],
   "narrative": {
     "northStar": "The Ironbound CRPG Console",
-    "overview": "La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía pixel, y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus principios de interacción (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.\n\nLa densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro.",
+    "overview": "La interfaz se comporta como la consola fija de un CRPG de 1996–1998: materiales de piedra y hierro con relieve duro, tipografía editorial legible (Cinzel + Source Serif 4), y un HUD anclado al borde inferior. No imita el arte propietario de Diablo o Baldur's Gate; toma sus **principios de interacción** (orbes, botones tallados, cuadro de información, pantallas de registro y diario) y los aplica a una liga de rol contemporánea.\n\nLa densidad es alta pero legible: datos en zócalos hundidos, etiquetas apagadas, paneles con marco de hierro. El color nunca es decorativo: rojo es peligro y muerte, azul es magia y experiencia, oro es valor y acción, gris es lo retirado. El resto del mundo es piedra, hueso y negro. En catálogos y feedback, la interacción se siente como sellos e inventarios tallados, no como UI SaaS.",
     "keyCharacteristics": [
       "Consola HUD fija inferior con orbes y cuadro de info",
       "Piedra/hierro texturizados + biseles de 1–2 px (sin soft glow)",
       "Color semántico tipo rareza de objeto",
-      "Tipografías pixel self-hosted (Jacquard + Jersey)",
-      "Pantallas completas (ficha, diario, cementerio), no cards sueltas"
+      "Tipografías self-hosted: Cinzel (títulos/UI) + Source Serif 4 (cuerpo)",
+      "Pantallas completas (ficha, diario, cementerio), no cards sueltas",
+      "Catálogos expandibles (RuleCard) y sellos 1–5 (RatingScale)",
+      "Entrada pública con motion-rise (anulable por reduced-motion)"
     ],
     "rules": [
       {
@@ -326,8 +355,8 @@
         "section": "colors"
       },
       {
-        "name": "The Pixel Type Rule",
-        "body": "Solo Jacquard y Jersey, self-hosted. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.",
+        "name": "The Self-Hosted Type Rule",
+        "body": "Solo Cinzel y Source Serif 4 vía @fontsource. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.",
         "section": "typography"
       },
       {
@@ -337,18 +366,20 @@
       }
     ],
     "dos": [
-      "Do reutilizar .panel, .btn, .parchment, .socket, badges y Hud existentes.",
+      "Do reutilizar .panel, .btn, .parchment, .socket, badges, Hud, RuleCard y RatingScale.",
       "Do asignar color solo con significado (oro / sangre / mana / venom / ash).",
       "Do generar texturas nuevas vía scripts/generate-textures.py e iconos vía scripts/pixelize-icons.py.",
       "Do respetar prefers-reduced-motion y el espacio reservado al HUD.",
-      "Do renderizar textos largos con RichText (markdown ligero), no HTML libre."
+      "Do renderizar textos largos con RichText (markdown ligero), no HTML libre.",
+      "Do usar ShareButtons + lib/share-copy en superficies públicas compartibles."
     ],
     "donts": [
       "Don't introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.",
       "Don't cargar Google Fonts ni suavizar antialiasing del body.",
       "Don't sustituir el HUD inferior por una nav superior genérica.",
       "Don't copiar assets o arte de Diablo/Baldur's Gate (principios sí; IP no).",
-      "Don't inventar acentos de color fuera de la semántica documentada."
+      "Don't inventar acentos de color fuera de la semántica documentada.",
+      "Don't usar selects/estrellas genéricos para valoración ni cards chrome para filas de catálogo."
     ]
   }
 }
