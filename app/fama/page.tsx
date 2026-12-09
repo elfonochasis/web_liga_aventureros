@@ -6,6 +6,7 @@ import { Empty, PageHeading, Panel, Portrait } from "@/components/ui";
 import { Icon, IconSlot, type GameIconName } from "@/components/Icon";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Salón de la Fama" };
 
@@ -35,7 +36,7 @@ function Trophy({
       {hero ? (
         <>
           <Portrait name={hero.hero_name} url={hero.portrait_url} fallen={hero.status === "caido"} className="mx-auto mt-4 w-24" />
-          <Link href={`/heroes/${hero.hero_id}`} className="mt-3 block font-heading text-lg">
+          <Link href={heroPublicPath(hero.hero_slug)} className="mt-3 block font-heading text-lg">
             {hero.hero_name}
           </Link>
           <p className="text-sm text-muted">{hero.group_name}</p>
@@ -120,7 +121,7 @@ export default async function FamaPage({
 
           <div className="grid items-start gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {fallen.map((f) => (
-              <Link key={f.id} href={`/heroes/${f.id}`} className="card-link">
+              <Link key={f.id} href={heroPublicPath(f.slug)} className="card-link">
                 <article className="tomb">
                   <Icon name="grim-reaper" size={32} className="mx-auto mb-1 text-[#a9a499]" />
                   <p className="tomb-rip">R.I.P.</p>

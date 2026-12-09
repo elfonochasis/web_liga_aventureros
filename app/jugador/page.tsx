@@ -23,6 +23,7 @@ import { RatingScale } from "@/components/RatingScale";
 import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
 import { getBundle } from "@/lib/rules";
 import { heroesReadyToLevelUp } from "@/lib/heroes/level-ready";
+import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Mis héroes" };
 
@@ -47,7 +48,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
   const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }, { data: myRecruitData }, { data: endedLeagues }, { data: myFb }] =
     await Promise.all([
       supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
+      supabase.from("group_members").select("groups(id, slug, name, motto)").eq("player_id", user.id),
       profile.role === "jugador"
         ? supabase
             .from("director_requests")
@@ -59,7 +60,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
         : Promise.resolve({ data: null }),
       supabase
         .from("group_follows")
-        .select("group_id, groups(id, name, motto)")
+        .select("group_id, groups(id, slug, name, motto)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
       supabase
@@ -74,12 +75,12 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
     ]);
   const myRecruitment = (myRecruitData ?? []) as RecruitmentPost[];
   const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
-  const groups = ((m ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
+  const groups = ((m ?? []) as unknown as { groups: { id: string; slug: string; name: string; motto: string | null } | null }[])
     .map((x) => x.groups)
-    .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
-  const following = ((followsData ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
+    .filter((g): g is { id: string; slug: string; name: string; motto: string | null } => !!g);
+  const following = ((followsData ?? []) as unknown as { groups: { id: string; slug: string; name: string; motto: string | null } | null }[])
     .map((x) => x.groups)
-    .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
+    .filter((g): g is { id: string; slug: string; name: string; motto: string | null } => !!g);
   const latestRequest = (reqData as DirectorRequest | null) ?? null;
   const canRequestDirector = profile.role === "jugador" && latestRequest?.status !== "pendiente";
   const fbDone = new Set((myFb ?? []).map((r) => r.report_id as string));
@@ -251,7 +252,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
               {groups.map((g) => (
                 <li key={g.id} className="flex items-center justify-between gap-2">
                   <div>
-                    <Link href={`/grupos/${g.id}`} className="font-heading">{g.name}</Link>
+                    <Link href={groupPublicPath(g.slug)} className="font-heading">{g.name}</Link>
                     {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
                   </div>
                   <form action={leaveGroup}>
@@ -267,7 +268,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                 <ul className="flex flex-col gap-2">
                   {following.map((g) => (
                     <li key={g.id}>
-                      <Link href={`/grupos/${g.id}`} className="font-heading text-gold-bright">
+                      <Link href={groupPublicPath(g.slug)} className="font-heading text-gold-bright">
                         {g.name}
                       </Link>
                       {g.motto && <span className="text-sm text-muted"> · «{g.motto}»</span>}

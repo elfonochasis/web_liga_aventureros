@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/types";
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
@@ -15,10 +15,12 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
+import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
 type Row = ReportResult & {
   mission_reports: {
     id: string;
+    slug: string;
     played_on: string;
     status: string;
     adventures: { title: string } | null;
@@ -27,14 +29,11 @@ type Row = ReportResult & {
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("heroes")
-    .select("name, class, ancestry, level, game_system")
-    .eq("id", id)
-    .maybeSingle();
-  if (!data) return { title: "Héroe" };
+  const { row } = await resolvePublicSlug(supabase, "heroes", param);
+  if (!row) return { title: "Héroe" };
+  const data = row as unknown as Hero;
   const identity = heroIdentityLine({
     game_system: data.game_system,
     class: data.class,
@@ -44,8 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return socialMetadata({
     title: data.name,
     description: identity || "Héroe de la Liga",
-    path: `/heroes/${id}`,
-    imagePath: `/og/card?type=hero&id=${encodeURIComponent(id)}`,
+    path: heroPublicPath(data.slug),
+    imagePath: `/og/card?type=hero&id=${encodeURIComponent(data.id)}`,
   });
 }
 
@@ -59,24 +58,31 @@ function Stat({ label, children, tone = "" }: { label: string; children: React.R
 }
 
 export default async function HeroPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
+  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "heroes", param);
+  if (!row) notFound();
+  if (redirectToSlug) permanentRedirect(heroPublicPath(redirectToSlug));
+
   const { data } = await supabase
     .from("heroes")
-    .select("*, owner:profiles!heroes_owner_id_fkey(display_name), groups(id, name)")
-    .eq("id", id)
+    .select("*, owner:profiles!heroes_owner_id_fkey(display_name), groups(id, name, slug)")
+    .eq("id", row.id)
     .maybeSingle();
   if (!data) notFound();
-  const hero = data as Hero & { owner: { display_name: string } | null; groups: { id: string; name: string } | null };
+  const hero = data as Hero & {
+    owner: { display_name: string } | null;
+    groups: { id: string; name: string; slug: string } | null;
+  };
 
   const [{ data: rr }, { data: inv }, { data: spellRows }] = await Promise.all([
     supabase
       .from("report_results")
-      .select("*, mission_reports!inner(id, played_on, status, adventures(title), leagues(name, slug))")
-      .eq("hero_id", id)
+      .select("*, mission_reports!inner(id, slug, played_on, status, adventures(title), leagues(name, slug))")
+      .eq("hero_id", hero.id)
       .eq("mission_reports.status", "validado"),
-    supabase.from("hero_inventory").select("*").eq("hero_id", id).order("created_at"),
-    supabase.from("hero_spells").select("*").eq("hero_id", id),
+    supabase.from("hero_inventory").select("*").eq("hero_id", hero.id).order("created_at"),
+    supabase.from("hero_spells").select("*").eq("hero_id", hero.id),
   ]);
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
   const inventory = (inv ?? []) as HeroInventoryItem[];
@@ -100,6 +106,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   };
   const classFeatures = sheet.class_features ?? [];
   const speciesTraits = [...(sheet.species_traits ?? []), ...(sheet.species_skill_notes ?? [])];
+  const publicPath = heroPublicPath(hero.slug);
   const heroShare = shareHero({
     name: hero.name,
     className: hero.class,
@@ -122,7 +129,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <ShareMenu
-            url={absoluteUrl(`/heroes/${hero.id}`)}
+            url={absoluteUrl(publicPath)}
             title={heroShare.title}
             text={heroShare.text}
             textX={heroShare.textX}
@@ -165,7 +172,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <Stat label="SAB">{hero.attr_wis} ({attrMod(hero.attr_wis) >= 0 ? "+" : ""}{attrMod(hero.attr_wis)})</Stat>
             <Stat label="CAR">{hero.attr_cha} ({attrMod(hero.attr_cha) >= 0 ? "+" : ""}{attrMod(hero.attr_cha)})</Stat>
             <Stat label="Oro" tone="t-unique">{fmtNum(hero.gold)} mo</Stat>
-            <Stat label="Compañía">{hero.groups ? <Link href={`/grupos/${hero.groups.id}`}>{hero.groups.name}</Link> : "Errante"}</Stat>
+            <Stat label="Compañía">{hero.groups ? <Link href={groupPublicPath(hero.groups.slug)}>{hero.groups.name}</Link> : "Errante"}</Stat>
             <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
             <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
           </dl>
@@ -268,7 +275,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           {results.map((r) => (
             <li key={r.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Link href={`/gestas/${r.mission_reports.id}`} className="font-semibold text-gold">
+                <Link href={gestaPublicPath(r.mission_reports.slug)} className="font-semibold text-gold">
                   {r.mission_reports.adventures?.title}
                 </Link>
                 <span className="text-sm text-muted">
@@ -294,7 +301,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       </Panel>
 
       <div className="mt-8">
-        <SocialBlock targetType="hero" targetId={id} path={`/heroes/${id}`} />
+        <SocialBlock targetType="hero" targetId={hero.id} path={publicPath} />
       </div>
     </div>
   );

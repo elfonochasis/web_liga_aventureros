@@ -23,6 +23,7 @@ import { closePost, createPost } from "@/app/reclutamiento/actions";
 import type { RecruitmentPost } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { heroIdentityLine } from "@/lib/heroes/fields";
+import { groupPublicPath, heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Gestionar compañía" };
 
@@ -74,7 +75,7 @@ export default async function ManageGroupPage({
     <div className="mx-auto max-w-7xl px-4 py-12">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/director" className="btn btn-ghost btn-sm">← Mesa del Director</Link>
-        <Link href={`/grupos/${id}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
+        <Link href={groupPublicPath(group.slug)} className="btn btn-ghost btn-sm">Ver página pública</Link>
       </div>
       <h1 className="title-epic mb-2 text-center text-4xl md:text-5xl">{group.name}</h1>
       {group.motto && <p className="subtitle-flavor mb-8 text-center text-lg">«{group.motto}»</p>}
@@ -152,7 +153,7 @@ export default async function ManageGroupPage({
                   <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} className="w-20 shrink-0" />
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/heroes/${hero.id}`} className="font-heading text-lg">{hero.name}</Link>
+                      <Link href={heroPublicPath(hero.slug)} className="font-heading text-lg">{hero.name}</Link>
                       <HeroStatusBadge status={hero.status} />
                       <ValidatedBadge validated={hero.validated} />
                     </div>

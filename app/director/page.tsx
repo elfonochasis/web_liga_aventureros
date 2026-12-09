@@ -10,6 +10,7 @@ import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } f
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { fmtDate } from "@/lib/format";
 import { heroIdentityLine } from "@/lib/heroes/fields";
+import { heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Dirección de juego" };
 
@@ -189,7 +190,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                 <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-black pb-4 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
                   <Portrait name={h.name} url={h.portrait_url} className="w-14 shrink-0" />
                   <div className="min-w-0 flex-1 basis-48">
-                    <Link href={`/heroes/${h.id}`} className="font-heading text-lg">{h.name}</Link>
+                    <Link href={heroPublicPath(h.slug)} className="font-heading text-lg">{h.name}</Link>
                     <p className="text-sm text-muted">
                       {heroIdentityLine({
                         game_system: h.game_system,

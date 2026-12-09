@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, Panel, ValidatedBadge } from "@/components/ui";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -11,6 +11,7 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareGesta } from "@/lib/share-copy";
 import { clipText } from "@/lib/rules/display";
+import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
 type ResultRow = {
   id: string;
@@ -19,56 +20,64 @@ type ResultRow = {
   xp_gained: number;
   died: boolean;
   notable_deed: string | null;
-  heroes: { id: string; name: string } | null;
+  heroes: { id: string; slug: string; name: string } | null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
+  const { row } = await resolvePublicSlug(supabase, "mission_reports", param);
+  if (!row || row.status !== "validado") return { title: "Gesta" };
   const { data } = await supabase
     .from("mission_reports")
-    .select("summary, adventures(title), groups(name), status")
-    .eq("id", id)
+    .select("slug, summary, adventures(title), groups(name), status")
+    .eq("id", row.id)
     .eq("status", "validado")
     .maybeSingle();
   if (!data) return { title: "Gesta" };
   const adv = (data as { adventures?: { title?: string } | null }).adventures?.title ?? "Gesta";
   const group = (data as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
+  const slug = String((data as { slug: string }).slug);
   return socialMetadata({
     title: adv,
     description: data.summary?.slice(0, 160) || `Gesta validada de ${group}`,
-    path: `/gestas/${id}`,
+    path: gestaPublicPath(slug),
     imagePath: `/og?title=${encodeURIComponent(adv)}&subtitle=${encodeURIComponent(group)}`,
   });
 }
 
 /** Gesta pública: solo informes validados. */
 export default async function GestaPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
+  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "mission_reports", param);
+  if (!row || row.status !== "validado") notFound();
+  if (redirectToSlug) permanentRedirect(gestaPublicPath(redirectToSlug));
+
   const { data } = await supabase
     .from("mission_reports")
     .select(
-      "id, played_on, summary, status, adventures(title), groups(id, name), leagues(name, slug)",
+      "id, slug, played_on, summary, status, adventures(title), groups(id, name, slug), leagues(name, slug)",
     )
-    .eq("id", id)
+    .eq("id", row.id)
     .eq("status", "validado")
     .maybeSingle();
   if (!data) notFound();
 
   const report = data as unknown as {
     id: string;
+    slug: string;
     played_on: string;
     summary: string | null;
     adventures: { title: string } | null;
-    groups: { id: string; name: string } | null;
+    groups: { id: string; name: string; slug: string } | null;
     leagues: { name: string; slug: string } | null;
   };
 
   const { data: resultsData } = await supabase
     .from("report_results")
-    .select("id, enemies_defeated, treasure_gold, xp_gained, died, notable_deed, heroes(id, name)")
-    .eq("report_id", id);
+    .select("id, enemies_defeated, treasure_gold, xp_gained, died, notable_deed, heroes(id, slug, name)")
+    .eq("report_id", report.id);
   const results = (resultsData ?? []) as unknown as ResultRow[];
 
   const totals = results.reduce(
@@ -77,7 +86,8 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
   );
 
   const title = report.adventures?.title ?? "Gesta";
-  const url = absoluteUrl(`/gestas/${id}`);
+  const publicPath = gestaPublicPath(report.slug);
+  const url = absoluteUrl(publicPath);
   const gestaShare = shareGesta({
     title,
     groupName: report.groups?.name,
@@ -95,7 +105,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
           {report.groups && (
             <>
               {" · "}
-              <Link href={`/grupos/${report.groups.id}`}>{report.groups.name}</Link>
+              <Link href={groupPublicPath(report.groups.slug)}>{report.groups.name}</Link>
             </>
           )}
           {report.leagues && (
@@ -142,7 +152,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
             <li key={r.id} className="border-b border-stone-light pb-3 last:border-0">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 {r.heroes ? (
-                  <Link href={`/heroes/${r.heroes.id}`} className="font-heading text-gold-bright">
+                  <Link href={heroPublicPath(r.heroes.slug)} className="font-heading text-gold-bright">
                     {r.heroes.name}
                   </Link>
                 ) : (
@@ -160,7 +170,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
       </Panel>
 
       <div className="mt-8">
-        <SocialBlock targetType="gesta" targetId={id} path={`/gestas/${id}`} />
+        <SocialBlock targetType="gesta" targetId={report.id} path={publicPath} />
       </div>
     </div>
   );

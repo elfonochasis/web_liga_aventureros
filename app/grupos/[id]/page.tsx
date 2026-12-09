@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { EntryStatus, Group, GroupStats, Hero, MissionReport } from "@/lib/types";
 import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
@@ -13,26 +13,34 @@ import { getViewer } from "@/lib/auth";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareGroup } from "@/lib/share-copy";
+import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("groups").select("name, motto").eq("id", id).maybeSingle();
-  if (!data) return { title: "Compañía" };
+  const { row } = await resolvePublicSlug(supabase, "groups", param);
+  if (!row) return { title: "Compañía" };
+  const data = row as unknown as Group;
   return socialMetadata({
     title: data.name,
     description: data.motto || `Compañía de La Marca del Este`,
-    path: `/grupos/${id}`,
+    path: groupPublicPath(data.slug),
   });
 }
 
 export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: param } = await params;
   const supabase = await createClient();
   const { profile } = await getViewer();
-  const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle();
+  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "groups", param);
+  if (!row) notFound();
+  if (redirectToSlug) permanentRedirect(groupPublicPath(redirectToSlug));
+
+  const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", row.id).maybeSingle();
   if (!data) notFound();
   const group = data as Group & { profiles: { display_name: string } | null };
+  const id = group.id;
+  const publicPath = groupPublicPath(group.slug);
   const groupPlace = [group.city, group.province, group.region].filter(Boolean).join(" · ") || null;
   const groupShare = shareGroup({
     name: group.name,
@@ -85,14 +93,14 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <ShareMenu
-            url={absoluteUrl(`/grupos/${id}`)}
+            url={absoluteUrl(publicPath)}
             title={groupShare.title}
             text={groupShare.text}
             textX={groupShare.textX}
             cardType="group"
             cardId={id}
           />
-          {profile && <FollowGroupForm groupId={id} path={`/grupos/${id}`} following={following} />}
+          {profile && <FollowGroupForm groupId={id} path={publicPath} following={following} />}
         </div>
       </header>
 
@@ -109,7 +117,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                 const tone = hero.status === "caido" ? "t-red" : hero.status === "retirado" ? "t-grey" : "t-white";
                 const hp = hero.status === "caido" ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok";
                 return (
-                  <Link key={hero.id} href={`/heroes/${hero.id}`} className="card-link text-center" title={`${hero.name} · ${[hero.ancestry, hero.class].filter(Boolean).join(" ")}`}>
+                  <Link key={hero.id} href={heroPublicPath(hero.slug)} className="card-link text-center" title={`${hero.name} · ${[hero.ancestry, hero.class].filter(Boolean).join(" ")}`}>
                     <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
                     <div className={`hp-bar ${hp}`}><span style={{ width: "100%" }} /></div>
                     <p className={`mt-1 truncate font-semibold ${tone}`}>{hero.name}</p>
@@ -126,7 +134,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               {reports.map((rep) => (
                 <li key={rep.id} className="border-b border-stone-light pb-3 last:border-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <Link href={`/gestas/${rep.id}`} className="font-heading text-gold-bright">
+                    <Link href={gestaPublicPath(rep.slug)} className="font-heading text-gold-bright">
                       {rep.adventures?.title}
                     </Link>
                     <span className="shrink-0 text-sm text-muted">{fmtDate(rep.played_on)}</span>

@@ -3,6 +3,7 @@ import type { GroupStats, HeroStats } from "@/lib/types";
 import { fmtNum } from "@/lib/format";
 import { Empty, HeroStatusBadge } from "./ui";
 import { Icon } from "@/components/Icon";
+import { groupPublicPath, heroPublicPath } from "@/lib/slugs";
 
 function Rank({ i }: { i: number }) {
   const n = i + 1;
@@ -34,7 +35,7 @@ export function GroupRankTable({ rows }: { rows: GroupStats[] }) {
             <tr key={r.group_id}>
               <Rank i={i} />
               <td className="min-w-[9rem]">
-                <Link href={`/grupos/${r.group_id}`} className="font-semibold">{r.group_name}</Link>
+                <Link href={groupPublicPath(r.group_slug)} className="font-semibold">{r.group_name}</Link>
                 {r.motto && <div className="text-sm text-muted">«{r.motto}»</div>}
                 <div className="text-sm @xl:hidden">
                   <span className="t-grey">{fmtNum(r.missions)} mis. · </span>
@@ -81,7 +82,7 @@ export function HeroRankTable({ rows }: { rows: HeroStats[] }) {
               <Rank i={i} />
               <td className="min-w-[9rem]">
                 <Link
-                  href={`/heroes/${r.hero_id}`}
+                  href={heroPublicPath(r.hero_slug)}
                   className={`font-semibold ${r.status === "caido" ? "t-red" : r.status === "retirado" ? "t-grey" : "t-white"}`}
                 >
                   {r.hero_name}
@@ -92,7 +93,7 @@ export function HeroRankTable({ rows }: { rows: HeroStats[] }) {
                   {r.status !== "activo" && <HeroStatusBadge status={r.status} />}
                 </div>
                 <div className="text-sm @3xl:hidden">
-                  <Link href={`/grupos/${r.group_id}`}>{r.group_name}</Link>
+                  <Link href={groupPublicPath(r.group_slug)}>{r.group_name}</Link>
                 </div>
                 <div className="text-sm @xl:hidden">
                   <span className="t-red">{fmtNum(r.enemies_defeated)} enem. · </span>
@@ -100,7 +101,7 @@ export function HeroRankTable({ rows }: { rows: HeroStats[] }) {
                   <span className="t-magic">{fmtNum(r.xp_gained)} PX</span>
                 </div>
               </td>
-              <td className="hidden @3xl:table-cell"><Link href={`/grupos/${r.group_id}`}>{r.group_name}</Link></td>
+              <td className="hidden @3xl:table-cell"><Link href={groupPublicPath(r.group_slug)}>{r.group_name}</Link></td>
               <td className={col}>{r.level}</td>
               <td className={col}>{fmtNum(r.enemies_defeated)}</td>
               <td className={col}>{fmtNum(r.treasure_gold)}</td>

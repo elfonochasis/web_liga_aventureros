@@ -18,6 +18,7 @@ import { socialMetadata } from "@/lib/og-meta";
 import { getViewer } from "@/lib/auth";
 import { shareLeague } from "@/lib/share-copy";
 import { systemLabel } from "@/lib/rules";
+import { gestaPublicPath, groupPublicPath } from "@/lib/slugs";
 
 type Params = { slug: string };
 type Search = { tab?: string };
@@ -57,10 +58,10 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
     supabase.from("adventures").select("*").eq("league_id", league.id).order("order_index"),
     supabase.from("group_league_stats").select("*").eq("league_id", league.id).order("points", { ascending: false }),
     supabase.from("hero_league_stats").select("*").eq("league_id", league.id).order("points", { ascending: false }).limit(50),
-    supabase.from("league_entries").select("status, groups(id, name, motto)").eq("league_id", league.id).neq("status", "rechazada"),
+    supabase.from("league_entries").select("status, groups(id, slug, name, motto)").eq("league_id", league.id).neq("status", "rechazada"),
     supabase
       .from("mission_reports")
-      .select("*, adventures(title), groups(name)")
+      .select("*, adventures(title), groups(slug, name)")
       .eq("league_id", league.id)
       .eq("status", "validado")
       .order("played_on", { ascending: false })
@@ -69,8 +70,11 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
   const adventures = (adv ?? []) as Adventure[];
   const groupStats = (gs ?? []) as GroupStats[];
   const heroStats = (hs ?? []) as HeroStats[];
-  const enrolled = (entries ?? []) as unknown as { status: EntryStatus; groups: { id: string; name: string; motto: string | null } | null }[];
-  const deeds = (reports ?? []) as unknown as (MissionReport & { adventures: { title: string } | null; groups: { name: string } | null })[];
+  const enrolled = (entries ?? []) as unknown as { status: EntryStatus; groups: { id: string; slug: string; name: string; motto: string | null } | null }[];
+  const deeds = (reports ?? []) as unknown as (MissionReport & {
+    adventures: { title: string } | null;
+    groups: { slug: string; name: string } | null;
+  })[];
 
   const current = tabs.some((t) => t.id === tab) ? tab : "resumen";
   const leagueShare = shareLeague({
@@ -178,7 +182,7 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
                   {enrolled.map((e) =>
                     e.groups ? (
                       <li key={e.groups.id} className="flex items-center justify-between gap-2">
-                        <Link href={`/grupos/${e.groups.id}`}>{e.groups.name}</Link>
+                        <Link href={groupPublicPath(e.groups.slug)}>{e.groups.name}</Link>
                         {e.status !== "aprobada" && <EntryStatusBadge status={e.status} />}
                       </li>
                     ) : null,
@@ -270,12 +274,17 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
               <Panel key={d.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-xl">
-                    <Link href={`/gestas/${d.id}`}>{d.adventures?.title}</Link>
+                    <Link href={gestaPublicPath(d.slug)}>{d.adventures?.title}</Link>
                   </h3>
                   <span className="text-sm text-muted">{fmtDate(d.played_on)}</span>
                 </div>
                 <p className="mt-1 text-sm">
-                  Por <Link href={`/grupos/${d.group_id}`}>{d.groups?.name}</Link>
+                  Por{" "}
+                  {d.groups?.slug ? (
+                    <Link href={groupPublicPath(d.groups.slug)}>{d.groups.name}</Link>
+                  ) : (
+                    d.groups?.name
+                  )}
                 </p>
                 {d.summary && <div className="subtitle-flavor mt-3 not-italic text-bone/90"><RichText text={d.summary} /></div>}
               </Panel>

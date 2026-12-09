@@ -16,6 +16,7 @@ import { fmtDate, fmtNum } from "@/lib/format";
 import { ShareMenu } from "@/components/ShareMenu";
 import { absoluteUrl } from "@/lib/site";
 import { shareHero } from "@/lib/share-copy";
+import { heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Editar héroe" };
 
@@ -104,14 +105,14 @@ export default async function EditHeroPage({
           </dl>
           <div className="flex flex-col gap-2">
             <ShareMenu
-              url={absoluteUrl(`/heroes/${hero.id}`)}
+              url={absoluteUrl(heroPublicPath(hero.slug))}
               title={heroShare.title}
               text={heroShare.text}
               textX={heroShare.textX}
               cardType="hero"
               cardId={hero.id}
             />
-            <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">
+            <Link href={heroPublicPath(hero.slug)} className="btn btn-ghost btn-sm">
               Ver ficha pública
             </Link>
             <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">

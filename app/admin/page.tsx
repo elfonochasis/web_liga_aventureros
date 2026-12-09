@@ -9,6 +9,7 @@ import { IconSlot, type GameIconName } from "@/components/Icon";
 import { decideDirectorRequest, decideEntry, deleteGroup } from "./actions";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { loadPendingDirectorRequests } from "@/lib/director-requests";
+import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Administración" };
 
@@ -39,7 +40,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     count("heroes"),
     count("heroes").eq("status", "caido"),
     count("mission_reports").eq("status", "pendiente"),
-    supabase.from("league_entries").select("id, requested_at, leagues(name), groups(id, name)").eq("status", "pendiente").order("requested_at"),
+    supabase.from("league_entries").select("id, requested_at, leagues(name), groups(id, slug, name)").eq("status", "pendiente").order("requested_at"),
     supabase.from("mission_reports").select("*, adventures(title), groups(name)").order("created_at", { ascending: false }).limit(8),
     supabase.from("groups").select("*, profiles(display_name)").order("name"),
     loadPendingDirectorRequests(supabase),
@@ -53,7 +54,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     supabase.from("leagues").select("id, name, slug, format, status").order("name"),
   ]);
 
-  const pendingEntries = (entries ?? []) as unknown as { id: string; requested_at: string; leagues: { name: string } | null; groups: { id: string; name: string } | null }[];
+  const pendingEntries = (entries ?? []) as unknown as {
+    id: string;
+    requested_at: string;
+    leagues: { name: string } | null;
+    groups: { id: string; slug: string; name: string } | null;
+  }[];
   const recentReports = (recent ?? []) as (MissionReport & { adventures: { title: string } | null; groups: { name: string } | null })[];
   const groupList = (allGroups ?? []) as (Group & { profiles: { display_name: string } | null })[];
   const openMissions = (openMissionRows ?? []) as (AdventureAssignment & {
@@ -162,7 +168,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             {pendingEntries.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
                 <div>
-                  <Link href={`/grupos/${e.groups?.id}`} className="font-heading">{e.groups?.name}</Link>
+                  {e.groups?.slug ? (
+                    <Link href={groupPublicPath(e.groups.slug)} className="font-heading">{e.groups.name}</Link>
+                  ) : (
+                    <span className="font-heading">{e.groups?.name}</span>
+                  )}
                   <p className="text-sm text-muted">→ {e.leagues?.name} · {fmtDate(e.requested_at)}</p>
                 </div>
                 <div className="flex gap-2">
@@ -225,7 +235,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             {groupList.slice(0, 8).map((g) => (
               <li key={g.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
-                  <Link href={`/grupos/${g.id}`} className="font-semibold">{g.name}</Link>
+                  <Link href={groupPublicPath(g.slug)} className="font-semibold">{g.name}</Link>
                   <p className="text-sm text-muted">
                     {[g.city, g.province, g.region].filter(Boolean).join(" · ") || "Sin región"}
                     {g.is_online ? " · Online" : ""}

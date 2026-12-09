@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { formBack, humanError, num, slugify, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
+import {
+  allocateUniqueSlug,
+  chroniclePublicPath,
+  leaguePublicPath,
+  regeneratePublicSlug,
+} from "@/lib/slugs";
 import type { Role } from "@/lib/types";
 import { resolveGameSystem } from "@/lib/rules";
 import { recordActivity } from "@/lib/social";
@@ -82,7 +88,12 @@ export async function createLeague(fd: FormData) {
   const { supabase, user } = await admin();
   const fields = leagueFields(fd);
   if (!fields.name) redirect(withMsg(`${ADMIN}/ligas`, "err", "La liga necesita un nombre."));
-  const slug = str(fd, "slug") ? slugify(str(fd, "slug")!) : slugify(fields.name);
+  const slug = await allocateUniqueSlug(
+    supabase,
+    "leagues",
+    str(fd, "slug") || fields.name || "liga",
+    { fallback: "liga" },
+  );
   const { data, error } = await supabase.from("leagues").insert({ ...fields, slug, created_by: user.id }).select("id").single();
   if (error) redirect(withMsg(`${ADMIN}/ligas`, "err", humanError(error.message)));
   if (fields.status === "inscripcion" || fields.status === "en_curso") {
@@ -120,10 +131,28 @@ export async function updateLeague(fd: FormData) {
   const back = `${ADMIN}/ligas/${id}`;
   const fields = leagueFields(fd);
   if (!fields.name) redirect(withMsg(back, "err", "La liga necesita un nombre."));
-  const slug = slugify(str(fd, "slug") ?? fields.name);
-  const { data: prevLeague } = await supabase.from("leagues").select("status, slug").eq("id", id).maybeSingle();
+  const { data: prevLeague } = await supabase
+    .from("leagues")
+    .select("status, slug, name")
+    .eq("id", id)
+    .maybeSingle();
+  // Slug manual del form solo si no hubo renombre; si cambia el nombre, se regenera.
+  const renamed = !!prevLeague && fields.name !== prevLeague.name;
+  const slug = renamed
+    ? await regeneratePublicSlug(supabase, "leagues", id, fields.name!, {
+        fallback: "liga",
+        previousSlug: prevLeague?.slug,
+      })
+    : await allocateUniqueSlug(supabase, "leagues", str(fd, "slug") || fields.name || "liga", {
+        excludeId: id,
+        fallback: "liga",
+      });
   const { error } = await supabase.from("leagues").update({ ...fields, slug }).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (prevLeague?.slug && prevLeague.slug !== slug) {
+    revalidatePath(leaguePublicPath(prevLeague.slug));
+    revalidatePath(leaguePublicPath(slug));
+  }
   const opened =
     (fields.status === "inscripcion" || fields.status === "en_curso") &&
     prevLeague?.status !== fields.status &&
@@ -136,7 +165,7 @@ export async function updateLeague(fd: FormData) {
       entity_id: id,
       title: fields.name!,
       summary: fields.tagline,
-      url_path: `/ligas/${slug}`,
+      url_path: leaguePublicPath(slug),
     });
     const { data: dirs } = await supabase.from("profiles").select("id").in("role", ["director", "jugador"]);
     await notifyUsers(
@@ -146,7 +175,7 @@ export async function updateLeague(fd: FormData) {
         kind: "league_opened",
         title: `Liga abierta: ${fields.name}`,
         body: fields.tagline ?? "La convocatoria ha cambiado de estado.",
-        href: `/ligas/${slug}`,
+        href: leaguePublicPath(slug),
         refType: "league",
         refId: id,
       },
@@ -420,7 +449,7 @@ export async function setReportStatus(fd: FormData) {
 
   const { data: report } = await supabase
     .from("mission_reports")
-    .select("adventure_id, group_id, summary, adventures(title), groups(name)")
+    .select("adventure_id, group_id, slug, summary, adventures(title), groups(name)")
     .eq("id", reportId)
     .maybeSingle();
 
@@ -445,13 +474,14 @@ export async function setReportStatus(fd: FormData) {
     const groupName =
       (report as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
     if (status === "validado") {
+      const { gestaPublicPath } = await import("@/lib/slugs");
       await recordActivity(supabase, {
         kind: "report_validated",
         entity_type: "gesta",
         entity_id: reportId,
         title: advTitle,
         summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
-        url_path: `/gestas/${reportId}`,
+        url_path: report.slug ? gestaPublicPath(report.slug) : `/gestas/${reportId}`,
       });
       // Abrir edición post-misión a supervivientes del informe.
       const { data: survivors } = await supabase
@@ -607,7 +637,7 @@ export async function createChronicle(fd: FormData) {
   const { supabase, user } = await admin();
   const f = chronicleFields(fd);
   if (!f.title) redirect(withMsg(`${ADMIN}/cronicas`, "err", "La crónica necesita un título."));
-  const slug = `${slugify(f.title)}-${Date.now().toString(36).slice(-4)}`;
+  const slug = await allocateUniqueSlug(supabase, "chronicles", f.title, { fallback: "cronica" });
   const { data, error } = await supabase
     .from("chronicles")
     .insert({ ...f, slug, author_id: user.id, published_at: f.published ? new Date().toISOString() : null })
@@ -622,7 +652,7 @@ export async function createChronicle(fd: FormData) {
       actor_id: user.id,
       title: f.title!,
       summary: f.excerpt,
-      url_path: `/cronicas/${slug}`,
+      url_path: chroniclePublicPath(slug),
     });
   }
   revalidatePath("/", "layout");
@@ -636,19 +666,34 @@ export async function updateChronicle(fd: FormData) {
   const back = `${ADMIN}/cronicas/${id}`;
   const f = chronicleFields(fd);
   if (!f.title) redirect(withMsg(back, "err", "La crónica necesita un título."));
-  const { data: prev } = await supabase.from("chronicles").select("published_at, slug").eq("id", id).single();
+  const { data: prev } = await supabase
+    .from("chronicles")
+    .select("published_at, slug, title")
+    .eq("id", id)
+    .single();
   const wasPublished = !!prev?.published_at;
   const published_at = f.published ? prev?.published_at ?? new Date().toISOString() : null;
-  const { error } = await supabase.from("chronicles").update({ ...f, published_at }).eq("id", id);
+  const renamed = !!prev && f.title !== prev.title;
+  const slug = renamed
+    ? await regeneratePublicSlug(supabase, "chronicles", id, f.title!, {
+        fallback: "cronica",
+        previousSlug: prev?.slug,
+      })
+    : prev?.slug ?? (await allocateUniqueSlug(supabase, "chronicles", f.title!, { excludeId: id, fallback: "cronica" }));
+  const { error } = await supabase.from("chronicles").update({ ...f, slug, published_at }).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
-  if (f.published && !wasPublished && prev?.slug) {
+  if (prev?.slug && prev.slug !== slug) {
+    revalidatePath(chroniclePublicPath(prev.slug));
+    revalidatePath(chroniclePublicPath(slug));
+  }
+  if (f.published && !wasPublished) {
     await recordActivity(supabase, {
       kind: "chronicle_published",
       entity_type: "cronica",
       entity_id: id,
       title: f.title!,
       summary: f.excerpt,
-      url_path: `/cronicas/${prev.slug}`,
+      url_path: chroniclePublicPath(slug),
     });
   }
   revalidatePath("/", "layout");

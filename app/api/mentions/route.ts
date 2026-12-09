@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { groupPublicPath, heroPublicPath } from "@/lib/slugs";
 
 export type MentionItem = {
   id: string;
@@ -22,8 +23,8 @@ export async function GET(req: Request) {
   const supabase = await createClient();
 
   const [heroesRes, groupsRes, leaguesRes] = await Promise.all([
-    supabase.from("heroes").select("id, name").ilike("name", pattern).limit(8),
-    supabase.from("groups").select("id, name").ilike("name", pattern).limit(8),
+    supabase.from("heroes").select("id, name, slug").ilike("name", pattern).limit(8),
+    supabase.from("groups").select("id, name, slug").ilike("name", pattern).limit(8),
     supabase
       .from("leagues")
       .select("id, name, slug")
@@ -35,13 +36,13 @@ export async function GET(req: Request) {
     ...(heroesRes.data ?? []).map((h) => ({
       id: h.id,
       label: h.name,
-      href: `/heroes/${h.id}`,
+      href: heroPublicPath(h.slug),
       kind: "hero" as const,
     })),
     ...(groupsRes.data ?? []).map((g) => ({
       id: g.id,
       label: g.name,
-      href: `/grupos/${g.id}`,
+      href: groupPublicPath(g.slug),
       kind: "group" as const,
     })),
     ...(leaguesRes.data ?? []).map((l) => ({

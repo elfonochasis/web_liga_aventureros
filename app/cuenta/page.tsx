@@ -8,6 +8,7 @@ import { PushOptIn } from "@/components/PushOptIn";
 import { getVapidPublicKey } from "@/lib/push";
 import { roleLabel, leagueStatusLabel } from "@/lib/format";
 import type { Hero, LeagueStatus } from "@/lib/types";
+import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 
@@ -27,7 +28,7 @@ export default async function CuentaPage({
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false })
       .limit(12),
-    supabase.from("group_members").select("groups(id, name, motto)").eq("player_id", user.id),
+    supabase.from("group_members").select("groups(id, slug, name, motto)").eq("player_id", user.id),
     supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -36,9 +37,9 @@ export default async function CuentaPage({
   ]);
   const unreadCount = unreadRes.error ? 0 : (unreadRes.count ?? 0);
 
-  const groups = ((memberships ?? []) as unknown as { groups: { id: string; name: string; motto: string | null } | null }[])
+  const groups = ((memberships ?? []) as unknown as { groups: { id: string; slug: string; name: string; motto: string | null } | null }[])
     .map((x) => x.groups)
-    .filter((g): g is { id: string; name: string; motto: string | null } => !!g);
+    .filter((g): g is { id: string; slug: string; name: string; motto: string | null } => !!g);
 
   const groupIds = groups.map((g) => g.id);
   let leagues: { id: string; name: string; slug: string; status: LeagueStatus; group_name: string }[] = [];
@@ -180,7 +181,7 @@ export default async function CuentaPage({
             <ul className="flex flex-col gap-2">
               {groups.map((g) => (
                 <li key={g.id}>
-                  <Link href={`/grupos/${g.id}`} className="text-gold hover:text-gold-bright">
+                  <Link href={groupPublicPath(g.slug)} className="text-gold hover:text-gold-bright">
                     {g.name}
                   </Link>
                   {g.motto && <span className="text-sm text-muted"> — {g.motto}</span>}

@@ -8,6 +8,13 @@ import { assertHeroEligibleToValidate } from "@/lib/leagues/company-eligibility"
 import { recordActivity } from "@/lib/social";
 import { adminUserIds, notifyUser, notifyUsers } from "@/lib/notifications";
 import type { Hero } from "@/lib/types";
+import {
+  allocateUniqueSlug,
+  gestaPublicPath,
+  groupPublicPath,
+  heroPublicPath,
+  regeneratePublicSlug,
+} from "@/lib/slugs";
 
 const HOME = "/director";
 const groupPath = (id: string) => `${HOME}/grupos/${id}`;
@@ -35,10 +42,12 @@ export async function createGroup(fd: FormData) {
   const name = str(fd, "name");
   if (!name) redirect(withMsg(HOME, "err", "La compañía necesita un nombre."));
   const location = parseOnlineLocation(fd);
+  const slug = await allocateUniqueSlug(supabase, "groups", name, { fallback: "compania" });
   const { data, error } = await supabase
     .from("groups")
     .insert({
       name,
+      slug,
       motto: str(fd, "motto"),
       description: str(fd, "description"),
       emblem_url: str(fd, "emblem_url"),
@@ -59,17 +68,26 @@ export async function updateGroup(fd: FormData) {
   const name = str(fd, "name");
   if (!name) redirect(withMsg(groupPath(id), "err", "El nombre no puede quedar vacío."));
   const location = parseOnlineLocation(fd);
-  const { error } = await supabase
-    .from("groups")
-    .update({
-      name,
-      motto: str(fd, "motto"),
-      description: str(fd, "description"),
-      emblem_url: str(fd, "emblem_url"),
-      ...location,
-    })
-    .eq("id", id);
+  const { data: prev } = await supabase.from("groups").select("name, slug").eq("id", id).maybeSingle();
+  const patch: Record<string, unknown> = {
+    name,
+    motto: str(fd, "motto"),
+    description: str(fd, "description"),
+    emblem_url: str(fd, "emblem_url"),
+    ...location,
+  };
+  if (prev && name !== prev.name) {
+    patch.slug = await regeneratePublicSlug(supabase, "groups", id, name, {
+      fallback: "compania",
+      previousSlug: prev.slug,
+    });
+  }
+  const { error } = await supabase.from("groups").update(patch).eq("id", id);
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  if (typeof patch.slug === "string" && prev?.slug) {
+    revalidatePath(groupPublicPath(prev.slug));
+    revalidatePath(groupPublicPath(patch.slug));
+  }
   revalidatePath(groupPath(id));
   revalidatePath("/companias");
   redirect(withMsg(groupPath(id), "ok", "Estandarte actualizado."));
@@ -270,8 +288,15 @@ export async function createReport(fd: FormData) {
   const gid = str(fd, "group_id")!;
   const adventureId = str(fd, "adventure_id");
   if (!adventureId) redirect(withMsg(groupPath(gid), "err", "Elige la aventura jugada."));
-  const { data: adv } = await supabase.from("adventures").select("league_id").eq("id", adventureId).single();
+  const { data: adv } = await supabase.from("adventures").select("league_id, title").eq("id", adventureId).single();
   if (!adv) redirect(withMsg(groupPath(gid), "err", "Esa aventura no existe."));
+  const playedOn = str(fd, "played_on") ?? new Date().toISOString().slice(0, 10);
+  const slug = await allocateUniqueSlug(
+    supabase,
+    "mission_reports",
+    `${adv.title ?? "gesta"}-${playedOn}`,
+    { fallback: "gesta" },
+  );
   const { data, error } = await supabase
     .from("mission_reports")
     .insert({
@@ -279,8 +304,9 @@ export async function createReport(fd: FormData) {
       adventure_id: adventureId,
       league_id: adv.league_id,
       submitted_by: user.id,
-      played_on: str(fd, "played_on") ?? new Date().toISOString().slice(0, 10),
+      played_on: playedOn,
       summary: str(fd, "summary"),
+      slug,
     })
     .select("id")
     .single();
@@ -303,11 +329,33 @@ export async function saveReport(fd: FormData) {
   const back = reportPath(rid);
   const intent = str(fd, "intent");
 
-  const { error: e1 } = await supabase
+  const playedOn = str(fd, "played_on");
+  const { data: prevReport } = await supabase
     .from("mission_reports")
-    .update({ summary: str(fd, "summary"), played_on: str(fd, "played_on") ?? undefined })
-    .eq("id", rid);
+    .select("slug, played_on, adventures(title)")
+    .eq("id", rid)
+    .maybeSingle();
+  const reportPatch: Record<string, unknown> = {
+    summary: str(fd, "summary"),
+    played_on: playedOn ?? undefined,
+  };
+  if (prevReport && playedOn && playedOn !== prevReport.played_on) {
+    const advTitle =
+      (prevReport as { adventures?: { title?: string } | null }).adventures?.title ?? "gesta";
+    reportPatch.slug = await regeneratePublicSlug(
+      supabase,
+      "mission_reports",
+      rid,
+      `${advTitle}-${playedOn}`,
+      { fallback: "gesta", previousSlug: prevReport.slug },
+    );
+  }
+  const { error: e1 } = await supabase.from("mission_reports").update(reportPatch).eq("id", rid);
   if (e1) redirect(withMsg(back, "err", humanError(e1.message)));
+  if (typeof reportPatch.slug === "string" && prevReport?.slug) {
+    revalidatePath(gestaPublicPath(prevReport.slug));
+    revalidatePath(gestaPublicPath(reportPatch.slug));
+  }
 
   const heroIds = fd.getAll("hero_ids").map(String);
   const upserts = [];
@@ -344,7 +392,7 @@ export async function saveReport(fd: FormData) {
     if (!upserts.length) redirect(withMsg(back, "err", "Un informe necesita al menos un héroe participante."));
     const { data: report, error: loadErr } = await supabase
       .from("mission_reports")
-      .select("adventure_id, group_id, summary, adventures(title), groups(name)")
+      .select("adventure_id, group_id, slug, summary, adventures(title), groups(name)")
       .eq("id", rid)
       .single();
     if (loadErr || !report) redirect(withMsg(back, "err", humanError(loadErr?.message ?? "Informe no encontrado.")));
@@ -363,13 +411,18 @@ export async function saveReport(fd: FormData) {
       (report as { adventures?: { title?: string } | null }).adventures?.title ?? "Gesta";
     const groupName =
       (report as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
+    const reportSlug =
+      (report as { slug?: string }).slug ??
+      (
+        await supabase.from("mission_reports").select("slug").eq("id", rid).maybeSingle()
+      ).data?.slug;
     await recordActivity(supabase, {
       kind: "report_validated",
       entity_type: "gesta",
       entity_id: rid,
       title: advTitle,
       summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
-      url_path: `/gestas/${rid}`,
+      url_path: reportSlug ? gestaPublicPath(reportSlug) : `/gestas/${rid}`,
     });
 
     // Acumular PX/oro y, si sobreviven, abrir edición post-misión (validated=false).
@@ -419,11 +472,11 @@ export async function saveReport(fd: FormData) {
     // Caídos en esta gesta → muro
     const { data: dead } = await supabase
       .from("report_results")
-      .select("hero_id, heroes(id, name)")
+      .select("hero_id, heroes(id, slug, name)")
       .eq("report_id", rid)
       .eq("died", true);
     for (const row of dead ?? []) {
-      const h = (row as unknown as { heroes?: { id: string; name: string } | null }).heroes;
+      const h = (row as unknown as { heroes?: { id: string; slug: string; name: string } | null }).heroes;
       if (!h) continue;
       await recordActivity(supabase, {
         kind: "hero_fallen",
@@ -431,7 +484,7 @@ export async function saveReport(fd: FormData) {
         entity_id: h.id,
         title: `${h.name} ha caído`,
         summary: `En la gesta «${advTitle}»`,
-        url_path: `/heroes/${h.id}`,
+        url_path: heroPublicPath(h.slug),
       });
     }
 

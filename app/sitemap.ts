@@ -25,17 +25,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = await createClient();
-    const [{ data: leagues }, { data: chronicles }, { data: groups }, { data: reports }] =
+    const [{ data: leagues }, { data: chronicles }, { data: groups }, { data: reports }, { data: heroes }] =
       await Promise.all([
         supabase.from("leagues").select("slug, created_at").neq("status", "borrador"),
         supabase.from("chronicles").select("slug, published_at, created_at").eq("published", true),
-        supabase.from("groups").select("id, created_at"),
+        supabase.from("groups").select("slug, created_at"),
         supabase
           .from("mission_reports")
-          .select("id, validated_at, created_at")
+          .select("slug, validated_at, created_at")
           .eq("status", "validado")
           .order("validated_at", { ascending: false })
           .limit(200),
+        supabase.from("heroes").select("slug, created_at").limit(500),
       ]);
 
     const leagueEntries: MetadataRoute.Sitemap = (leagues ?? []).map((l) => ({
@@ -53,20 +54,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
     const groupEntries: MetadataRoute.Sitemap = (groups ?? []).map((g) => ({
-      url: `${base}/grupos/${g.id}`,
+      url: `${base}/grupos/${g.slug}`,
       lastModified: g.created_at ? new Date(g.created_at) : now,
       changeFrequency: "weekly",
       priority: 0.55,
     }));
 
     const gestaEntries: MetadataRoute.Sitemap = (reports ?? []).map((r) => ({
-      url: `${base}/gestas/${r.id}`,
+      url: `${base}/gestas/${r.slug}`,
       lastModified: new Date(r.validated_at ?? r.created_at ?? now),
       changeFrequency: "monthly",
       priority: 0.5,
     }));
 
-    return [...staticPaths, ...leagueEntries, ...chronicleEntries, ...groupEntries, ...gestaEntries];
+    const heroEntries: MetadataRoute.Sitemap = (heroes ?? []).map((h) => ({
+      url: `${base}/heroes/${h.slug}`,
+      lastModified: h.created_at ? new Date(h.created_at) : now,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+
+    return [...staticPaths, ...leagueEntries, ...chronicleEntries, ...groupEntries, ...heroEntries, ...gestaEntries];
   } catch {
     // Sin Supabase (build local incompleto): devolver solo estáticas.
     return staticPaths;

@@ -170,6 +170,8 @@ export interface AdventureAssignment {
 
 export interface Group {
   id: string;
+  /** Identificador público URL (`/grupos/{slug}`). */
+  slug: string;
   name: string;
   motto: string | null;
   description: string | null;
@@ -209,6 +211,8 @@ export interface LeagueFeedback {
 
 export interface Hero {
   id: string;
+  /** Identificador público URL (`/heroes/{slug}`). */
+  slug: string;
   owner_id: string;
   group_id: string | null;
   name: string;
@@ -265,6 +269,8 @@ export interface HeroSpellRow {
 
 export interface MissionReport {
   id: string;
+  /** Identificador público URL (`/gestas/{slug}`). */
+  slug: string;
   league_id: string;
   adventure_id: string;
   group_id: string;
@@ -319,6 +325,7 @@ export interface Chronicle {
 export interface HeroStats {
   league_id: string;
   hero_id: string;
+  hero_slug: string;
   hero_name: string;
   class: string | null;
   ancestry: string | null;
@@ -326,6 +333,7 @@ export interface HeroStats {
   status: HeroStatus;
   portrait_url: string | null;
   group_id: string;
+  group_slug: string;
   group_name: string;
   missions: number;
   enemies_defeated: number;
@@ -338,6 +346,7 @@ export interface HeroStats {
 export interface GroupStats {
   league_id: string;
   group_id: string;
+  group_slug: string;
   group_name: string;
   motto: string | null;
   emblem_url: string | null;
@@ -373,6 +382,7 @@ export interface RecruitmentPost {
 
 export interface FallenHero {
   id: string;
+  slug: string;
   name: string;
   class: string | null;
   ancestry: string | null;
@@ -384,6 +394,7 @@ export interface FallenHero {
   created_at: string;
   player_name: string;
   group_id: string | null;
+  group_slug: string | null;
   group_name: string | null;
   adventure_title: string | null;
   league_name: string | null;

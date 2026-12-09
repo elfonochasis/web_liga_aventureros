@@ -12,6 +12,7 @@ import { Icon } from "@/components/Icon";
 import { deleteReport, saveReport, submitMissionFeedback } from "../../actions";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
+import { heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Informe de misión" };
 
@@ -147,7 +148,14 @@ export default async function ReportPage({
                     const hero = heroes.find((x) => x.id === r.hero_id);
                     return (
                       <tr key={r.id}>
-                        <td><Link href={`/heroes/${r.hero_id}`}>{hero?.name ?? "Héroe"}</Link>{r.notable_deed && <div className="subtitle-flavor text-sm">«{r.notable_deed}»</div>}</td>
+                        <td>
+                          {hero?.slug ? (
+                            <Link href={heroPublicPath(hero.slug)}>{hero.name}</Link>
+                          ) : (
+                            hero?.name ?? "Héroe"
+                          )}
+                          {r.notable_deed && <div className="subtitle-flavor text-sm">«{r.notable_deed}»</div>}
+                        </td>
                         <td className="num">{fmtNum(r.enemies_defeated)}</td>
                         <td className="num">{fmtNum(r.treasure_gold)}</td>
                         <td className="num">{fmtNum(r.xp_gained)}</td>

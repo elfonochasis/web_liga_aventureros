@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { humanError, str, withMsg } from "@/lib/format";
 import { assertHeroEditableByOwner, HERO_LOCKED_MSG } from "@/lib/heroes/editable";
+import { heroPublicPath } from "@/lib/slugs";
 
 type LevelUpResult = {
   level: number;
@@ -37,8 +38,10 @@ export async function confirmLevelUp(fd: FormData) {
 
   const r = data as LevelUpResult;
   const mod = r.con_mod >= 0 ? `+${r.con_mod}` : String(r.con_mod);
+  const { data: slugRow } = await supabase.from("heroes").select("slug").eq("id", heroId).maybeSingle();
+
   revalidatePath(`/jugador/heroes/${heroId}`);
-  revalidatePath(`/heroes/${heroId}`);
+  if (slugRow?.slug) revalidatePath(heroPublicPath(slugRow.slug));
   redirect(
     withMsg(
       `/jugador/heroes/${heroId}`,

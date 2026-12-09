@@ -8,6 +8,7 @@ import { GroupRankTable } from "@/components/RankTables";
 import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
+import { heroPublicPath } from "@/lib/slugs";
 
 function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -40,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
       .limit(4),
     supabase
       .from("fallen_heroes")
-      .select("id, name, class, level, death_cause, died_at")
+      .select("id, slug, name, class, level, death_cause, died_at")
       .order("died_at", { ascending: false })
       .limit(5),
     supabase
@@ -59,7 +60,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   if (featured) {
     const { data } = await supabase
       .from("group_league_stats")
-      .select("league_id, group_id, group_name, motto, emblem_url, missions, enemies_defeated, treasure_gold, xp_gained, fallen, points")
+      .select("league_id, group_id, group_slug, group_name, motto, emblem_url, missions, enemies_defeated, treasure_gold, xp_gained, fallen, points")
       .eq("league_id", featured.id)
       .order("points", { ascending: false })
       .limit(6);
@@ -222,7 +223,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               <ul className="flex flex-col gap-3">
                 {fallen.map((f) => (
                   <li key={f.id}>
-                    <Link href={`/heroes/${f.id}`} className="t-red font-semibold">{f.name}</Link>
+                    <Link href={heroPublicPath(f.slug)} className="t-red font-semibold">{f.name}</Link>
                     <span className="t-grey"> · {[f.class, f.level ? `nv ${f.level}` : null].filter(Boolean).join(" ")}</span>
                     {f.death_cause && <p className="text-sm text-muted">{f.death_cause}</p>}
                   </li>

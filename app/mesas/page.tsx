@@ -10,6 +10,7 @@ import { absoluteUrl } from "@/lib/site";
 import { fmtDate } from "@/lib/format";
 import { shareRecruitment } from "@/lib/share-copy";
 import { closePost } from "@/app/reclutamiento/actions";
+import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Mesas" };
 
@@ -19,7 +20,7 @@ type DirGroup = Group & { profiles: { display_name: string } | null };
 
 type PostRow = RecruitmentPost & {
   profiles: { display_name: string } | null;
-  groups: { id: string; name: string } | null;
+  groups: { id: string; slug: string; name: string } | null;
 };
 
 const kindLabel: Record<RecruitmentKind, string> = {
@@ -147,7 +148,7 @@ export default async function MesasPage({
             {groups.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <Link href={`/grupos/${g.id}`} className="font-heading text-lg">
+                  <Link href={groupPublicPath(g.slug)} className="font-heading text-lg">
                     {g.name}
                   </Link>
                   {g.is_online && <span className="badge badge-mana ml-2">Online</span>}
@@ -157,7 +158,7 @@ export default async function MesasPage({
                     {" · "}Dir. {g.profiles?.display_name ?? "—"}
                   </p>
                 </div>
-                <Link href={`/grupos/${g.id}`} className="btn btn-ghost btn-sm">
+                <Link href={groupPublicPath(g.slug)} className="btn btn-ghost btn-sm">
                   Ver ficha
                 </Link>
               </li>
@@ -171,7 +172,7 @@ export default async function MesasPage({
   const today = new Date().toISOString().slice(0, 10);
   let postsQuery = supabase
     .from("recruitment_posts")
-    .select("*, profiles(display_name), groups(id, name)")
+    .select("*, profiles(display_name), groups(id, slug, name)")
     .eq("status", "abierto")
     .or(`expires_on.is.null,expires_on.gte.${today}`)
     .order("created_at", { ascending: false });
@@ -320,7 +321,7 @@ export default async function MesasPage({
                 {post.groups && (
                   <p className="mt-1 text-sm">
                     Compañía{" "}
-                    <Link href={`/grupos/${post.groups.id}`} className="text-gold">
+                    <Link href={groupPublicPath(post.groups.slug)} className="text-gold">
                       {post.groups.name}
                     </Link>
                   </p>

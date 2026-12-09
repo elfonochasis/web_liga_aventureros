@@ -18,6 +18,7 @@ import { heroFieldVisibility } from "@/lib/heroes/fields";
 import { notifyUser } from "@/lib/notifications";
 import { assertNotDirectorOfGroup, assertNotDirectorOfInvite, DIRECTOR_PLAYER_MSG } from "@/lib/groups/director-guard";
 import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
+import { allocateUniqueSlug, heroPublicPath, regeneratePublicSlug } from "@/lib/slugs";
 
 const HOME = "/jugador";
 
@@ -216,10 +217,11 @@ export async function createHeroFull(fd: FormData) {
     if (!gate.ok) redirect(withMsg(backNuevo, "err", gate.reason));
   }
 
+  const slug = await allocateUniqueSlug(supabase, "heroes", fields.name, { fallback: "heroe" });
   const { data, error } = await supabase
     .from("heroes")
-    .insert({ ...fields, owner_id: user.id, sheet, xp, level })
-    .select("id")
+    .insert({ ...fields, owner_id: user.id, sheet, xp, level, slug })
+    .select("id, slug")
     .single();
   if (error) redirect(withMsg(backNuevo, "err", humanError(error.message)));
 
@@ -256,7 +258,7 @@ export async function createHeroFull(fd: FormData) {
     actor_id: user.id,
     title: `${fields.name} forjado`,
     summary: [fields.ancestry, fields.class].filter(Boolean).join(" · ") || null,
-    url_path: `/heroes/${data.id}`,
+    url_path: heroPublicPath(data.slug),
   });
 
   revalidatePath(HOME);
@@ -290,7 +292,7 @@ export async function updateHero(fd: FormData) {
 
   const { data: current } = await supabase
     .from("heroes")
-    .select("id, level, sheet, status, group_id, class, ancestry, alignment, game_system")
+    .select("id, name, slug, level, sheet, status, group_id, class, ancestry, alignment, game_system")
     .eq("id", id)
     .maybeSingle();
   if (!current) redirect(withMsg(back, "err", "Héroe no encontrado."));
@@ -328,8 +330,20 @@ export async function updateHero(fd: FormData) {
   if (!vis.showAncestry) patch.ancestry = current.ancestry;
   if (!vis.showDeity) delete patch.deity;
 
+  // Renombre → slug público nuevo (y actualiza activity_events).
+  if (fields.name !== current.name) {
+    patch.slug = await regeneratePublicSlug(supabase, "heroes", id, fields.name, {
+      fallback: "heroe",
+      previousSlug: current.slug,
+    });
+  }
+
   const { error } = await supabase.from("heroes").update(patch).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (typeof patch.slug === "string" && current.slug) {
+    revalidatePath(heroPublicPath(current.slug));
+    revalidatePath(heroPublicPath(patch.slug));
+  }
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Hoja guardada. Envíala a validar cuando esté lista."));
 }
