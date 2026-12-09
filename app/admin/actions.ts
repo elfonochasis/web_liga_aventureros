@@ -7,6 +7,7 @@ import { formBack, humanError, num, slugify, str, withMsg } from "@/lib/format";
 import type { Role } from "@/lib/types";
 import { resolveGameSystem } from "@/lib/rules";
 import { recordActivity } from "@/lib/social";
+import { notifyUser, notifyUsers } from "@/lib/notifications";
 
 const ADMIN = "/admin";
 
@@ -94,6 +95,19 @@ export async function createLeague(fd: FormData) {
       summary: fields.tagline,
       url_path: `/ligas/${slug}`,
     });
+    const { data: dirs } = await supabase.from("profiles").select("id").in("role", ["director", "jugador"]);
+    await notifyUsers(
+      supabase,
+      (dirs ?? []).map((d) => d.id as string),
+      {
+        kind: "league_opened",
+        title: `Liga abierta: ${fields.name}`,
+        body: fields.tagline ?? "Hay una nueva convocatoria en la Marca.",
+        href: `/ligas/${slug}`,
+        refType: "league",
+        refId: data.id,
+      },
+    );
   }
   revalidatePath("/", "layout");
   revalidatePath("/gestas");
@@ -124,6 +138,19 @@ export async function updateLeague(fd: FormData) {
       summary: fields.tagline,
       url_path: `/ligas/${slug}`,
     });
+    const { data: dirs } = await supabase.from("profiles").select("id").in("role", ["director", "jugador"]);
+    await notifyUsers(
+      supabase,
+      (dirs ?? []).map((d) => d.id as string),
+      {
+        kind: "league_opened",
+        title: `Liga abierta: ${fields.name}`,
+        body: fields.tagline ?? "La convocatoria ha cambiado de estado.",
+        href: `/ligas/${slug}`,
+        refType: "league",
+        refId: id,
+      },
+    );
   }
   revalidatePath("/", "layout");
   revalidatePath("/gestas");
@@ -282,6 +309,25 @@ export async function dispatchAdventure(fd: FormData) {
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
 
   await supabase.from("adventures").update({ status: "publicada" }).eq("id", adventureId);
+
+  const [{ data: advMeta }, { data: groupRows }] = await Promise.all([
+    supabase.from("adventures").select("title").eq("id", adventureId).maybeSingle(),
+    supabase.from("groups").select("id, director_id, name").in("id", groups),
+  ]);
+  const title = advMeta?.title ?? "Misión";
+  await notifyUsers(
+    supabase,
+    (groupRows ?? []).map((g) => g.director_id as string).filter(Boolean),
+    {
+      kind: "mission_dispatched",
+      title: `Nueva misión: ${title}`,
+      body: "El Consejo ha despachado una aventura a tu compañía.",
+      href: "/director",
+      refType: "adventure",
+      refId: adventureId,
+    },
+  );
+
   revalidatePath("/director");
   revalidatePath("/jugador");
   revalidatePath("/", "layout");
@@ -318,9 +364,17 @@ export async function decideEntry(fd: FormData) {
     .eq("status", "pendiente");
   if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
 
+  const { data: grp } = await supabase
+    .from("groups")
+    .select("director_id, name")
+    .eq("id", entry.group_id)
+    .maybeSingle();
+  const { data: leagueMeta } = await supabase.from("leagues").select("name, slug").eq("id", entry.league_id).maybeSingle();
+  const leagueName = leagueMeta?.name ?? "la liga";
+  const href = leagueMeta?.slug ? `/ligas/${leagueMeta.slug}` : "/jugador";
+
   if (decision === "aprobada") {
     const { awardKarma, KARMA } = await import("@/lib/karma");
-    const { data: grp } = await supabase.from("groups").select("director_id").eq("id", entry.group_id).maybeSingle();
     if (grp?.director_id) {
       await awardKarma(supabase, grp.director_id, KARMA.league_join, "league_join", "league_entry", entry.id);
     }
@@ -329,6 +383,28 @@ export async function decideEntry(fd: FormData) {
       if (mem.player_id === grp?.director_id) continue;
       await awardKarma(supabase, mem.player_id, KARMA.league_join, "league_join", "league_entry", entry.id);
     }
+    await notifyUsers(
+      supabase,
+      [...(members ?? []).map((m) => m.player_id as string), grp?.director_id].filter(Boolean) as string[],
+      {
+        kind: "entry_approved",
+        title: `Inscripción aceptada · ${leagueName}`,
+        body: `${grp?.name ?? "Tu compañía"} ha sido admitida.`,
+        href,
+        refType: "league_entry",
+        refId: entry.id,
+      },
+    );
+  } else if (grp?.director_id) {
+    await notifyUser(supabase, {
+      userId: grp.director_id,
+      kind: "entry_rejected",
+      title: `Inscripción rechazada · ${leagueName}`,
+      body: "El Consejo no ha admitido la solicitud.",
+      href: grp ? `/director/grupos/${entry.group_id}` : "/director",
+      refType: "league_entry",
+      refId: entry.id,
+    });
   }
 
   revalidatePath("/", "layout");
@@ -363,19 +439,42 @@ export async function setReportStatus(fd: FormData) {
       .eq("group_id", report.group_id);
   }
 
-  if (status === "validado" && report) {
+  if (report) {
     const advTitle =
       (report as { adventures?: { title?: string } | null }).adventures?.title ?? "Gesta";
     const groupName =
       (report as { groups?: { name?: string } | null }).groups?.name ?? "compañía";
-    await recordActivity(supabase, {
-      kind: "report_validated",
-      entity_type: "gesta",
-      entity_id: reportId,
-      title: advTitle,
-      summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
-      url_path: `/gestas/${reportId}`,
-    });
+    if (status === "validado") {
+      await recordActivity(supabase, {
+        kind: "report_validated",
+        entity_type: "gesta",
+        entity_id: reportId,
+        title: advTitle,
+        summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
+        url_path: `/gestas/${reportId}`,
+      });
+    }
+    const { data: grp } = await supabase
+      .from("groups")
+      .select("director_id")
+      .eq("id", report.group_id)
+      .maybeSingle();
+    if (grp?.director_id) {
+      await notifyUser(supabase, {
+        userId: grp.director_id,
+        kind: status === "validado" ? "report_validated" : "report_reviewed",
+        title:
+          status === "validado"
+            ? `Informe validado · ${advTitle}`
+            : status === "rechazado"
+              ? `Informe rechazado · ${advTitle}`
+              : `Informe actualizado · ${advTitle}`,
+        body: `Gesta de ${groupName}.`,
+        href: `/director/informes/${reportId}`,
+        refType: "report",
+        refId: reportId,
+      });
+    }
   }
 
   revalidatePath("/", "layout");
@@ -448,6 +547,19 @@ export async function decideDirectorRequest(fd: FormData) {
     .eq("id", requestId)
     .eq("status", "pendiente");
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+
+  await notifyUser(supabase, {
+    userId: req.user_id,
+    kind: decision === "aprobada" ? "director_approved" : "director_rejected",
+    title: decision === "aprobada" ? "Rango de Director otorgado" : "Solicitud de Director rechazada",
+    body:
+      decision === "aprobada"
+        ? "Ya puedes fundar compañías desde la Mesa."
+        : str(fd, "decision_note") || "El Consejo ha denegado la petición.",
+    href: decision === "aprobada" ? "/director" : "/cuenta",
+    refType: "director_request",
+    refId: requestId,
+  });
 
   revalidatePath(back);
   revalidatePath("/jugador");

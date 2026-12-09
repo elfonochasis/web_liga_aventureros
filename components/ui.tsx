@@ -3,6 +3,7 @@ import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus } from "@/lib/
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
 import { isHttpUrl } from "@/lib/security";
 import { Icon, type GameIconName } from "./Icon";
+import { SectionHelp } from "./SectionHelp";
 
 /** Ventana ornamentada al estilo de los inventarios clásicos. */
 export function Panel({
@@ -11,12 +12,14 @@ export function Panel({
   children,
   className = "",
   id,
+  helpKey,
 }: {
   title?: ReactNode;
   icon?: GameIconName;
   children: ReactNode;
   className?: string;
   id?: string;
+  helpKey?: string;
 }) {
   return (
     <section id={id} className={`panel ${className}`}>
@@ -25,10 +28,13 @@ export function Panel({
       <span className="panel-corner bl" />
       <span className="panel-corner br" />
       {title && (
-        <h2 className="panel-title">
-          {icon ? <Icon name={icon} size={18} /> : null}
-          {title}
-        </h2>
+        <div className="panel-title-row">
+          <h2 className="panel-title">
+            {icon ? <Icon name={icon} size={18} /> : null}
+            {title}
+          </h2>
+          {helpKey ? <SectionHelp helpKey={helpKey} /> : null}
+        </div>
       )}
       {children}
     </section>
@@ -51,14 +57,17 @@ export function PageHeading({
   subtitle,
   icon,
   children,
+  helpKey,
 }: {
   title: string;
   subtitle?: string;
   icon?: GameIconName;
   children?: ReactNode;
+  helpKey?: string;
 }) {
   return (
-    <header className="mb-10 pt-6 text-center">
+    <header className="page-heading-wrap mb-10 pt-6 text-center">
+      {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
       {icon ? (
         <div className="mb-3 flex justify-center text-gold" aria-hidden>
           <Icon name={icon} size={40} />

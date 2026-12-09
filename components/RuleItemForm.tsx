@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CatalogMultiPicker, type CatalogOption } from "@/components/CatalogMultiPicker";
+import { GameIconPicker } from "@/components/GameIconPicker";
 import { TagChipsEditor } from "@/components/TagChipsEditor";
 import { inventoryKindText } from "@/lib/format";
 
@@ -32,6 +33,7 @@ export type RuleItemFormDefaults = {
   minAttrs: Partial<Record<"str" | "dex" | "con" | "int" | "wis" | "cha", number>>;
   allowedClassIds: string[];
   forbiddenClassIds: string[];
+  gameIcon: string;
 };
 
 const KIND_OPTIONS = ["weapon", "armor", "shield", "gear", "magic", "custom"] as const;
@@ -311,6 +313,8 @@ export function RuleItemForm({
       </fieldset>
 
       <TagChipsEditor name="tags" defaultTags={defaults.tags} suggestions={TAG_SUGGESTIONS} />
+
+      <GameIconPicker defaultValue={defaults.gameIcon} />
 
       <fieldset className="grid gap-3 border border-stone-light p-3 md:grid-cols-3">
         <legend className="px-1 font-heading text-sm text-gold">Requisitos mínimos</legend>

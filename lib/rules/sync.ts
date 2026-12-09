@@ -3,6 +3,7 @@ import { aventurasBundle } from "./aventuras";
 import { cronicasBundle } from "./cronicas";
 import type { CatalogItem, ClassDef, FeatureDef, GameSystemId, Spell, SpeciesDef, SystemBundle } from "./types";
 import { invalidateRulesCache } from "./db";
+import { resolveCatalogIcon } from "./icons";
 import { inferProficiencyModes } from "./proficiency";
 import { defaultXpTableFor } from "./xp";
 
@@ -51,39 +52,50 @@ function featuresFromSpecies(sys: GameSystemId, s: SpeciesDef): FeatureDef[] {
 }
 
 function itemRows(system: GameSystemId, items: CatalogItem[]) {
-  return items.map((i) => ({
-    id: i.id,
-    game_system: system,
-    kind: i.kind === "custom" ? "gear" : i.kind,
-    name: i.name,
-    cost: i.costGold ?? null,
-    damage: i.damage ?? null,
-    ac: null,
-    ac_bonus: i.acBonus ?? null,
-    ac_ame: i.acAme ?? null,
-    ve: i.encumbrance ?? null,
-    tags: i.tags ?? [],
-    description: i.notes ?? null,
-    data: i,
-    active: true,
-    updated_at: new Date().toISOString(),
-  }));
+  return items.map((i) => {
+    const kind = i.kind === "custom" ? "gear" : i.kind;
+    const gameIcon = resolveCatalogIcon({ gameIcon: i.gameIcon, kind, name: i.name, tags: i.tags });
+    const data = { ...i, kind, gameIcon };
+    return {
+      id: i.id,
+      game_system: system,
+      kind,
+      name: i.name,
+      cost: i.costGold ?? null,
+      damage: i.damage ?? null,
+      ac: null,
+      ac_bonus: i.acBonus ?? null,
+      ac_ame: i.acAme ?? null,
+      ve: i.encumbrance ?? null,
+      tags: i.tags ?? [],
+      description: i.notes ?? null,
+      game_icon: gameIcon,
+      data,
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+  });
 }
 
 function spellRows(system: GameSystemId, spells: Spell[]) {
-  return spells.map((s) => ({
-    id: s.id,
-    game_system: system,
-    name: s.name,
-    level: s.level,
-    lists: s.lists ?? [],
-    range: s.range ?? null,
-    duration: s.duration ?? null,
-    description: s.description ?? null,
-    data: s,
-    active: true,
-    updated_at: new Date().toISOString(),
-  }));
+  return spells.map((s) => {
+    const gameIcon = resolveCatalogIcon({ gameIcon: s.gameIcon, spell: true });
+    const data = { ...s, gameIcon };
+    return {
+      id: s.id,
+      game_system: system,
+      name: s.name,
+      level: s.level,
+      lists: s.lists ?? [],
+      range: s.range ?? null,
+      duration: s.duration ?? null,
+      description: s.description ?? null,
+      game_icon: gameIcon,
+      data,
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+  });
 }
 
 /** Importa/actualiza catálogos seed → tablas rule_*. */
@@ -102,19 +114,24 @@ export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSyste
       for (const f of featuresFromSpecies(sys, s)) featureMap.set(f.id, f);
     }
 
-    const classesPlain = preparedClasses.map((c) => ({
-      id: c.id,
-      game_system: sys,
-      name: c.name,
-      data: c,
-      active: true,
-      updated_at: new Date().toISOString(),
-    }));
+    // PK es solo `id`: prefijamos sistema para no pisar AME ↔ Crónicas.
+    const classesPlain = preparedClasses.map((c) => {
+      const id = c.id.startsWith(`${sys}-`) ? c.id : `${sys}-${c.id}`;
+      return {
+        id,
+        game_system: sys,
+        name: c.name,
+        data: { ...c, id: c.id },
+        active: true,
+        updated_at: new Date().toISOString(),
+      };
+    });
     const species = b.species.map((s) => {
       const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
       const featureIds = texts.map((t, i) => s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(t)}`);
+      const id = s.id.startsWith(`${sys}-`) ? s.id : `${sys}-${s.id}`;
       return {
-        id: s.id,
+        id,
         game_system: sys,
         name: s.name,
         data: { ...s, featureIds },
@@ -122,16 +139,19 @@ export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSyste
         updated_at: new Date().toISOString(),
       };
     });
-    const features = [...featureMap.values()].map((f) => ({
-      id: f.id,
-      game_system: sys,
-      name: f.name,
-      description: f.description ?? null,
-      source: f.source,
-      data: f,
-      active: true,
-      updated_at: new Date().toISOString(),
-    }));
+    const features = [...featureMap.values()].map((f) => {
+      const id = f.id.startsWith(`${sys}-`) ? f.id : `${sys}-${f.id}`;
+      return {
+        id,
+        game_system: sys,
+        name: f.name,
+        description: f.description ?? null,
+        source: f.source,
+        data: f,
+        active: true,
+        updated_at: new Date().toISOString(),
+      };
+    });
     const items = [
       ...itemRows(sys, b.catalogs.weapons),
       ...itemRows(sys, b.catalogs.armor),
@@ -139,6 +159,45 @@ export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSyste
       ...itemRows(sys, b.catalogs.magicItems),
     ];
     const spells = spellRows(sys, b.catalogs.spells);
+
+    // Conservar iconos/imagenes ya personalizados en BD al reimportar seed.
+    const { data: existingItems } = await supabase
+      .from("rule_items")
+      .select("id, game_icon, image_url")
+      .eq("game_system", sys);
+    const { data: existingSpells } = await supabase
+      .from("rule_spells")
+      .select("id, game_icon, image_url")
+      .eq("game_system", sys);
+    const itemExtras = new Map(
+      (existingItems ?? []).map((r) => [r.id as string, { game_icon: r.game_icon as string | null, image_url: r.image_url as string | null }]),
+    );
+    const spellExtras = new Map(
+      (existingSpells ?? []).map((r) => [r.id as string, { game_icon: r.game_icon as string | null, image_url: r.image_url as string | null }]),
+    );
+    for (const row of items) {
+      const prev = itemExtras.get(row.id);
+      if (prev?.game_icon) {
+        const icon = resolveCatalogIcon({
+          gameIcon: prev.game_icon,
+          kind: row.kind,
+          name: row.name,
+          tags: row.tags,
+        });
+        row.game_icon = icon;
+        row.data = { ...row.data, gameIcon: icon };
+      }
+      if (prev?.image_url) (row as { image_url?: string }).image_url = prev.image_url;
+    }
+    for (const row of spells) {
+      const prev = spellExtras.get(row.id);
+      if (prev?.game_icon) {
+        const icon = resolveCatalogIcon({ gameIcon: prev.game_icon, spell: true });
+        row.game_icon = icon;
+        row.data = { ...row.data, gameIcon: icon };
+      }
+      if (prev?.image_url) (row as { image_url?: string }).image_url = prev.image_url;
+    }
 
     for (const chunk of chunked(classesPlain, 100)) {
       const { error } = await supabase.from("rule_classes").upsert(chunk, { onConflict: "id" });

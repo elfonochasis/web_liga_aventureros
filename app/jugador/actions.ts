@@ -425,15 +425,17 @@ export async function leaveGroup(fd: FormData) {
 
 export async function updateProfile(fd: FormData) {
   const { supabase, user } = await requireRole("any", HOME);
+  const back = str(fd, "back") || HOME;
   const display_name = str(fd, "display_name");
-  if (!display_name) redirect(withMsg(HOME, "err", "Tu nombre no puede quedar en blanco."));
+  if (!display_name) redirect(withMsg(back, "err", "Tu nombre no puede quedar en blanco."));
   const { error } = await supabase
     .from("profiles")
     .update({ display_name, bio: str(fd, "bio"), avatar_url: str(fd, "avatar_url") })
     .eq("id", user.id);
-  if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/", "layout");
-  redirect(withMsg(HOME, "ok", "Perfil actualizado."));
+  revalidatePath("/cuenta");
+  redirect(withMsg(back, "ok", "Perfil actualizado."));
 }
 
 /** Solicita el rango de Director de Juego (solo aventureros sin solicitud pendiente). */
@@ -457,6 +459,17 @@ export async function requestDirector(fd: FormData) {
       redirect(withMsg(HOME, "err", "El Consejo aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
     }
     redirect(withMsg(HOME, "err", humanError(error.message)));
+  }
+  {
+    const { adminUserIds, notifyUsers } = await import("@/lib/notifications");
+    await notifyUsers(supabase, await adminUserIds(supabase), {
+      kind: "director_request",
+      title: `Solicitud de Director · ${profile.display_name}`,
+      body: note?.slice(0, 200) || "Un aventurero pide el rango de Director.",
+      href: "/admin/usuarios",
+      refType: "profile",
+      refId: user.id,
+    });
   }
   revalidatePath(HOME);
   revalidatePath("/admin");

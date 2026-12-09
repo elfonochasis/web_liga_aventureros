@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type GameIconName } from "./Icon";
+import { NotifBell } from "./NotifBell";
+import { UserMenu, type UserMenuLink } from "./UserMenu";
 
 export interface HudLink {
   href: string;
@@ -60,17 +62,25 @@ export function HudBar({
   right,
   idle,
   orbs,
+  user,
+  unreadNotifs = 0,
 }: {
   left: HudLink[];
   right: HudLink[];
   idle: { title: string; text: string };
   orbs: { left: { value: string; label: string }; right: { value: string; label: string } };
+  user?: {
+    displayName: string;
+    avatarUrl: string | null;
+    roleLabel: string;
+    links: UserMenuLink[];
+  } | null;
+  unreadNotifs?: number;
 }) {
   const pathname = useClientPathname();
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Cerrar el menú móvil al navegar o con Escape
   useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
@@ -107,10 +117,9 @@ export function HudBar({
   };
 
   const all = [...left, ...right];
-  const primary = [left[0], left[1], left[2], right[1]].filter(Boolean);
+  const primary = [left[0], left[1], left[2], right[0]].filter(Boolean);
   const rest = all.filter((l) => !primary.includes(l));
 
-  /** Botones de la barra compacta: icono más grande + nombre accesible completo. */
   const compactBtn = (l: HudLink) =>
     l.post ? (
       <form key={l.href} action={l.href} method="post" className="contents">
@@ -132,9 +141,20 @@ export function HudBar({
       </Link>
     );
 
+  const accountSlot = user ? (
+    <>
+      <NotifBell unread={unreadNotifs} />
+      <UserMenu
+        displayName={user.displayName}
+        avatarUrl={user.avatarUrl}
+        roleLabel={user.roleLabel}
+        links={user.links}
+      />
+    </>
+  ) : null;
+
   return (
     <nav className="hud" aria-label="Navegación principal">
-      {/* Consola compacta (móvil y tableta) */}
       <div className="hud-compact">
         {menuOpen && (
           <>
@@ -148,6 +168,7 @@ export function HudBar({
               <p className="hud-sheet-title">
                 {idle.title} <span className="text-muted">· {idle.text}</span>
               </p>
+              {accountSlot && <div className="mb-3 flex flex-wrap gap-2 justify-center">{accountSlot}</div>}
               <div className="hud-sheet-grid">{rest.map(compactBtn)}</div>
             </div>
           </>
@@ -181,7 +202,10 @@ export function HudBar({
             <p className="hud-info-title">{shown.title}</p>
             <p className="hud-info-text">{shown.text}</p>
           </div>
-          <div className="hud-buttons">{right.map(renderBtn)}</div>
+          <div className="hud-buttons">
+            {right.map(renderBtn)}
+            {accountSlot}
+          </div>
         </div>
         <div className="hud-orb" title={orbs.right.label}>
           <div className="orb orb-mana">

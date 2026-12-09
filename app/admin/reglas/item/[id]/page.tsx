@@ -24,10 +24,11 @@ type ItemRow = {
   ve: number | null;
   description: string | null;
   image_url: string | null;
-  tags: string[] | null;
-  data: Record<string, unknown> | null;
-  active: boolean;
-};
+    tags: string[] | null;
+    game_icon: string | null;
+    data: Record<string, unknown> | null;
+    active: boolean;
+  };
 
 function numOrNull(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -71,6 +72,10 @@ function toDefaults(row: ItemRow | null): RuleItemFormDefaults {
     minAttrs: req.minAttrs ?? {},
     allowedClassIds: req.allowedClassIds ?? [],
     forbiddenClassIds: req.forbiddenClassIds ?? [],
+    gameIcon:
+      row?.game_icon ||
+      (typeof data.gameIcon === "string" ? data.gameIcon : "") ||
+      "",
   };
 }
 

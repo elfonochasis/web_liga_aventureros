@@ -37,10 +37,17 @@ function asNumMap(v: unknown): Partial<Record<"str" | "dex" | "con" | "int" | "w
   return out;
 }
 
+function logicalId(row: Row): string {
+  const fromData = typeof row.data.id === "string" ? row.data.id : "";
+  if (fromData) return fromData;
+  const prefix = `${row.game_system}-`;
+  return row.id.startsWith(prefix) ? row.id.slice(prefix.length) : row.id;
+}
+
 function classDefaults(row: Row): RuleClassFormDefaults {
   const cls = row.data as Partial<ClassDef>;
   return {
-    id: row.id,
+    id: logicalId(row),
     game_system: row.game_system === "cronicas" ? "cronicas" : "aventuras",
     name: row.name,
     hitDie: cls.hitDie ?? 8,
@@ -70,7 +77,7 @@ function speciesDefaults(row: Row): RuleSpeciesFormDefaults {
   const favored = spc.favoredClasses;
   const favoredAll = favored === "todas" || favored == null;
   return {
-    id: row.id,
+    id: logicalId(row),
     game_system: row.game_system === "cronicas" ? "cronicas" : "aventuras",
     name: row.name,
     size: spc.size ?? "mediano",

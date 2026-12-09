@@ -1,6 +1,7 @@
 import { getViewer } from "@/lib/auth";
 import { fmtNum, roleLabel } from "@/lib/format";
 import { HudBar, type HudLink } from "./HudBar";
+import type { UserMenuLink } from "./UserMenu";
 
 function compact(n: number) {
   if (n >= 1_000_000) return `${fmtNum(n / 1_000_000, 1)}M`;
@@ -20,6 +21,16 @@ export async function Hud() {
     { e: 0, x: 0 },
   );
 
+  let unreadNotifs = 0;
+  if (profile) {
+    const { count, error: notifErr } = await supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", profile.id)
+      .is("read_at", null);
+    if (!notifErr) unreadNotifs = count ?? 0;
+  }
+
   const left: HudLink[] = [
     { href: "/", label: "Taberna", icon: "beer-stein", title: "La Taberna", text: "Portada de la Liga y últimas noticias" },
     { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias, reglas, aventuras y premios" },
@@ -33,15 +44,62 @@ export async function Hud() {
   const right: HudLink[] = [
     { href: "/cementerio", label: "Caídos", icon: "tombstone", title: "Cementerio", text: "Aquí descansan los héroes caídos" },
   ];
+
+  let user: {
+    displayName: string;
+    avatarUrl: string | null;
+    roleLabel: string;
+    links: UserMenuLink[];
+  } | null = null;
+
   if (profile) {
-    right.push({ href: "/jugador", label: "Héroes", icon: "visored-helm", title: "Mis héroes", text: "Tus personajes, tus compañías y tu perfil" });
+    right.push({
+      href: "/jugador",
+      label: "Héroes",
+      icon: "visored-helm",
+      title: "Mis héroes",
+      text: "Tus personajes y compañías",
+    });
     if (profile.role === "director" || profile.role === "admin") {
-      right.push({ href: "/director", label: "Mesa", icon: "rolling-dices", title: "Mesa del Director", text: "Compañías, validaciones e informes de misión" });
+      right.push({
+        href: "/director",
+        label: "Mesa",
+        icon: "rolling-dices",
+        title: "Mesa del Director",
+        text: "Compañías, validaciones e informes de misión",
+      });
     }
     if (profile.role === "admin") {
-      right.push({ href: "/admin", label: "Consejo", icon: "crown", title: "Consejo", text: "Ligas, usuarios, informes y crónicas" });
+      right.push({
+        href: "/admin",
+        label: "Consejo",
+        icon: "crown",
+        title: "Consejo",
+        text: "Ligas, usuarios, informes y crónicas",
+      });
     }
-    right.push({ href: "/auth/signout", label: "Salir", icon: "exit-door", title: "Salir", text: `Cerrar la sesión de ${profile.display_name}`, post: true });
+
+    const links: UserMenuLink[] = [
+      { href: "/cuenta", label: "Mi cuenta" },
+      { href: "/cuenta/notificaciones", label: "Notificaciones" },
+      { href: "/jugador", label: "Mis héroes" },
+      { href: "/cuenta#companias", label: "Mis compañías" },
+      { href: "/cuenta#ligas", label: "Mis ligas" },
+    ];
+    if (profile.role === "director" || profile.role === "admin") {
+      links.push({ href: "/director", label: "Mesa del Director" });
+    }
+    if (profile.role === "admin") {
+      links.push({ href: "/admin", label: "Consejo" });
+    }
+    links.push({ href: "/auth/signout", label: "Salir", post: true });
+
+    user = {
+      displayName: profile.display_name,
+      avatarUrl: profile.avatar_url,
+      roleLabel: roleLabel[profile.role],
+      links,
+    };
   } else {
     right.push({ href: "/login", label: "Entrar", icon: "entry-door", title: "Entrar", text: "Identifícate para gestionar tus héroes" });
     right.push({ href: "/registro", label: "Unirse", icon: "quill-ink", title: "Unirse a la Liga", text: "Crea tu cuenta de aventurero" });
@@ -60,6 +118,8 @@ export async function Hud() {
         left: { value: compact(totals.e), label: "Enemigos (liga)" },
         right: { value: compact(totals.x), label: "XP (liga)" },
       }}
+      user={user}
+      unreadNotifs={unreadNotifs}
     />
   );
 }

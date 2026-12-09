@@ -5,7 +5,7 @@ import type { League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
-import { LeagueFormFields } from "@/components/LeagueForm";
+import { LeagueCreateWithPresets, type LeaguePresetRow } from "@/components/LeagueCreateWithPresets";
 import { createLeague } from "../actions";
 import { fmtDate } from "@/lib/format";
 
@@ -14,16 +14,30 @@ export const metadata: Metadata = { title: "Ligas · Administración" };
 export default async function AdminLeaguesPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const { supabase } = await requireRole(["admin"], "/admin/ligas");
-  const { data } = await supabase.from("leagues").select("*, adventures(count), league_entries(count)").order("created_at", { ascending: false });
+  const [{ data }, { data: presetRows }] = await Promise.all([
+    supabase.from("leagues").select("*, adventures(count), league_entries(count)").order("created_at", { ascending: false }),
+    supabase
+      .from("league_presets")
+      .select("id, name, description, game_system, payload")
+      .eq("active", true)
+      .order("sort_index")
+      .order("name"),
+  ]);
   const leagues = (data ?? []) as (League & { adventures: { count: number }[]; league_entries: { count: number }[] })[];
+  const presets = (presetRows ?? []) as LeaguePresetRow[];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <PageHeading title="Ligas y aventuras" icon="knight-banner" />
+      <PageHeading title="Ligas y aventuras" icon="knight-banner" helpKey="admin_ligas" />
       <AdminNav current="/admin/ligas" />
       <Flash ok={sp.ok} err={sp.err} />
+      <p className="mb-6 text-sm text-muted">
+        <Link href="/admin/presets/packs" className="text-gold">
+          Kits de equipo (presets)
+        </Link>
+      </p>
 
-      <Panel title="Ligas" icon="knight-banner" className="mb-10">
+      <Panel title="Ligas" icon="knight-banner" className="mb-10" helpKey="admin_ligas">
         {leagues.length === 0 && <Empty>No hay ligas. Convoca la primera.</Empty>}
         <ul className="rows">
           {leagues.map((l) => (
@@ -44,9 +58,9 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
         </ul>
       </Panel>
 
-      <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva">
+      <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva" helpKey="admin_ligas">
         <form action={createLeague} className="flex flex-col gap-6">
-          <LeagueFormFields />
+          <LeagueCreateWithPresets presets={presets} />
           <div className="text-right"><SubmitButton variant="btn-blood" pendingText="Redactando el edicto…">Convocar liga</SubmitButton></div>
         </form>
       </Panel>

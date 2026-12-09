@@ -162,6 +162,8 @@ export interface CatalogItem {
   notes?: string;
   tags?: string[];
   requirements?: ItemRequirements;
+  /** Nombre de icono game-icons (set pixelizado del proyecto). */
+  gameIcon?: string;
 }
 
 /** Alias semánticos: todos son `CatalogItem` discriminados por `kind`. */
@@ -197,6 +199,8 @@ export interface Spell {
   description: string;
   /** Versiones por lista con texto propio, cuando el conjuro difiere entre listas. */
   variants?: SpellVariant[];
+  /** Nombre de icono game-icons (set pixelizado del proyecto). */
+  gameIcon?: string;
 }
 
 export interface SystemCatalogs {

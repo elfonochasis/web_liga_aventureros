@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { GameIconPicker } from "@/components/GameIconPicker";
 import { createClient } from "@/lib/supabase/server";
 import { setRuleActive, upsertRuleSpell } from "../../actions";
 
@@ -36,9 +37,15 @@ export default async function AdminRuleSpellPage({
     duration: string | null;
     description: string | null;
     image_url: string | null;
+    game_icon: string | null;
+    data: Record<string, unknown> | null;
     active: boolean;
   } | null;
   const back = `/admin/reglas/spell/${id}`;
+  const gameIcon =
+    row?.game_icon ||
+    (typeof row?.data?.gameIcon === "string" ? (row.data.gameIcon as string) : "") ||
+    "";
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -46,48 +53,49 @@ export default async function AdminRuleSpellPage({
       <Link href="/admin/reglas?tab=spells" className="btn btn-ghost btn-sm mb-6">
         ← Catálogo
       </Link>
-      <PageHeading title={isNew ? "Nuevo conjuro" : row!.name} subtitle={row?.id ?? "Crear"} icon="pentacle" />
+      <PageHeading title={isNew ? "Nuevo conjuro" : row!.name} subtitle={row?.id ?? "Crear"} icon="pentacle" helpKey="admin_reglas" />
       <Flash ok={sp.ok} err={sp.err} />
-      <Panel>
+      <Panel title="Ficha del conjuro" helpKey="admin_reglas">
         <form action={upsertRuleSpell} className="flex flex-col gap-3">
           <input type="hidden" name="back" value={back} />
-          <label className="label">
-            ID
+          <label className="field">
+            <span>ID</span>
             <input className="input" name="id" required defaultValue={row?.id ?? ""} readOnly={!isNew} />
           </label>
-          <label className="label">
-            Sistema
+          <label className="field">
+            <span>Sistema</span>
             <select className="input" name="game_system" defaultValue={row?.game_system ?? "aventuras"}>
               <option value="aventuras">Aventuras</option>
               <option value="cronicas">Crónicas</option>
             </select>
           </label>
-          <label className="label">
-            Nombre
+          <label className="field">
+            <span>Nombre</span>
             <input className="input" name="name" required defaultValue={row?.name ?? ""} />
           </label>
-          <label className="label">
-            Nivel
+          <label className="field">
+            <span>Nivel</span>
             <input className="input" name="level" type="number" min={0} max={9} defaultValue={row?.level ?? 1} />
           </label>
-          <label className="label">
-            Listas (coma)
+          <label className="field">
+            <span>Listas (coma)</span>
             <input className="input" name="lists" defaultValue={(row?.lists ?? []).join(", ")} placeholder="mago, clerigo" />
           </label>
-          <label className="label">
-            Alcance
+          <label className="field">
+            <span>Alcance</span>
             <input className="input" name="range" defaultValue={row?.range ?? ""} />
           </label>
-          <label className="label">
-            Duración
+          <label className="field">
+            <span>Duración</span>
             <input className="input" name="duration" defaultValue={row?.duration ?? ""} />
           </label>
-          <label className="label">
-            Descripción
+          <label className="field">
+            <span>Descripción</span>
             <textarea className="input" name="description" rows={6} defaultValue={row?.description ?? ""} />
           </label>
-          <label className="label">
-            Imagen URL
+          <GameIconPicker defaultValue={gameIcon} />
+          <label className="field">
+            <span>Imagen URL</span>
             <input className="input" name="image_url" defaultValue={row?.image_url ?? ""} />
           </label>
           <SubmitButton>Guardar</SubmitButton>

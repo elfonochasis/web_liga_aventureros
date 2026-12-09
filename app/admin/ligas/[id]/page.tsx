@@ -24,6 +24,7 @@ import {
   setVariantActive,
   upsertAdventureVariant,
 } from "./variants/actions";
+import { applyPackPresetToLeague, saveLeagueAsPreset } from "../../presets/actions";
 import { fmtDate } from "@/lib/format";
 import { getClasses, resolveGameSystem } from "@/lib/rules";
 
@@ -114,6 +115,7 @@ export default async function AdminLeaguePage({
     { data: catalog },
     { data: variantRows },
     { data: enrolledGroups },
+    { data: packPresetRows },
   ] = await Promise.all([
     supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
     supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
@@ -126,11 +128,19 @@ export default async function AdminLeaguePage({
       .select("group_id, groups(id, name)")
       .eq("league_id", id)
       .eq("status", "aprobada"),
+    supabase
+      .from("equipment_pack_presets")
+      .select("id, name, game_system, gold")
+      .eq("active", true)
+      .eq("game_system", system)
+      .order("sort_index")
+      .order("name"),
   ]);
   const adventures = (adv ?? []) as Adventure[];
   const assignments = (assigns ?? []) as (AdventureAssignment & { groups: { name: string } | null })[];
   const packs = (packRows ?? []) as LeagueEquipmentPack[];
   const allVariants = (variantRows ?? []) as AdventureVariant[];
+  const packPresets = (packPresetRows ?? []) as { id: string; name: string; gold: number }[];
   const groupsOk = (enrolledGroups ?? [])
     .map((e) => e.groups as unknown as { id: string; name: string } | null)
     .filter(Boolean) as { id: string; name: string }[];
@@ -167,20 +177,49 @@ export default async function AdminLeaguePage({
         {league.format === "oneshot" && adventures.length === 0 && " Crea la misión única abajo."}
       </p>
 
-      <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10">
+      <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10" helpKey="admin_ligas">
         <form action={updateLeague} className="flex flex-col gap-6">
           <input type="hidden" name="league_id" value={league.id} />
           <LeagueFormFields league={league} />
           <div className="text-right"><SubmitButton>Guardar liga</SubmitButton></div>
         </form>
+        <form action={saveLeagueAsPreset} className="mt-4 flex flex-wrap items-end gap-2 border-t border-gold-dark/40 pt-4">
+          <input type="hidden" name="league_id" value={league.id} />
+          <label className="field min-w-[12rem] flex-1">
+            <span>Guardar como preset</span>
+            <input className="input" name="preset_name" placeholder={`Plantilla · ${league.name}`} required />
+          </label>
+          <label className="field min-w-[12rem] flex-1">
+            <span>Descripción</span>
+            <input className="input" name="preset_description" placeholder="Opcional" />
+          </label>
+          <SubmitButton className="btn-sm" variant="btn-ghost">Guardar preset</SubmitButton>
+        </form>
       </Panel>
 
-      <Panel title="Packs de equipo inicial" icon="open-treasure-chest" id="packs" className="mb-10">
+      <Panel title="Packs de equipo inicial" icon="open-treasure-chest" id="packs" className="mb-10" helpKey="admin_packs">
         <p className="mb-4 text-sm text-muted">
           Modo actual: <span className="text-gold">{league.equipment_mode === "packs" ? "solo packs" : "compra libre"}</span>.
           Si eliges «solo packs» en el edicto, la forja obliga a uno de estos.
           Arrastra del catálogo, reordena y ajusta cantidades — sin JSON.
         </p>
+        {packPresets.length > 0 && (
+          <form action={applyPackPresetToLeague} className="mb-4 flex flex-wrap items-end gap-2 border border-dashed border-gold-dark/50 p-3">
+            <input type="hidden" name="league_id" value={league.id} />
+            <label className="field min-w-[14rem] flex-1">
+              <span>Aplicar kit preset</span>
+              <select className="input" name="preset_id" required defaultValue="">
+                <option value="">— Elegir —</option>
+                {packPresets.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.gold} mo)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton className="btn-sm">Añadir pack desde preset</SubmitButton>
+          </form>
+        )}
         <ul className="mb-6 flex flex-col gap-4">
           {packs.map((p) => (
             <li key={p.id} className="border border-stone-light p-3">

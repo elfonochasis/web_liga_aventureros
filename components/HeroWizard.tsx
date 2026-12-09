@@ -128,6 +128,7 @@ export function HeroWizard({
   catalogsBySystem,
   league = null,
   packs = [],
+  kitPresets = [],
   preferredGroupId = "",
 }: {
   groups: GroupOpt[];
@@ -135,6 +136,8 @@ export function HeroWizard({
   catalogsBySystem?: Partial<Record<GameSystemId, ReturnType<typeof getBundle>>>;
   league?: LeagueForgeContext | null;
   packs?: LeagueEquipmentPack[];
+  /** Kits globales (modo libre / complemento). */
+  kitPresets?: LeagueEquipmentPack[];
   preferredGroupId?: string;
 }) {
   const leagueLocked = !!league;
@@ -303,6 +306,24 @@ export function HeroWizard({
     setGold(Math.max(0, pack.gold));
     setErr(null);
   }
+
+  /** Aplica un kit preset (no bloquea compra libre). */
+  function applyKitPreset(pack: LeagueEquipmentPack) {
+    setPackId("");
+    setCart(packItemsToCart(pack, system));
+    setGold(Math.max(0, pack.gold));
+    setErr(null);
+  }
+
+  const availableKits = useMemo(() => {
+    return kitPresets.filter((p) => {
+      if (!p.active) return false;
+      if (!p.class_ids?.length) return true;
+      if (!klass) return true;
+      const id = classDef?.id;
+      return !!id && p.class_ids.includes(id);
+    });
+  }, [kitPresets, klass, classDef]);
 
   function addItem(item: CatalogItem) {
     if (packsMode) return;
@@ -884,7 +905,26 @@ export function HeroWizard({
               </>
             ) : (
               <>
-                <p className="text-sm text-muted">Primero tira el oro inicial de tu clase; luego compra armas, armadura y pertrechos sin pasarte del presupuesto.</p>
+                <p className="text-sm text-muted">Primero tira el oro inicial de tu clase; luego compra armas, armadura y pertrechos sin pasarte del presupuesto. También puedes partir de un kit sugerido.</p>
+                {availableKits.length > 0 && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {availableKits.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="border border-stone-light p-3 text-left hover:border-gold"
+                        onClick={() => applyKitPreset(p)}
+                      >
+                        <p className="font-heading text-gold">{p.name}</p>
+                        {p.description && <p className="mt-1 text-sm text-muted">{p.description}</p>}
+                        <p className="mt-2 text-sm text-bone">
+                          {(p.items ?? []).map((i) => `${i.qty ?? 1}× ${i.name}`).join(", ") || "Sin ítems"}
+                        </p>
+                        <p className="mt-1 text-sm text-gold">{p.gold} mo</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="flex flex-wrap items-end gap-3">
                   <button type="button" className="btn" onClick={rollGold} disabled={!klass}>
                     Tirar oro inicial ({classDef?.startingGoldDice ?? "—"})

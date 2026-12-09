@@ -87,6 +87,27 @@ export default async function NuevoHeroePage({
     if (sys) defaultSystem = resolveGameSystem(sys);
   }
 
+  const kitSystem = leagueCtx?.game_system ?? defaultSystem;
+  const { data: kitRows } = await supabase
+    .from("equipment_pack_presets")
+    .select("*")
+    .eq("active", true)
+    .eq("game_system", kitSystem)
+    .order("sort_index")
+    .order("name");
+  const kitPresets: LeagueEquipmentPack[] = (kitRows ?? []).map((k) => ({
+    id: k.id as string,
+    league_id: "",
+    name: k.name as string,
+    description: (k.description as string | null) ?? null,
+    gold: Number(k.gold) || 0,
+    items: (k.items as LeagueEquipmentPack["items"]) ?? [],
+    class_ids: (k.class_ids as string[] | null) ?? null,
+    active: true,
+    sort_index: Number(k.sort_index) || 0,
+    created_at: (k.created_at as string) ?? "",
+  }));
+
   const catalogsBySystem = await loadWizardCatalogs();
   const title = leagueCtx ? `Forjar para ${leagueCtx.name}` : "Forjar un nuevo héroe";
   const subtitle = leagueCtx
@@ -98,20 +119,21 @@ export default async function NuevoHeroePage({
       <Link href="/jugador" className="btn btn-ghost btn-sm mb-8">
         ← Mis héroes
       </Link>
-      <PageHeading title={title} subtitle={subtitle} icon="horned-helm" />
+      <PageHeading title={title} subtitle={subtitle} icon="horned-helm" helpKey="forja" />
       <Flash ok={sp.ok} err={sp.err} />
       {sp.liga && !leagueCtx && (
         <p className="dialog-box err mb-4 text-sm">
           No encontramos la Liga «{sp.liga}». Puedes forjar igual; revisa el enlace con tu Director o elige liga desde la ficha de la Liga.
         </p>
       )}
-      <Panel title="Asistente de creación" icon="quill-ink">
+      <Panel title="Asistente de creación" icon="quill-ink" helpKey="forja">
         <HeroWizard
           groups={groups}
           defaultSystem={defaultSystem}
           catalogsBySystem={catalogsBySystem}
           league={leagueCtx}
           packs={packs}
+          kitPresets={leagueCtx?.equipment_mode === "packs" ? [] : kitPresets}
           preferredGroupId={preferredGroupId}
         />
       </Panel>

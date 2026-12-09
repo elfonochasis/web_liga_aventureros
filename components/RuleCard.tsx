@@ -11,6 +11,8 @@ import {
 } from "@/lib/rules/display";
 import { inventoryKindText } from "@/lib/format";
 import type { CatalogItem, Spell } from "@/lib/rules";
+import { resolveCatalogIcon } from "@/lib/rules/icons";
+import { Icon } from "@/components/Icon";
 
 type RuleCardBase = {
   /** Acciones a la derecha de la cabecera (botones, forms). */
@@ -67,11 +69,20 @@ export function ItemRuleCard({
   const details = itemDetailLines(item);
   const body = item.notes?.trim();
   const hasBody = !!(body || details.length);
+  const icon = resolveCatalogIcon({
+    gameIcon: item.gameIcon,
+    kind: item.kind,
+    name: item.name,
+    tags: item.tags,
+  });
   return (
     <details className={`rule-card ${className}`} open={defaultOpen}>
       <summary className="rule-card__summary">
         <span className="rule-card__main">
-          <span className={`font-heading rule-card__title ${titleClassName}`}>{item.name}</span>
+          <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
+            <Icon name={icon} size={18} />
+            {item.name}
+          </span>
           <MetaChips chips={chips} />
         </span>
         {actions && <span className="rule-card__actions">{actions}</span>}
@@ -107,11 +118,15 @@ export function SpellRuleCard({
   const meta = spellMetaLine(spell);
   const details = spellDetailLines(spell);
   const body = spell.description?.trim();
+  const icon = resolveCatalogIcon({ gameIcon: spell.gameIcon, spell: true });
   return (
     <details className={`rule-card ${className}`} open={defaultOpen}>
       <summary className="rule-card__summary">
         <span className="rule-card__main">
-          <span className="font-heading rule-card__title text-mana">{spell.name}</span>
+          <span className="font-heading rule-card__title text-mana inline-flex items-center gap-2">
+            <Icon name={icon} size={18} />
+            {spell.name}
+          </span>
           {meta && (
             <span className="rule-card__chips">
               <span className="badge badge-mana">Nv. {spell.level}</span>

@@ -14,7 +14,7 @@ import {
   ValidatedBadge,
 } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { joinGroup, leaveGroup, requestDirector, updateProfile } from "./actions";
+import { joinGroup, leaveGroup, requestDirector } from "./actions";
 import { closePost, createPost } from "@/app/reclutamiento/actions";
 import { submitLeagueFeedback, submitPlayerMissionFeedback } from "./feedback-actions";
 import type { RecruitmentPost } from "@/lib/types";
@@ -350,23 +350,17 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
             </form>
           </Panel>
 
-          <Panel title="Mi perfil" icon="hood">
-            <form action={updateProfile} className="flex flex-col gap-4">
-              <label className="field">
-                <span>Nombre de jugador</span>
-                <input className="input" name="display_name" defaultValue={profile.display_name} required maxLength={60} />
-              </label>
-              <label className="field">
-                <span>Avatar (URL)</span>
-                <input className="input" type="url" name="avatar_url" defaultValue={profile.avatar_url ?? ""} />
-              </label>
-              <label className="field">
-                <span>Sobre mí</span>
-                <textarea className="input" name="bio" rows={3} defaultValue={profile.bio ?? ""} />
-              </label>
-              <p className="text-sm text-muted">Rango: <span className="text-gold">{roleLabel[profile.role]}</span></p>
-              <SubmitButton variant="btn-ghost">Guardar perfil</SubmitButton>
-            </form>
+          <Panel title="Mi perfil" icon="hood" helpKey="cuenta_perfil">
+            <p className="mb-3 text-sm text-muted">
+              Gestiona tu avatar, bio y preferencias en{" "}
+              <Link href="/cuenta" className="text-gold">
+                Mi cuenta
+              </Link>
+              .
+            </p>
+            <Link href="/cuenta" className="btn btn-ghost btn-sm">
+              Abrir cuenta
+            </Link>
           </Panel>
 
           {profile.role === "jugador" && (

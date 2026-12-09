@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { humanError, num, str, withMsg } from "@/lib/format";
 import { syncRulesToDb } from "@/lib/rules/sync";
 import { invalidateRulesCache } from "@/lib/rules/db";
+import { resolveCatalogIcon } from "@/lib/rules/icons";
 import type { GameSystemId } from "@/lib/rules";
 
 const ADMIN = "/admin/reglas";
@@ -97,6 +98,14 @@ export async function upsertRuleItem(fd: FormData) {
   const costGold = optRound(fd, "cost");
   const costLabel = str(fd, "cost_label") || (costGold != null ? `${costGold} mo` : undefined);
 
+  // Siempre persistimos un icono en BD (picker o heurística por nombre/tipo).
+  const gameIcon = resolveCatalogIcon({
+    gameIcon: str(fd, "game_icon"),
+    kind,
+    name,
+    tags,
+  });
+
   const data: Record<string, unknown> = {
     id,
     name,
@@ -119,6 +128,7 @@ export async function upsertRuleItem(fd: FormData) {
     spellLevel: optRound(fd, "spell_level"),
     tags,
     notes: str(fd, "description") || undefined,
+    gameIcon,
   };
 
   if (Object.keys(minAttrs).length || allowedClassIds.length || forbiddenClassIds.length) {
@@ -150,7 +160,8 @@ export async function upsertRuleItem(fd: FormData) {
     ve: optFloat(fd, "ve") ?? null,
     tags,
     description: str(fd, "description"),
-    image_url: str(fd, "image_url"),
+    image_url: str(fd, "image_url") || null,
+    game_icon: gameIcon,
     data,
     active: hasActive ? activeRaw === "true" : (existing?.active ?? true),
     updated_at: new Date().toISOString(),
@@ -173,6 +184,7 @@ export async function upsertRuleSpell(fd: FormData) {
     .map((x) => x.trim())
     .filter(Boolean);
 
+  const gameIcon = resolveCatalogIcon({ gameIcon: str(fd, "game_icon"), spell: true });
   const data = {
     id,
     name,
@@ -181,7 +193,12 @@ export async function upsertRuleSpell(fd: FormData) {
     range: str(fd, "range") || undefined,
     duration: str(fd, "duration") || undefined,
     description: str(fd, "description") || "",
+    gameIcon,
   };
+
+  const { data: existingSpell } = await supabase.from("rule_spells").select("active").eq("id", id).maybeSingle();
+  const activeRaw = fd.get("active");
+  const hasActive = activeRaw === "true" || activeRaw === "false";
 
   const { error } = await supabase.from("rule_spells").upsert({
     id,
@@ -192,9 +209,10 @@ export async function upsertRuleSpell(fd: FormData) {
     range: str(fd, "range"),
     duration: str(fd, "duration"),
     description: str(fd, "description"),
-    image_url: str(fd, "image_url"),
+    image_url: str(fd, "image_url") || null,
+    game_icon: gameIcon,
     data,
-    active: fd.get("active") !== "false",
+    active: hasActive ? activeRaw === "true" : (existingSpell?.active ?? true),
     updated_at: new Date().toISOString(),
   });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
@@ -256,13 +274,15 @@ export async function upsertRuleClass(fd: FormData) {
     alignments: alignments.length ? alignments : undefined,
   });
 
-  const active = await preserveActive(supabase, "rule_classes", id, fd);
+  // PK global: prefijo de sistema para no colisionar AME/Crónicas.
+  const rowId = id.startsWith(`${game_system}-`) ? id : `${game_system}-${id}`;
+  const active = await preserveActive(supabase, "rule_classes", rowId, fd);
   const { error } = await supabase.from("rule_classes").upsert({
-    id,
+    id: rowId,
     game_system,
     name,
     data,
-    image_url: str(fd, "image_url"),
+    image_url: str(fd, "image_url") || null,
     active,
     updated_at: new Date().toISOString(),
   });
@@ -270,8 +290,9 @@ export async function upsertRuleClass(fd: FormData) {
 
   for (let i = 0; i < features.length; i++) {
     const fid = `${id}-feat-${i + 1}`;
+    const featureRowId = `${game_system}-${fid}`;
     await supabase.from("rule_features").upsert({
-      id: fid,
+      id: featureRowId,
       game_system,
       name: features[i].slice(0, 80),
       description: features[i],
@@ -284,7 +305,7 @@ export async function upsertRuleClass(fd: FormData) {
 
   invalidateRulesCache(game_system as GameSystemId);
   revalidatePath(ADMIN);
-  redirect(withMsg(`/admin/reglas/class/${id}`, "ok", "Clase guardada."));
+  redirect(withMsg(`/admin/reglas/class/${rowId}`, "ok", "Clase guardada."));
 }
 
 /** Guarda especie desde formulario visual (sin JSON). */
@@ -322,13 +343,14 @@ export async function upsertRuleSpecies(fd: FormData) {
     favoredClasses: favoredAll ? "todas" : favoredIds.length ? favoredIds : undefined,
   });
 
-  const active = await preserveActive(supabase, "rule_species", id, fd);
+  const rowId = id.startsWith(`${game_system}-`) ? id : `${game_system}-${id}`;
+  const active = await preserveActive(supabase, "rule_species", rowId, fd);
   const { error } = await supabase.from("rule_species").upsert({
-    id,
+    id: rowId,
     game_system,
     name,
     data,
-    image_url: str(fd, "image_url"),
+    image_url: str(fd, "image_url") || null,
     active,
     updated_at: new Date().toISOString(),
   });
@@ -337,8 +359,9 @@ export async function upsertRuleSpecies(fd: FormData) {
   const all = [...traits, ...skillNotes];
   for (let i = 0; i < all.length; i++) {
     const fid = `${id}-trait-${i + 1}`;
+    const featureRowId = `${game_system}-${fid}`;
     await supabase.from("rule_features").upsert({
-      id: fid,
+      id: featureRowId,
       game_system,
       name: all[i].slice(0, 80),
       description: all[i],
@@ -351,7 +374,7 @@ export async function upsertRuleSpecies(fd: FormData) {
 
   invalidateRulesCache(game_system as GameSystemId);
   revalidatePath(ADMIN);
-  redirect(withMsg(`/admin/reglas/class/${id}?kind=species`, "ok", "Especie guardada."));
+  redirect(withMsg(`/admin/reglas/class/${rowId}?kind=species`, "ok", "Especie guardada."));
 }
 
 export async function upsertRuleFeature(fd: FormData) {

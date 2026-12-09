@@ -35,9 +35,14 @@ function mapItem(row: {
   ve: number | null;
   tags: string[] | null;
   description: string | null;
+  game_icon?: string | null;
   data: Record<string, unknown> | null;
 }): CatalogItem {
   const data = row.data ?? {};
+  const gameIcon =
+    row.game_icon ||
+    (typeof data.gameIcon === "string" ? data.gameIcon : undefined) ||
+    undefined;
   return {
     ...data,
     id: row.id,
@@ -51,6 +56,7 @@ function mapItem(row: {
     encumbrance: row.ve ?? (typeof data.encumbrance === "number" ? data.encumbrance : undefined),
     tags: row.tags ?? undefined,
     notes: row.description ?? (typeof data.notes === "string" ? data.notes : undefined),
+    gameIcon,
   } as CatalogItem;
 }
 
@@ -62,9 +68,15 @@ function mapSpell(row: {
   range: string | null;
   duration: string | null;
   description: string | null;
+  game_icon?: string | null;
   data: Record<string, unknown> | null;
 }): Spell {
   const data = row.data ?? {};
+  const gameIcon =
+    row.game_icon ||
+    (typeof (data as { gameIcon?: string }).gameIcon === "string"
+      ? (data as { gameIcon?: string }).gameIcon
+      : undefined);
   return {
     ...(data as Partial<Spell>),
     id: row.id,
@@ -74,6 +86,7 @@ function mapSpell(row: {
     range: row.range ?? undefined,
     duration: row.duration ?? undefined,
     description: row.description ?? undefined,
+    gameIcon,
   } as Spell;
 }
 

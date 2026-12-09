@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 import { assertHeroEligibleToValidate } from "@/lib/leagues/company-eligibility";
 import { recordActivity } from "@/lib/social";
+import { adminUserIds, notifyUser, notifyUsers } from "@/lib/notifications";
 import type { Hero } from "@/lib/types";
 
 const HOME = "/director";
@@ -144,6 +145,18 @@ export async function enrollLeague(fd: FormData) {
   if (!league) redirect(withMsg(groupPath(id), "err", "Elige una liga."));
   const { error } = await supabase.from("league_entries").insert({ group_id: id, league_id: league });
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
+  const [{ data: g }, { data: L }] = await Promise.all([
+    supabase.from("groups").select("name").eq("id", id).maybeSingle(),
+    supabase.from("leagues").select("name").eq("id", league).maybeSingle(),
+  ]);
+  await notifyUsers(supabase, await adminUserIds(supabase), {
+    kind: "entry_pending",
+    title: `Inscripción pendiente · ${L?.name ?? "liga"}`,
+    body: `${g?.name ?? "Una compañía"} solicita plaza.`,
+    href: "/admin",
+    refType: "league",
+    refId: league,
+  });
   revalidatePath(groupPath(id));
   redirect(withMsg(groupPath(id), "ok", "Solicitud de inscripción enviada al Gran Maestre."));
 }
@@ -176,8 +189,20 @@ export async function validateHero(fd: FormData) {
   const gate = await assertHeroEligibleToValidate(supabase, hero);
   if (!gate.ok) redirect(withMsg(back, "err", gate.reason));
 
+  const { data: ownerRow } = await supabase.from("heroes").select("owner_id, name").eq("id", heroId).maybeSingle();
   const { error } = await supabase.from("heroes").update({ validated: true }).eq("id", heroId);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (ownerRow?.owner_id) {
+    await notifyUser(supabase, {
+      userId: ownerRow.owner_id,
+      kind: "hero_validated",
+      title: `Héroe validado · ${ownerRow.name ?? "Tu personaje"}`,
+      body: "Tu Director ha sellado la hoja. Ya puede partir de misión.",
+      href: `/jugador/heroes/${heroId}`,
+      refType: "hero",
+      refId: heroId,
+    });
+  }
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Héroe validado: ya puede partir de misión."));
 }
@@ -228,6 +253,15 @@ export async function createReport(fd: FormData) {
     .select("id")
     .single();
   if (error) redirect(withMsg(groupPath(gid), "err", humanError(error.message)));
+  const { data: g } = await supabase.from("groups").select("name").eq("id", gid).maybeSingle();
+  await notifyUsers(supabase, await adminUserIds(supabase), {
+    kind: "report_pending",
+    title: `Informe abierto · ${g?.name ?? "compañía"}`,
+    body: "Hay un informe de misión pendiente de revisión.",
+    href: "/admin/informes",
+    refType: "report",
+    refId: data.id,
+  });
   redirect(withMsg(reportPath(data.id), "ok", "Informe abierto. Anota ahora los resultados de cada héroe."));
 }
 
