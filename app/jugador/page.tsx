@@ -18,6 +18,7 @@ import { joinGroup, leaveGroup, requestDirector } from "./actions";
 import { closePost, createPost } from "@/app/reclutamiento/actions";
 import { submitLeagueFeedback, submitPlayerMissionFeedback } from "./feedback-actions";
 import type { RecruitmentPost } from "@/lib/types";
+import { heroIdentityLine } from "@/lib/heroes/fields";
 import { RatingScale } from "@/components/RatingScale";
 import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
 import { getBundle } from "@/lib/rules";
@@ -209,7 +210,12 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                       <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
                       <p className="mt-2 font-heading text-gold-bright">{hero.name}</p>
                       <p className="text-xs text-muted">
-                        {[hero.ancestry, hero.class].filter(Boolean).join(" ")} · nv {hero.level}
+                        {heroIdentityLine({
+                          game_system: hero.game_system,
+                          class: hero.class,
+                          ancestry: hero.ancestry,
+                          extra: [`nv ${hero.level}`],
+                        })}
                       </p>
                       <p className="text-xs text-muted">{hero.groups?.name ?? "Errante"}</p>
                       <div className="mt-2 flex flex-col items-center gap-1">

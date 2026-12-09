@@ -9,6 +9,7 @@ import { MesaOnlineLocationFields } from "@/components/MesaOnlineLocationFields"
 import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "./actions";
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { fmtDate } from "@/lib/format";
+import { heroIdentityLine } from "@/lib/heroes/fields";
 
 export const metadata: Metadata = { title: "Dirección de juego" };
 
@@ -190,7 +191,12 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                   <div className="min-w-0 flex-1 basis-48">
                     <Link href={`/heroes/${h.id}`} className="font-heading text-lg">{h.name}</Link>
                     <p className="text-sm text-muted">
-                      {[h.ancestry, h.class].filter(Boolean).join(" ")} · nv {h.level} · {h.owner?.display_name} · {h.groups?.name}
+                      {heroIdentityLine({
+                        game_system: h.game_system,
+                        class: h.class,
+                        ancestry: h.ancestry,
+                        extra: [`nv ${h.level}`, h.owner?.display_name, h.groups?.name],
+                      })}
                     </p>
                   </div>
                   <div className="ml-auto flex gap-2">

@@ -1,19 +1,27 @@
 /**
- * Bloqueo de edición de héroes validados (jugador).
- * DJ/admin y RPCs con privilegio siguen pudiendo cambiar la ficha.
+ * Edición de héroes por el dueño: siempre permitida (salvo caídos).
+ * Al mutar la ficha, validated pasa a false (trigger + helpers).
+ * DJ/admin y RPCs con privilegio siguen validando y aplicando recompensas.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export const HERO_LOCKED_MSG =
-  "Este héroe está validado. Solicita cambios a tu Director o espera a que se selle el informe de la misión.";
+export const HERO_FALLEN_MSG = "Los héroes caídos solo admiten epitafio y memoria.";
 
-/** True si el héroe no puede editarse por el jugador. */
+/** @deprecated Preferir canOwnerEditHero / assertHeroEditableByOwner. */
+export const HERO_LOCKED_MSG = HERO_FALLEN_MSG;
+
+/** True si el jugador no debe mutar mecánica (caído). */
 export function isHeroLocked(hero: { validated?: boolean | null; status?: string | null }): boolean {
-  return !!hero.validated && hero.status !== "caido";
+  return hero.status === "caido";
+}
+
+/** El dueño puede editar ficha/equipo/nivel mientras no esté caído. */
+export function canOwnerEditHero(hero: { status?: string | null }): boolean {
+  return hero.status !== "caido";
 }
 
 /**
- * Carga el héroe y falla con mensaje si está validado (bloqueo jugador).
+ * Carga el héroe del dueño y falla si está caído.
  * Devuelve la fila mínima para reutilizar en actions.
  */
 export async function assertHeroEditableByOwner(
@@ -28,6 +36,11 @@ export async function assertHeroEditableByOwner(
     .eq("owner_id", ownerId)
     .maybeSingle();
   if (!data) throw new Error("Héroe no encontrado.");
-  if (isHeroLocked(data)) throw new Error(HERO_LOCKED_MSG);
+  if (!canOwnerEditHero(data)) throw new Error(HERO_FALLEN_MSG);
   return data as { id: string; validated: boolean; group_id: string | null; name: string; status: string };
+}
+
+/** Marca la hoja como pendiente de validación tras mutaciones de equipo/nivel/tienda. */
+export async function invalidateHeroValidation(supabase: SupabaseClient, heroId: string): Promise<void> {
+  await supabase.from("heroes").update({ validated: false }).eq("id", heroId).eq("validated", true);
 }

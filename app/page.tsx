@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
@@ -26,9 +27,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   const { profile } = await getViewer();
 
   const [{ data: leaguesData }, { data: chroniclesData }, { data: fallenData }, { data: wallData }] = await Promise.all([
-    supabase.from("leagues").select("*").neq("status", "borrador").order("starts_on", { ascending: false }),
-    supabase.from("chronicles").select("*").eq("published", true).order("published_at", { ascending: false }).limit(4),
-    supabase.from("fallen_heroes").select("*").order("died_at", { ascending: false }).limit(5),
+    supabase
+      .from("leagues")
+      .select("id, name, slug, status, tagline, starts_on, ends_on, game_system")
+      .neq("status", "borrador")
+      .order("starts_on", { ascending: false }),
+    supabase
+      .from("chronicles")
+      .select("id, title, slug, excerpt, published_at")
+      .eq("published", true)
+      .order("published_at", { ascending: false })
+      .limit(4),
+    supabase
+      .from("fallen_heroes")
+      .select("id, name, class, level, death_cause, died_at")
+      .order("died_at", { ascending: false })
+      .limit(5),
     supabase
       .from("activity_events")
       .select("id, kind, title, summary, url_path, created_at")
@@ -43,25 +57,38 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   const featured = leagues.find((l) => l.status === "en_curso") ?? leagues.find((l) => l.status === "inscripcion") ?? leagues[0];
   let groupRanking: GroupStats[] = [];
   if (featured) {
-    const { data } = await supabase.from("group_league_stats").select("*").eq("league_id", featured.id).order("points", { ascending: false }).limit(6);
+    const { data } = await supabase
+      .from("group_league_stats")
+      .select("league_id, group_id, group_name, motto, emblem_url, missions, enemies_defeated, treasure_gold, xp_gained, fallen, points")
+      .eq("league_id", featured.id)
+      .order("points", { ascending: false })
+      .limit(6);
     groupRanking = (data ?? []) as GroupStats[];
   }
 
   return (
     <>
-      {/* Pantalla de título: marca + menú en un solo primer viewport */}
+      {/* Pantalla de título: logo de la iniciativa + menú en un solo primer viewport */}
       <section className="mx-auto flex min-h-[calc(100vh-var(--hud-h)-24px)] max-w-4xl flex-col items-center justify-center px-4 py-12 text-center">
         {(sp.ok || sp.err) && (
           <div className="motion-rise mb-6 w-full max-w-xl text-left">
             <Flash ok={sp.ok} err={sp.err} />
           </div>
         )}
-        <h1 className="title-epic text-6xl sm:text-7xl md:text-[104px] motion-rise">La Marca del Este</h1>
-        <p className="gothic mt-3 text-3xl text-gold-bright sm:text-4xl motion-rise motion-rise-delay-1">
-          Liga de Aventureros
-        </p>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-bone motion-rise motion-rise-delay-2">
-          La Liga de Aventureros de la Marca: compañías de mesa, héroes con ficha oficial, misiones puntuadas y memoria de quienes no volvieron.
+        <div className="brand-logo-wrap motion-rise">
+          <Image
+            src="/brand/logia-aventureros.png"
+            alt="Logia de Aventureros de La Marca del Este"
+            width={1024}
+            height={484}
+            priority
+            className="brand-logo h-auto w-full max-w-[min(92vw,560px)]"
+            sizes="(max-width: 640px) 92vw, 560px"
+          />
+        </div>
+        <h1 className="sr-only">La Marca del Este · Liga de Aventureros</h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-bone motion-rise motion-rise-delay-1">
+          Compañías de mesa, héroes con ficha oficial, misiones puntuadas y memoria de quienes no volvieron.
         </p>
         {!profile && (
           <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">

@@ -1,7 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { Cinzel, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Hud } from "@/components/Hud";
 import { siteUrl } from "@/lib/site";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-source-serif",
+  display: "swap",
+});
 
 const SITE_NAME = "La Marca del Este · Liga de Aventureros";
 const SITE_DESC =
@@ -74,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="es">
+    <html lang="es" className={`${cinzel.variable} ${sourceSerif.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -97,7 +112,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-2 text-sm leading-relaxed">
             Reglamentos © sus autores y editores. Esta web es una herramienta de liga; no sustituye los manuales.
             Tipografías Cinzel y Source Serif 4 (SIL OFL). Iconos de{" "}
-            <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">game-icons.net</a>{" "}
+            <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">
+              game-icons.net
+            </a>{" "}
             (Lorc, Delapouite y colaboradores,{" "}
             <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">
               CC BY 3.0

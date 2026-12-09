@@ -12,14 +12,26 @@ function compact(n: number) {
 /** Carga datos de sesión y totales, y pinta la consola inferior. */
 export async function Hud() {
   const { supabase, profile } = await getViewer();
-  const { data } = await supabase.from("hero_league_stats").select("enemies_defeated, xp_gained");
-  const totals = (data ?? []).reduce(
-    (t: { e: number; x: number }, r: { enemies_defeated: number; xp_gained: number }) => ({
-      e: t.e + Number(r.enemies_defeated),
-      x: t.x + Number(r.xp_gained),
-    }),
-    { e: 0, x: 0 },
-  );
+
+  // Solo stats de los héroes del usuario (evita escanear toda la vista).
+  let totals = { e: 0, x: 0 };
+  if (profile) {
+    const { data: myHeroes } = await supabase.from("heroes").select("id").eq("owner_id", profile.id);
+    const heroIds = (myHeroes ?? []).map((h) => h.id as string);
+    if (heroIds.length > 0) {
+      const { data } = await supabase
+        .from("hero_league_stats")
+        .select("enemies_defeated, xp_gained")
+        .in("hero_id", heroIds);
+      totals = (data ?? []).reduce(
+        (t: { e: number; x: number }, r: { enemies_defeated: number; xp_gained: number }) => ({
+          e: t.e + Number(r.enemies_defeated),
+          x: t.x + Number(r.xp_gained),
+        }),
+        { e: 0, x: 0 },
+      );
+    }
+  }
 
   let unreadNotifs = 0;
   if (profile) {
@@ -115,8 +127,8 @@ export async function Hud() {
       right={right}
       idle={idle}
       orbs={{
-        left: { value: compact(totals.e), label: "Enemigos (liga)" },
-        right: { value: compact(totals.x), label: "XP (liga)" },
+        left: { value: compact(totals.e), label: "Enemigos" },
+        right: { value: compact(totals.x), label: "XP" },
       }}
       user={user}
       unreadNotifs={unreadNotifs}

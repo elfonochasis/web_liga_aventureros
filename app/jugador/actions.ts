@@ -8,7 +8,13 @@ import { getClasses, getSpecies, resolveGameSystem } from "@/lib/rules";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
 import { checkHeroLeagueEligibility } from "@/lib/leagues/hero-eligibility";
 import { assertHeroEligibleForGroup } from "@/lib/leagues/company-eligibility";
-import { assertHeroEditableByOwner, HERO_LOCKED_MSG } from "@/lib/heroes/editable";
+import {
+  assertHeroEditableByOwner,
+  HERO_FALLEN_MSG,
+  HERO_LOCKED_MSG,
+  invalidateHeroValidation,
+} from "@/lib/heroes/editable";
+import { heroFieldVisibility } from "@/lib/heroes/fields";
 import { notifyUser } from "@/lib/notifications";
 import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
 
@@ -299,10 +305,19 @@ export async function updateHero(fd: FormData) {
     if (!gate.ok) redirect(withMsg(back, "err", gate.reason));
   }
 
-  const { error } = await supabase.from("heroes").update(fields).eq("id", id);
+  const vis = heroFieldVisibility(fields.game_system);
+  const patch: Record<string, unknown> = {
+    ...fields,
+    validated: false,
+  };
+  // Aventuras: no pisar ancestry/deidad ocultas si el form no las gestiona.
+  if (!vis.showAncestry) patch.ancestry = current.ancestry;
+  if (!vis.showDeity) delete patch.deity;
+
+  const { error } = await supabase.from("heroes").update(patch).eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath(back);
-  redirect(withMsg(back, "ok", "Hoja de personaje actualizada."));
+  redirect(withMsg(back, "ok", "Hoja guardada. Envíala a validar cuando esté lista."));
 }
 
 export async function addInventoryItem(fd: FormData) {
@@ -336,6 +351,7 @@ export async function addInventoryItem(fd: FormData) {
     notes: str(fd, "notes"),
   });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Objeto añadido al inventario."));
 }
@@ -352,6 +368,7 @@ export async function toggleInventoryEquipped(fd: FormData) {
   const itemId = str(fd, "item_id")!;
   const equipped = str(fd, "equipped") === "1";
   await supabase.from("hero_inventory").update({ equipped }).eq("id", itemId).eq("hero_id", heroId);
+  await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
   redirect(withMsg(back, "ok", equipped ? "Equipado." : "Guardado en la mochila."));
 }
@@ -366,6 +383,7 @@ export async function removeInventoryItem(fd: FormData) {
     redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
   }
   await supabase.from("hero_inventory").delete().eq("id", str(fd, "item_id")!).eq("hero_id", heroId);
+  await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Objeto retirado."));
 }
@@ -390,6 +408,7 @@ export async function toggleHeroSpell(fd: FormData) {
   } else {
     await supabase.from("hero_spells").delete().eq("hero_id", heroId).eq("catalog_id", catalogId);
   }
+  await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
   redirect(withMsg(back, "ok", "Libro de conjuros actualizado."));
 }
@@ -434,8 +453,8 @@ export async function deleteHero(fd: FormData) {
   redirect(withMsg(HOME, "ok", "El héroe ha sido borrado de los registros."));
 }
 
-/** Pide al DJ que abra la edición de un héroe validado. */
-export async function requestHeroUnlock(fd: FormData) {
+/** Avisa al DJ de la compañía para que valide la hoja pendiente. */
+export async function requestHeroValidation(fd: FormData) {
   const { supabase, user, profile } = await requireRole("any", HOME);
   const heroId = str(fd, "hero_id")!;
   const back = `${HOME}/heroes/${heroId}`;
@@ -446,25 +465,33 @@ export async function requestHeroUnlock(fd: FormData) {
     .eq("owner_id", user.id)
     .maybeSingle();
   if (!hero) redirect(withMsg(back, "err", "Héroe no encontrado."));
-  if (!hero.validated || hero.status === "caido") {
-    redirect(withMsg(back, "err", "Este héroe no necesita desbloqueo."));
+  if (hero.status === "caido") {
+    redirect(withMsg(back, "err", HERO_FALLEN_MSG));
+  }
+  if (hero.validated) {
+    redirect(withMsg(back, "err", "Esta hoja ya está validada."));
   }
   if (!hero.group_id) {
-    redirect(withMsg(back, "err", "Asigna el héroe a una compañía para que su Director pueda abrirlo."));
+    redirect(withMsg(back, "err", "Asigna el héroe a una compañía para enviarlo a validar."));
   }
   const { data: group } = await supabase.from("groups").select("id, director_id, name").eq("id", hero.group_id).maybeSingle();
   if (!group?.director_id) redirect(withMsg(back, "err", "La compañía no tiene Director."));
   await notifyUser(supabase, {
     userId: group.director_id,
-    kind: "hero_edit_request",
-    title: `Solicitud de edición · ${hero.name}`,
-    body: `${profile.display_name} pide abrir la hoja de «${hero.name}» en ${group.name ?? "la compañía"}.`,
+    kind: "hero_validation_request",
+    title: `Validación pendiente · ${hero.name}`,
+    body: `${profile.display_name} pide validar la hoja de «${hero.name}» en ${group.name ?? "la compañía"}.`,
     href: `/director/grupos/${group.id}#heroes`,
     refType: "hero",
     refId: heroId,
   });
   revalidatePath(back);
-  redirect(withMsg(back, "ok", "Solicitud enviada a tu Director."));
+  redirect(withMsg(back, "ok", "Solicitud de validación enviada a tu Director."));
+}
+
+/** @deprecated Usar requestHeroValidation. */
+export async function requestHeroUnlock(fd: FormData) {
+  return requestHeroValidation(fd);
 }
 
 export async function joinGroup(fd: FormData) {

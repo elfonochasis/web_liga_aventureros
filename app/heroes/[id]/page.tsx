@@ -13,6 +13,7 @@ import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
+import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
 
 type Row = ReportResult & {
   mission_reports: {
@@ -27,14 +28,21 @@ type Row = ReportResult & {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("heroes").select("name, class, ancestry, level").eq("id", id).maybeSingle();
+  const { data } = await supabase
+    .from("heroes")
+    .select("name, class, ancestry, level, game_system")
+    .eq("id", id)
+    .maybeSingle();
   if (!data) return { title: "Héroe" };
-  const desc = [[data.ancestry, data.class].filter(Boolean).join(" "), data.level ? `nivel ${data.level}` : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const identity = heroIdentityLine({
+    game_system: data.game_system,
+    class: data.class,
+    ancestry: data.ancestry,
+    extra: [data.level ? `nivel ${data.level}` : null],
+  });
   return socialMetadata({
     title: data.name,
-    description: desc || "Héroe de la Liga",
+    description: identity || "Héroe de la Liga",
     path: `/heroes/${id}`,
   });
 }
@@ -72,6 +80,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   const equipped = (inv ?? []) as HeroInventoryItem[];
   const knownSpells = (spellRows ?? []) as HeroSpellRow[];
   const system = resolveGameSystem(hero.game_system);
+  const vis = heroFieldVisibility(hero.game_system);
 
   const totals = results.reduce(
     (t, r) => ({ e: t.e + r.enemies_defeated, g: t.g + Number(r.treasure_gold), x: t.x + r.xp_gained }),
@@ -101,7 +110,12 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       <header className="mb-8 text-center">
         <h1 className={`title-epic text-5xl sm:text-6xl md:text-8xl ${nameTone}`}>{hero.name}</h1>
         <p className="mt-2 text-muted">
-          {[hero.ancestry, hero.class].filter(Boolean).join(" ")} · nivel {hero.level} · {heroStatusLabel[hero.status].toLowerCase()}
+          {heroIdentityLine({
+            game_system: hero.game_system,
+            class: hero.class,
+            ancestry: hero.ancestry,
+            extra: [`nivel ${hero.level}`, heroStatusLabel[hero.status].toLowerCase()],
+          })}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <ShareButtons
@@ -134,10 +148,11 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         <Panel title="Registro">
           <dl className="flex flex-col gap-1">
             <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
-            <Stat label="Linaje">{hero.ancestry ?? "—"}</Stat>
-            <Stat label="Clase">{hero.class ?? "—"}</Stat>
+            {vis.showAncestry && <Stat label={vis.ancestryLabel}>{hero.ancestry ?? "—"}</Stat>}
+            <Stat label={vis.classLabel}>{hero.class ?? "—"}</Stat>
             <Stat label="Nivel">{hero.level}</Stat>
             <Stat label="Alineamiento">{hero.alignment ?? "—"}</Stat>
+            {vis.showDeity && <Stat label="Deidad">{hero.deity ?? "—"}</Stat>}
             <Stat label="FUE">{hero.attr_str} ({attrMod(hero.attr_str) >= 0 ? "+" : ""}{attrMod(hero.attr_str)})</Stat>
             <Stat label="DES">{hero.attr_dex} ({attrMod(hero.attr_dex) >= 0 ? "+" : ""}{attrMod(hero.attr_dex)})</Stat>
             <Stat label="CON">{hero.attr_con} ({attrMod(hero.attr_con) >= 0 ? "+" : ""}{attrMod(hero.attr_con)})</Stat>
@@ -156,7 +171,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <Stat label="Oro recuperado" tone="t-unique">{fmtNum(totals.g)} mo</Stat>
             <Stat label="Experiencia" tone="t-magic">{fmtNum(totals.x)} PX</Stat>
           </dl>
-          {(classFeatures.length > 0 || speciesTraits.length > 0) && (
+          {(classFeatures.length > 0 || (vis.showAncestry && speciesTraits.length > 0)) && (
             <>
               <h3 className="label mb-2 mt-6">Rasgos</h3>
               {classFeatures.length > 0 && (
@@ -166,7 +181,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                   ))}
                 </ul>
               )}
-              {speciesTraits.length > 0 && (
+              {vis.showAncestry && speciesTraits.length > 0 && (
                 <ul className="list-disc space-y-1 pl-5 text-sm text-muted-strong">
                   {speciesTraits.map((f) => (
                     <li key={f}>{f}</li>

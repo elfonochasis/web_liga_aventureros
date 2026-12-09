@@ -14,7 +14,6 @@ import {
   enrollLeague,
   regenerateInvite,
   removeMember,
-  openHeroEdit,
   unlinkHero,
   updateGroup,
   validateHero,
@@ -23,6 +22,7 @@ import {
 import { closePost, createPost } from "@/app/reclutamiento/actions";
 import type { RecruitmentPost } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
+import { heroIdentityLine } from "@/lib/heroes/fields";
 
 export const metadata: Metadata = { title: "Gestionar compañía" };
 
@@ -157,7 +157,13 @@ export default async function ManageGroupPage({
                       <ValidatedBadge validated={hero.validated} />
                     </div>
                     <p className="text-sm text-muted">
-                      {[hero.ancestry, hero.class, hero.alignment].filter(Boolean).join(" · ")} — jugador: {hero.owner?.display_name}
+                      {heroIdentityLine({
+                        game_system: hero.game_system,
+                        class: hero.class,
+                        ancestry: hero.ancestry,
+                        extra: [hero.alignment],
+                      })}{" "}
+                      — jugador: {hero.owner?.display_name}
                     </p>
                     <form action={directorEditHero} className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-[5rem_10rem_1fr_auto]">
                       <input type="hidden" name="hero_id" value={hero.id} />
@@ -186,15 +192,6 @@ export default async function ManageGroupPage({
                           <input type="hidden" name="hero_id" value={hero.id} />
                           <input type="hidden" name="back" value={path} />
                           <SubmitButton className="btn-sm"><Icon name="checked-shield" /> Validar hoja</SubmitButton>
-                        </form>
-                      )}
-                      {hero.validated && hero.status === "activo" && (
-                        <form action={openHeroEdit}>
-                          <input type="hidden" name="hero_id" value={hero.id} />
-                          <input type="hidden" name="back" value={path} />
-                          <SubmitButton variant="btn-ghost" className="btn-sm">
-                            <Icon name="quill-ink" /> Abrir edición
-                          </SubmitButton>
                         </form>
                       )}
                       <form action={unlinkHero}>

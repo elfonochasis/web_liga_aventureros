@@ -1,8 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource/cinzel/latin-400.css";
-@import "@fontsource/cinzel/latin-600.css";
-@import "@fontsource/source-serif-4/latin-400.css";
-@import "@fontsource/source-serif-4/latin-600.css";
 
 /* =====================================================================
    LA LIGA DE AVENTUREROS · interfaz inspirada en los CRPG de 1996-1998
@@ -15,14 +11,17 @@
       gris retirado. El resto es piedra, hueso y negro.
    4. Los datos van en zócalos hundidos; las etiquetas, pequeñas y apagadas.
    5. Pantallas completas (registro, diario, inventario), no tarjetas sueltas.
+
+   Tipografías: next/font (Cinzel + Source Serif 4) inyecta --font-cinzel /
+   --font-source-serif en <html>.
    ===================================================================== */
 
 @theme {
-  --font-display: "Cinzel", Georgia, serif;
-  --font-gothic: "Cinzel", Georgia, serif;
-  --font-heading: "Cinzel", Georgia, serif;
-  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
-  --font-flavor: "Source Serif 4", Georgia, serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-gothic: var(--font-cinzel), Georgia, serif;
+  --font-heading: var(--font-cinzel), Georgia, serif;
+  --font-body: var(--font-source-serif), "Iowan Old Style", Georgia, serif;
+  --font-flavor: var(--font-source-serif), Georgia, serif;
 
   --color-gold: #c8a85c;
   --color-gold-bright: #f0d48a;
@@ -70,6 +69,17 @@
     image-rendering: pixelated;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  /* Logo de la iniciativa (trazo oscuro → hueso/oro sobre piedra). */
+  .brand-logo-wrap {
+    max-width: min(92vw, 560px);
+  }
+  .brand-logo {
+    width: 100%;
+    height: auto;
+    image-rendering: auto;
+    filter: invert(1) sepia(0.22) saturate(2.2) hue-rotate(5deg) brightness(1.05)
+      drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
   }
   .skip-link {
     position: absolute;
