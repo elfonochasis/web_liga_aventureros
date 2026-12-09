@@ -25,6 +25,7 @@ export function ShareMenu({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [canNative, setCanNative] = useState(false);
+  const [placeRight, setPlaceRight] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const body = (text || title).trim();
   const short = (textX || body).trim();
@@ -42,6 +43,12 @@ export function ShareMenu({
 
   useEffect(() => {
     if (!open) return;
+    const el = root.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      // En móvil/centro: abre hacia el lado con más espacio para no salir del viewport.
+      setPlaceRight(rect.left > window.innerWidth / 2);
+    }
     const onDoc = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
@@ -89,13 +96,15 @@ export function ShareMenu({
   }
 
   return (
-    <div className="relative inline-block" ref={root}>
+    <div className="share-menu relative inline-block" ref={root}>
       <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         Compartir
       </button>
       {open && (
         <div
-          className="absolute left-0 z-40 mt-2 min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000]"
+          className={`share-menu__panel absolute z-40 mt-2 min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000] ${
+            placeRight ? "right-0 left-auto" : "left-0 right-auto"
+          }`}
           role="menu"
         >
           {canNative && (

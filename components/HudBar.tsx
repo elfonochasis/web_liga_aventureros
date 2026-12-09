@@ -14,11 +14,13 @@ export interface HudLink {
   post?: boolean;
 }
 
-function useClientPathname() {
-  const [pathname, setPathname] = useState("/");
+/** Path + query para resaltar tabs y cerrar el sheet al cambiar solo `?tab=`. */
+function useClientLocation() {
+  const [loc, setLoc] = useState({ pathname: "/", search: "" });
 
   useEffect(() => {
-    const sync = () => setPathname(window.location.pathname);
+    const sync = () =>
+      setLoc({ pathname: window.location.pathname, search: window.location.search });
     sync();
     const onPop = () => sync();
     window.addEventListener("popstate", onPop);
@@ -40,7 +42,7 @@ function useClientPathname() {
     };
   }, []);
 
-  return pathname;
+  return loc;
 }
 
 /** Hub de liga: primarios + resto (tabs de página cubren el detalle). */
@@ -79,7 +81,7 @@ export function HudBar({
   idle: { title: string; text: string };
   orbs: { left: { value: string; label: string }; right: { value: string; label: string } };
 }) {
-  const pathname = useClientPathname();
+  const { pathname, search } = useClientLocation();
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [leagueName, setLeagueName] = useState<string | null>(null);
@@ -92,7 +94,8 @@ export function HudBar({
     return leagueHubSplit(leagueSlug);
   }, [leagueSlug, lobbyLeft]);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  // Cierra al navegar (incluye solo cambio de ?tab=).
+  useEffect(() => setMenuOpen(false), [pathname, search]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
@@ -123,13 +126,11 @@ export function HudBar({
     if (pathOnly === "/") return pathname === "/";
     if (href.includes("?tab=")) {
       const tab = new URLSearchParams(href.split("?")[1]).get("tab");
-      if (typeof window !== "undefined") {
-        const cur = new URLSearchParams(window.location.search).get("tab") || "resumen";
-        return (
-          pathname.startsWith(pathOnly) &&
-          (tab === "resumen" ? cur === "resumen" || !window.location.search.includes("tab=") : cur === tab)
-        );
-      }
+      const cur = new URLSearchParams(search).get("tab") || "resumen";
+      return (
+        pathname.startsWith(pathOnly) &&
+        (tab === "resumen" ? cur === "resumen" || !search.includes("tab=") : cur === tab)
+      );
     }
     return pathname.startsWith(pathOnly);
   };
@@ -156,7 +157,15 @@ export function HudBar({
       );
     }
     return (
-      <Link key={l.href + l.label} href={l.href} className={cls} aria-label={l.title} title={l.text} {...handlers}>
+      <Link
+        key={l.href + l.label}
+        href={l.href}
+        className={cls}
+        aria-label={l.title}
+        title={l.text}
+        onClick={() => setMenuOpen(false)}
+        {...handlers}
+      >
         <Icon name={l.icon} size={iconSize} />
         <span className="hud-btn-label">{l.label}</span>
       </Link>
@@ -222,19 +231,23 @@ export function HudBar({
 
         <div className="hud-buttons hud-buttons--left">
           {leftPrimary.map((l) => renderBtn(l))}
-          {leftMore.length > 0 && moreToggle("hud-sheet-desktop")}
-          {menuOpen && leftMore.length > 0 && (
-            <>
-              <button
-                type="button"
-                className="hud-sheet-backdrop hud-sheet-backdrop--desktop"
-                aria-label="Cerrar más"
-                onClick={() => setMenuOpen(false)}
-              />
-              <div className="hud-flyout" id="hud-sheet-desktop" role="menu">
-                {leftMore.map((l) => renderBtn(l))}
-              </div>
-            </>
+          {leftMore.length > 0 && (
+            <div className="hud-more">
+              {moreToggle("hud-sheet-desktop")}
+              {menuOpen && (
+                <>
+                  <button
+                    type="button"
+                    className="hud-sheet-backdrop hud-sheet-backdrop--desktop"
+                    aria-label="Cerrar más"
+                    onClick={() => setMenuOpen(false)}
+                  />
+                  <div className="hud-flyout" id="hud-sheet-desktop" role="menu">
+                    {leftMore.map((l) => renderBtn(l))}
+                  </div>
+                </>
+              )}
+            </div>
           )}
         </div>
 
