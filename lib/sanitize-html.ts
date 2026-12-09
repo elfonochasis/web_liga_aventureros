@@ -1,6 +1,10 @@
-import DOMPurify from "isomorphic-dompurify";
+/**
+ * Sanitiza HTML de usuario antes de inyectarlo en el DOM (RichText).
+ * Usa `sanitize-html` (sin jsdom) para evitar fallos ESM en Node 20+/Vercel.
+ */
+import sanitize from "sanitize-html";
 
-/** Etiquetas permitidas al renderizar HTML guardado por el editor enriquecido. */
+/** Etiquetas permitidas: alineadas con la salida de TipTap / menciones. */
 const ALLOWED_TAGS = [
   "p",
   "br",
@@ -24,15 +28,18 @@ const ALLOWED_TAGS = [
   "span",
 ] as const;
 
-const ALLOWED_ATTR = ["href", "data-type", "data-id", "data-label", "class"] as const;
-
-/**
- * Sanitiza HTML de usuario antes de inyectarlo en el DOM (RichText).
- * Lista blanca alineada con la salida de TipTap / menciones.
- */
 export function sanitizeHtml(html: string): string {
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [...ALLOWED_TAGS],
-    ALLOWED_ATTR: [...ALLOWED_ATTR],
+  return sanitize(html, {
+    allowedTags: [...ALLOWED_TAGS],
+    allowedAttributes: {
+      a: ["href", "name", "target", "rel", "class", "data-type", "data-id", "data-label"],
+      span: ["class", "data-type", "data-id", "data-label"],
+      "*": ["class"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: sanitize.simpleTransform("a", { rel: "noopener noreferrer" }),
+    },
   });
 }

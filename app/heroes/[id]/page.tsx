@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: data.name,
     description: identity || "Héroe de la Liga",
     path: `/heroes/${id}`,
+    imagePath: `/og/card?type=hero&id=${encodeURIComponent(id)}`,
   });
 }
 

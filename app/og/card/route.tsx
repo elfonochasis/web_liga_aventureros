@@ -18,16 +18,32 @@ export async function GET(req: Request) {
     if (type === "hero") {
       const { data } = await supabase
         .from("heroes")
-        .select("name, class, ancestry, level, groups(name)")
+        .select("name, class, ancestry, level, ac, hp, hp_max, status, game_system, groups(name)")
         .eq("id", id)
         .maybeSingle();
       if (data) {
         title = data.name as string;
         const ancestry = data.ancestry as string | null;
         const klass = data.class as string | null;
+        const system = String(data.game_system ?? "");
+        const systemLabel = system.includes("cronic") ? "Crónicas" : "Aventuras";
         subtitle = [ancestry, klass].filter(Boolean).join(" · ") || "Héroe";
         const g = data.groups as unknown as { name?: string } | null;
-        meta = `Nivel ${data.level as number}${g?.name ? ` · ${g.name}` : ""}`;
+        const combat = [
+          data.ac != null ? `CA ${data.ac}` : null,
+          data.hp_max != null ? `PG ${data.hp}/${data.hp_max}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        meta = [
+          systemLabel,
+          `Nivel ${data.level as number}`,
+          combat || null,
+          g?.name ?? null,
+          data.status === "caido" ? "Caído" : data.status === "retirado" ? "Retirado" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
       }
     } else if (type === "group") {
       const { data } = await supabase.from("groups").select("name, motto, region, city").eq("id", id).maybeSingle();

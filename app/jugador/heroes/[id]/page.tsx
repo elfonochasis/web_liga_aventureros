@@ -13,6 +13,9 @@ import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions"
 import { canOwnerEditHero } from "@/lib/heroes/editable";
 import { heroIdentityLine } from "@/lib/heroes/fields";
 import { fmtDate, fmtNum } from "@/lib/format";
+import { ShareMenu } from "@/components/ShareMenu";
+import { absoluteUrl } from "@/lib/site";
+import { shareHero } from "@/lib/share-copy";
 
 export const metadata: Metadata = { title: "Editar héroe" };
 
@@ -44,6 +47,12 @@ export default async function EditHeroPage({
 
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const editable = canOwnerEditHero(hero);
+  const heroShare = shareHero({
+    name: hero.name,
+    className: hero.class,
+    ancestry: hero.ancestry,
+    status: hero.status,
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
@@ -94,6 +103,14 @@ export default async function EditHeroPage({
             ))}
           </dl>
           <div className="flex flex-col gap-2">
+            <ShareMenu
+              url={absoluteUrl(`/heroes/${hero.id}`)}
+              title={heroShare.title}
+              text={heroShare.text}
+              textX={heroShare.textX}
+              cardType="hero"
+              cardId={hero.id}
+            />
             <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">
               Ver ficha pública
             </Link>

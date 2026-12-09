@@ -130,9 +130,36 @@ export function ShareMenu({
           >
             X
           </a>
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Facebook
+          </a>
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={`https://www.reddit.com/submit?url=${encodedUrl}&title=${encodeURIComponent(title)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Reddit
+          </a>
           <button type="button" className="btn btn-ghost btn-sm mb-1 w-full justify-start" role="menuitem" onClick={copy}>
             {copied ? "¡Copiado!" : "Copiar enlace"}
           </button>
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={cardUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver imagen
+          </a>
           <button type="button" className="btn btn-ghost btn-sm w-full justify-start" role="menuitem" onClick={downloadImage}>
             Descargar imagen
           </button>
