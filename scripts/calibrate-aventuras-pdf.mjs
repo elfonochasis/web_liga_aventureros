@@ -1,0 +1,106 @@
+/**
+ * Extrae páginas de aventuras-sheet.pdf y genera PDF de calibración
+ * con los anclajes de lib/export/aventuras-field-map.ts.
+ *
+ * Uso: node scripts/calibrate-aventuras-pdf.mjs
+ */
+import fs from "fs";
+import path from "path";
+import zlib from "zlib";
+import { fileURLToPath } from "url";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const templatePath = path.join(root, "assets", "templates", "aventuras-sheet.pdf");
+const outDir = path.join(root, "tmp-calib");
+fs.mkdirSync(outDir, { recursive: true });
+
+/** Marcadores imagen (top-left) alineados con aventuras-field-map. */
+const MARKS_P1 = [
+  ["nombre", 280, 290],
+  ["clase", 570, 290],
+  ["nivel", 835, 290],
+  ["px", 920, 290],
+  ["ali", 280, 357],
+  ["mov", 470, 357],
+  ["ini", 640, 357],
+  ["ca", 528, 478],
+  ["pgA", 605, 495],
+  ["pgM", 700, 495],
+  ["dado", 700, 545],
+  ["fue", 305, 660],
+  ["des", 305, 726],
+  ["con", 305, 794],
+  ["int", 305, 860],
+  ["sab", 305, 926],
+  ["car", 305, 992],
+  ["mF", 475, 672],
+  ["mD", 475, 738],
+  ["mC", 475, 806],
+  ["mI", 475, 872],
+  ["mS", 475, 938],
+  ["mA", 475, 1004],
+  ["ar1", 275, 1125],
+  ["idi", 280, 1475],
+];
+const MARKS_P2 = [
+  ["hab", 250, 340],
+  ["eq", 250, 990],
+];
+
+function extractImages(pdfBytes) {
+  const s = pdfBytes.toString("binary");
+  const re = /(\d+)\s+0\s+obj\s*(<<[\s\S]*?>>)\s*stream\r?\n([\s\S]*?)endstream/g;
+  const imgs = [];
+  let m;
+  while ((m = re.exec(s))) {
+    const dict = m[2];
+    if (!dict.includes("/Subtype /Image") && !dict.includes("/Subtype/Image")) continue;
+    const w = Number((dict.match(/\/Width\s+(\d+)/) || [])[1]);
+    const h = Number((dict.match(/\/Height\s+(\d+)/) || [])[1]);
+    let raw = Buffer.from(m[3], "binary");
+    if (raw[raw.length - 1] === 0x0a) raw = raw.subarray(0, raw.length - 1);
+    if (raw[raw.length - 1] === 0x0d) raw = raw.subarray(0, raw.length - 1);
+    const fstr = [...dict.matchAll(/\/Filter\s*(\[[^\]]+\]|\/\w+)/g)].map((x) => x[1]).join(" ");
+    let out = raw;
+    if (fstr.includes("FlateDecode")) out = zlib.inflateSync(raw);
+    imgs.push({ w, h, bytes: out });
+  }
+  return imgs;
+}
+
+async function main() {
+  const bytes = fs.readFileSync(templatePath);
+  const imgs = extractImages(bytes);
+  imgs.forEach((img, i) => {
+    fs.writeFileSync(path.join(outDir, `page-${i + 1}.jpg`), img.bytes);
+  });
+
+  const doc = await PDFDocument.load(bytes);
+  const pages = doc.getPages();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink = rgb(0.85, 0.05, 0.05);
+
+  const drawMarks = (page, marks, imgW, imgH) => {
+    const { width, height } = page.getSize();
+    for (const [label, ix, iy] of marks) {
+      const x = ix * (width / imgW);
+      const y = height - iy * (height / imgH);
+      page.drawCircle({ x, y, size: 3, color: ink });
+      page.drawText(label, { x: x + 4, y: y - 2, size: 7, font, color: ink });
+    }
+  };
+
+  drawMarks(pages[0], MARKS_P1, imgs[0].w, imgs[0].h);
+  if (pages[1] && imgs[1]) drawMarks(pages[1], MARKS_P2, imgs[1].w, imgs[1].h);
+
+  const outPdf = path.join(outDir, "aventuras-calibration.pdf");
+  fs.writeFileSync(outPdf, await doc.save());
+  console.log("wrote", outPdf);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
+

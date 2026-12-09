@@ -1,12 +1,28 @@
 /**
- * Overlay de texto sobre la hoja oficial de Aventuras (PDF sin AcroForm).
- * Coordenadas en PDF points (origen inferior-izquierdo), página A4-ish del template.
+ * Overlay de texto sobre la hoja oficial de Aventuras (PDF raster sin AcroForm).
+ * Coordenadas en lib/export/aventuras-field-map.ts (calibradas sobre la plantilla).
  */
 import { readFile } from "fs/promises";
 import path from "path";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { attrModFor, findSpell, resolveGameSystem } from "@/lib/rules";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { attrModFor, findSpell, getClasses, resolveGameSystem } from "@/lib/rules";
 import type { HeroPdfInput } from "./hero-pdf";
+import { AVENTURAS_FIELDS, type FieldPt } from "./aventuras-field-map";
+
+function wrapWords(text: string, maxChars: number): string[] {
+  const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length > maxChars && cur) {
+      lines.push(cur);
+      cur = w;
+    } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
 
 export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Uint8Array> {
   const { hero, inventory, spells, ownerName } = input;
@@ -21,70 +37,103 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const ink = rgb(0.05, 0.05, 0.05);
 
-  const draw = (
-    page: (typeof pages)[0],
-    text: string,
-    x: number,
-    y: number,
-    size = 9,
-    f = font,
-  ) => {
+  const pageOf = (p: 0 | 1) => (p === 0 ? page1 : page2);
+
+  const drawAt = (field: FieldPt, text: string, f: PDFFont = font) => {
     if (!text) return;
-    page.drawText(String(text).slice(0, 80), { x, y, size, font: f, color: ink });
+    const t = String(text).slice(0, field.maxLen ?? 80);
+    pageOf(field.page).drawText(t, { x: field.x, y: field.y, size: field.size, font: f, color: ink });
   };
 
-  // Calibración aproximada sobre plantilla comprimida 2 páginas.
-  draw(page1, hero.name, 120, 760, 12, bold);
-  draw(page1, hero.class ?? "", 120, 735, 10);
-  draw(page1, String(hero.level), 480, 735, 10);
-  draw(page1, hero.alignment ?? "", 120, 712, 9);
+  const drawBlock = (
+    page: PDFPage,
+    text: string,
+    x: number,
+    startY: number,
+    size: number,
+    maxWidth: number,
+    lineH: number,
+    maxLines: number,
+  ) => {
+    const approxChars = Math.max(20, Math.floor(maxWidth / (size * 0.5)));
+    const lines = wrapWords(text.replace(/<[^>]+>/g, ""), approxChars).slice(0, maxLines);
+    lines.forEach((line, i) => {
+      page.drawText(line, { x, y: startY - i * lineH, size, font, color: ink });
+    });
+  };
 
-  const attrs: [number, number][] = [
-    [hero.attr_str, 70],
-    [hero.attr_dex, 130],
-    [hero.attr_con, 190],
-    [hero.attr_int, 250],
-    [hero.attr_wis, 310],
-    [hero.attr_cha, 370],
-  ];
-  attrs.forEach(([score, x]) => {
-    draw(page1, String(score), x, 640, 11, bold);
+  const F = AVENTURAS_FIELDS;
+  const sheet = (hero.sheet ?? {}) as {
+    class_features?: string[];
+    species_traits?: string[];
+    species_languages?: string[];
+    movement?: string | number;
+    iniciativa?: string | number;
+    initiative?: string | number;
+  };
+
+  drawAt(F.nombre, hero.name, bold);
+  drawAt(F.clase, hero.class ?? "", bold);
+  drawAt(F.nivel, String(hero.level));
+  drawAt(F.px, String(hero.xp));
+  drawAt(F.alineamiento, hero.alignment ?? "");
+
+  const mov = sheet.movement != null ? String(sheet.movement) : "";
+  drawAt(F.movimiento, mov);
+  const ini = sheet.iniciativa ?? sheet.initiative;
+  drawAt(F.iniciativa, ini != null ? String(ini) : "");
+
+  if (hero.ac != null) drawAt(F.ca, String(hero.ac), bold);
+  drawAt(F.pgActual, String(hero.hp), bold);
+  drawAt(F.pgMax, String(hero.hp_max), bold);
+
+  const cls = hero.class
+    ? getClasses(system).find((c) => c.id === hero.class || c.name === hero.class)
+    : undefined;
+  if (cls?.hitDie) drawAt(F.dadoGolpe, `d${cls.hitDie}`);
+
+  const scores = [hero.attr_str, hero.attr_dex, hero.attr_con, hero.attr_int, hero.attr_wis, hero.attr_cha];
+  scores.forEach((score, i) => {
+    drawAt(F.attrs[i], String(score), bold);
     const m = attrModFor(system, score);
-    draw(page1, m >= 0 ? `+${m}` : String(m), x, 622, 8);
+    drawAt(F.mods[i], m >= 0 ? `+${m}` : String(m));
   });
 
-  draw(page1, String(hero.hp_max), 480, 640, 10);
-  draw(page1, String(hero.hp), 480, 620, 10);
-  draw(page1, hero.ac != null ? String(hero.ac) : "", 480, 600, 10);
-  draw(page1, String(Math.floor(Number(hero.gold) || 0)), 480, 580, 9);
-  draw(page1, String(hero.xp), 480, 560, 9);
-  if (ownerName) draw(page1, ownerName, 120, 50, 8);
-
-  inventory.slice(0, 12).forEach((it, i) => {
-    draw(page1, `${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}`, 60, 480 - i * 14, 8);
+  const weapons = inventory.filter((it) => it.kind === "weapon").slice(0, 4);
+  weapons.forEach((w, i) => {
+    drawAt(F.armaName[i], w.name);
+    drawAt(F.armaAtaque[i], "");
+    drawAt(F.armaDano[i], (w.notes ?? "").slice(0, 12));
   });
 
-  const bio = [hero.appearance, hero.backstory]
-    .filter(Boolean)
-    .join("\n")
-    .replace(/<[^>]+>/g, "");
-  bio.split(/\s+/).reduce<{ line: string; y: number }>(
-    (acc, word) => {
-      const next = acc.line ? `${acc.line} ${word}` : word;
-      if (next.length > 85) {
-        draw(page2, acc.line, 50, acc.y, 8);
-        return { line: word, y: acc.y - 12 };
-      }
-      return { line: next, y: acc.y };
-    },
-    { line: "", y: 750 },
-  );
+  const langs = [
+    ...(sheet.species_languages ?? []),
+    typeof sheet === "object" && Array.isArray((sheet as { languages?: string[] }).languages)
+      ? ((sheet as { languages?: string[] }).languages ?? [])
+      : [],
+  ]
+    .flat()
+    .filter(Boolean);
+  if (langs.length) drawAt(F.idiomas, langs.join(", "));
 
+  if (ownerName) drawAt(F.jugador, ownerName);
+
+  const skills = [...(sheet.class_features ?? []), ...(sheet.species_traits ?? [])].join("; ");
   const spellNames = spells
-    .slice(0, 20)
+    .slice(0, 24)
     .map((s) => findSpell(system, s.catalog_id)?.name ?? s.catalog_id)
     .join(", ");
-  draw(page2, spellNames.slice(0, 200), 50, 400, 8);
+  const habText = [skills, spellNames ? `Conjuros: ${spellNames}` : "", hero.appearance?.replace(/<[^>]+>/g, ""), hero.backstory?.replace(/<[^>]+>/g, "")]
+    .filter(Boolean)
+    .join("\n\n");
+  drawBlock(page2, habText, F.habilidades.x, F.habilidades.y, F.habilidades.size, F.habilidades.maxWidth, F.habilidades.lineH, 28);
+
+  const gear = inventory
+    .slice(0, 30)
+    .map((it) => `${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}`)
+    .join(", ");
+  const oro = `Oro: ${Math.floor(Number(hero.gold) || 0)}`;
+  drawBlock(page2, [oro, gear].filter(Boolean).join("\n"), F.equipo.x, F.equipo.y, F.equipo.size, F.equipo.maxWidth, F.equipo.lineH, 24);
 
   return doc.save();
 }

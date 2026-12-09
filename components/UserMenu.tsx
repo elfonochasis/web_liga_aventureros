@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 
 export type UserMenuLink = {
@@ -12,17 +12,20 @@ export type UserMenuLink = {
 
 /**
  * Avatar / monograma con menú de cuenta (HUD).
+ * `headerSlot` (p.ej. switch Jugador/Director) va dentro del panel para no ocupar la barra.
  */
 export function UserMenu({
   displayName,
   avatarUrl,
   roleLabel,
   links,
+  headerSlot,
 }: {
   displayName: string;
   avatarUrl: string | null;
   roleLabel: string;
   links: UserMenuLink[];
+  headerSlot?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -69,6 +72,7 @@ export function UserMenu({
             <strong>{displayName}</strong>
             <span className="text-muted"> · {roleLabel}</span>
           </p>
+          {headerSlot ? <div className="user-menu__slot">{headerSlot}</div> : null}
           <ul className="user-menu__list">
             {links.map((l) =>
               l.post ? (

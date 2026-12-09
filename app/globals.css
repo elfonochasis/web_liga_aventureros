@@ -527,23 +527,30 @@
     isolation: isolate;
     overflow: visible;
   }
+  /* 6 zonas: orbe | nav-left | info | nav-right | account | orbe */
   .hud-inner {
     height: 100%; max-width: 1280px; margin: 0 auto;
-    display: grid; grid-template-columns: auto minmax(0, auto) minmax(10rem, 1fr) minmax(0, auto) auto;
-    align-items: center; gap: 10px; padding: 0 12px;
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) minmax(9rem, 1fr) minmax(0, auto) auto auto;
+    align-items: center; gap: 8px; padding: 0 12px;
     min-width: 0;
-    /* visible: el menú Cuenta abre hacia arriba y no debe recortarse */
     overflow: visible;
   }
-  .hud-mobile { display: contents; }
   .hud-buttons {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, 44px);
-    grid-auto-columns: minmax(5.5rem, 8.5rem);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 5px;
     min-width: 0;
     max-width: 100%;
+    position: relative;
+  }
+  .hud-buttons--left .hud-btn,
+  .hud-buttons--right .hud-btn {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 4.25rem;
+    max-width: 7.5rem;
   }
   .hud-btn {
     display: flex; align-items: center; gap: .3rem; height: 44px; padding: 0 .45rem 2px;
@@ -616,27 +623,26 @@
     text-shadow: 1px 1px 0 #000;
     pointer-events: none;
   }
-  @media (min-width: 1100px) and (max-width: 1280px) {
+  @media (min-width: 1280px) and (max-width: 1439px) {
     .hud-orb { width: 88px; }
     .hud-orb .orb { width: 88px; height: 88px; background-size: 88px 88px; }
-    .hud-buttons { grid-auto-columns: minmax(4.75rem, 7rem); gap: 4px; }
-    .hud-btn { font-size: 0.6875rem; padding: 0 .35rem 2px; }
+    .hud-buttons--left .hud-btn,
+    .hud-buttons--right .hud-btn { min-width: 3.75rem; max-width: 6.25rem; font-size: 0.6875rem; padding: 0 .3rem 2px; }
     .hud-info { height: 78px; padding: 0.3rem 0.55rem; }
   }
 
-  /* Slot de cuenta: escapa el overflow del grid HUD para el dropdown. */
+  /* Slot de cuenta: columna propia, paneles por encima del contenido. */
   .hud-account {
     position: relative;
-    z-index: 70;
+    z-index: 100;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     overflow: visible;
+    flex-shrink: 0;
   }
-  .hud-buttons:has(.hud-account) {
-    overflow: visible;
-  }
-  .user-menu { position: relative; z-index: 71; overflow: visible; }
+  .hud-account--empty { width: 0; min-width: 0; overflow: hidden; }
+  .user-menu { position: relative; z-index: 101; overflow: visible; }
   .user-menu__trigger { min-width: 4.5rem; }
   .user-menu__avatar {
     width: 28px; height: 28px; object-fit: cover; border: 1px solid #000; flex-shrink: 0;
@@ -649,11 +655,17 @@
     color: var(--color-gold-bright); background: #0b0908; border: 1px solid #3a3229;
   }
   .user-menu__panel {
-    position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 80;
+    position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 120;
     min-width: 14rem; padding: 0.75rem;
     background: #16130f; border: 2px solid #000;
     box-shadow: 4px 4px 0 rgba(0,0,0,.55);
   }
+  .user-menu__slot {
+    margin: 0 0 0.55rem;
+    display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .user-menu__slot .view-mode-switch { width: 100%; }
+  .user-menu__slot .view-mode-switch button { flex: 1; }
   .user-menu__head { font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--color-bone); }
   .user-menu__list { display: flex; flex-direction: column; gap: 2px; }
   .user-menu__link {
@@ -664,6 +676,19 @@
   }
   .user-menu__link:hover, .user-menu__link:focus-visible {
     border-color: #a8843f; color: var(--color-gold-bright); outline: none;
+  }
+  .hud-flyout {
+    position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 120;
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 10rem; padding: 0.5rem;
+    background: #16130f; border: 2px solid #000;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.55);
+  }
+  .hud-flyout .hud-btn { width: 100%; max-width: none; min-width: 0; height: 40px; }
+  .hud-sheet-backdrop--desktop {
+    position: fixed; inset: 0; z-index: 110;
+    border: 0; padding: 0; margin: 0;
+    background: transparent; cursor: default;
   }
   .notif-bell { position: relative; display: inline-flex; }
   .notif-bell__badge {
@@ -714,24 +739,35 @@
   .page-heading-wrap { position: relative; }
 
   .hud-compact { display: none; }
-  @media (max-width: 1099px) {
+  /* Umbral alto: desktop estrecho también usa barra compacta */
+  @media (max-width: 1279px) {
     :root { --hud-h: 78px; }
     .hud-inner { display: none; }
     .hud-compact { display: block; height: 100%; padding: 8px 8px 0; position: relative; z-index: 2; }
     .hud-compact-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto; }
+    .hud-compact-slot {
+      display: flex; align-items: stretch; justify-content: center; min-width: 0;
+    }
+    .hud-compact-slot .hud-btn,
+    .hud-compact-slot .notif-bell .hud-btn {
+      width: 100%;
+      flex-direction: column; justify-content: center; height: 60px; gap: 3px;
+      font-size: 0.6875rem; padding: 0 2px;
+    }
+    .hud-compact-slot .hud-btn-label { font-size: 0.625rem; }
     .hud-compact .hud-btn {
       flex-direction: column; justify-content: center; height: 60px; gap: 3px;
       font-size: 0.6875rem; letter-spacing: 0.01em; padding: 0 2px;
       min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
     .hud-sheet-backdrop {
-      position: fixed; inset: 0; z-index: 40;
+      position: fixed; inset: 0; z-index: 100;
       border: 0; padding: 0; margin: 0;
       background: rgba(7, 6, 5, .55);
       cursor: pointer;
     }
     .hud-sheet {
-      position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 45;
+      position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 110;
       max-width: 640px; margin: 0 auto; padding: 12px;
       background: #16130f var(--ui-stone) 0 0 / 256px 256px;
       border: 16px solid transparent; border-image: var(--ui-frame) 8 / 16px / 0 round;
@@ -743,6 +779,8 @@
     .hud-sheet-title span { font-family: var(--font-body); font-size: 0.875rem; font-weight: 400; }
     .hud-sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .hud-sheet .hud-btn { height: 48px; justify-content: flex-start; padding: 0 .75rem; flex-direction: row; font-size: 0.8125rem; white-space: nowrap; }
+    .hud-sheet-more { width: 100%; margin-top: 10px; justify-content: center; }
+    .hud-compact .user-menu__panel { z-index: 130; min-width: min(18rem, 86vw); }
   }
 
   /* ---------------------------------------------------------- menú principal (Diablo) */
