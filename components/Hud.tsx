@@ -80,7 +80,7 @@ export async function Hud() {
     }
 
     const links: UserMenuLink[] = [
-      { href: "/cuenta", label: "Mi cuenta" },
+      { href: "/cuenta#perfil", label: "Perfil y configuración" },
       { href: "/cuenta/notificaciones", label: "Notificaciones" },
       { href: "/jugador", label: "Mis héroes" },
       { href: "/cuenta#companias", label: "Mis compañías" },

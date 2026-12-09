@@ -35,7 +35,7 @@ export function GameIconPicker({
       <div className="mb-2 flex flex-wrap items-center gap-2">
         {selected ? (
           <span className="inline-flex items-center gap-2 text-sm text-bone">
-            <Icon name={selected as GameIconName} size={24} />
+            <Icon name={selected as GameIconName} size={32} />
             {selected}
           </span>
         ) : (

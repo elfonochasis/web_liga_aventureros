@@ -39,7 +39,11 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   if (!league) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <PageHeading title="Clasificación" />
+        <PageHeading
+          title="Clasificación"
+          subtitle="El Salón de la Fama ordena compañías y héroes según gestas, enemigos y botín de cada liga."
+          icon="laurels-trophy"
+        />
         <Empty>Todavía no hay ligas en marcha.</Empty>
       </div>
     );
@@ -59,7 +63,12 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeading title="Salón de la Fama" subtitle={league.name} icon="laurels-trophy">
+      <PageHeading
+        title="Salón de la Fama"
+        subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
+        icon="laurels-trophy"
+        helpKey="stats"
+      >
         {leagues.length > 1 && (
           <nav className="flex flex-wrap justify-center gap-2">
             {leagues.map((l) => (

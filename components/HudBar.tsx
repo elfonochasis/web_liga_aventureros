@@ -142,7 +142,7 @@ export function HudBar({
     );
 
   const accountSlot = user ? (
-    <>
+    <div className="hud-account">
       <NotifBell unread={unreadNotifs} />
       <UserMenu
         displayName={user.displayName}
@@ -150,7 +150,7 @@ export function HudBar({
         roleLabel={user.roleLabel}
         links={user.links}
       />
-    </>
+    </div>
   ) : null;
 
   return (

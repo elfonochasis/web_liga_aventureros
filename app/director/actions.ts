@@ -216,6 +216,38 @@ export async function unlinkHero(fd: FormData) {
   redirect(withMsg(back, "ok", "El héroe ha sido apartado de la compañía y devuelto a su jugador."));
 }
 
+/** Abre la edición de un héroe validado (jugador puede cambiar ficha/equipo). */
+export async function openHeroEdit(fd: FormData) {
+  const { supabase } = await requireRole(["director"], HOME);
+  const back = formBack(fd, HOME);
+  const heroId = str(fd, "hero_id")!;
+  const { data: hero } = await supabase
+    .from("heroes")
+    .select("id, name, owner_id, validated, status")
+    .eq("id", heroId)
+    .maybeSingle();
+  if (!hero) redirect(withMsg(back, "err", "Héroe no encontrado."));
+  if (!hero.validated) redirect(withMsg(back, "ok", "La hoja ya estaba abierta a edición."));
+  const { error } = await supabase
+    .from("heroes")
+    .update({ validated: false, validated_by: null, validated_at: null })
+    .eq("id", heroId);
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  if (hero.owner_id) {
+    await notifyUser(supabase, {
+      userId: hero.owner_id,
+      kind: "hero_edit_opened",
+      title: `Edición abierta · ${hero.name}`,
+      body: "Tu Director ha abierto la hoja. Ajusta ficha o equipo y vuelve a pedir validación antes de la siguiente misión.",
+      href: `/jugador/heroes/${heroId}`,
+      refType: "hero",
+      refId: heroId,
+    });
+  }
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "Edición abierta: el jugador puede modificar la hoja."));
+}
+
 export async function directorEditHero(fd: FormData) {
   const { supabase } = await requireRole(["director"], HOME);
   const back = formBack(fd, HOME);
@@ -340,11 +372,24 @@ export async function saveReport(fd: FormData) {
       url_path: `/gestas/${rid}`,
     });
 
-    // Acumular PX (y oro de botín) en la ficha del héroe
+    // Acumular PX/oro y, si sobreviven, abrir edición post-misión (validated=false).
     for (const u of upserts) {
-      const { data: hero } = await supabase.from("heroes").select("id, xp, gold, status").eq("id", u.hero_id).maybeSingle();
+      const { data: hero } = await supabase
+        .from("heroes")
+        .select("id, xp, gold, status, owner_id, name")
+        .eq("id", u.hero_id)
+        .maybeSingle();
       if (!hero || hero.status === "caido") continue;
-      const patch: { xp: number; gold?: number; status?: string; died_at?: string; death_cause?: string | null } = {
+      const patch: {
+        xp: number;
+        gold?: number;
+        status?: string;
+        died_at?: string;
+        death_cause?: string | null;
+        validated?: boolean;
+        validated_by?: null;
+        validated_at?: null;
+      } = {
         xp: Number(hero.xp ?? 0) + u.xp_gained,
       };
       if (u.treasure_gold > 0) patch.gold = Number(hero.gold ?? 0) + u.treasure_gold;
@@ -352,8 +397,23 @@ export async function saveReport(fd: FormData) {
         patch.status = "caido";
         patch.died_at = new Date().toISOString();
         patch.death_cause = u.death_cause;
+      } else {
+        patch.validated = false;
+        patch.validated_by = null;
+        patch.validated_at = null;
       }
       await supabase.from("heroes").update(patch).eq("id", u.hero_id);
+      if (!u.died && hero.owner_id) {
+        await notifyUser(supabase, {
+          userId: hero.owner_id,
+          kind: "hero_post_mission",
+          title: `Tras la misión · ${hero.name}`,
+          body: "La gesta está sellada: puedes ajustar equipo, oro o nivel. Tu Director deberá volver a validar la hoja.",
+          href: `/jugador/heroes/${u.hero_id}`,
+          refType: "hero",
+          refId: u.hero_id,
+        });
+      }
     }
 
     // Caídos en esta gesta → muro

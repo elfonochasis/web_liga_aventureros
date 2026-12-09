@@ -70,8 +70,9 @@ export default async function LeagueShopPage({
       </Link>
       <PageHeading
         title="Mercado de la liga"
-        subtitle={`Compra ~${Math.round(L.shop_buy_rate * 100)}% · venta ~${Math.round(L.shop_sell_rate * 100)}% del catálogo (± variación)`}
+        subtitle={`Compra y vende equipo con héroes no validados. Compra ~${Math.round(L.shop_buy_rate * 100)}% · venta ~${Math.round(L.shop_sell_rate * 100)}% (± variación).`}
         icon="open-treasure-chest"
+        helpKey="tienda"
       />
       <Flash ok={sp.ok} err={sp.err} />
 

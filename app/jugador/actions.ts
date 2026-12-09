@@ -8,6 +8,8 @@ import { getClasses, getSpecies, resolveGameSystem } from "@/lib/rules";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
 import { checkHeroLeagueEligibility } from "@/lib/leagues/hero-eligibility";
 import { assertHeroEligibleForGroup } from "@/lib/leagues/company-eligibility";
+import { assertHeroEditableByOwner, HERO_LOCKED_MSG } from "@/lib/heroes/editable";
+import { notifyUser } from "@/lib/notifications";
 import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
 
 const HOME = "/jugador";
@@ -259,11 +261,17 @@ export async function createHero(fd: FormData) {
 }
 
 export async function updateHero(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const id = str(fd, "hero_id")!;
   const back = `${HOME}/heroes/${id}`;
   const fields = heroFields(fd);
   if (!fields.name) redirect(withMsg(back, "err", "El nombre no puede quedar en blanco."));
+
+  try {
+    await assertHeroEditableByOwner(supabase, id, user.id);
+  } catch (e) {
+    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+  }
 
   const { data: current } = await supabase
     .from("heroes")
@@ -298,9 +306,14 @@ export async function updateHero(fd: FormData) {
 }
 
 export async function addInventoryItem(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const heroId = str(fd, "hero_id")!;
   const back = `${HOME}/heroes/${heroId}`;
+  try {
+    await assertHeroEditableByOwner(supabase, heroId, user.id);
+  } catch (e) {
+    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+  }
   const catalogId = str(fd, "catalog_id");
   // Los aventureros solo añaden del catálogo; lo personalizado lo crea el Consejo.
   if (!catalogId) {
@@ -328,28 +341,45 @@ export async function addInventoryItem(fd: FormData) {
 }
 
 export async function toggleInventoryEquipped(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const heroId = str(fd, "hero_id")!;
+  const back = `${HOME}/heroes/${heroId}`;
+  try {
+    await assertHeroEditableByOwner(supabase, heroId, user.id);
+  } catch (e) {
+    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+  }
   const itemId = str(fd, "item_id")!;
   const equipped = str(fd, "equipped") === "1";
   await supabase.from("hero_inventory").update({ equipped }).eq("id", itemId).eq("hero_id", heroId);
-  revalidatePath(`${HOME}/heroes/${heroId}`);
-  redirect(withMsg(`${HOME}/heroes/${heroId}`, "ok", equipped ? "Equipado." : "Guardado en la mochila."));
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", equipped ? "Equipado." : "Guardado en la mochila."));
 }
 
 export async function removeInventoryItem(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const heroId = str(fd, "hero_id")!;
+  const back = `${HOME}/heroes/${heroId}`;
+  try {
+    await assertHeroEditableByOwner(supabase, heroId, user.id);
+  } catch (e) {
+    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+  }
   await supabase.from("hero_inventory").delete().eq("id", str(fd, "item_id")!).eq("hero_id", heroId);
-  revalidatePath(`${HOME}/heroes/${heroId}`);
-  redirect(withMsg(`${HOME}/heroes/${heroId}`, "ok", "Objeto retirado."));
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "Objeto retirado."));
 }
 
 export async function toggleHeroSpell(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const heroId = str(fd, "hero_id")!;
   const catalogId = str(fd, "catalog_id")!;
   const back = `${HOME}/heroes/${heroId}`;
+  try {
+    await assertHeroEditableByOwner(supabase, heroId, user.id);
+  } catch (e) {
+    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+  }
   const known = str(fd, "known") === "1";
   if (known) {
     const { error } = await supabase.from("hero_spells").upsert(
@@ -402,6 +432,39 @@ export async function deleteHero(fd: FormData) {
   if (error || !count) redirect(withMsg(`${HOME}/heroes/${id}`, "err", error ? humanError(error.message) : "Solo puedes borrar héroes que aún no han sido validados."));
   revalidatePath(HOME);
   redirect(withMsg(HOME, "ok", "El héroe ha sido borrado de los registros."));
+}
+
+/** Pide al DJ que abra la edición de un héroe validado. */
+export async function requestHeroUnlock(fd: FormData) {
+  const { supabase, user, profile } = await requireRole("any", HOME);
+  const heroId = str(fd, "hero_id")!;
+  const back = `${HOME}/heroes/${heroId}`;
+  const { data: hero } = await supabase
+    .from("heroes")
+    .select("id, name, validated, group_id, status, owner_id")
+    .eq("id", heroId)
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  if (!hero) redirect(withMsg(back, "err", "Héroe no encontrado."));
+  if (!hero.validated || hero.status === "caido") {
+    redirect(withMsg(back, "err", "Este héroe no necesita desbloqueo."));
+  }
+  if (!hero.group_id) {
+    redirect(withMsg(back, "err", "Asigna el héroe a una compañía para que su Director pueda abrirlo."));
+  }
+  const { data: group } = await supabase.from("groups").select("id, director_id, name").eq("id", hero.group_id).maybeSingle();
+  if (!group?.director_id) redirect(withMsg(back, "err", "La compañía no tiene Director."));
+  await notifyUser(supabase, {
+    userId: group.director_id,
+    kind: "hero_edit_request",
+    title: `Solicitud de edición · ${hero.name}`,
+    body: `${profile.display_name} pide abrir la hoja de «${hero.name}» en ${group.name ?? "la compañía"}.`,
+    href: `/director/grupos/${group.id}#heroes`,
+    refType: "hero",
+    refId: heroId,
+  });
+  revalidatePath(back);
+  redirect(withMsg(back, "ok", "Solicitud enviada a tu Director."));
 }
 
 export async function joinGroup(fd: FormData) {

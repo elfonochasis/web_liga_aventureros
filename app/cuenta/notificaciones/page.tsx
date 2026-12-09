@@ -43,7 +43,11 @@ export default async function NotificacionesPage({
       <PageHeading
         icon="scroll-quill"
         title="Notificaciones"
-        subtitle={unread ? `${unread} sin leer` : "Todo al día"}
+        subtitle={
+          unread
+            ? `${unread} sin leer · avisos de misiones, validaciones e inscripciones`
+            : "Avisos de misiones, validaciones e inscripciones. Todo al día."
+        }
         helpKey="cuenta_notificaciones"
       />
       <Flash ok={sp.ok} err={sp.err} />

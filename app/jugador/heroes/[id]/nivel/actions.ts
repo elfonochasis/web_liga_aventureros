@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { humanError, str, withMsg } from "@/lib/format";
+import { assertHeroEditableByOwner, HERO_LOCKED_MSG } from "@/lib/heroes/editable";
 
 type LevelUpResult = {
   level: number;
@@ -19,8 +20,17 @@ export async function confirmLevelUp(fd: FormData) {
   const heroId = str(fd, "hero_id")!;
   const back = `/jugador/heroes/${heroId}/nivel`;
 
-  const { data: hero } = await supabase.from("heroes").select("id").eq("id", heroId).eq("owner_id", user.id).maybeSingle();
-  if (!hero) redirect(withMsg(`/jugador/heroes/${heroId}`, "err", "Héroe no encontrado."));
+  try {
+    await assertHeroEditableByOwner(supabase, heroId, user.id);
+  } catch (e) {
+    redirect(
+      withMsg(
+        `/jugador/heroes/${heroId}`,
+        "err",
+        humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG),
+      ),
+    );
+  }
 
   const { data, error } = await supabase.rpc("hero_confirm_level_up", { p_hero_id: heroId });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));

@@ -87,7 +87,7 @@ export default async function CuentaPage({
       <PageHeading
         icon="hood"
         title="Mi cuenta"
-        subtitle={`${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
+        subtitle={`Perfil, héroes, compañías y ligas. ${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
         helpKey="cuenta"
       />
       <Flash ok={sp.ok} err={sp.err} />
@@ -102,7 +102,7 @@ export default async function CuentaPage({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
-        <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil">
+        <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil" id="perfil">
           <div className="mb-4 flex items-center gap-3">
             {profile.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element

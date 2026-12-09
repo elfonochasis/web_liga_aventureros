@@ -28,7 +28,12 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <PageHeading title="Ligas y aventuras" icon="knight-banner" helpKey="admin_ligas" />
+      <PageHeading
+        title="Ligas y aventuras"
+        subtitle="Crea convocatorias, parte de un preset, despacha misiones y revisa el pulso de cada temporada."
+        icon="knight-banner"
+        helpKey="admin_ligas"
+      />
       <AdminNav current="/admin/ligas" />
       <Flash ok={sp.ok} err={sp.err} />
       <p className="mb-6 text-sm text-muted">

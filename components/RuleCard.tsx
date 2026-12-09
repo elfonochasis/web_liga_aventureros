@@ -80,7 +80,7 @@ export function ItemRuleCard({
       <summary className="rule-card__summary">
         <span className="rule-card__main">
           <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
-            <Icon name={icon} size={18} />
+            <Icon name={icon} size={32} />
             {item.name}
           </span>
           <MetaChips chips={chips} />
@@ -124,7 +124,7 @@ export function SpellRuleCard({
       <summary className="rule-card__summary">
         <span className="rule-card__main">
           <span className="font-heading rule-card__title text-mana inline-flex items-center gap-2">
-            <Icon name={icon} size={18} />
+            <Icon name={icon} size={32} />
             {spell.name}
           </span>
           {meta && (

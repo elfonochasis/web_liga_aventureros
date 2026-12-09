@@ -28,11 +28,11 @@ export const HELP_SECTIONS: Record<string, HelpSection> = {
   },
   jugador: {
     title: "Mis héroes",
-    body: "Panel del aventurero: forja, compañías, misiones despachadas y encuestas. El Director debe validar cada héroe antes de jugar en liga si la convocatoria lo exige.",
+    body: "Panel del aventurero: forja, compañías y misiones. Un héroe validado no se edita hasta que el Director abra la hoja o se selle el informe de la misión.",
   },
   director: {
     title: "Mesa del Director",
-    body: "Gestiona tus compañías, valida hojas de héroe, recibe misiones del Consejo y sella informes de gesta.",
+    body: "Gestiona compañías, valida hojas, abre edición si el jugador lo pide, recibe misiones del Consejo y sella informes (tras validar se reabre la edición de supervivientes).",
   },
   admin: {
     title: "Consejo",

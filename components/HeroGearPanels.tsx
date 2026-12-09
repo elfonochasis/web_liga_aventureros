@@ -39,10 +39,13 @@ export function HeroGearPanels({
   hero,
   inventory,
   spells,
+  locked = false,
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
   spells: HeroSpellRow[];
+  /** Héroe validado: solo lectura. */
+  locked?: boolean;
 }) {
   const system = resolveGameSystem(hero.game_system);
   const catalogs = getCatalogs(system);
@@ -57,7 +60,7 @@ export function HeroGearPanels({
           {inventory.length === 0 && <li className="text-muted-strong">Mochila vacía.</li>}
           {inventory.map((it) => {
             const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
-            const forms = inventoryForms(hero, it);
+            const forms = locked ? undefined : inventoryForms(hero, it);
             return (
               <li key={it.id}>
                 {catalog ? (
@@ -74,6 +77,9 @@ export function HeroGearPanels({
             );
           })}
         </ul>
+        {locked ? (
+          <p className="text-sm text-muted-strong">Inventario bloqueado mientras la hoja esté validada.</p>
+        ) : (
         <form action={addInventoryItem} className="grid gap-3 md:grid-cols-[1fr_auto]">
           <input type="hidden" name="hero_id" value={hero.id} />
           <label className="field">
@@ -93,6 +99,7 @@ export function HeroGearPanels({
             <SubmitButton className="btn-sm">Añadir</SubmitButton>
           </div>
         </form>
+        )}
         <p className="mt-2 text-sm text-muted-strong">
           Solo objetos del catálogo oficial. Los personalizados los crea el Gran Maestre en Administración → Reglas.
         </p>
@@ -106,7 +113,7 @@ export function HeroGearPanels({
           <ul className="mb-6 flex flex-col gap-2">
             {spells.map((row) => {
               const sp = findSpell(system, row.catalog_id);
-              const forgetForm = (
+              const forgetForm = locked ? undefined : (
                 <form action={toggleHeroSpell}>
                   <input type="hidden" name="hero_id" value={hero.id} />
                   <input type="hidden" name="catalog_id" value={row.catalog_id} />
@@ -141,7 +148,11 @@ export function HeroGearPanels({
             })}
           </ul>
         )}
-        <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
+        {locked ? (
+          <p className="text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté validada.</p>
+        ) : (
+          <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
+        )}
       </Panel>
     </>
   );

@@ -453,6 +453,20 @@ export async function setReportStatus(fd: FormData) {
         summary: report.summary?.slice(0, 240) || `Validada por ${groupName}`,
         url_path: `/gestas/${reportId}`,
       });
+      // Abrir edición post-misión a supervivientes del informe.
+      const { data: survivors } = await supabase
+        .from("report_results")
+        .select("hero_id")
+        .eq("report_id", reportId)
+        .eq("died", false);
+      const ids = (survivors ?? []).map((r) => r.hero_id as string).filter(Boolean);
+      if (ids.length) {
+        await supabase
+          .from("heroes")
+          .update({ validated: false, validated_by: null, validated_at: null })
+          .in("id", ids)
+          .neq("status", "caido");
+      }
     }
     const { data: grp } = await supabase
       .from("groups")

@@ -133,7 +133,8 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
       <PageHeading
         icon="horned-helm"
         title="Mis héroes"
-        subtitle={`${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
+        subtitle={`Forja, compañías y misiones. ${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
+        helpKey="jugador"
       />
       <Flash ok={sp.ok} err={sp.err} />
 

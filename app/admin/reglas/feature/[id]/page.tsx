@@ -47,7 +47,12 @@ export default async function AdminRuleFeaturePage({
       <Link href="/admin/reglas?tab=features" className="btn btn-ghost btn-sm mb-6">
         ← Catálogo
       </Link>
-      <PageHeading title={isNew ? "Nuevo rasgo" : row.name} subtitle="rule_features" icon="quill-ink" />
+      <PageHeading
+        title={isNew ? "Nuevo rasgo" : row.name}
+        subtitle="Rasgos y talentos del catálogo de reglas (clases y especies)."
+        icon="quill-ink"
+        helpKey="admin_reglas"
+      />
       <Flash ok={sp.ok} err={sp.err} />
       <Panel>
         <form action={upsertRuleFeature} className="flex flex-col gap-3">

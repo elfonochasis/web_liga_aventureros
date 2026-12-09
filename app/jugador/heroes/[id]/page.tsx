@@ -10,7 +10,8 @@ import { HeroFormFields } from "@/components/HeroForm";
 import { HeroGearPanels } from "@/components/HeroGearPanels";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod } from "@/lib/rules";
-import { deleteHero, retireHero, setEpitaph, unretireHero, updateHero } from "../../actions";
+import { deleteHero, requestHeroUnlock, retireHero, setEpitaph, unretireHero, updateHero } from "../../actions";
+import { isHeroLocked } from "@/lib/heroes/editable";
 import { fmtDate, fmtNum } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Editar héroe" };
@@ -42,6 +43,7 @@ export default async function EditHeroPage({
   const spells = (spRows ?? []) as HeroSpellRow[];
 
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
+  const locked = isHeroLocked(hero);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">
@@ -80,9 +82,11 @@ export default async function EditHeroPage({
             <Link href={`/heroes/${hero.id}`} className="btn btn-ghost btn-sm">
               Ver ficha pública
             </Link>
-            <Link href={`/jugador/heroes/${hero.id}/nivel`} className="btn btn-sm">
-              Subida de nivel
-            </Link>
+            {!locked && (
+              <Link href={`/jugador/heroes/${hero.id}/nivel`} className="btn btn-sm">
+                Subida de nivel
+              </Link>
+            )}
             <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
               PDF Liga
             </a>
@@ -120,19 +124,30 @@ export default async function EditHeroPage({
           ) : (
             <>
               <Panel title="Hoja de personaje" icon="spell-book">
-                {hero.validated && (
-                  <p className="dialog-box mb-5 text-sm">
-                    <span className="dialog-icon"><Icon name="cracked-shield" size={16} /></span>
-                    Si cambias nombre, linaje, clase, atributos o CA, el héroe volverá a quedar pendiente de validación.
-                  </p>
+                {locked ? (
+                  <div className="flex flex-col gap-4">
+                    <p className="dialog-box text-sm">
+                      <span className="dialog-icon"><Icon name="checked-shield" size={16} /></span>
+                      Hoja validada: no puedes editar ficha, equipo, tienda ni nivel hasta que tu Director abra la edición
+                      o se selle el informe de la misión.
+                    </p>
+                    <form action={requestHeroUnlock}>
+                      <input type="hidden" name="hero_id" value={hero.id} />
+                      <SubmitButton variant="btn-ghost">Solicitar cambios al Director</SubmitButton>
+                    </form>
+                    <fieldset disabled className="pointer-events-none opacity-70">
+                      <HeroFormFields hero={hero} groups={groups} />
+                    </fieldset>
+                  </div>
+                ) : (
+                  <form action={updateHero} className="flex flex-col gap-5">
+                    <input type="hidden" name="hero_id" value={hero.id} />
+                    <HeroFormFields hero={hero} groups={groups} />
+                    <div className="text-right"><SubmitButton>Guardar cambios</SubmitButton></div>
+                  </form>
                 )}
-                <form action={updateHero} className="flex flex-col gap-5">
-                  <input type="hidden" name="hero_id" value={hero.id} />
-                  <HeroFormFields hero={hero} groups={groups} />
-                  <div className="text-right"><SubmitButton>Guardar cambios</SubmitButton></div>
-                </form>
               </Panel>
-              <HeroGearPanels hero={hero} inventory={inventory} spells={spells} />
+              <HeroGearPanels hero={hero} inventory={inventory} spells={spells} locked={locked} />
             </>
           )}
 

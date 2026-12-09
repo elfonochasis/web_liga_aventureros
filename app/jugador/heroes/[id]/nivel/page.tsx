@@ -52,7 +52,11 @@ export default async function HeroLevelUpPage({
       <Link href={`/jugador/heroes/${id}`} className="btn btn-ghost btn-sm mb-6">
         ← {hero.name}
       </Link>
-      <PageHeading title="Subida de nivel" subtitle={`${hero.name} · nv ${hero.level}`} icon="upgrade" />
+      <PageHeading
+        title="Subida de nivel"
+        subtitle={`${hero.name} · nv ${hero.level}. Gasta PX para subir de nivel cuando la hoja no esté validada.`}
+        icon="upgrade"
+      />
       <Flash ok={sp.ok} err={sp.err} />
       <Panel>
         <dl className="mb-4 text-sm">

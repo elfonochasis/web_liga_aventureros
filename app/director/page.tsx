@@ -56,6 +56,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         icon="rolling-dices"
         title="Mesa del Director"
         subtitle="Funda tu Compañía, valida Héroes, acepta Aventuras del Consejo y envía el Informe cuando hayáis jugado la mesa."
+        helpKey="director"
       />
       <Flash ok={sp.ok} err={sp.err} />
 

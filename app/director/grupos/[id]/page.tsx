@@ -14,6 +14,7 @@ import {
   enrollLeague,
   regenerateInvite,
   removeMember,
+  openHeroEdit,
   unlinkHero,
   updateGroup,
   validateHero,
@@ -180,11 +181,20 @@ export default async function ManageGroupPage({
                       <SubmitButton variant="btn-ghost" className="col-span-2 sm:col-span-1">Corregir</SubmitButton>
                     </form>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {!hero.validated && (
+                      {!hero.validated && hero.status === "activo" && (
                         <form action={validateHero}>
                           <input type="hidden" name="hero_id" value={hero.id} />
                           <input type="hidden" name="back" value={path} />
                           <SubmitButton className="btn-sm"><Icon name="checked-shield" /> Validar hoja</SubmitButton>
+                        </form>
+                      )}
+                      {hero.validated && hero.status === "activo" && (
+                        <form action={openHeroEdit}>
+                          <input type="hidden" name="hero_id" value={hero.id} />
+                          <input type="hidden" name="back" value={path} />
+                          <SubmitButton variant="btn-ghost" className="btn-sm">
+                            <Icon name="quill-ink" /> Abrir edición
+                          </SubmitButton>
                         </form>
                       )}
                       <form action={unlinkHero}>

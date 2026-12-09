@@ -41,7 +41,7 @@ export default async function CompaniasPage({
     <div className="mx-auto max-w-5xl px-4 py-12">
       <PageHeading
         title="Compañías del reino"
-        subtitle="Mesas presenciales y online de la Marca."
+        subtitle="Directorio de mesas presenciales y online: encuentra compañía o presenta la tuya."
         icon="swords-emblem"
       />
 
