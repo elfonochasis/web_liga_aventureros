@@ -97,7 +97,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               crea tu cuenta
             </Link>
             , pide el código a tu mesa (o mira el{" "}
-            <Link href="/reclutamiento" className="t-unique">
+            <Link href="/mesas?tab=recluta" className="t-unique">
               tablón de reclutamiento
             </Link>
             ) y forja tu héroe.
@@ -107,8 +107,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         <ul className="main-menu mt-10 motion-rise motion-rise-delay-2">
           {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
           <MenuItem href="/ligas">Ligas</MenuItem>
-          <MenuItem href="/rankings">Salón de la Fama</MenuItem>
-          <MenuItem href="/companias">Compañías</MenuItem>
+          <MenuItem href="/fama">Salón de la Fama</MenuItem>
+          <MenuItem href="/mesas">Mesas</MenuItem>
+          <MenuItem href="/tutorial">Tutorial</MenuItem>
           <MenuItem href="/cronicas">Crónicas</MenuItem>
           <MenuItem href="/gestas">Muro de gestas</MenuItem>
         </ul>
@@ -229,7 +230,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </ul>
               {fallen.length > 0 && (
                 <div className="mt-4 text-right">
-                  <Link href="/cementerio" className="btn btn-sm">Cementerio</Link>
+                  <Link href="/fama?tab=cementerio" className="btn btn-sm">Cementerio</Link>
                 </div>
               )}
             </Panel>

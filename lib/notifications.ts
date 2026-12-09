@@ -1,7 +1,8 @@
 /**
- * Notificaciones internas (sin realtime): inserts vía RPC notify_user.
+ * Notificaciones internas (sin realtime): inserts vía RPC notify_user + web push opcional.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sendWebPushToUser } from "@/lib/push";
 
 export type NotifyInput = {
   userId: string;
@@ -25,6 +26,11 @@ export async function notifyUser(supabase: SupabaseClient, input: NotifyInput) {
     p_ref_id: input.refId ?? null,
   });
   if (error) console.warn("notify_user", error.message);
+  void sendWebPushToUser(supabase, input.userId, {
+    title: input.title,
+    body: input.body,
+    url: input.href,
+  }).catch(() => {});
 }
 
 /** Emite la misma notificación a varios usuarios. */

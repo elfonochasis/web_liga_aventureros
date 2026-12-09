@@ -8,3 +8,6 @@ out
 next-env.d.ts
 scripts/.rules-seed.json
 scripts/seed-chunks/
+
+.vercel
+.env*

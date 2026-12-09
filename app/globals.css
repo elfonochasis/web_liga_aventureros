@@ -272,6 +272,123 @@
   .input:focus, .input:focus-visible { border-color: #a8843f; outline: none; }
   textarea.input { min-height: 7rem; resize: vertical; }
   select.input option { background: #0b0908; color: #f5f0e6; }
+
+  /* ---------------------------------------------------------- editor TipTap */
+  .rich-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+  }
+  .rich-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.4rem;
+    background: #0b0908;
+    border: 2px solid transparent;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+  }
+  .rich-toolbar--compact { padding: 0.25rem 0.35rem; }
+  .rich-toolbar__btn {
+    min-width: 2rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.45rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    color: var(--color-bone);
+    background: #16130f;
+    border: 1px solid #3a3229;
+    box-shadow: inset 1px 1px 0 #2a241d;
+    cursor: pointer;
+  }
+  .rich-toolbar__btn:hover { color: var(--color-gold-bright); border-color: #a8843f; }
+  .rich-toolbar__btn.is-active { color: var(--color-gold); border-color: #a8843f; box-shadow: inset 0 0 0 1px #6b5328; }
+  .rich-toolbar__hint {
+    margin-left: auto;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    color: var(--color-muted-strong);
+    padding: 0 0.35rem;
+    cursor: help;
+  }
+  .rich-editor__surface,
+  .rich-editor .ProseMirror {
+    width: 100%;
+    min-height: 9rem;
+    background: #0b0908;
+    border: 2px solid transparent;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+    color: #f5f0e6;
+    padding: 0.55rem 0.7rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    outline: none;
+  }
+  .rich-editor__surface--compact,
+  .rich-editor--compact .ProseMirror { min-height: 4.5rem; }
+  .rich-editor .ProseMirror:focus { border-color: #a8843f; }
+  .rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    color: var(--color-muted-strong);
+    pointer-events: none;
+    height: 0;
+  }
+  .rich-editor__warn { font-size: 0.875rem; color: var(--color-blood-bright); margin: 0; }
+  .mention-suggestions {
+    display: flex;
+    flex-direction: column;
+    min-width: 12rem;
+    max-width: 18rem;
+    background: #0b0908;
+    border: 2px solid #a8843f;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .mention-suggestions button {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.875rem;
+    color: var(--color-bone);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  .mention-suggestions button.is-active,
+  .mention-suggestions button:hover { background: rgba(200, 168, 92, 0.12); color: var(--color-gold-bright); }
+  .mention-suggestions__kind { font-size: 0.75rem; color: var(--color-muted); }
+  .mention-suggestions--empty { padding: 0.5rem 0.65rem; font-size: 0.8125rem; color: var(--color-muted); }
+
+  .rich-html { color: var(--color-bone); line-height: 1.55; overflow-wrap: anywhere; }
+  .rich-html h2, .rich-html h3, .rich-html h4 { margin: 1rem 0 0.5rem; }
+  .rich-html p { margin: 0.5rem 0; }
+  .rich-html ul, .rich-html ol { margin: 0.5rem 0 0.5rem 1.25rem; }
+  .rich-html blockquote {
+    margin: 0.75rem 0;
+    padding: 0.35rem 0.75rem;
+    border-left: 3px solid var(--color-gold-dark);
+    color: var(--color-muted-strong);
+  }
+  .rich-html table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.95rem;
+  }
+  .rich-html th, .rich-html td {
+    border: 1px solid #3a3229;
+    padding: 0.35rem 0.5rem;
+    vertical-align: top;
+  }
+  .rich-html th { color: var(--color-gold); font-family: var(--font-heading); font-weight: 600; }
+  .rich-html a.mention { color: var(--color-gold-bright); }
   .check {
     appearance: none; width: 22px; height: 22px; flex-shrink: 0; cursor: pointer;
     background: #0b0908; border: 2px solid #000; box-shadow: inset -2px -2px 0 #3a3229;
@@ -789,6 +906,68 @@
   }
   .motion-rise-delay-1 { animation-delay: .1s; }
   .motion-rise-delay-2 { animation-delay: .2s; }
+
+  /* Pestañas del hub de liga */
+  .league-tabs {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #1a1612;
+    box-shadow: 0 1px 0 #3a3229;
+  }
+  .league-tabs-track {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .league-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+    padding: 0.55rem 0.85rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted-strong);
+    border: 2px solid transparent;
+    border-bottom-width: 0;
+    background: transparent;
+    white-space: nowrap;
+  }
+  .league-tab:hover { color: var(--color-gold-bright); text-decoration: none; }
+  .league-tab.is-active {
+    color: var(--color-gold-bright);
+    background: #0b0908;
+    border-color: #3a3229 #3a3229 transparent;
+    box-shadow: inset 2px 2px 0 #000;
+  }
+  .league-tab-extra { color: var(--color-gold); }
+  .league-tab svg { color: var(--color-gold-dark); flex-shrink: 0; }
+  .league-tab.is-active svg, .league-tab:hover svg { color: var(--color-gold); }
+
+  .view-mode-switch {
+    display: inline-flex;
+    border: 2px solid #2a241d;
+    box-shadow: inset 1px 1px 0 #000;
+    background: #0b0908;
+  }
+  .view-mode-switch button {
+    font-family: var(--font-heading);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    color: var(--color-muted-strong);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .view-mode-switch button.is-active {
+    color: #fff;
+    background: #2a1a12;
+    box-shadow: inset 0 0 0 1px #a8843f;
+  }
 
   .system-seal {
     display: inline-block; font-family: var(--font-gothic); font-size: 0.875rem; font-weight: 600;

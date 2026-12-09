@@ -7,7 +7,7 @@ import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
 import { IconSlot } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
 import { fmtDate, fmtNum } from "@/lib/format";
-import { ShareButtons } from "@/components/ShareButtons";
+import { ShareMenu } from "@/components/ShareMenu";
 import { FollowGroupForm } from "@/components/SocialForms";
 import { getViewer } from "@/lib/auth";
 import { absoluteUrl } from "@/lib/site";
@@ -84,11 +84,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             : ""}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <ShareButtons
+          <ShareMenu
             url={absoluteUrl(`/grupos/${id}`)}
             title={groupShare.title}
             text={groupShare.text}
             textX={groupShare.textX}
+            cardType="group"
+            cardId={id}
           />
           {profile && <FollowGroupForm groupId={id} path={`/grupos/${id}`} following={following} />}
         </div>

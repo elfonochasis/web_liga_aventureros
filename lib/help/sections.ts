@@ -2,6 +2,10 @@
 export type HelpSection = { title: string; body: string };
 
 export const HELP_SECTIONS: Record<string, HelpSection> = {
+  tutorial: {
+    title: "Tutorial",
+    body: "Pasos según tu rol (visitante, jugador, director o Consejo). La consola distingue recibidor y hub de liga; los Directores cambian de vista con el interruptor Jugador/Director.",
+  },
   cuenta: {
     title: "Mi cuenta",
     body: "Aquí gestionas tu perfil, revisas héroes, compañías y las ligas en las que estás inscrito. Usa el menú del avatar en la consola inferior para volver en cualquier momento.",

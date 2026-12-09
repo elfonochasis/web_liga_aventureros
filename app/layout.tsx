@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Hud } from "@/components/Hud";
+import { PwaRegister } from "@/components/PwaRegister";
 import { siteUrl } from "@/lib/site";
 
 const cinzel = Cinzel({
@@ -58,6 +59,16 @@ export const metadata: Metadata = {
     description: "Ligas, gestas y crónicas de la Marca del Este.",
   },
   category: "games",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Liga Aventureros",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -123,6 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </p>
         </footer>
         <Hud />
+        <PwaRegister />
       </body>
     </html>
   );

@@ -4,6 +4,8 @@ import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel, Portrait } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { updateProfile } from "@/app/jugador/actions";
+import { PushOptIn } from "@/components/PushOptIn";
+import { getVapidPublicKey } from "@/lib/push";
 import { roleLabel, leagueStatusLabel } from "@/lib/format";
 import type { Hero, LeagueStatus } from "@/lib/types";
 
@@ -99,7 +101,14 @@ export default async function CuentaPage({
         <Link href="/jugador" className="btn btn-ghost btn-sm">
           Mis héroes
         </Link>
+        <Link href="/tutorial" className="btn btn-ghost btn-sm">
+          Tutorial
+        </Link>
       </div>
+
+      <Panel title="Avisos del navegador" icon="scroll-quill" className="mb-8">
+        <PushOptIn vapidPublicKey={getVapidPublicKey()} />
+      </Panel>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil" id="perfil">

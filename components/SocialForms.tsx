@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { addComment, deleteComment, toggleFollowGroup, toggleLike } from "@/app/social/actions";
+import { RichEditor } from "@/components/RichEditor";
 
 export function LikeForm({
   targetType,
@@ -57,16 +58,11 @@ export function CommentForm({
       <input type="hidden" name="target_type" value={targetType} />
       <input type="hidden" name="target_id" value={targetId} />
       <input type="hidden" name="path" value={path} />
-      <label className="label" htmlFor={`c-${targetId}`}>
-        Comentario
-      </label>
-      <textarea
-        id={`c-${targetId}`}
+      <span className="label">Comentario</span>
+      <RichEditor
         name="body"
-        rows={2}
         maxLength={500}
-        required
-        className="input"
+        compact
         placeholder="Unas palabras desde la taberna…"
       />
       <button type="submit" className="btn btn-sm self-start" disabled={pending}>

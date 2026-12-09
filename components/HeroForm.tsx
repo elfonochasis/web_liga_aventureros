@@ -1,6 +1,7 @@
 import type { Hero } from "@/lib/types";
 import { getBundle, resolveGameSystem } from "@/lib/rules";
 import { heroFieldVisibility } from "@/lib/heroes/fields";
+import { RichEditor } from "@/components/RichEditor";
 
 /** Campos de ficha (edición). La creación usa HeroWizard. */
 export function HeroFormFields({
@@ -163,25 +164,38 @@ export function HeroFormFields({
       </label>
       <label className="field md:col-span-2">
         <span>Apariencia</span>
-        <textarea
-          className="input"
-          name="appearance"
-          rows={3}
-          defaultValue={hero?.appearance ?? ""}
-          readOnly={ro}
-          disabled={ro}
-        />
+        {readOnly ? (
+          <textarea
+            className="input"
+            name="appearance"
+            rows={3}
+            defaultValue={hero?.appearance ?? ""}
+            readOnly
+            disabled
+          />
+        ) : (
+          <RichEditor
+            name="appearance"
+            defaultValue={hero?.appearance ?? ""}
+            placeholder="Cómo se ve tu héroe…"
+            compact
+          />
+        )}
       </label>
       <label className="field md:col-span-2">
         <span>Trasfondo</span>
-        <textarea
-          className="input"
-          name="backstory"
-          rows={5}
-          defaultValue={hero?.backstory ?? ""}
-          readOnly={ro}
-          disabled={ro}
-        />
+        {readOnly ? (
+          <textarea
+            className="input"
+            name="backstory"
+            rows={5}
+            defaultValue={hero?.backstory ?? ""}
+            readOnly
+            disabled
+          />
+        ) : (
+          <RichEditor name="backstory" defaultValue={hero?.backstory ?? ""} placeholder="Historia del personaje…" />
+        )}
       </label>
     </div>
   );

@@ -5,6 +5,7 @@ import type { League } from "@/lib/types";
 import { leagueStatusLabel } from "@/lib/format";
 import { getBundle, getClasses, getSpecies, resolveGameSystem, type GameSystemId } from "@/lib/rules";
 import { CatalogMultiPicker } from "@/components/CatalogMultiPicker";
+import { RichEditor } from "@/components/RichEditor";
 
 /** Formulario completo de liga: formato, cupos, reglas y puntuación. */
 export function LeagueFormFields({ league }: { league?: Partial<League> }) {
@@ -218,12 +219,11 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
       </label>
       <label className="field md:col-span-2">
         <span>Descripción / pregón</span>
-        <textarea className="input" name="description" rows={5} defaultValue={league?.description ?? ""} />
+        <RichEditor name="description" defaultValue={league?.description ?? ""} placeholder="Pregón de la liga…" />
       </label>
       <label className="field md:col-span-2">
         <span>Reglas</span>
-        <textarea className="input" name="rules" rows={8} defaultValue={league?.rules ?? ""} />
-        <small>Admite ## títulos, listas con «-» y **negrita**.</small>
+        <RichEditor name="rules" defaultValue={league?.rules ?? ""} placeholder="Reglas de la competición…" />
       </label>
       <label className="field md:col-span-2">
         <span>Pautas para crear héroes</span>
@@ -236,12 +236,11 @@ export function LeagueFormFields({ league }: { league?: Partial<League> }) {
       </label>
       <label className="field md:col-span-2">
         <span>Premios</span>
-        <textarea
-          className="input"
+        <RichEditor
           name="prizes"
-          rows={4}
           defaultValue={league?.prizes ?? ""}
           placeholder="Déjalo vacío si solo se compite por la gloria"
+          compact
         />
       </label>
       <label className="field md:col-span-2">

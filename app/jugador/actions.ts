@@ -16,6 +16,7 @@ import {
 } from "@/lib/heroes/editable";
 import { heroFieldVisibility } from "@/lib/heroes/fields";
 import { notifyUser } from "@/lib/notifications";
+import { assertNotDirectorOfGroup, assertNotDirectorOfInvite, DIRECTOR_PLAYER_MSG } from "@/lib/groups/director-guard";
 import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
 
 const HOME = "/jugador";
@@ -190,6 +191,14 @@ export async function createHeroFull(fd: FormData) {
     }
   }
 
+  if (fields.group_id) {
+    try {
+      await assertNotDirectorOfGroup(supabase, user.id, fields.group_id);
+    } catch (e) {
+      redirect(withMsg(backNuevo, "err", humanError(e instanceof Error ? e.message : DIRECTOR_PLAYER_MSG)));
+    }
+  }
+
   if (fields.group_id && !leagueId) {
     const gate = await assertHeroEligibleForGroup(
       supabase,
@@ -288,6 +297,11 @@ export async function updateHero(fd: FormData) {
 
   // Al cambiar de compañía (o asignar una), aplicar reglas de las ligas de destino.
   if (fields.group_id && fields.group_id !== current.group_id) {
+    try {
+      await assertNotDirectorOfGroup(supabase, user.id, fields.group_id);
+    } catch (e) {
+      redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : DIRECTOR_PLAYER_MSG)));
+    }
     const gate = await assertHeroEligibleForGroup(
       supabase,
       {
@@ -495,9 +509,14 @@ export async function requestHeroUnlock(fd: FormData) {
 }
 
 export async function joinGroup(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const code = str(fd, "code");
   if (!code) redirect(withMsg(HOME, "err", "Introduce el código que te ha dado tu director."));
+  try {
+    await assertNotDirectorOfInvite(supabase, user.id, code);
+  } catch (e) {
+    redirect(withMsg(HOME, "err", humanError(e instanceof Error ? e.message : DIRECTOR_PLAYER_MSG)));
+  }
   const { error } = await supabase.rpc("join_group", { invite_code: code });
   if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
   revalidatePath(HOME);

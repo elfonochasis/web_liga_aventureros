@@ -1,9 +1,11 @@
 /**
- * PDF propio de la Liga (layout CRPG) — no plantillas oficiales.
+ * Export PDF de héroe: plantillas oficiales por sistema (fallback layout Liga).
  */
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { attrModFor, findSpell, resolveGameSystem } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
+import { buildCronicasOfficialPdf } from "./official-cronicas-pdf";
+import { buildAventurasOfficialPdf } from "./official-aventuras-pdf";
 
 export type HeroPdfInput = {
   hero: Hero;
@@ -11,6 +13,18 @@ export type HeroPdfInput = {
   spells: HeroSpellRow[];
   ownerName?: string | null;
 };
+
+/** Elige plantilla oficial según game_system; si falla, layout propio. */
+export async function buildHeroPdf(input: HeroPdfInput): Promise<Uint8Array> {
+  const system = resolveGameSystem(input.hero.game_system);
+  try {
+    if (system === "cronicas") return await buildCronicasOfficialPdf(input);
+    return await buildAventurasOfficialPdf(input);
+  } catch (e) {
+    console.warn("official pdf fallback", e);
+    return buildHeroPdfLegacy(input);
+  }
+}
 
 function line(text: string, max = 90): string[] {
   const words = text.split(/\s+/);
@@ -26,8 +40,8 @@ function line(text: string, max = 90): string[] {
   return out.length ? out : [""];
 }
 
-/** Genera bytes PDF de la ficha del héroe. */
-export async function buildHeroPdf(input: HeroPdfInput): Promise<Uint8Array> {
+/** Layout programático de respaldo (una página A4). */
+async function buildHeroPdfLegacy(input: HeroPdfInput): Promise<Uint8Array> {
   const { hero, inventory, spells, ownerName } = input;
   const system = resolveGameSystem(hero.game_system);
   const doc = await PDFDocument.create();

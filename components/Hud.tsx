@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import { fmtNum, roleLabel } from "@/lib/format";
+import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
 import { HudBar, type HudLink } from "./HudBar";
 import type { UserMenuLink } from "./UserMenu";
 
@@ -12,8 +14,10 @@ function compact(n: number) {
 /** Carga datos de sesión y totales, y pinta la consola inferior. */
 export async function Hud() {
   const { supabase, profile } = await getViewer();
+  const jar = await cookies();
+  const canDirector = profile?.role === "director" || profile?.role === "admin";
+  const viewMode: ViewMode = parseViewMode(jar.get(VIEW_MODE_COOKIE)?.value, !!canDirector);
 
-  // Solo stats de los héroes del usuario (evita escanear toda la vista).
   let totals = { e: 0, x: 0 };
   if (profile) {
     const { data: myHeroes } = await supabase.from("heroes").select("id").eq("owner_id", profile.id);
@@ -43,19 +47,18 @@ export async function Hud() {
     if (!notifErr) unreadNotifs = count ?? 0;
   }
 
-  const left: HudLink[] = [
+  // Recibidor (fuera de liga)
+  const lobbyLeft: HudLink[] = [
     { href: "/", label: "Taberna", icon: "beer-stein", title: "La Taberna", text: "Portada de la Liga y últimas noticias" },
-    { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias, reglas, aventuras y premios" },
-    { href: "/rankings", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación de compañías y héroes" },
-    { href: "/companias", label: "Mesas", icon: "swords-emblem", title: "Compañías", text: "Mesas por toda la geografía de la Marca" },
-    { href: "/reclutamiento", label: "Recluta", icon: "three-friends", title: "Reclutamiento", text: "Tablón: mesas y jugadores buscando partida" },
-    { href: "/gestas", label: "Gestas", icon: "scroll-quill", title: "Muro de gestas", text: "Informes validados y hazañas compartidas" },
-    { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga, capítulo a capítulo" },
+    { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias y hub de cada liga" },
+    { href: "/mesas", label: "Mesas", icon: "swords-emblem", title: "Mesas", text: "Directorio de compañías y tablón de recluta" },
+    { href: "/fama", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación y cementerio" },
+    { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga" },
+    { href: "/gestas", label: "Gestas", icon: "scroll-quill", title: "Muro de gestas", text: "Informes validados y hazañas" },
+    { href: "/tutorial", label: "Tutorial", icon: "spell-book", title: "Tutorial", text: "Pasos según tu rol en la Liga" },
   ];
 
-  const right: HudLink[] = [
-    { href: "/cementerio", label: "Caídos", icon: "tombstone", title: "Cementerio", text: "Aquí descansan los héroes caídos" },
-  ];
+  const right: HudLink[] = [];
 
   let user: {
     displayName: string;
@@ -65,21 +68,38 @@ export async function Hud() {
   } | null = null;
 
   if (profile) {
-    right.push({
-      href: "/jugador",
-      label: "Héroes",
-      icon: "visored-helm",
-      title: "Mis héroes",
-      text: "Tus personajes y compañías",
-    });
-    if (profile.role === "director" || profile.role === "admin") {
+    if (viewMode === "director" && canDirector) {
       right.push({
         href: "/director",
         label: "Mesa",
         icon: "rolling-dices",
         title: "Mesa del Director",
-        text: "Compañías, validaciones e informes de misión",
+        text: "Compañías, validaciones e informes",
       });
+      right.push({
+        href: "/jugador",
+        label: "Héroes",
+        icon: "visored-helm",
+        title: "Mis héroes",
+        text: "Vista jugador de tus personajes",
+      });
+    } else {
+      right.push({
+        href: "/jugador",
+        label: "Héroes",
+        icon: "visored-helm",
+        title: "Mis héroes",
+        text: "Tus personajes y compañías",
+      });
+      if (canDirector) {
+        right.push({
+          href: "/director",
+          label: "Mesa",
+          icon: "rolling-dices",
+          title: "Mesa del Director",
+          text: "Cambiar a vista director con el interruptor",
+        });
+      }
     }
     if (profile.role === "admin") {
       right.push({
@@ -95,15 +115,12 @@ export async function Hud() {
       { href: "/cuenta#perfil", label: "Perfil y configuración" },
       { href: "/cuenta/notificaciones", label: "Notificaciones" },
       { href: "/jugador", label: "Mis héroes" },
+      { href: "/tutorial", label: "Tutorial" },
       { href: "/cuenta#companias", label: "Mis compañías" },
       { href: "/cuenta#ligas", label: "Mis ligas" },
     ];
-    if (profile.role === "director" || profile.role === "admin") {
-      links.push({ href: "/director", label: "Mesa del Director" });
-    }
-    if (profile.role === "admin") {
-      links.push({ href: "/admin", label: "Consejo" });
-    }
+    if (canDirector) links.push({ href: "/director", label: "Mesa del Director" });
+    if (profile.role === "admin") links.push({ href: "/admin", label: "Consejo" });
     links.push({ href: "/auth/signout", label: "Salir", post: true });
 
     user = {
@@ -118,12 +135,17 @@ export async function Hud() {
   }
 
   const idle = profile
-    ? { title: profile.display_name, text: roleLabel[profile.role] }
+    ? {
+        title: profile.display_name,
+        text: canDirector
+          ? `${roleLabel[profile.role]} · vista ${viewMode === "director" ? "Director" : "Jugador"}`
+          : roleLabel[profile.role],
+      }
     : { title: "La Marca del Este", text: "Liga · Aventuras y Crónicas" };
 
   return (
     <HudBar
-      left={left}
+      lobbyLeft={lobbyLeft}
       right={right}
       idle={idle}
       orbs={{
@@ -132,6 +154,7 @@ export async function Hud() {
       }}
       user={user}
       unreadNotifs={unreadNotifs}
+      viewMode={canDirector ? viewMode : null}
     />
   );
 }

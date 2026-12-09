@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Chronicle } from "@/lib/types";
 import { RichText } from "@/components/RichText";
 import { fmtDate } from "@/lib/format";
-import { ShareButtons } from "@/components/ShareButtons";
+import { ShareMenu } from "@/components/ShareMenu";
 import { SocialBlock } from "@/components/SocialBlock";
 import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
@@ -57,11 +57,13 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
           <p className="mt-3 text-sm text-muted motion-rise motion-rise-delay-2">Por {c.profiles.display_name}</p>
         )}
         <div className="mt-6 flex flex-col items-center gap-3 motion-rise motion-rise-delay-2">
-          <ShareButtons
+          <ShareMenu
             url={absoluteUrl(`/cronicas/${slug}`)}
             title={cronicaShare.title}
             text={cronicaShare.text}
             textX={cronicaShare.textX}
+            cardType="cronica"
+            cardId={c.id}
           />
           <AdminActions actions={[{ href: `/admin/cronicas/${c.id}`, label: "Editar crónica", variant: "btn-blood" }]} />
         </div>

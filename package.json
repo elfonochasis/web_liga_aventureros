@@ -14,10 +14,23 @@
     "@fontsource/source-serif-4": "^5.3.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tiptap/extension-link": "^3.35.2",
+    "@tiptap/extension-mention": "^3.35.2",
+    "@tiptap/extension-placeholder": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-table-cell": "^3.35.2",
+    "@tiptap/extension-table-header": "^3.35.2",
+    "@tiptap/extension-table-row": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "isomorphic-dompurify": "^4.10.0",
     "next": "^16.5.0",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tippy.js": "^6.3.7",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@iconify-json/game-icons": "^1.2.4",
@@ -25,6 +38,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"

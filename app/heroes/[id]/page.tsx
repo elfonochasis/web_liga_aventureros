@@ -8,7 +8,7 @@ import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod, findSpell, resolveGameSystem } from "@/lib/rules";
 import { fmtDate, fmtNum, heroStatusLabel, inventoryKindText } from "@/lib/format";
-import { ShareButtons } from "@/components/ShareButtons";
+import { ShareMenu } from "@/components/ShareMenu";
 import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
@@ -118,11 +118,13 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           })}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <ShareButtons
+          <ShareMenu
             url={absoluteUrl(`/heroes/${hero.id}`)}
             title={heroShare.title}
             text={heroShare.text}
             textX={heroShare.textX}
+            cardType="hero"
+            cardId={hero.id}
           />
           <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
             PDF Liga

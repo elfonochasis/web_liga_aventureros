@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, Panel, ValidatedBadge } from "@/components/ui";
-import { ShareButtons } from "@/components/ShareButtons";
+import { ShareMenu } from "@/components/ShareMenu";
 import { SocialBlock } from "@/components/SocialBlock";
 import { RichText } from "@/components/RichText";
 import { fmtDate, fmtNum } from "@/lib/format";
@@ -109,7 +109,14 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
           <ValidatedBadge validated />
         </div>
         <div className="mt-6 flex justify-center">
-          <ShareButtons url={url} title={gestaShare.title} text={gestaShare.text} textX={gestaShare.textX} />
+          <ShareMenu
+            url={url}
+            title={gestaShare.title}
+            text={gestaShare.text}
+            textX={gestaShare.textX}
+            cardType="gesta"
+            cardId={report.id}
+          />
         </div>
       </header>
 

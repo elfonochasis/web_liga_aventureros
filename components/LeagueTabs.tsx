@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { Icon, type GameIconName } from "@/components/Icon";
+
+export type LeagueTab = { id: string; label: string; icon: GameIconName; short?: string };
+
+/** Barra de pestañas del hub de liga (scroll horizontal en móvil). */
+export function LeagueTabs({
+  slug,
+  tabs,
+  current,
+  extra,
+}: {
+  slug: string;
+  tabs: LeagueTab[];
+  current: string;
+  /** Enlaces extra (tienda, forja) al final. */
+  extra?: { href: string; label: string; icon: GameIconName }[];
+}) {
+  return (
+    <nav className="league-tabs" aria-label="Secciones de la liga">
+      <div className="league-tabs-track">
+        {tabs.map((t) => {
+          const active = current === t.id;
+          return (
+            <Link
+              key={t.id}
+              href={`/ligas/${slug}?tab=${t.id}`}
+              className={`league-tab ${active ? "is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon name={t.icon} size={18} />
+              <span className="league-tab-label">{t.short ?? t.label}</span>
+            </Link>
+          );
+        })}
+        {extra?.map((e) => (
+          <Link key={e.href} href={e.href} className="league-tab league-tab-extra">
+            <Icon name={e.icon} size={18} />
+            <span className="league-tab-label">{e.label}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}

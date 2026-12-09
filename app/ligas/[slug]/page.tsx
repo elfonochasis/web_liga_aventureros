@@ -9,7 +9,8 @@ import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
-import { ShareButtons } from "@/components/ShareButtons";
+import { ShareMenu } from "@/components/ShareMenu";
+import { LeagueTabs } from "@/components/LeagueTabs";
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { AdminActions } from "@/components/AdminActions";
 import { absoluteUrl } from "@/lib/site";
@@ -21,13 +22,13 @@ import { systemLabel } from "@/lib/rules";
 type Params = { slug: string };
 type Search = { tab?: string };
 
-const tabs: { id: string; label: string; icon: GameIconName }[] = [
-  { id: "resumen", label: "Resumen", icon: "castle" },
-  { id: "reglas", label: "Reglas", icon: "stone-tablet" },
-  { id: "heroes", label: "Creación de héroes", icon: "anvil-impact" },
-  { id: "aventuras", label: "Aventuras", icon: "treasure-map" },
-  { id: "clasificacion", label: "Clasificación", icon: "podium" },
-  { id: "gestas", label: "Gestas", icon: "sword-brandish" },
+const tabs: { id: string; label: string; short: string; icon: GameIconName }[] = [
+  { id: "resumen", label: "Resumen", short: "Resumen", icon: "castle" },
+  { id: "reglas", label: "Reglas", short: "Reglas", icon: "stone-tablet" },
+  { id: "heroes", label: "Creación de héroes", short: "Forja", icon: "anvil-impact" },
+  { id: "aventuras", label: "Aventuras", short: "Aventuras", icon: "treasure-map" },
+  { id: "clasificacion", label: "Clasificación", short: "Clasif.", icon: "podium" },
+  { id: "gestas", label: "Gestas", short: "Gestas", icon: "sword-brandish" },
 ];
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -98,17 +99,14 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
             {fmtDate(league.starts_on)} – {fmtDate(league.ends_on)}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-2 motion-rise motion-rise-delay-2">
-            <ShareButtons
+            <ShareMenu
               url={absoluteUrl(`/ligas/${league.slug}`)}
               title={leagueShare.title}
               text={leagueShare.text}
               textX={leagueShare.textX}
+              cardType="league"
+              cardId={league.id}
             />
-            {league.shop_enabled && (
-              <Link href={`/ligas/${league.slug}/tienda`} className="btn btn-sm">
-                <Icon name="open-treasure-chest" /> Tienda
-              </Link>
-            )}
             {profile && (
               <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className="btn btn-sm">
                 <Icon name="anvil-impact" /> Forjar para esta liga
@@ -127,13 +125,17 @@ export default async function LeaguePage({ params, searchParams }: { params: Pro
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <nav className="mb-8 flex flex-wrap justify-center gap-2">
-          {tabs.map((t) => (
-            <Link key={t.id} href={`/ligas/${league.slug}?tab=${t.id}`} className={`btn btn-sm ${current === t.id ? "btn-blood" : "btn-ghost"}`}>
-              <Icon name={t.icon} /> {t.label}
-            </Link>
-          ))}
-        </nav>
+        <LeagueTabs
+          slug={league.slug}
+          tabs={tabs}
+          current={current}
+          extra={[
+            ...(league.shop_enabled
+              ? [{ href: `/ligas/${league.slug}/tienda`, label: "Tienda", icon: "open-treasure-chest" as const }]
+              : []),
+            { href: `/jugador/heroes/nuevo?liga=${league.slug}`, label: "Forjar", icon: "anvil-impact" as const },
+          ]}
+        />
 
         {current === "resumen" && (
           <div className="grid gap-8 lg:grid-cols-3">

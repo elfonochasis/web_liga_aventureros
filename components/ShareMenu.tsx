@@ -1,0 +1,146 @@
+"use client";
+
+/**
+ * Un solo botón «Compartir» con desplegable: nativo, redes, copiar e imagen OG.
+ */
+import { useEffect, useRef, useState } from "react";
+
+export type ShareCardType = "hero" | "group" | "league" | "gesta" | "cronica" | "recruit";
+
+export function ShareMenu({
+  url,
+  title,
+  text,
+  textX,
+  cardType,
+  cardId,
+}: {
+  url: string;
+  title: string;
+  text?: string;
+  textX?: string;
+  cardType?: ShareCardType;
+  cardId?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [canNative, setCanNative] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const body = (text || title).trim();
+  const short = (textX || body).trim();
+  const encodedUrl = encodeURIComponent(url);
+  const encodedBody = encodeURIComponent(body);
+  const encodedShort = encodeURIComponent(short);
+  const cardUrl =
+    cardType && cardId
+      ? `/og/card?type=${encodeURIComponent(cardType)}&id=${encodeURIComponent(cardId)}`
+      : `/og?title=${encodeURIComponent(title)}&subtitle=${encodeURIComponent(short.slice(0, 120))}`;
+
+  useEffect(() => {
+    setCanNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDoc);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  async function nativeShare() {
+    try {
+      await navigator.share({ title, text: body, url });
+      setOpen(false);
+    } catch {
+      /* cancelado */
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`${body}\n${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function downloadImage() {
+    try {
+      const res = await fetch(cardUrl);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${title.replace(/[^\w\-]+/g, "_").slice(0, 40) || "marca"}.png`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setOpen(false);
+    } catch {
+      window.open(cardUrl, "_blank");
+    }
+  }
+
+  return (
+    <div className="relative inline-block" ref={root}>
+      <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        Compartir
+      </button>
+      {open && (
+        <div
+          className="absolute left-0 z-40 mt-2 min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000]"
+          role="menu"
+        >
+          {canNative && (
+            <button type="button" className="btn btn-ghost btn-sm mb-1 w-full justify-start" role="menuitem" onClick={nativeShare}>
+              Enviar…
+            </button>
+          )}
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedBody}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Telegram
+          </a>
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={`https://wa.me/?text=${encodedBody}%0A${encodedUrl}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+          <a
+            className="btn btn-ghost btn-sm mb-1 w-full justify-start"
+            role="menuitem"
+            href={`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedShort}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            X
+          </a>
+          <button type="button" className="btn btn-ghost btn-sm mb-1 w-full justify-start" role="menuitem" onClick={copy}>
+            {copied ? "¡Copiado!" : "Copiar enlace"}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm w-full justify-start" role="menuitem" onClick={downloadImage}>
+            Descargar imagen
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** @deprecated Prefer ShareMenu */
+export { ShareMenu as ShareButtons };

@@ -1,4 +1,5 @@
 import type { Chronicle, League } from "@/lib/types";
+import { RichEditor } from "@/components/RichEditor";
 
 export function ChronicleFormFields({ c, leagues }: { c?: Partial<Chronicle>; leagues: Pick<League, "id" | "name">[] }) {
   return (
@@ -15,8 +16,8 @@ export function ChronicleFormFields({ c, leagues }: { c?: Partial<Chronicle>; le
       <label className="field md:col-span-2"><span>Entradilla</span><input className="input" name="excerpt" defaultValue={c?.excerpt ?? ""} /></label>
       <label className="field md:col-span-2">
         <span>Texto</span>
-        <textarea className="input" name="body" rows={16} defaultValue={c?.body ?? ""} />
-        <small>Admite ## títulos, listas con «-», **negrita** y *cursiva*. Deja una línea en blanco entre párrafos.</small>
+        <RichEditor name="body" defaultValue={c?.body ?? ""} placeholder="La crónica, con formato…" />
+        <small>Editor enriquecido: títulos, listas, enlaces, tablas y @menciones. El texto antiguo en markdown sigue mostrándose bien.</small>
       </label>
       <label className="flex items-center gap-2 font-heading text-sm text-gold">
         <input type="checkbox" className="check" name="published" defaultChecked={c?.published ?? false} /> Publicada

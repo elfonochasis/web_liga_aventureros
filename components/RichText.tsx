@@ -1,12 +1,28 @@
 import type { ReactNode } from "react";
+import { sanitizeHtml } from "@/lib/sanitize-html";
+
+function looksLikeHtml(text: string): boolean {
+  return text.trimStart().startsWith("<");
+}
 
 /**
- * Renderizador mínimo y seguro de "markdown ligero":
- * ## títulos, ### subtítulos, listas con "-", **negrita**, *cursiva* y párrafos.
- * No usa HTML crudo, así que no hay riesgo de inyección.
+ * Renderizador de contenido enriquecido:
+ * - HTML (TipTap): sanitizado vía DOMPurify en `.rich-html`.
+ * - Texto legacy: markdown ligero (##, listas, **negrita**, *cursiva*).
  */
 export function RichText({ text, dropCap = false }: { text: string | null | undefined; dropCap?: boolean }) {
   if (!text) return null;
+
+  if (looksLikeHtml(text)) {
+    const safe = sanitizeHtml(text);
+    const cap = dropCap ? " drop-cap" : "";
+    return <div className={`rich-html${cap}`} dangerouslySetInnerHTML={{ __html: safe }} />;
+  }
+
+  return <MarkdownLight text={text} dropCap={dropCap} />;
+}
+
+function MarkdownLight({ text, dropCap }: { text: string; dropCap: boolean }) {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let para: string[] = [];
@@ -43,10 +59,12 @@ export function RichText({ text, dropCap = false }: { text: string | null | unde
       flushPara();
       flushList();
     } else if (line.startsWith("### ")) {
-      flushPara(); flushList();
+      flushPara();
+      flushList();
       blocks.push(<h4 key={blocks.length}>{inline(line.slice(4))}</h4>);
     } else if (line.startsWith("## ") || line.startsWith("# ")) {
-      flushPara(); flushList();
+      flushPara();
+      flushList();
       blocks.push(<h3 key={blocks.length}>{inline(line.replace(/^#+\s/, ""))}</h3>);
     } else if (/^[-*•]\s/.test(line)) {
       flushPara();
