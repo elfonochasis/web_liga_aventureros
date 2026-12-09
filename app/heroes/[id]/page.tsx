@@ -6,8 +6,9 @@ import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
-import { attrMod, findSpell, resolveGameSystem } from "@/lib/rules";
+import { attrMod, findSpell, resolveGameSystem, weaponCombatLine } from "@/lib/rules";
 import { fmtDate, fmtNum, heroStatusLabel, inventoryKindText } from "@/lib/format";
+import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { ShareMenu } from "@/components/ShareMenu";
 import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
@@ -73,11 +74,12 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       .select("*, mission_reports!inner(id, played_on, status, adventures(title), leagues(name, slug))")
       .eq("hero_id", id)
       .eq("mission_reports.status", "validado"),
-    supabase.from("hero_inventory").select("*").eq("hero_id", id).eq("equipped", true),
+    supabase.from("hero_inventory").select("*").eq("hero_id", id).order("created_at"),
     supabase.from("hero_spells").select("*").eq("hero_id", id),
   ]);
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
-  const equipped = (inv ?? []) as HeroInventoryItem[];
+  const inventory = (inv ?? []) as HeroInventoryItem[];
+  const equipped = inventory.filter((i) => i.equipped);
   const knownSpells = (spellRows ?? []) as HeroSpellRow[];
   const system = resolveGameSystem(hero.game_system);
   const vis = heroFieldVisibility(hero.game_system);
@@ -217,16 +219,30 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         </article>
       )}
 
+      <div className="mt-8">
+        <HeroCombatStats hero={hero} inventory={inventory} />
+      </div>
+
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <Panel title="Equipo visible">
           {equipped.length === 0 && <Empty>Nada equipado en público.</Empty>}
           <ul className="flex flex-col gap-2">
-            {equipped.map((it) => (
-              <li key={it.id} className="catalog-row flex flex-wrap items-center gap-2">
-                <span className="font-heading text-gold font-semibold">{it.name}</span>
-                <span className="badge badge-gold">{inventoryKindText(it.kind)}</span>
-              </li>
-            ))}
+            {equipped.map((it) => {
+              const combat = it.kind === "weapon" ? weaponCombatLine(system, hero, it) : null;
+              return (
+                <li key={it.id} className="catalog-row flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-heading text-gold font-semibold">{it.name}</span>
+                    <span className="badge badge-gold">{inventoryKindText(it.kind)}</span>
+                  </div>
+                  {combat && (
+                    <p className="text-sm text-bone">
+                      Ataque {combat.attack} · Daño {combat.damage} · Alcance {combat.range}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </Panel>
         <Panel title="Conjuros conocidos">

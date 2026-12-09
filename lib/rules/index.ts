@@ -6,6 +6,7 @@ export * from "./types";
 export * from "./mods";
 export * from "./xp";
 export * from "./proficiency";
+export * from "./combat";
 export { aventurasBundle, cronicasBundle };
 export {
   CRONICAS_COINS_PER_VE,

@@ -9,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { HeroFormFields } from "@/components/HeroForm";
+import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { HeroGearPanels } from "@/components/HeroGearPanels";
 import { requestHeroValidation, updateHero } from "@/app/jugador/actions";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
@@ -93,6 +94,7 @@ export function HeroSheetEditor({
         )}
       </Panel>
 
+      <HeroCombatStats hero={hero} inventory={inventory} />
       <HeroGearPanels hero={hero} inventory={inventory} spells={spells} locked={!editing} />
     </>
   );

@@ -48,16 +48,19 @@
   --ui-frame: url("/ui/frame.png");
   --ui-frame-thin: url("/ui/frame-thin.png");
   --hud-h: 124px;
+  --account-corner-h: 52px;
   --tomb-shape: polygon(0.00% 28.00%, 0.00% 23.14%, 0.76% 23.14%, 0.76% 18.42%, 3.02% 18.42%, 3.02% 14.00%, 6.70% 14.00%, 6.70% 10.00%, 11.70% 10.00%, 11.70% 6.55%, 17.86% 6.55%, 17.86% 3.75%, 25.00% 3.75%, 25.00% 1.69%, 32.90% 1.69%, 32.90% 0.43%, 41.32% 0.43%, 41.32% 0.00%, 50.00% 0.00%, 50.00% 0.00%, 58.68% 0.00%, 58.68% 0.43%, 67.10% 0.43%, 67.10% 1.69%, 75.00% 1.69%, 75.00% 3.75%, 82.14% 3.75%, 82.14% 6.55%, 88.30% 6.55%, 88.30% 10.00%, 93.30% 10.00%, 93.30% 14.00%, 96.98% 14.00%, 96.98% 18.42%, 99.24% 18.42%, 99.24% 23.14%, 100.00% 23.14%, 100.00% 28.00%, 100% 100%, 0 100%);
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    scroll-padding-top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 8px);
     scroll-padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px) + 16px);
   }
   body {
     min-height: 100vh;
+    padding-top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px));
     padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px) + 8px);
     color: var(--color-bone);
     font-family: var(--font-body);
@@ -527,11 +530,11 @@
     isolation: isolate;
     overflow: visible;
   }
-  /* 6 zonas: orbe | nav-left | info | nav-right | account | orbe */
+  /* 5 zonas: orbe | nav-left | info | nav-right | orbe (cuenta en .account-corner) */
   .hud-inner {
     height: 100%; max-width: 1280px; margin: 0 auto;
     display: grid;
-    grid-template-columns: auto minmax(0, auto) minmax(9rem, 1fr) minmax(0, auto) auto auto;
+    grid-template-columns: auto minmax(0, auto) minmax(9rem, 1fr) minmax(0, auto) auto;
     align-items: center; gap: 8px; padding: 0 12px;
     min-width: 0;
     overflow: visible;
@@ -631,17 +634,35 @@
     .hud-info { height: 78px; padding: 0.3rem 0.55rem; }
   }
 
-  /* Slot de cuenta: columna propia, paneles por encima del contenido. */
-  .hud-account {
-    position: relative;
-    z-index: 100;
-    display: inline-flex;
+  /* Esquina superior: tutorial + switch + avisos + cuenta */
+  .account-corner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 60;
+    display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 0.35rem;
-    overflow: visible;
-    flex-shrink: 0;
+    max-width: min(100vw, 36rem);
+    padding: calc(6px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 6px 10px;
+    background: linear-gradient(180deg, rgba(7, 6, 5, 0.92) 0%, rgba(7, 6, 5, 0.55) 70%, transparent 100%);
+    pointer-events: none;
   }
-  .hud-account--empty { width: 0; min-width: 0; overflow: hidden; }
+  .account-corner > * { pointer-events: auto; }
+  .account-corner .hud-btn {
+    height: 40px;
+    font-size: 0.6875rem;
+    padding: 0 0.45rem 2px;
+  }
+  .account-corner .view-mode-switch { flex-shrink: 0; }
+  @media (max-width: 520px) {
+    .account-corner__tutorial .hud-btn-label,
+    .account-corner .user-menu__trigger .hud-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .account-corner .hud-btn { min-width: 2.5rem; justify-content: center; }
+  }
+
   .user-menu { position: relative; z-index: 101; overflow: visible; }
   .user-menu__trigger { min-width: 4.5rem; }
   .user-menu__avatar {
@@ -660,12 +681,11 @@
     background: #16130f; border: 2px solid #000;
     box-shadow: 4px 4px 0 rgba(0,0,0,.55);
   }
-  .user-menu__slot {
-    margin: 0 0 0.55rem;
-    display: flex; flex-direction: column; gap: 0.45rem;
+  .user-menu__panel--down {
+    bottom: auto;
+    top: calc(100% + 8px);
+    box-shadow: 4px 4px 0 rgba(0,0,0,.55);
   }
-  .user-menu__slot .view-mode-switch { width: 100%; }
-  .user-menu__slot .view-mode-switch button { flex: 1; }
   .user-menu__head { font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--color-bone); }
   .user-menu__list { display: flex; flex-direction: column; gap: 2px; }
   .user-menu__link {
@@ -745,16 +765,6 @@
     .hud-inner { display: none; }
     .hud-compact { display: block; height: 100%; padding: 8px 8px 0; position: relative; z-index: 2; }
     .hud-compact-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto; }
-    .hud-compact-slot {
-      display: flex; align-items: stretch; justify-content: center; min-width: 0;
-    }
-    .hud-compact-slot .hud-btn,
-    .hud-compact-slot .notif-bell .hud-btn {
-      width: 100%;
-      flex-direction: column; justify-content: center; height: 60px; gap: 3px;
-      font-size: 0.6875rem; padding: 0 2px;
-    }
-    .hud-compact-slot .hud-btn-label { font-size: 0.625rem; }
     .hud-compact .hud-btn {
       flex-direction: column; justify-content: center; height: 60px; gap: 3px;
       font-size: 0.6875rem; letter-spacing: 0.01em; padding: 0 2px;
@@ -780,7 +790,6 @@
     .hud-sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .hud-sheet .hud-btn { height: 48px; justify-content: flex-start; padding: 0 .75rem; flex-direction: row; font-size: 0.8125rem; white-space: nowrap; }
     .hud-sheet-more { width: 100%; margin-top: 10px; justify-content: center; }
-    .hud-compact .user-menu__panel { z-index: 130; min-width: min(18rem, 86vw); }
   }
 
   /* ---------------------------------------------------------- menú principal (Diablo) */

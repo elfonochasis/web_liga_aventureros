@@ -363,6 +363,14 @@ export async function addInventoryItem(fd: FormData) {
     qty: Math.max(1, Math.round(num(fd, "qty", 1))),
     equipped: !!fd.get("equipped"),
     notes: str(fd, "notes"),
+    stats: {
+      damage: item.damage ?? null,
+      damageTwoHands: item.damageTwoHands ?? null,
+      rangeM: item.rangeM ?? null,
+      acBonus: item.acBonus ?? null,
+      acAme: item.acAme ?? null,
+      costGold: item.costGold ?? null,
+    },
   });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   await invalidateHeroValidation(supabase, heroId);

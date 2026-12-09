@@ -59,13 +59,17 @@ export function ItemRuleCard({
   titleClassName = "text-gold",
   qty,
   equipped,
+  extraMeta,
 }: RuleCardBase & {
   item: CatalogItem;
   titleClassName?: string;
   qty?: number;
   equipped?: boolean;
+  /** Línea extra (p. ej. ataque/daño/alcance del héroe). */
+  extraMeta?: string;
 }) {
   const chips = itemMetaChips(item, { qty, equipped });
+  if (extraMeta) chips.push({ key: "combat", label: extraMeta, emphasize: true });
   const details = itemDetailLines(item);
   const body = item.notes?.trim();
   const hasBody = !!(body || details.length);

@@ -1,22 +1,21 @@
 /**
  * Coordenadas de overlay para assets/templates/aventuras-sheet.pdf.
  * Origen imagen: arriba-izquierda (px 1240×1754). PDF: abajo-izquierda (pt A4).
- * Calibrado midiendo la plantilla raster (scripts/calibrate-aventuras-pdf.mjs).
  */
 
 export const AVENTURAS_IMG = { w: 1240, h: 1754 } as const;
 export const AVENTURAS_PAGE = { w: 595.2, h: 841.92 } as const;
 
 export type FieldPt = {
-  /** Página 0-based */
   page: 0 | 1;
   x: number;
   y: number;
   size: number;
   maxLen?: number;
+  /** Si true, `x` es el centro horizontal del texto. */
+  center?: boolean;
 };
 
-/** Convierte px imagen (origen top-left) → puntos PDF (origen bottom-left). */
 export function imgToPdf(ix: number, iy: number): { x: number; y: number } {
   return {
     x: ix * (AVENTURAS_PAGE.w / AVENTURAS_IMG.w),
@@ -24,42 +23,56 @@ export function imgToPdf(ix: number, iy: number): { x: number; y: number } {
   };
 }
 
-function f(page: 0 | 1, ix: number, iy: number, size: number, maxLen?: number): FieldPt {
+function f(
+  page: 0 | 1,
+  ix: number,
+  iy: number,
+  size: number,
+  maxLen?: number,
+  center?: boolean,
+): FieldPt {
   const { x, y } = imgToPdf(ix, iy);
-  return { page, x, y, size, maxLen };
+  return { page, x, y, size, maxLen, center };
 }
 
-/** Cajas de característica (centros medidos). */
 const ATTR_CY = [660, 726, 794, 860, 926, 992] as const;
 const ATTR_CX = 305;
 const MOD_CX = 475;
 const MOD_DY = 12;
+const ARMA_CY = [1120, 1160, 1200, 1240] as const;
+/** Centros de los 5 círculos de salvación (orden: veneno→conjuros). */
+const SAVE_CY = [555, 615, 675, 735, 800] as const;
+const SAVE_CX = 918;
+/** Cajas «Para golpear CA» de AC 9 → 0. */
+const TOHIT_Y = 1288;
+const TOHIT_X0 = 268;
+const TOHIT_STEP = 54;
 
 export const AVENTURAS_FIELDS = {
-  // Líneas de cabecera medidas a y≈293 / y≈360; baseline un poco por encima.
-  nombre: f(0, 280, 290, 11, 36),
-  clase: f(0, 570, 290, 10, 22),
-  nivel: f(0, 835, 290, 10, 4),
-  px: f(0, 920, 290, 9, 8),
-  alineamiento: f(0, 280, 357, 9, 16),
-  movimiento: f(0, 470, 357, 9, 8),
-  iniciativa: f(0, 640, 357, 9, 6),
-  /** Escudo CA (izq. de «Con Escudo»). */
-  ca: f(0, 390, 475, 14, 4),
-  /** PG actuales / máximos a ambos lados de la barra (~x=610). */
-  pgActual: f(0, 555, 490, 12, 4),
-  pgMax: f(0, 655, 490, 12, 4),
-  dadoGolpe: f(0, 680, 548, 9, 6),
-  attrs: ATTR_CY.map((cy) => f(0, ATTR_CX, cy, 12, 3)),
-  mods: ATTR_CY.map((cy) => f(0, MOD_CX, cy + MOD_DY, 9, 4)),
-  /** Filas de armas. */
-  armaName: [1120, 1160, 1200, 1240].map((cy) => f(0, 275, cy, 8, 22)),
-  armaAtaque: [1120, 1160, 1200, 1240].map((cy) => f(0, 475, cy, 8, 8)),
-  armaDano: [1120, 1160, 1200, 1240].map((cy) => f(0, 575, cy, 8, 10)),
-  /** Línea «Idiomas». */
-  idiomas: f(0, 280, 1455, 8, 70),
-  jugador: f(0, 280, 1555, 8, 40),
-  /** Página 2: habilidades / equipo */
-  habilidades: { page: 1 as const, x: imgToPdf(250, 340).x, y: imgToPdf(250, 340).y, size: 8, maxWidth: 380, lineH: 11 },
-  equipo: { page: 1 as const, x: imgToPdf(250, 990).x, y: imgToPdf(250, 990).y, size: 8, maxWidth: 380, lineH: 11 },
+  nombre: f(0, 280, 290, 13, 36),
+  clase: f(0, 570, 290, 12, 22),
+  nivel: f(0, 835, 290, 12, 4),
+  px: f(0, 920, 290, 11, 8),
+  alineamiento: f(0, 280, 357, 11, 16),
+  movimiento: f(0, 470, 357, 11, 8),
+  iniciativa: f(0, 640, 357, 11, 6),
+  /** Centro del escudo CA. */
+  ca: f(0, 378, 472, 16, 4, true),
+  pgActual: f(0, 555, 490, 14, 4),
+  pgMax: f(0, 655, 490, 14, 4),
+  /** Bajo la etiqueta «Dado de Golpe:». */
+  dadoGolpe: f(0, 700, 568, 12, 6),
+  attrs: ATTR_CY.map((cy) => f(0, ATTR_CX, cy, 14, 3, true)),
+  mods: ATTR_CY.map((cy) => f(0, MOD_CX, cy + MOD_DY, 11, 4)),
+  saves: SAVE_CY.map((cy) => f(0, SAVE_CX, cy, 12, 3, true)),
+  armaName: ARMA_CY.map((cy) => f(0, 275, cy, 10, 22)),
+  armaAtaque: ARMA_CY.map((cy) => f(0, 475, cy, 10, 6)),
+  armaDano: ARMA_CY.map((cy) => f(0, 575, cy, 10, 12)),
+  armaAlcance: ARMA_CY.map((cy) => f(0, 700, cy, 9, 14)),
+  /** Valores a tirar vs CA 9…0. */
+  toHit: Array.from({ length: 10 }, (_, i) => f(0, TOHIT_X0 + i * TOHIT_STEP, TOHIT_Y, 11, 2, true)),
+  idiomas: f(0, 280, 1455, 10, 70),
+  jugador: f(0, 280, 1555, 10, 40),
+  habilidades: { page: 1 as const, x: imgToPdf(250, 340).x, y: imgToPdf(250, 340).y, size: 10, maxWidth: 380, lineH: 13 },
+  equipo: { page: 1 as const, x: imgToPdf(250, 990).x, y: imgToPdf(250, 990).y, size: 10, maxWidth: 380, lineH: 13 },
 } as const;

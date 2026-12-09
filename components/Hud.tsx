@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import { fmtNum, roleLabel } from "@/lib/format";
 import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
+import { AccountCorner } from "./AccountCorner";
 import { HudBar, type HudLink } from "./HudBar";
 import type { UserMenuLink } from "./UserMenu";
 
@@ -11,7 +12,7 @@ function compact(n: number) {
   return fmtNum(n);
 }
 
-/** Carga datos de sesión y totales, y pinta la consola inferior. */
+/** Consola inferior + chrome de cuenta (esquina superior). */
 export async function Hud() {
   const { supabase, profile } = await getViewer();
   const jar = await cookies();
@@ -47,7 +48,7 @@ export async function Hud() {
     if (!notifErr) unreadNotifs = count ?? 0;
   }
 
-  // Recibidor (fuera de liga)
+  // Tutorial vive en AccountCorner; no repetirlo en la consola.
   const lobbyLeft: HudLink[] = [
     { href: "/", label: "Taberna", icon: "beer-stein", title: "La Taberna", text: "Portada de la Liga y últimas noticias" },
     { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias y hub de cada liga" },
@@ -55,7 +56,6 @@ export async function Hud() {
     { href: "/fama", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación y cementerio" },
     { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga" },
     { href: "/gestas", label: "Gestas", icon: "scroll-quill", title: "Muro de gestas", text: "Informes validados y hazañas" },
-    { href: "/tutorial", label: "Tutorial", icon: "spell-book", title: "Tutorial", text: "Pasos según tu rol en la Liga" },
   ];
 
   const right: HudLink[] = [];
@@ -144,17 +144,17 @@ export async function Hud() {
     : { title: "La Marca del Este", text: "Liga · Aventuras y Crónicas" };
 
   return (
-    <HudBar
-      lobbyLeft={lobbyLeft}
-      right={right}
-      idle={idle}
-      orbs={{
-        left: { value: compact(totals.e), label: "Enemigos" },
-        right: { value: compact(totals.x), label: "XP" },
-      }}
-      user={user}
-      unreadNotifs={unreadNotifs}
-      viewMode={canDirector ? viewMode : null}
-    />
+    <>
+      <AccountCorner user={user} unreadNotifs={unreadNotifs} viewMode={canDirector ? viewMode : null} />
+      <HudBar
+        lobbyLeft={lobbyLeft}
+        right={right}
+        idle={idle}
+        orbs={{
+          left: { value: compact(totals.e), label: "Enemigos" },
+          right: { value: compact(totals.x), label: "XP" },
+        }}
+      />
+    </>
   );
 }

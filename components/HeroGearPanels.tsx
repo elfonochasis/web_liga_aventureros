@@ -1,4 +1,4 @@
-import { findItem, findSpell, getCatalogs, resolveGameSystem } from "@/lib/rules";
+import { findItem, findSpell, getCatalogs, resolveGameSystem, weaponCombatLine } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -61,15 +61,26 @@ export function HeroGearPanels({
           {inventory.map((it) => {
             const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
             const forms = locked ? undefined : inventoryForms(hero, it);
+            const combat =
+              it.kind === "weapon" ? weaponCombatLine(system, hero, it) : null;
+            const combatMeta = combat
+              ? `Ataque ${combat.attack} · Daño ${combat.damage} · Alcance ${combat.range}`
+              : undefined;
             return (
               <li key={it.id}>
                 {catalog ? (
-                  <ItemRuleCard item={catalog} qty={it.qty} equipped={it.equipped} actions={forms} />
+                  <ItemRuleCard
+                    item={catalog}
+                    qty={it.qty}
+                    equipped={it.equipped}
+                    actions={forms}
+                    extraMeta={combatMeta}
+                  />
                 ) : (
                   <GenericRuleCard
                     title={it.name}
                     kind={it.kind}
-                    meta={`×${it.qty}${it.equipped ? " · Equipado" : ""}`}
+                    meta={[`×${it.qty}${it.equipped ? " · Equipado" : ""}`, combatMeta].filter(Boolean).join(" · ")}
                     actions={forms}
                   />
                 )}

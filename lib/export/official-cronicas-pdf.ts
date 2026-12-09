@@ -4,7 +4,17 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import { PDFDocument } from "pdf-lib";
-import { attrModFor, findSpell, resolveGameSystem } from "@/lib/rules";
+import {
+  attrModFor,
+  classAttackBonus,
+  findHeroClass,
+  findSpell,
+  initiativeForHero,
+  movementForHero,
+  resolveGameSystem,
+  weaponCombatLine,
+  xpToNextLevel,
+} from "@/lib/rules";
 import type { HeroPdfInput } from "./hero-pdf";
 
 function setText(form: ReturnType<PDFDocument["getForm"]>, name: string, value: string | number | null | undefined) {
@@ -29,6 +39,15 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     return m >= 0 ? `+${m}` : String(m);
   };
 
+  const cls = findHeroClass(system, hero.class);
+  const sheet = (hero.sheet ?? {}) as {
+    class_features?: string[];
+    species_traits?: string[];
+    movement?: string | number;
+    iniciativa?: string | number;
+    initiative?: string | number;
+  };
+
   setText(form, "NOMBRE", hero.name);
   setText(form, "ESPECIE", hero.ancestry);
   setText(form, "CLASE", hero.class);
@@ -36,6 +55,8 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   setText(form, "ALINEAMIENTO", hero.alignment);
   setText(form, "DEIDAD", hero.deity);
   setText(form, "PX", hero.xp);
+  const nextXp = cls ? xpToNextLevel(cls, hero.level) : null;
+  setText(form, "SIGUIENTE NIVEL", nextXp ?? "");
   setText(form, "fuerza", hero.attr_str);
   setText(form, "destreza", hero.attr_dex);
   setText(form, "constitucion", hero.attr_con);
@@ -51,14 +72,26 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   setText(form, "ca", hero.ac);
   setText(form, "PGTOTALES", hero.hp_max);
   setText(form, "PGACTUALES", hero.hp);
+  setText(form, "DG", cls?.hitDie ? `d${cls.hitDie}` : "");
+  setText(form, "movimiento", movementForHero(system, hero.ancestry, sheet.movement));
+  setText(form, "iniciativa", initiativeForHero(system, hero.attr_dex, sheet.iniciativa ?? sheet.initiative));
+  const bab = classAttackBonus(cls, hero.level);
+  setText(form, "bono de ataque", bab >= 0 ? `+${bab}` : String(bab));
   setText(form, "ORO", Math.floor(Number(hero.gold) || 0));
-  setText(form, "descripcion", [hero.appearance, hero.backstory].filter(Boolean).join("\n\n").replace(/<[^>]+>/g, "").slice(0, 1500));
+  setText(
+    form,
+    "descripcion",
+    [hero.appearance, hero.backstory].filter(Boolean).join("\n\n").replace(/<[^>]+>/g, "").slice(0, 1500),
+  );
 
   const weapons = inventory.filter((i) => i.kind === "weapon").slice(0, 4);
   weapons.forEach((w, i) => {
     const n = i + 1;
-    setText(form, `ARMA ${n}`, w.name);
-    setText(form, `NOTAS ${n}`, w.notes ?? "");
+    const line = weaponCombatLine(system, hero, w);
+    setText(form, `ARMA ${n}`, line.name);
+    setText(form, `DAÑO ${n}`, line.damage);
+    setText(form, `BA ${n}`, line.attack);
+    setText(form, `NOTAS ${n}`, [line.range !== "CaC" ? `Alcance ${line.range}` : null, w.notes].filter(Boolean).join(" · "));
   });
 
   const gear = inventory.slice(0, 7);
@@ -72,7 +105,6 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     .join(", ");
   setText(form, "hechizos y notas", spellLines.slice(0, 800));
 
-  const sheet = (hero.sheet ?? {}) as { class_features?: string[]; species_traits?: string[] };
   const skills = [...(sheet.class_features ?? []), ...(sheet.species_traits ?? [])].join("; ");
   setText(form, "habilidades", skills.slice(0, 800));
 

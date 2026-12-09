@@ -1,13 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon, type GameIconName } from "./Icon";
-import { NotifBell } from "./NotifBell";
-import { UserMenu, type UserMenuLink } from "./UserMenu";
 import { parseLeagueSlugFromPath } from "@/lib/nav/league-path";
-import { setViewMode } from "@/app/actions/view-mode";
-import type { ViewMode } from "@/lib/view-mode";
 
 export interface HudLink {
   href: string;
@@ -70,35 +66,22 @@ function lobbySplit(lobbyLeft: HudLink[]): { primary: HudLink[]; more: HudLink[]
 }
 
 /**
- * Consola inferior: recibidor vs hub de liga según la ruta.
- * Cuenta aislada; móvil con Avisos/Cuenta en la barra; switch DJ en UserMenu.
+ * Consola inferior de navegación (sin cuenta: eso vive en AccountCorner).
  */
 export function HudBar({
   lobbyLeft,
   right,
   idle,
   orbs,
-  user,
-  unreadNotifs = 0,
-  viewMode = null,
 }: {
   lobbyLeft: HudLink[];
   right: HudLink[];
   idle: { title: string; text: string };
   orbs: { left: { value: string; label: string }; right: { value: string; label: string } };
-  user?: {
-    displayName: string;
-    avatarUrl: string | null;
-    roleLabel: string;
-    links: UserMenuLink[];
-  } | null;
-  unreadNotifs?: number;
-  viewMode?: ViewMode | null;
 }) {
   const pathname = useClientPathname();
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
   const [leagueName, setLeagueName] = useState<string | null>(null);
 
   const leagueSlug = useMemo(() => parseLeagueSlugFromPath(pathname), [pathname]);
@@ -180,36 +163,6 @@ export function HudBar({
     );
   };
 
-  function switchMode(mode: ViewMode) {
-    const fd = new FormData();
-    fd.set("mode", mode);
-    startTransition(() => {
-      void setViewMode(fd);
-    });
-  }
-
-  const viewSwitch =
-    viewMode != null ? (
-      <div className="view-mode-switch" role="group" aria-label="Vista jugador o director">
-        <button
-          type="button"
-          className={viewMode === "jugador" ? "is-active" : ""}
-          disabled={pending}
-          onClick={() => switchMode("jugador")}
-        >
-          Jugador
-        </button>
-        <button
-          type="button"
-          className={viewMode === "director" ? "is-active" : ""}
-          disabled={pending}
-          onClick={() => switchMode("director")}
-        >
-          Director
-        </button>
-      </div>
-    ) : null;
-
   const moreToggle = (controlsId: string, compact?: boolean) => (
     <button
       type="button"
@@ -223,84 +176,39 @@ export function HudBar({
       onBlur={() => !compact && setInfo(null)}
       onClick={() => setMenuOpen((v) => !v)}
     >
-      <Icon name="spell-book" size={compact ? 20 : 16} />
+      <Icon name="stone-tablet" size={compact ? 20 : 16} />
       <span className="hud-btn-label">Más</span>
     </button>
   );
 
-  const sheetBody = (id: string, extras: HudLink[]) =>
-    menuOpen ? (
-      <>
-        <button type="button" className="hud-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />
-        <div className="hud-sheet" id={id}>
-          <p className="hud-sheet-title">
-            {idle.title} <span className="text-muted">· {idle.text}</span>
-          </p>
-          {inLeague && (
-            <p className="mb-2 text-center text-sm text-gold">Liga: {leagueName ?? leagueSlug}</p>
-          )}
-          {viewSwitch && <div className="mb-3 flex justify-center">{viewSwitch}</div>}
-          <div className="hud-sheet-grid">{extras.map((l) => renderBtn(l, { compact: true }))}</div>
-          <button type="button" className="hud-btn hud-sheet-more" onClick={() => setMenuOpen(false)}>
-            Cerrar
-          </button>
-        </div>
-      </>
-    ) : null;
-
-  const accountDesktop: ReactNode = user ? (
-    <div className="hud-account">
-      <NotifBell unread={unreadNotifs} />
-      <UserMenu
-        displayName={user.displayName}
-        avatarUrl={user.avatarUrl}
-        roleLabel={user.roleLabel}
-        links={user.links}
-        headerSlot={viewSwitch}
-      />
-    </div>
-  ) : (
-    <div className="hud-account hud-account--empty" aria-hidden />
-  );
-
-  /** Móvil: 3 destinos + Avisos + Cuenta (o Entrar + Más si anónimo). */
   const mobilePrimary = leftPrimary.slice(0, 3);
-  const mobileExtras = [...leftMore, ...leftPrimary.slice(3), ...right];
 
   return (
     <nav className="hud" aria-label="Navegación principal">
       <div className="hud-compact">
-        {sheetBody("hud-sheet-mobile", mobileExtras)}
+        {menuOpen && (
+          <>
+            <button type="button" className="hud-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />
+            <div className="hud-sheet" id="hud-sheet-mobile">
+              <p className="hud-sheet-title">
+                {idle.title} <span className="text-muted">· {idle.text}</span>
+              </p>
+              {inLeague && (
+                <p className="mb-2 text-center text-sm text-gold">Liga: {leagueName ?? leagueSlug}</p>
+              )}
+              <div className="hud-sheet-grid">
+                {[...leftMore, ...leftPrimary.slice(3), ...right].map((l) => renderBtn(l, { compact: true }))}
+              </div>
+              <button type="button" className="hud-btn hud-sheet-more" onClick={() => setMenuOpen(false)}>
+                Cerrar
+              </button>
+            </div>
+          </>
+        )}
         <div className="hud-compact-row">
           {mobilePrimary.map((l) => renderBtn(l, { compact: true }))}
-          {user ? (
-            <>
-              <div className="hud-compact-slot">
-                <NotifBell unread={unreadNotifs} />
-              </div>
-              <div className="hud-compact-slot">
-                <UserMenu
-                  displayName={user.displayName}
-                  avatarUrl={user.avatarUrl}
-                  roleLabel={user.roleLabel}
-                  links={user.links}
-                  headerSlot={
-                    <>
-                      {viewSwitch}
-                      <button type="button" className="user-menu__link" onClick={() => setMenuOpen(true)}>
-                        <Icon name="spell-book" size={16} /> Más destinos
-                      </button>
-                    </>
-                  }
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              {right[0] && renderBtn(right[0], { compact: true })}
-              {moreToggle("hud-sheet-mobile", true)}
-            </>
-          )}
+          {right[0] && renderBtn(right[0], { compact: true })}
+          {moreToggle("hud-sheet-mobile", true)}
         </div>
       </div>
 
@@ -336,8 +244,6 @@ export function HudBar({
         </div>
 
         <div className="hud-buttons hud-buttons--right">{right.map((l) => renderBtn(l))}</div>
-
-        {accountDesktop}
 
         <div className="hud-orb" title={orbs.right.label}>
           <div className="orb orb-mana">
