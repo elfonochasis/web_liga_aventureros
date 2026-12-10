@@ -58,9 +58,14 @@ export default async function AdminPackPresetsPage({
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <AdminNav current="/admin/ligas" />
-      <Link href="/admin/ligas" className="btn btn-ghost btn-sm mb-6">
-        ← Ligas
-      </Link>
+      <div className="mb-6 flex flex-wrap gap-3 text-sm">
+        <Link href="/admin/ligas" className="btn btn-ghost btn-sm">
+          ← Ligas
+        </Link>
+        <Link href="/admin/presets/ligas" className="text-gold">
+          Plantillas de liga
+        </Link>
+      </div>
       <PageHeading
         title="Kits de equipo"
         subtitle="Presets reutilizables para packs de liga y forja de héroes"

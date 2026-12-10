@@ -4,6 +4,7 @@
  * los campos marcados como «supuesto» no se pudieron leer del OCR.
  * `features` resume rasgos de mesa (no sustituye el manual).
  */
+import { attachProgression, AVENTURAS_PROGRESSION } from "../progression";
 import type { ClassDef, SpeciesDef, StartingGold } from "../types";
 
 /** Dinero inicial de AME: 3d8 × 10 monedas de oro para todas las clases (30-240 mo). */
@@ -18,7 +19,7 @@ const def = (c: Omit<ClassDef, "startingGold" | "startingGoldDice">): ClassDef =
   startingGoldDice: aventurasStartingGold.dice,
 });
 
-export const aventurasClasses: ClassDef[] = [
+const aventurasClassDefs: ClassDef[] = [
   // --- Básicas ---
   def({
     id: "clerigo",
@@ -292,6 +293,10 @@ export const aventurasClasses: ClassDef[] = [
     ],
   }),
 ];
+
+export const aventurasClasses: ClassDef[] = aventurasClassDefs.map((c) =>
+  attachProgression(c, AVENTURAS_PROGRESSION[c.id]),
+);
 
 export const aventurasSpecies: SpeciesDef[] = [
   {

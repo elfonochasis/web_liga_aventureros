@@ -14,6 +14,7 @@ import { SocialBlock } from "@/components/SocialBlock";
 import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
+import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
@@ -99,13 +100,6 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   const nameTone = fallen ? "t-red" : hero.status === "retirado" ? "t-grey" : "";
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const hp = fallen ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok";
-  const sheet = (hero.sheet ?? {}) as {
-    class_features?: string[];
-    species_traits?: string[];
-    species_skill_notes?: string[];
-  };
-  const classFeatures = sheet.class_features ?? [];
-  const speciesTraits = [...(sheet.species_traits ?? []), ...(sheet.species_skill_notes ?? [])];
   const publicPath = heroPublicPath(hero.slug);
   const heroShare = shareHero({
     name: hero.name,
@@ -183,25 +177,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <Stat label="Oro recuperado" tone="t-unique">{fmtNum(totals.g)} mo</Stat>
             <Stat label="Experiencia" tone="t-magic">{fmtNum(totals.x)} PX</Stat>
           </dl>
-          {(classFeatures.length > 0 || (vis.showAncestry && speciesTraits.length > 0)) && (
-            <>
-              <h3 className="label mb-2 mt-6">Rasgos</h3>
-              {classFeatures.length > 0 && (
-                <ul className="mb-3 list-disc space-y-1 pl-5 text-sm text-bone">
-                  {classFeatures.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-              )}
-              {vis.showAncestry && speciesTraits.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-strong">
-                  {speciesTraits.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
+          <HeroAbilitiesPanel hero={hero} />
         </Panel>
 
         {fallen ? (

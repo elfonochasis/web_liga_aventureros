@@ -25,6 +25,8 @@ export type RuleClassFormDefaults = {
   notes: string;
   image_url: string;
   features: string[];
+  /** Líneas `nivel: rasgo; rasgo` para progression. */
+  progressionLines: string[];
   primaries: string[];
   minAttrs: Partial<Record<"str" | "dex" | "con" | "int" | "wis" | "cha", number>>;
   alignments: string[];
@@ -269,10 +271,18 @@ export function RuleClassForm({
 
       <LineListEditor
         name="features_text"
-        label="Rasgos / habilidades"
+        label="Rasgos / habilidades (nivel 1 / base)"
         defaultLines={defaults.features}
-        placeholder="Rasgo al subir de nivel…"
+        placeholder="Rasgo de clase…"
         hint="Uno por línea. Se sincronizan a rule_features."
+      />
+
+      <LineListEditor
+        name="progression_text"
+        label="Progresión por nivel"
+        defaultLines={defaults.progressionLines}
+        placeholder="3: Acceso a conjuros de nivel 2"
+        hint="Una línea por hito: «nivel: rasgo; otro rasgo». El nivel 1 usa la lista base si no se indica."
       />
 
       <label className="field">

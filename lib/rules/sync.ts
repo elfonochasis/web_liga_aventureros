@@ -5,6 +5,7 @@ import type { CatalogItem, ClassDef, FeatureDef, GameSystemId, Spell, SpeciesDef
 import { invalidateRulesCache } from "./db";
 import { resolveCatalogIcon } from "./icons";
 import { inferProficiencyModes } from "./proficiency";
+import { attachProgression } from "./progression";
 import { defaultXpTableFor } from "./xp";
 
 const bundles: Record<GameSystemId, SystemBundle> = {
@@ -29,7 +30,11 @@ function prepareClass(c: ClassDef): ClassDef {
     withProf.featureIds?.length
       ? withProf.featureIds
       : (withProf.features ?? []).map((f, i) => `${withProf.id}-feat-${i + 1}-${slugPart(f)}`);
-  return { ...withProf, xpTable, featureIds };
+  let prepared: ClassDef = { ...withProf, xpTable, featureIds };
+  if (!prepared.progression?.length) {
+    prepared = attachProgression(prepared);
+  }
+  return prepared;
 }
 
 function featuresFromClass(sys: GameSystemId, c: ClassDef): FeatureDef[] {

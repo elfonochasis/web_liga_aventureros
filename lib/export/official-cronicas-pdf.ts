@@ -15,6 +15,7 @@ import {
   weaponCombatLine,
   xpToNextLevel,
 } from "@/lib/rules";
+import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import type { HeroPdfInput } from "./hero-pdf";
 
 function setText(form: ReturnType<PDFDocument["getForm"]>, name: string, value: string | number | null | undefined) {
@@ -27,7 +28,7 @@ function setText(form: ReturnType<PDFDocument["getForm"]>, name: string, value: 
 }
 
 export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uint8Array> {
-  const { hero, inventory, spells } = input;
+  const { hero, inventory, spells, ownerName } = input;
   const system = resolveGameSystem(hero.game_system);
   const templatePath = path.join(process.cwd(), "assets", "templates", "cronicas-sheet.pdf");
   const bytes = await readFile(templatePath);
@@ -39,10 +40,9 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     return m >= 0 ? `+${m}` : String(m);
   };
 
-  const cls = findHeroClass(system, hero.class);
+  const abilities = resolveHeroAbilities(hero);
+  const cls = abilities.classDef ?? findHeroClass(system, hero.class);
   const sheet = (hero.sheet ?? {}) as {
-    class_features?: string[];
-    species_traits?: string[];
     movement?: string | number;
     iniciativa?: string | number;
     initiative?: string | number;
@@ -104,9 +104,17 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     .map((s) => findSpell(system, s.catalog_id)?.name ?? s.catalog_id)
     .join(", ");
   setText(form, "hechizos y notas", spellLines.slice(0, 800));
+  if (spellLines.length > 800) setText(form, "hechizos y notas 2", spellLines.slice(800, 1600));
 
-  const skills = [...(sheet.class_features ?? []), ...(sheet.species_traits ?? [])].join("; ");
+  const skills = [
+    abilities.classFeatures.length ? `Clase: ${abilities.classFeatures.join("; ")}` : "",
+    abilities.speciesAll.length ? `Especie: ${abilities.speciesAll.join("; ")}` : "",
+    ownerName ? `Jugador: ${ownerName}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
   setText(form, "habilidades", skills.slice(0, 800));
+  if (skills.length > 800) setText(form, "habilidades 2", skills.slice(800, 1600));
 
   try {
     form.flatten();

@@ -36,9 +36,12 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
       />
       <AdminNav current="/admin/ligas" />
       <Flash ok={sp.ok} err={sp.err} />
-      <p className="mb-6 text-sm text-muted">
+      <p className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <Link href="/admin/presets/ligas" className="text-gold">
+          Plantillas de liga
+        </Link>
         <Link href="/admin/presets/packs" className="text-gold">
-          Kits de equipo (presets)
+          Kits de equipo
         </Link>
       </p>
 

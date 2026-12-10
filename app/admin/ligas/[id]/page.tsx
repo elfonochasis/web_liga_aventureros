@@ -171,6 +171,34 @@ export default async function AdminLeaguePage({
         </div>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
+      {sp.ok?.startsWith("Liga creada") && (
+        <Panel title="Siguientes pasos" className="mb-6" icon="treasure-map">
+          <p className="mb-3 text-sm text-bone">La convocatoria está abierta en el Consejo. Completa el hub antes de publicar:</p>
+          <ul className="flex flex-col gap-2 text-sm">
+            <li>
+              <a href="#aventuras" className="text-gold">
+                Añadir aventuras y despachar misiones
+              </a>
+            </li>
+            <li>
+              <a href="#packs" className="text-gold">
+                Configurar packs de equipo inicial
+              </a>
+              {league.equipment_mode === "packs" ? " (obligatorio en modo «solo packs»)" : ""}
+            </li>
+            <li>
+              <Link href={`/admin/ligas/${league.id}/tienda`} className="text-gold">
+                Revisar tienda de la liga
+              </Link>
+            </li>
+            <li>
+              <Link href={`/ligas/${league.slug}`} className="text-gold">
+                Vista previa pública
+              </Link>
+            </li>
+          </ul>
+        </Panel>
+      )}
       <p className="mb-6 text-sm text-muted">
         {league.format === "oneshot" ? "Liga one-shot · " : "Temporada · "}
         {enrolled ?? 0} compañí{(enrolled ?? 0) === 1 ? "a" : "as"} admitidas.

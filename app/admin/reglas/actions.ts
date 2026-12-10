@@ -234,6 +234,20 @@ export async function upsertRuleClass(fd: FormData) {
   const xpTable = lines(str(fd, "xp_table"))
     .map((x) => Number(x))
     .filter((n) => Number.isFinite(n));
+  /** Formato: «3: Rasgo A; Rasgo B» → progression rows. */
+  const progression = lines(str(fd, "progression_text"))
+    .map((line) => {
+      const m = line.match(/^(\d+)\s*[:\-–]\s*(.+)$/);
+      if (!m) return null;
+      const level = Number(m[1]);
+      const feats = m[2]
+        .split(";")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      if (!Number.isFinite(level) || level < 1 || !feats.length) return null;
+      return { level, xp: xpTable[level - 1] ?? 0, features: feats };
+    })
+    .filter((x): x is { level: number; xp: number; features: string[] } => !!x);
 
   const minAttrs: Record<string, number> = {};
   for (const key of ["str", "dex", "con", "int", "wis", "cha"] as const) {
@@ -269,6 +283,7 @@ export async function upsertRuleClass(fd: FormData) {
     featureIds: features.map((_, i) => `${id}-feat-${i + 1}`),
     raceAsClass: fd.get("race_as_class") === "1",
     xpTable: xpTable.length ? xpTable : undefined,
+    progression: progression.length ? progression : undefined,
     primaries: primaries.length ? primaries : undefined,
     minAttrs: Object.keys(minAttrs).length ? minAttrs : undefined,
     alignments: alignments.length ? alignments : undefined,

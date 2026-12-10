@@ -5,7 +5,8 @@ import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero } from "@/lib/types";
-import { canLevelUp, xpToNextLevel } from "@/lib/rules";
+import { attrModFor, canLevelUp, resolveGameSystem, xpToNextLevel } from "@/lib/rules";
+import { classFeaturesGainedAtLevel } from "@/lib/heroes/abilities";
 import { getBundleAsync } from "@/lib/rules/db";
 import { fmtNum } from "@/lib/format";
 import { confirmLevelUp } from "./actions";
@@ -26,6 +27,7 @@ export default async function HeroLevelUpPage({
   if (!data) notFound();
   const hero = data as Hero;
 
+  const system = resolveGameSystem(hero.game_system);
   const bundle = await getBundleAsync(hero.game_system);
   const cls =
     bundle.classes.find((c) => c.id === hero.class || c.name === hero.class) ??
@@ -45,7 +47,12 @@ export default async function HeroLevelUpPage({
 
   const need = cls ? xpToNextLevel(cls, hero.level) : null;
   const ready = cls ? canLevelUp(cls, hero.level, hero.xp, leagueMax) : false;
-  const prog = cls?.progression?.find((p) => p.level === hero.level + 1);
+  const nextLevel = hero.level + 1;
+  const gainedFeatures = classFeaturesGainedAtLevel(cls, nextLevel);
+  const conMod = attrModFor(system, hero.attr_con);
+  const hitDie = cls?.hitDie ?? 8;
+  const hpMin = Math.max(1, 1 + conMod);
+  const hpMaxGain = Math.max(1, hitDie + conMod);
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
@@ -54,7 +61,7 @@ export default async function HeroLevelUpPage({
       </Link>
       <PageHeading
         title="Subida de nivel"
-        subtitle={`${hero.name} · nv ${hero.level}. Gasta PX para subir de nivel cuando la hoja no esté validada.`}
+        subtitle={`${hero.name} · nv ${hero.level}. Se calculan PG y se otorgan rasgos del nivel.`}
         icon="upgrade"
       />
       <Flash ok={sp.ok} err={sp.err} />
@@ -65,33 +72,42 @@ export default async function HeroLevelUpPage({
             <dd>{fmtNum(hero.xp)}</dd>
           </div>
           <div className="stat-line">
-            <dt>Para nivel {hero.level + 1}</dt>
+            <dt>Para nivel {nextLevel}</dt>
             <dd>{need == null ? "Tope alcanzado" : fmtNum(need)}</dd>
           </div>
           <div className="stat-line">
             <dt>Clase</dt>
             <dd>
-              {cls?.name ?? hero.class} · DG d{cls?.hitDie ?? "?"}
+              {cls?.name ?? hero.class} · DG d{hitDie}
+            </dd>
+          </div>
+          <div className="stat-line">
+            <dt>PG estimados</dt>
+            <dd>
+              1d{hitDie} {conMod >= 0 ? `+${conMod}` : conMod} CON → {hpMin}–{hpMaxGain} PG
             </dd>
           </div>
         </dl>
-        {prog?.features?.length ? (
+        {gainedFeatures.length ? (
           <div className="mb-4">
-            <p className="label">Rasgos al subir</p>
+            <p className="label">Rasgos al alcanzar nivel {nextLevel}</p>
             <ul className="list-disc pl-5 text-sm text-bone">
-              {prog.features.map((f) => (
+              {gainedFeatures.map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>
           </div>
-        ) : null}
+        ) : (
+          <p className="mb-4 text-sm text-muted">Este nivel no añade rasgos nuevos de catálogo (solo PG).</p>
+        )}
         {ready ? (
           <form action={confirmLevelUp}>
             <input type="hidden" name="hero_id" value={hero.id} />
             <p className="mb-3 text-sm text-muted">
-              Se tirará 1d{cls?.hitDie} + modificador de CON y se sumará a tus PG máximos.
+              Se tirará 1d{hitDie} + modificador de CON ({system}) y se sumará a tus PG. La hoja dejará de estar
+              validada.
             </p>
-            <SubmitButton variant="btn-blood">Confirmar subida a nivel {hero.level + 1}</SubmitButton>
+            <SubmitButton variant="btn-blood">Confirmar subida a nivel {nextLevel}</SubmitButton>
           </form>
         ) : (
           <p className="text-muted">

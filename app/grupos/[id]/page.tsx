@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: data.name,
     description: data.motto || `Compañía de La Marca del Este`,
     path: groupPublicPath(data.slug),
+    imagePath: `/og/card?type=group&id=${encodeURIComponent(data.id)}`,
   });
 }
 

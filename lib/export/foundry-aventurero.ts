@@ -2,6 +2,7 @@
  * Export JSON compatible con el importador Foundry (formatoVersion 3).
  * @see https://github.com/elfonochasis/foundryvtt_marcadeleste
  */
+import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import { attrModFor, findSpell, getBundle, resolveGameSystem, type ClassDef, type GameSystemId } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 
@@ -38,11 +39,10 @@ export function heroToFoundryJson(input: FoundryExportInput): Record<string, unk
   const juego = juegoOf(system);
   const cls = findClass(system, hero.class);
   const sheet = (hero.sheet ?? {}) as {
-    class_features?: string[];
-    species_traits?: string[];
     last_level_up?: { hp_roll?: number };
   };
-  const features = sheet.class_features ?? cls?.features ?? [];
+  const abilities = resolveHeroAbilities(hero);
+  const features = abilities.classFeatures;
 
   const caracteristicas = {
     fue: hero.attr_str,
@@ -107,7 +107,7 @@ export function heroToFoundryJson(input: FoundryExportInput): Record<string, unk
     system === "cronicas" && hero.ancestry
       ? {
           nombre: hero.ancestry,
-          rasgos: sheet.species_traits ?? [],
+          rasgos: abilities.speciesAll,
         }
       : null;
 

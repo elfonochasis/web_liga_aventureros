@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LeagueFormFields } from "@/components/LeagueForm";
+import {
+  LeagueFormBasicFields,
+  LeagueFormFields,
+  LeagueFormHiddenDefaults,
+} from "@/components/LeagueForm";
 import type { League } from "@/lib/types";
 
 export type LeaguePresetRow = {
@@ -12,11 +16,14 @@ export type LeaguePresetRow = {
   payload: Record<string, unknown>;
 };
 
+type CreateMode = "basic" | "advanced";
+
 /**
- * Selector de preset + formulario de liga (remonta campos al cambiar plantilla).
+ * Selector de preset + formulario básico o avanzado para convocar ligas.
  */
 export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[] }) {
   const [presetId, setPresetId] = useState("");
+  const [mode, setMode] = useState<CreateMode>("basic");
 
   const league = useMemo((): Partial<League> | undefined => {
     const p = presets.find((x) => x.id === presetId);
@@ -28,8 +35,28 @@ export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[
     } as Partial<League>;
   }, [presetId, presets]);
 
+  const formKey = `${presetId || "blank"}-${mode}`;
+
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`btn btn-sm ${mode === "basic" ? "" : "btn-ghost"}`}
+          onClick={() => setMode("basic")}
+        >
+          Básico
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm ${mode === "advanced" ? "" : "btn-ghost"}`}
+          onClick={() => setMode("advanced")}
+        >
+          Avanzado
+        </button>
+      </div>
+      <input type="hidden" name="create_mode" value={mode} />
+
       <label className="field max-w-xl">
         <span>Partir de preset</span>
         <select
@@ -49,7 +76,15 @@ export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[
           <small>{presets.find((p) => p.id === presetId)?.description ?? "Plantilla del Consejo."}</small>
         )}
       </label>
-      <LeagueFormFields key={presetId || "blank"} league={league} />
+
+      {mode === "basic" ? (
+        <div key={formKey}>
+          <LeagueFormBasicFields league={league} />
+          <LeagueFormHiddenDefaults league={league} />
+        </div>
+      ) : (
+        <LeagueFormFields key={formKey} league={league} />
+      )}
     </div>
   );
 }

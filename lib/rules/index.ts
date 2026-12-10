@@ -5,6 +5,7 @@ import type { CatalogItem, ClassDef, GameSystemId, Spell, SpeciesDef, SystemBund
 export * from "./types";
 export * from "./mods";
 export * from "./xp";
+export * from "./progression";
 export * from "./proficiency";
 export * from "./combat";
 export { aventurasBundle, cronicasBundle };

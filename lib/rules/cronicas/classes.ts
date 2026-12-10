@@ -3,6 +3,7 @@
  * y ayudas de carga (límite de carga / valor de estorbo).
  * Fuente: Crónicas de la Marca del Este, caps. 2-5 (datos transcritos del libro).
  */
+import { attachProgression, CRONICAS_PROGRESSION } from "../progression";
 import type { ClassDef, SpeciesDef, StartingGold } from "../types";
 
 const ALL_CLASSES = "todas" as const;
@@ -156,7 +157,7 @@ const def = (c: Omit<ClassDef, "startingGold" | "startingGoldDice">): ClassDef =
   return { ...c, startingGold: g, startingGoldDice: g.dice };
 };
 
-export const cronicasClasses: ClassDef[] = [
+const cronicasClassDefs: ClassDef[] = [
   def({
     id: "asesino",
     name: "Asesino",
@@ -375,6 +376,10 @@ export const cronicasClasses: ClassDef[] = [
     ],
   }),
 ];
+
+export const cronicasClasses: ClassDef[] = cronicasClassDefs.map((c) =>
+  attachProgression(c, CRONICAS_PROGRESSION[c.id]),
+);
 
 export const cronicasAlignments = [
   "Legal bueno",

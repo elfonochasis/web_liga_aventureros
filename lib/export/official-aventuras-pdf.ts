@@ -4,9 +4,9 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import {
   attrModFor,
-  findHeroClass,
   findSpell,
   initiativeForHero,
   movementForHero,
@@ -57,7 +57,8 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
     if (field.center) {
       x = field.x - fnt.widthOfTextAtSize(t, field.size) / 2;
     }
-    pageOf(field.page).drawText(t, { x, y: field.y, size: field.size, font: fnt, color: ink });
+    const y = field.y + (field.baselineNudge ?? 0);
+    pageOf(field.page).drawText(t, { x, y, size: field.size, font: fnt, color: ink });
   };
 
   const drawBlock = (
@@ -79,8 +80,6 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
 
   const F = AVENTURAS_FIELDS;
   const sheet = (hero.sheet ?? {}) as {
-    class_features?: string[];
-    species_traits?: string[];
     species_languages?: string[];
     languages?: string[];
     movement?: string | number;
@@ -88,7 +87,8 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
     initiative?: string | number;
   };
 
-  const cls = findHeroClass(system, hero.class);
+  const abilities = resolveHeroAbilities(hero);
+  const cls = abilities.classDef;
 
   drawAt(F.nombre, hero.name, bold);
   drawAt(F.clase, hero.class ?? "", bold);
@@ -131,27 +131,63 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
   if (langs.length) drawAt(F.idiomas, langs.join(", "));
   if (ownerName) drawAt(F.jugador, ownerName);
 
-  const skills = [...(sheet.class_features ?? []), ...(sheet.species_traits ?? [])].join("; ");
+  const skillLines = [
+    abilities.classFeatures.length ? `Clase: ${abilities.classFeatures.join("; ")}` : "",
+    abilities.speciesAll.length ? `Especie: ${abilities.speciesAll.join("; ")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  drawBlock(
+    page2,
+    skillLines || "—",
+    F.habilidades.x,
+    F.habilidades.y,
+    F.habilidades.size,
+    F.habilidades.maxWidth,
+    F.habilidades.lineH,
+    F.habilidades.maxLines,
+  );
+
   const spellNames = spells
     .slice(0, 24)
     .map((s) => findSpell(system, s.catalog_id)?.name ?? s.catalog_id)
     .join(", ");
-  const habText = [
-    skills,
-    spellNames ? `Conjuros: ${spellNames}` : "",
-    hero.appearance?.replace(/<[^>]+>/g, ""),
-    hero.backstory?.replace(/<[^>]+>/g, ""),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-  drawBlock(page2, habText, F.habilidades.x, F.habilidades.y, F.habilidades.size, F.habilidades.maxWidth, F.habilidades.lineH, 28);
+  if (spellNames) {
+    drawBlock(
+      page2,
+      `Conjuros: ${spellNames}`,
+      F.conjuros.x,
+      F.conjuros.y,
+      F.conjuros.size,
+      F.conjuros.maxWidth,
+      F.conjuros.lineH,
+      F.conjuros.maxLines,
+    );
+  }
 
   const gear = inventory
     .slice(0, 30)
     .map((it) => `${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}`)
     .join(", ");
   const oro = `Oro: ${Math.floor(Number(hero.gold) || 0)}`;
-  drawBlock(page2, [oro, gear].filter(Boolean).join("\n"), F.equipo.x, F.equipo.y, F.equipo.size, F.equipo.maxWidth, F.equipo.lineH, 24);
+  drawBlock(
+    page2,
+    [oro, gear].filter(Boolean).join("\n"),
+    F.equipo.x,
+    F.equipo.y,
+    F.equipo.size,
+    F.equipo.maxWidth,
+    F.equipo.lineH,
+    F.equipo.maxLines,
+  );
+
+  const notes = [hero.appearance, hero.backstory]
+    .filter(Boolean)
+    .join("\n\n")
+    .replace(/<[^>]+>/g, "");
+  if (notes) {
+    drawBlock(page2, notes, F.notas.x, F.notas.y, F.notas.size, F.notas.maxWidth, F.notas.lineH, F.notas.maxLines);
+  }
 
   return doc.save();
 }

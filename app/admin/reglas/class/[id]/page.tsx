@@ -66,6 +66,9 @@ function classDefaults(row: Row): RuleClassFormDefaults {
     notes: cls.notes ?? "",
     image_url: row.image_url ?? "",
     features: asStringList(cls.features),
+    progressionLines: (cls.progression ?? [])
+      .filter((p) => (p.features?.length ?? 0) > 0 && p.level > 1)
+      .map((p) => `${p.level}: ${(p.features ?? []).join("; ")}`),
     primaries: asStringList(cls.primaries),
     minAttrs: asNumMap(cls.minAttrs),
     alignments: asStringList(cls.alignments),

@@ -1,30 +1,90 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
-import { attrMod } from "@/lib/rules";
 import { absoluteUrl } from "@/lib/site";
 
 export const runtime = "nodejs";
 
-type CardTone = {
+type LeagueStatBlock = {
+  missions: number;
+  enemies: number;
+  gold: number;
+  points: number;
+};
+
+type RosterFace = { name: string; portraitUrl: string | null };
+
+type CardPayload = {
   eyebrow: string;
   title: string;
   subtitle: string;
   meta: string;
   portraitUrl: string | null;
-  attrs: { label: string; score: number }[] | null;
+  emblemUrl: string | null;
+  companyName: string | null;
+  xp: number | null;
+  level: number | null;
+  systemLabel: string | null;
+  leagueStats: LeagueStatBlock | null;
+  roster: RosterFace[] | null;
+  aggregatePoints: number | null;
   badges: string[];
 };
 
-function fmtMod(score: number): string {
-  const m = attrMod(score);
-  return m >= 0 ? `+${m}` : `${m}`;
+function fmtNum(n: number): string {
+  if (!Number.isFinite(n)) return "0";
+  if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(n) >= 10_000) return `${Math.round(n / 1000)}k`;
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
-function toAbsolutePortrait(url: string | null | undefined): string | null {
+function heroInitial(name: string): string {
+  const t = name.trim();
+  if (!t) return "?";
+  const parts = t.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  return t.charAt(0).toUpperCase();
+}
+
+function toAbsoluteAsset(url: string | null | undefined): string | null {
   if (!url) return null;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
   if (url.startsWith("/")) return absoluteUrl(url);
   return null;
+}
+
+function systemLabel(raw: string | null | undefined): string {
+  const system = String(raw ?? "");
+  return system.includes("cronic") ? "Crónicas" : "Aventuras";
+}
+
+function sumLeagueStats(
+  rows: {
+    missions: number | string | null;
+    enemies_defeated: number | string | null;
+    treasure_gold: number | string | null;
+    points: number | string | null;
+  }[],
+): LeagueStatBlock {
+  return rows.reduce(
+    (acc, r) => ({
+      missions: acc.missions + Number(r.missions ?? 0),
+      enemies: acc.enemies + Number(r.enemies_defeated ?? 0),
+      gold: acc.gold + Number(r.treasure_gold ?? 0),
+      points: acc.points + Number(r.points ?? 0),
+    }),
+    { missions: 0, enemies: 0, gold: 0, points: 0 },
+  );
+}
+
+async function resolveLeagueId(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  leagueParam: string | null,
+): Promise<string | null> {
+  if (!leagueParam?.trim()) return null;
+  const raw = leagueParam.trim();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)) return raw;
+  const { data } = await supabase.from("leagues").select("id").eq("slug", raw).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
 }
 
 /** Tarjeta visual CRPG para boca a boca (héroe, compañía, liga…). */
@@ -32,62 +92,92 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "league";
   const id = searchParams.get("id");
+  const leagueParam = searchParams.get("league");
+  const titleQuery = searchParams.get("title");
 
-  const card: CardTone = {
+  const card: CardPayload = {
     eyebrow: "LA MARCA DEL ESTE · LIGA DE AVENTUREROS",
     title: "La Marca del Este",
     subtitle: "Liga de Aventureros",
     meta: "",
     portraitUrl: null,
-    attrs: null,
+    emblemUrl: null,
+    companyName: null,
+    xp: null,
+    level: null,
+    systemLabel: null,
+    leagueStats: null,
+    roster: null,
+    aggregatePoints: null,
     badges: [],
   };
 
-  if (id) {
-    const supabase = await createClient();
+  const supabase = id || type === "recruit" ? await createClient() : null;
+  const leagueId = supabase ? await resolveLeagueId(supabase, leagueParam) : null;
+
+  if (id && supabase) {
     if (type === "hero") {
       const { data } = await supabase
         .from("heroes")
-        .select(
-          "name, class, ancestry, level, ac, hp, hp_max, status, game_system, portrait_url, attr_str, attr_dex, attr_con, attr_int, attr_wis, attr_cha, groups(name)",
-        )
+        .select("name, class, ancestry, level, status, game_system, portrait_url, xp, groups(name)")
         .eq("id", id)
         .maybeSingle();
       if (data) {
         const ancestry = data.ancestry as string | null;
         const klass = data.class as string | null;
-        const system = String(data.game_system ?? "");
-        const systemLabel = system.includes("cronic") ? "Crónicas" : "Aventuras";
+        const sys = systemLabel(data.game_system as string | null);
         const g = data.groups as unknown as { name?: string } | null;
         card.title = data.name as string;
-        card.subtitle = [ancestry, klass].filter(Boolean).join(" · ") || "Héroe";
-        card.portraitUrl = toAbsolutePortrait(data.portrait_url as string | null);
-        card.attrs = [
-          { label: "FUE", score: Number(data.attr_str ?? 10) },
-          { label: "DES", score: Number(data.attr_dex ?? 10) },
-          { label: "CON", score: Number(data.attr_con ?? 10) },
-          { label: "INT", score: Number(data.attr_int ?? 10) },
-          { label: "SAB", score: Number(data.attr_wis ?? 10) },
-          { label: "CAR", score: Number(data.attr_cha ?? 10) },
-        ];
+        card.subtitle = [klass, ancestry].filter(Boolean).join(" · ") || "Héroe";
+        card.portraitUrl = toAbsoluteAsset(data.portrait_url as string | null);
+        card.companyName = g?.name ?? null;
+        card.xp = Number(data.xp ?? 0);
+        card.level = Number(data.level ?? 0);
+        card.systemLabel = sys;
         card.badges = [
-          systemLabel,
-          `Nivel ${data.level as number}`,
-          data.ac != null ? `CA ${data.ac}` : "",
-          data.hp_max != null ? `PG ${data.hp}/${data.hp_max}` : "",
-          g?.name ?? "",
+          sys,
+          card.level ? `Nivel ${card.level}` : "",
           data.status === "caido" ? "Caído" : data.status === "retirado" ? "Retirado" : "",
         ].filter(Boolean);
-        card.meta = card.badges.join(" · ");
         card.eyebrow = "HÉROE · LA MARCA DEL ESTE";
+
+        let statsQ = supabase.from("hero_league_stats").select("missions, enemies_defeated, treasure_gold, points").eq("hero_id", id);
+        if (leagueId) statsQ = statsQ.eq("league_id", leagueId);
+        const { data: statRows } = await statsQ;
+        if (statRows?.length) {
+          card.leagueStats = sumLeagueStats(statRows);
+          card.meta = leagueId ? "Estadísticas en liga" : "Estadísticas acumuladas";
+        }
       }
     } else if (type === "group") {
-      const { data } = await supabase.from("groups").select("name, motto, region, city").eq("id", id).maybeSingle();
+      const { data } = await supabase.from("groups").select("name, motto, region, city, emblem_url").eq("id", id).maybeSingle();
       if (data) {
         card.title = data.name as string;
-        card.subtitle = data.motto ? `«${data.motto}»` : "Compañía";
+        card.subtitle = data.motto ? `«${data.motto}»` : "Compañía de aventureros";
         card.meta = [data.city, data.region].filter(Boolean).join(" · ");
+        card.emblemUrl = toAbsoluteAsset(data.emblem_url as string | null);
         card.eyebrow = "COMPAÑÍA · LA MARCA DEL ESTE";
+
+        const { data: faces } = await supabase
+          .from("heroes")
+          .select("name, portrait_url")
+          .eq("group_id", id)
+          .order("status")
+          .order("level", { ascending: false })
+          .limit(8);
+        card.roster = (faces ?? []).map((h) => ({
+          name: h.name as string,
+          portraitUrl: toAbsoluteAsset(h.portrait_url as string | null),
+        }));
+
+        let gStatsQ = supabase.from("group_league_stats").select("points, missions, enemies_defeated, treasure_gold").eq("group_id", id);
+        if (leagueId) gStatsQ = gStatsQ.eq("league_id", leagueId);
+        const { data: gStatRows } = await gStatsQ;
+        if (gStatRows?.length) {
+          const summed = sumLeagueStats(gStatRows);
+          card.leagueStats = summed;
+          card.aggregatePoints = summed.points;
+        }
       }
     } else if (type === "league") {
       const { data } = await supabase.from("leagues").select("name, tagline, status").eq("id", id).maybeSingle();
@@ -118,10 +208,30 @@ export async function GET(req: Request) {
         card.subtitle = ((data.excerpt as string | null) ?? "").slice(0, 120) || "Crónica de la Liga";
         card.eyebrow = "CRÓNICA · LA MARCA DEL ESTE";
       }
+    } else if (type === "recruit") {
+      const { data } = await supabase.from("recruitment_posts").select("title, modality, region, city").eq("id", id).maybeSingle();
+      if (data) {
+        card.title = data.title as string;
+        card.subtitle = "Tablón de reclutamiento";
+        card.meta = [data.modality, data.city, data.region].filter(Boolean).join(" · ");
+        card.eyebrow = "RECLUTAMIENTO · LA MARCA DEL ESTE";
+      }
     }
+  } else if (type === "recruit" && titleQuery) {
+    card.title = titleQuery.slice(0, 120);
+    card.subtitle = "Tablón de reclutamiento";
+    card.eyebrow = "RECLUTAMIENTO · LA MARCA DEL ESTE";
   }
 
   const isHero = type === "hero" && !!id;
+  const isGroup = type === "group" && !!id;
+
+  const frameBg = "linear-gradient(145deg, #241c16 0%, #0c0a08 48%, #1a100e 100%)";
+  const gold = "#f0d48a";
+  const goldDim = "#c8a85c";
+  const parchment = "#e4dcc8";
+  const muted = "#c9bda6";
+  const blood = "#8e140e";
 
   return new ImageResponse(
     isHero ? (
@@ -130,15 +240,14 @@ export async function GET(req: Request) {
           height: "100%",
           width: "100%",
           display: "flex",
-          background: "linear-gradient(145deg, #241c16 0%, #0c0a08 48%, #1a100e 100%)",
-          color: "#e4dcc8",
+          background: frameBg,
+          color: parchment,
           fontFamily: "Georgia, serif",
           border: "14px solid #2a241d",
           boxSizing: "border-box",
           position: "relative",
         }}
       >
-        {/* Marco interior dorado */}
         <div
           style={{
             position: "absolute",
@@ -154,26 +263,17 @@ export async function GET(req: Request) {
             flexDirection: "row",
             width: "100%",
             height: "100%",
-            padding: 40,
-            gap: 36,
+            padding: 36,
+            gap: 32,
             position: "relative",
           }}
         >
-          {/* Retrato */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              width: 340,
-              flexShrink: 0,
-              gap: 14,
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", width: 300, flexShrink: 0, gap: 12 }}>
             <div
               style={{
                 display: "flex",
-                width: 340,
-                height: 420,
+                width: 300,
+                height: 380,
                 border: "4px solid #000",
                 boxShadow: "6px 6px 0 rgba(0,0,0,0.55), inset 0 0 0 2px #a8843f",
                 background: "#16130f",
@@ -187,34 +287,26 @@ export async function GET(req: Request) {
                 <img
                   src={card.portraitUrl}
                   alt=""
-                  width={340}
-                  height={420}
+                  width={300}
+                  height={380}
                   style={{ objectFit: "cover", width: "100%", height: "100%" }}
                 />
               ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: 120,
-                    color: "#a8843f",
-                    fontWeight: 700,
-                    lineHeight: 1,
-                  }}
-                >
-                  {(card.title.trim().charAt(0) || "?").toUpperCase()}
+                <div style={{ display: "flex", fontSize: 108, color: "#a8843f", fontWeight: 700, lineHeight: 1 }}>
+                  {heroInitial(card.title)}
                 </div>
               )}
             </div>
             {card.badges.length > 0 ? (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {card.badges.slice(0, 4).map((b) => (
+                {card.badges.map((b) => (
                   <div
                     key={b}
                     style={{
                       display: "flex",
-                      padding: "6px 10px",
-                      fontSize: 18,
-                      color: "#f0d48a",
+                      padding: "5px 10px",
+                      fontSize: 17,
+                      color: gold,
                       background: "#0b0908",
                       border: "2px solid #3a3229",
                     }}
@@ -226,7 +318,6 @@ export async function GET(req: Request) {
             ) : null}
           </div>
 
-          {/* Texto + atributos */}
           <div
             style={{
               display: "flex",
@@ -234,73 +325,206 @@ export async function GET(req: Request) {
               flex: 1,
               justifyContent: "space-between",
               minWidth: 0,
-              paddingTop: 8,
-              paddingBottom: 4,
+              paddingTop: 4,
+              paddingBottom: 2,
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ display: "flex", fontSize: 20, color: "#c8a85c", letterSpacing: 2 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", fontSize: 18, color: goldDim, letterSpacing: 2 }}>
                 {card.eyebrow}
               </div>
               <div
                 style={{
                   display: "flex",
-                  fontSize: card.title.length > 22 ? 48 : 58,
-                  color: "#f0d48a",
+                  fontSize: card.title.length > 24 ? 44 : 54,
+                  color: gold,
                   lineHeight: 1.05,
                   fontWeight: 700,
-                  maxWidth: 720,
+                  maxWidth: 760,
                 }}
               >
                 {card.title}
               </div>
-              <div style={{ display: "flex", fontSize: 28, color: "#c9bda6", maxWidth: 700 }}>
+              <div style={{ display: "flex", fontSize: 26, color: muted, maxWidth: 720 }}>
                 {card.subtitle}
               </div>
-              {card.badges.length > 4 ? (
-                <div style={{ display: "flex", fontSize: 22, color: "#8e140e" }}>
-                  {card.badges.slice(4).join(" · ")}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 22, color: parchment }}>
+                {card.systemLabel ? <span style={{ display: "flex" }}>{card.systemLabel}</span> : null}
+                {card.level != null && card.level > 0 ? (
+                  <span style={{ display: "flex" }}>
+                    Nivel {card.level}
+                    {card.xp != null ? ` · ${fmtNum(card.xp)} PX` : ""}
+                  </span>
+                ) : card.xp != null ? (
+                  <span style={{ display: "flex" }}>{fmtNum(card.xp)} PX</span>
+                ) : null}
+              </div>
+              {card.companyName ? (
+                <div style={{ display: "flex", fontSize: 22, color: goldDim }}>
+                  Compañía: <span style={{ display: "flex", marginLeft: 8, color: parchment }}>{card.companyName}</span>
                 </div>
               ) : null}
+              {card.meta ? <div style={{ display: "flex", fontSize: 18, color: blood }}>{card.meta}</div> : null}
             </div>
 
-            {card.attrs ? (
+            {card.leagueStats ? (
               <div
                 style={{
                   display: "flex",
                   flexDirection: "row",
                   flexWrap: "wrap",
-                  gap: 10,
-                  marginTop: 24,
+                  gap: 12,
+                  marginTop: 20,
                 }}
               >
-                {card.attrs.map((a) => (
+                {[
+                  { label: "Misiones", value: fmtNum(card.leagueStats.missions) },
+                  { label: "Enemigos", value: fmtNum(card.leagueStats.enemies) },
+                  { label: "Oro", value: fmtNum(card.leagueStats.gold) },
+                  { label: "Puntos", value: fmtNum(card.leagueStats.points) },
+                ].map((s) => (
                   <div
-                    key={a.label}
+                    key={s.label}
                     style={{
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
-                      width: 96,
-                      padding: "10px 6px",
+                      minWidth: 120,
+                      padding: "12px 16px",
                       background: "#0b0908",
                       border: "2px solid #000",
                       boxShadow: "inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000",
                     }}
                   >
-                    <div style={{ display: "flex", fontSize: 16, color: "#a8843f", letterSpacing: 1 }}>
-                      {a.label}
-                    </div>
-                    <div style={{ display: "flex", fontSize: 32, color: "#f0d48a", fontWeight: 700, lineHeight: 1.1 }}>
-                      {a.score}
-                    </div>
-                    <div style={{ display: "flex", fontSize: 18, color: "#c9bda6" }}>{fmtMod(a.score)}</div>
+                    <div style={{ display: "flex", fontSize: 15, color: "#a8843f", letterSpacing: 1 }}>{s.label}</div>
+                    <div style={{ display: "flex", fontSize: 34, color: gold, fontWeight: 700, lineHeight: 1.1 }}>{s.value}</div>
                   </div>
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <div style={{ display: "flex", fontSize: 20, color: muted, marginTop: 24 }}>
+                Sin gestas validadas en liga{leagueId ? " seleccionada" : ""} aún.
+              </div>
+            )}
           </div>
         </div>
+      </div>
+    ) : isGroup ? (
+      <div
+        style={{
+          height: "100%",
+          width: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: frameBg,
+          color: parchment,
+          fontFamily: "Georgia, serif",
+          border: "14px solid #2a241d",
+          boxSizing: "border-box",
+          padding: 36,
+          gap: 20,
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 24 }}>
+          <div
+            style={{
+              display: "flex",
+              width: 112,
+              height: 112,
+              flexShrink: 0,
+              border: "3px solid #000",
+              boxShadow: "4px 4px 0 rgba(0,0,0,0.5), inset 0 0 0 2px #a8843f",
+              background: "#16130f",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
+            }}
+          >
+            {card.emblemUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={card.emblemUrl} alt="" width={112} height={112} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+            ) : (
+              <div style={{ display: "flex", fontSize: 48, color: "#a8843f", fontWeight: 700 }}>{heroInitial(card.title)}</div>
+            )}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, gap: 8 }}>
+            <div style={{ display: "flex", fontSize: 17, color: goldDim, letterSpacing: 2 }}>{card.eyebrow}</div>
+            <div
+              style={{
+                display: "flex",
+                fontSize: card.title.length > 28 ? 40 : 50,
+                color: gold,
+                fontWeight: 700,
+                lineHeight: 1.05,
+              }}
+            >
+              {card.title}
+            </div>
+            <div style={{ display: "flex", fontSize: 24, color: muted }}>{card.subtitle}</div>
+            {card.meta ? <div style={{ display: "flex", fontSize: 18, color: blood }}>{card.meta}</div> : null}
+          </div>
+          {card.aggregatePoints != null ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                padding: "14px 20px",
+                background: "#0b0908",
+                border: "2px solid #a8843f",
+                flexShrink: 0,
+              }}
+            >
+              <div style={{ display: "flex", fontSize: 14, color: goldDim, letterSpacing: 1 }}>PUNTOS</div>
+              <div style={{ display: "flex", fontSize: 36, color: gold, fontWeight: 700 }}>{fmtNum(card.aggregatePoints)}</div>
+            </div>
+          ) : null}
+        </div>
+
+        <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "center", gap: 12 }}>
+          <div style={{ display: "flex", fontSize: 18, color: goldDim, letterSpacing: 1 }}>ROSTRO DE LA COMPAÑÍA</div>
+          {card.roster && card.roster.length > 0 ? (
+            <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 14 }}>
+              {card.roster.map((face, i) => (
+                <div
+                  key={`${face.name}-${i}`}
+                  style={{
+                    display: "flex",
+                    width: 118,
+                    height: 118,
+                    border: "2px solid #000",
+                    boxShadow: "3px 3px 0 rgba(0,0,0,0.45), inset 0 0 0 1px #a8843f",
+                    background: "#16130f",
+                    overflow: "hidden",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {face.portraitUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={face.portraitUrl}
+                      alt=""
+                      width={118}
+                      height={118}
+                      style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                    />
+                  ) : (
+                    <div style={{ display: "flex", fontSize: 36, color: "#a8843f", fontWeight: 700 }}>{heroInitial(face.name)}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: "flex", fontSize: 22, color: muted }}>Aún no hay héroes en el registro.</div>
+          )}
+        </div>
+
+        {card.leagueStats ? (
+          <div style={{ display: "flex", fontSize: 20, color: muted }}>
+            {fmtNum(card.leagueStats.missions)} misiones · {fmtNum(card.leagueStats.enemies)} enemigos · {fmtNum(card.leagueStats.gold)} oro
+          </div>
+        ) : null}
       </div>
     ) : (
       <div
@@ -312,19 +536,17 @@ export async function GET(req: Request) {
           justifyContent: "flex-end",
           padding: 56,
           background: "linear-gradient(165deg, #1a1410 0%, #0b0908 55%, #120e0c 100%)",
-          color: "#e4dcc8",
+          color: parchment,
           fontFamily: "Georgia, serif",
           border: "16px solid #2a241d",
         }}
       >
-        <div style={{ display: "flex", fontSize: 22, color: "#c8a85c", marginBottom: 12, letterSpacing: 2 }}>
-          {card.eyebrow}
-        </div>
-        <div style={{ display: "flex", fontSize: 54, color: "#f0d48a", lineHeight: 1.05, maxWidth: 1040, fontWeight: 700 }}>
+        <div style={{ display: "flex", fontSize: 22, color: goldDim, marginBottom: 12, letterSpacing: 2 }}>{card.eyebrow}</div>
+        <div style={{ display: "flex", fontSize: 54, color: gold, lineHeight: 1.05, maxWidth: 1040, fontWeight: 700 }}>
           {card.title}
         </div>
-        <div style={{ display: "flex", fontSize: 28, marginTop: 18, color: "#c9bda6", maxWidth: 1000 }}>{card.subtitle}</div>
-        {card.meta ? <div style={{ display: "flex", fontSize: 22, marginTop: 14, color: "#8e140e" }}>{card.meta}</div> : null}
+        <div style={{ display: "flex", fontSize: 28, marginTop: 18, color: muted, maxWidth: 1000 }}>{card.subtitle}</div>
+        {card.meta ? <div style={{ display: "flex", fontSize: 22, marginTop: 14, color: blood }}>{card.meta}</div> : null}
       </div>
     ),
     {

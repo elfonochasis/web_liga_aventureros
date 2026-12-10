@@ -2,6 +2,7 @@
  * Export PDF de héroe: plantillas oficiales por sistema (fallback layout Liga).
  */
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import { attrModFor, findSpell, resolveGameSystem } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { buildCronicasOfficialPdf } from "./official-cronicas-pdf";
@@ -90,17 +91,17 @@ async function buildHeroPdfLegacy(input: HeroPdfInput): Promise<Uint8Array> {
   if (hero.alignment) draw(`Alineamiento: ${hero.alignment}`, 10);
   y -= 4;
 
-  const sheet = (hero.sheet ?? {}) as { class_features?: string[]; species_traits?: string[] };
-  if (sheet.class_features?.length) {
+  const abilities = resolveHeroAbilities(hero);
+  if (abilities.classFeatures.length) {
     draw("Rasgos de clase", 13, bold, gold);
-    for (const f of sheet.class_features.slice(0, 12)) {
+    for (const f of abilities.classFeatures.slice(0, 12)) {
       for (const ln of line(`• ${f}`, 95)) draw(ln, 9);
     }
     y -= 2;
   }
-  if (sheet.species_traits?.length) {
+  if (abilities.speciesAll.length) {
     draw("Rasgos de especie", 13, bold, gold);
-    for (const f of sheet.species_traits.slice(0, 8)) {
+    for (const f of abilities.speciesAll.slice(0, 8)) {
       for (const ln of line(`• ${f}`, 95)) draw(ln, 9);
     }
     y -= 2;

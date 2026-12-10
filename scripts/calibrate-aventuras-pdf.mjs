@@ -15,7 +15,7 @@ const templatePath = path.join(root, "assets", "templates", "aventuras-sheet.pdf
 const outDir = path.join(root, "tmp-calib");
 fs.mkdirSync(outDir, { recursive: true });
 
-/** Marcadores imagen (top-left) alineados con aventuras-field-map. */
+/** Marcadores imagen (top-left) — mantener en sync con AVENTURAS_CALIB_MARKS_* del field-map. */
 const MARKS_P1 = [
   ["nombre", 280, 290],
   ["clase", 570, 290],
@@ -24,28 +24,34 @@ const MARKS_P1 = [
   ["ali", 280, 357],
   ["mov", 470, 357],
   ["ini", 640, 357],
-  ["ca", 528, 478],
-  ["pgA", 605, 495],
-  ["pgM", 700, 495],
-  ["dado", 700, 545],
+  ["ca", 318, 470],
+  ["pgA", 540, 490],
+  ["pgM", 640, 490],
+  ["dado", 580, 545],
   ["fue", 305, 660],
   ["des", 305, 726],
   ["con", 305, 794],
   ["int", 305, 860],
   ["sab", 305, 926],
   ["car", 305, 992],
-  ["mF", 475, 672],
-  ["mD", 475, 738],
-  ["mC", 475, 806],
-  ["mI", 475, 872],
-  ["mS", 475, 938],
-  ["mA", 475, 1004],
-  ["ar1", 275, 1125],
-  ["idi", 280, 1475],
+  ["sv0", 728, 630],
+  ["sv1", 728, 688],
+  ["sv2", 728, 746],
+  ["sv3", 728, 804],
+  ["sv4", 728, 862],
+  ["ar1", 275, 1120],
+  ["atk1", 528, 1120],
+  ["dmg1", 605, 1120],
+  ["t0", 314, 1305],
+  ["t9", 782, 1305],
+  ["idi", 380, 1425],
+  ["jug", 780, 1425],
 ];
 const MARKS_P2 = [
-  ["hab", 250, 340],
+  ["hab", 250, 320],
+  ["conj", 250, 620],
   ["eq", 250, 990],
+  ["notas", 250, 1280],
 ];
 
 function extractImages(pdfBytes) {
@@ -103,4 +109,3 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
-

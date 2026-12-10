@@ -38,12 +38,13 @@ const ADVENTURE_PUBLIC =
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("leagues").select("name, tagline").eq("slug", slug).maybeSingle();
+  const { data } = await supabase.from("leagues").select("id, name, tagline").eq("slug", slug).maybeSingle();
   if (!data) return { title: "Liga" };
   return socialMetadata({
     title: data.name,
     description: data.tagline || "Liga de La Marca del Este",
     path: `/ligas/${slug}`,
+    imagePath: `/og/card?type=league&id=${encodeURIComponent(data.id as string)}`,
   });
 }
 

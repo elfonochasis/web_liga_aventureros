@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { humanError, num, str, withMsg } from "@/lib/format";
 import type { LeagueEquipmentPackItem } from "@/lib/types";
+import { leagueFields } from "@/lib/leagues/form-fields";
 
 function parseItems(raw: string | null): LeagueEquipmentPackItem[] {
   if (!raw?.trim()) return [];
@@ -60,7 +61,60 @@ export async function saveLeagueAsPreset(fd: FormData) {
   });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/admin/ligas");
+  revalidatePath("/admin/presets/ligas");
   redirect(withMsg(back, "ok", "Preset de liga guardado."));
+}
+
+/** Payload JSON de preset (sin identidad visual de la liga). */
+function leaguePresetPayload(fd: FormData) {
+  const f = leagueFields(fd);
+  const { name: _n, tagline: _t, banner_url: _b, ...payload } = f;
+  return payload;
+}
+
+/** Crea o actualiza una plantilla de liga reutilizable. */
+export async function upsertLeaguePreset(fd: FormData) {
+  const { supabase } = await requireRole(["admin"], "/admin");
+  const back = str(fd, "back") || "/admin/presets/ligas";
+  const id = str(fd, "preset_id");
+  const name = str(fd, "name");
+  if (!name) redirect(withMsg(back, "err", "La plantilla necesita un nombre."));
+  const payload = leaguePresetPayload(fd);
+
+  const row = {
+    name,
+    description: str(fd, "description"),
+    game_system: payload.game_system,
+    payload,
+    active: fd.get("active") !== "false",
+    sort_index: Math.round(num(fd, "sort_index", 0)),
+  };
+
+  const { error } = id
+    ? await supabase.from("league_presets").update(row).eq("id", id)
+    : await supabase.from("league_presets").insert({ ...row, is_system: false });
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  revalidatePath("/admin/ligas");
+  redirect(withMsg(back, "ok", id ? "Plantilla actualizada." : "Plantilla creada."));
+}
+
+/** Borra una plantilla de liga (no las del sistema). */
+export async function deleteLeaguePreset(fd: FormData) {
+  const { supabase } = await requireRole(["admin"], "/admin");
+  const back = str(fd, "back") || "/admin/presets/ligas";
+  const id = str(fd, "preset_id");
+  if (!id) redirect(withMsg(back, "err", "Plantilla no encontrada."));
+
+  const { data: row } = await supabase.from("league_presets").select("is_system").eq("id", id).maybeSingle();
+  if (!row) redirect(withMsg(back, "err", "Plantilla no encontrada."));
+  if (row.is_system) redirect(withMsg(back, "err", "No se puede borrar una plantilla del sistema."));
+
+  const { error } = await supabase.from("league_presets").delete().eq("id", id);
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  revalidatePath(back);
+  revalidatePath("/admin/ligas");
+  redirect(withMsg(back, "ok", "Plantilla eliminada."));
 }
 
 /** Crea o actualiza un preset de pack de equipo. */

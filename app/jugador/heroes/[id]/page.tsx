@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Flash, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
 import { HeroSheetEditor } from "@/components/HeroSheetEditor";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod } from "@/lib/rules";
@@ -169,7 +170,12 @@ export default async function EditHeroPage({
               </form>
             </Panel>
           ) : editable ? (
-            <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} />
+            <>
+              <Panel title="Rasgos" icon="spell-book">
+                <HeroAbilitiesPanel hero={hero} title="" />
+              </Panel>
+              <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} />
+            </>
           ) : null}
 
           <Panel title="Destino del héroe" icon="hourglass">
