@@ -54,7 +54,7 @@ export default async function LeagueLayout({
             </p>
           )}
           <div className="mt-5 flex justify-center motion-rise motion-rise-delay-2">
-            <SystemSeal system={league.game_system} size="lg" short />
+            <SystemSeal system={league.game_system} size="xl" className="system-seal--banner" />
           </div>
           <p className="mt-4 text-muted motion-rise motion-rise-delay-2">
             {fmtDate(league.starts_on)} – {fmtDate(league.ends_on)}

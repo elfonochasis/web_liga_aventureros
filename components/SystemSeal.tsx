@@ -16,12 +16,13 @@ const LOGO: Record<GameSystemId, { src: string; width: number; height: number; a
   },
 };
 
-type SealSize = "sm" | "md" | "lg";
+type SealSize = "sm" | "md" | "lg" | "xl";
 
 const SIZE_CLASS: Record<SealSize, string> = {
   sm: "system-seal--sm",
   md: "system-seal--md",
   lg: "system-seal--lg",
+  xl: "system-seal--xl",
 };
 
 /**
@@ -51,7 +52,15 @@ export function SystemSeal({
         width={logo.width}
         height={logo.height}
         className="system-seal__logo"
-        sizes={size === "lg" ? "(max-width: 640px) 70vw, 280px" : size === "md" ? "160px" : "120px"}
+        sizes={
+          size === "xl"
+            ? "(max-width: 640px) 85vw, 420px"
+            : size === "lg"
+              ? "(max-width: 640px) 70vw, 320px"
+              : size === "md"
+                ? "180px"
+                : "120px"
+        }
       />
       <span className={short ? "sr-only" : "system-seal__label"}>{label}</span>
     </span>

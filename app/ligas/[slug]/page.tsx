@@ -203,10 +203,10 @@ export default async function LeaguePage({
                   <dt>Formato</dt>
                   <dd>{league.format === "oneshot" ? "One-shot" : "Temporada"}</dd>
                 </div>
-                <div className="stat-line">
+                <div className="stat-line stat-line--system">
                   <dt>Sistema</dt>
                   <dd>
-                    <SystemSeal system={league.game_system} short />
+                    <SystemSeal system={league.game_system} size="md" />
                   </dd>
                 </div>
                 <div className="stat-line">

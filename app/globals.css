@@ -77,12 +77,12 @@
   .brand-logo-wrap {
     max-width: min(92vw, 560px);
   }
-  /* Logos blancos con fondo transparente: sin invert (el filtro viejo los ennegrecía). */
+  /* Trazo negro sobre transparente → blanco legible en el fondo oscuro. */
   .brand-logo {
     width: 100%;
     height: auto;
     image-rendering: auto;
-    filter: drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
+    filter: invert(1) drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
   }
   .skip-link {
     position: absolute;
@@ -1071,16 +1071,43 @@
     object-fit: contain;
   }
   .system-seal--sm .system-seal__logo { max-height: 2.25rem; }
-  .system-seal--md .system-seal__logo { max-height: 3.25rem; }
-  .system-seal--lg .system-seal__logo { max-height: 4.5rem; }
+  .system-seal--md .system-seal__logo { max-height: 3.75rem; }
+  .system-seal--lg .system-seal__logo { max-height: 5.5rem; }
+  .system-seal--xl .system-seal__logo { max-height: 7.5rem; max-width: min(92vw, 26rem); }
   .system-seal__label {
     line-height: 1.25;
+  }
+  .system-seal--banner {
+    align-items: center;
+    text-align: center;
+    gap: 0.55rem;
+  }
+  .system-seal--banner .system-seal__label {
+    font-size: 1.05rem;
+    color: var(--color-gold-bright);
   }
   .stat-line .system-seal {
     align-items: flex-end;
     max-width: 100%;
   }
   .stat-line .system-seal__logo { max-height: 1.85rem; }
+  .stat-line--system {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .stat-line--system dt { margin-bottom: 0.15rem; }
+  .stat-line--system dd {
+    max-width: 100%;
+    text-align: left;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+  .stat-line--system .system-seal {
+    align-items: flex-start;
+  }
+  .stat-line--system .system-seal__logo { max-height: 3.75rem; }
   .hero-banner .subtitle-flavor {
     margin-top: 1.25rem;
     padding-inline: 0.5rem;
