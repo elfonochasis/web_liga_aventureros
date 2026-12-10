@@ -78,12 +78,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           </div>
         )}
         <div className="brand-logo-wrap motion-rise">
+          {/* Asset blanco sobre transparente (sin CSS invert); ?v evita caché del PNG antiguo. */}
           <Image
-            src="/brand/logia-aventureros.png"
+            src="/brand/logia-aventureros.png?v=twotone2"
             alt="Logia de Aventureros de La Marca del Este"
             width={1024}
             height={484}
             priority
+            unoptimized
             className="brand-logo h-auto w-full max-w-[min(92vw,560px)]"
             sizes="(max-width: 640px) 92vw, 560px"
           />

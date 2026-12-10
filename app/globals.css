@@ -73,16 +73,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* Logo de la iniciativa (trazo oscuro → hueso/oro sobre piedra). */
+  /* Logo de la iniciativa: PNG bicolor (hueso + oro) sobre transparente. */
   .brand-logo-wrap {
     max-width: min(92vw, 560px);
   }
-  /* Trazo negro sobre transparente → blanco legible en el fondo oscuro. */
   .brand-logo {
     width: 100%;
     height: auto;
     image-rendering: auto;
-    filter: invert(1) drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85)) drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55));
   }
   .skip-link {
     position: absolute;
