@@ -54,7 +54,7 @@ function MetaChips({ chips }: { chips: ItemMetaChip[] }) {
 export function ItemRuleCard({
   item,
   actions,
-  defaultOpen,
+  defaultOpen = true,
   className = "",
   titleClassName = "text-gold",
   qty,
@@ -72,7 +72,6 @@ export function ItemRuleCard({
   if (extraMeta) chips.push({ key: "combat", label: extraMeta, emphasize: true });
   const details = itemDetailLines(item);
   const body = item.notes?.trim();
-  const hasBody = !!(body || details.length);
   const icon = resolveCatalogIcon({
     gameIcon: item.gameIcon,
     kind: item.kind,
@@ -91,23 +90,25 @@ export function ItemRuleCard({
         </span>
         {actions && <span className="rule-card__actions">{actions}</span>}
       </summary>
-      {hasBody && (
-        <div className="rule-card__body">
-          {body && <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>}
-          {details.length > 0 && (
-            <dl className="rule-card__dl">
-              {details.map((d) => (
-                <div key={d.label} className="rule-card__dl-row">
-                  <dt>{d.label}</dt>
-                  <dd className="tabular-nums">
-                    <strong>{d.value}</strong>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      )}
+      <div className="rule-card__body">
+        {body ? (
+          <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>
+        ) : (
+          <p className="text-sm text-muted">Sin descripción en el catálogo.</p>
+        )}
+        {details.length > 0 && (
+          <dl className="rule-card__dl">
+            {details.map((d) => (
+              <div key={d.label} className="rule-card__dl-row">
+                <dt>{d.label}</dt>
+                <dd className="tabular-nums">
+                  <strong>{d.value}</strong>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
     </details>
   );
 }
@@ -116,7 +117,7 @@ export function ItemRuleCard({
 export function SpellRuleCard({
   spell,
   actions,
-  defaultOpen,
+  defaultOpen = true,
   className = "",
 }: RuleCardBase & { spell: Spell }) {
   const meta = spellMetaLine(spell);
@@ -166,6 +167,56 @@ export function SpellRuleCard({
   );
 }
 
+/** Tarjeta de rasgo / habilidad (clase o especie), estilo hoja Foundry. */
+export function FeatureRuleCard({
+  title,
+  description,
+  source,
+  level,
+  actions,
+  defaultOpen = true,
+  className = "",
+}: RuleCardBase & {
+  title: string;
+  description: string;
+  source?: "class" | "species" | "general";
+  level?: number;
+}) {
+  const body = description.trim();
+  const head = title.trim();
+  const same = foldText(body) === foldText(head);
+  const sourceLabel =
+    source === "species" ? "Especie" : source === "class" ? "Clase" : source === "general" ? "General" : null;
+  return (
+    <details className={`rule-card rule-card--feature ${className}`} open={defaultOpen}>
+      <summary className="rule-card__summary">
+        <span className="rule-card__main">
+          <span className="font-heading rule-card__title text-gold-bright inline-flex items-center gap-2">
+            <Icon name="sparkles" size={32} />
+            {head}
+          </span>
+          <span className="rule-card__chips">
+            {sourceLabel && <span className="badge badge-ghost">{sourceLabel}</span>}
+            {level != null && level > 1 && <span className="badge badge-gold">Nv. {level}</span>}
+          </span>
+        </span>
+        {actions && <span className="rule-card__actions">{actions}</span>}
+      </summary>
+      <div className="rule-card__body">
+        {same ? (
+          <p className="text-sm text-muted">Sin detalle adicional; edita el rasgo en Administración → Reglas para añadir descripción larga.</p>
+        ) : (
+          <p className="text-sm text-bone whitespace-pre-wrap">{body || "Sin descripción."}</p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function foldText(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
 /** Tarjeta genérica (admin listados, tienda sin catálogo completo). */
 export function GenericRuleCard({
   title,
@@ -174,7 +225,7 @@ export function GenericRuleCard({
   description,
   href,
   actions,
-  defaultOpen,
+  defaultOpen = true,
   className = "",
   titleClassName = "text-gold",
 }: RuleCardBase & {

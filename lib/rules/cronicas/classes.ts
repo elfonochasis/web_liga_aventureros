@@ -2,7 +2,9 @@
  * Crónicas de la Marca del Este: especies, clases, alineamientos, dinero inicial
  * y ayudas de carga (límite de carga / valor de estorbo).
  * Fuente: Crónicas de la Marca del Este, caps. 2-5 (datos transcritos del libro).
+ * Rasgos: «Título | Descripción» vía `feat` para rule_features.
  */
+import { feat } from "../feature-text";
 import { attachProgression, CRONICAS_PROGRESSION } from "../progression";
 import type { ClassDef, SpeciesDef, StartingGold } from "../types";
 
@@ -19,9 +21,12 @@ export const cronicasSpecies: SpeciesDef[] = [
     favoredClasses: ALL_CLASSES,
     notes: "Una característica primaria según la clase y dos de libre elección. Esperanza de vida hasta 70 años.",
     traits: [
-      "Una característica primaria de la clase + dos de libre elección.",
-      "Todas las clases son predilectas.",
-      "Esperanza de vida hasta ~70 años.",
+      feat(
+        "Características flexibles",
+        "Una característica primaria de la clase + dos de libre elección.",
+      ),
+      feat("Clases predilectas", "Todas las clases son predilectas."),
+      feat("Longevidad", "Esperanza de vida hasta ~70 años."),
     ],
   },
   {
@@ -33,14 +38,23 @@ export const cronicasSpecies: SpeciesDef[] = [
     movement: 10,
     favoredClasses: ["bardo", "caballero", "druida", "explorador", "guerrero", "ladron", "mago"],
     skillNotes: [
-      "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
-      "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      feat(
+        "Pericias (explorador)",
+        "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
+      feat(
+        "Pericias (asesino/ladrón)",
+        "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
     ],
     notes: "Esperanza de vida hasta 1.500 años. Sentidos afinados (+2 a escuchar) y resistencia al sueño.",
     traits: [
-      "DES +1, CON −1.",
-      "Sentidos afinados (+2 a escuchar); resistencia al sueño.",
-      "Movimiento 10 m; tamaño mediano.",
+      feat("Modificadores", "DES +1, CON −1."),
+      feat(
+        "Sentidos élficos",
+        "Sentidos afinados (+2 a escuchar); resistencia al sueño.",
+      ),
+      feat("Tamaño y marcha", "Movimiento 10 m; tamaño mediano."),
     ],
   },
   {
@@ -52,11 +66,21 @@ export const cronicasSpecies: SpeciesDef[] = [
     movement: 10,
     favoredClasses: ["asesino", "clerigo", "explorador", "guerrero", "ladron", "mago"],
     skillNotes: [
-      "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
-      "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      feat(
+        "Pericias (explorador)",
+        "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
+      feat(
+        "Pericias (asesino/ladrón)",
+        "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
     ],
     notes: "Esperanza de vida hasta 1.500 años.",
-    traits: ["DES +1, CON −1.", "Movimiento 10 m; tamaño mediano.", "Esperanza de vida hasta ~1.500 años."],
+    traits: [
+      feat("Modificadores", "DES +1, CON −1."),
+      feat("Tamaño y marcha", "Movimiento 10 m; tamaño mediano."),
+      feat("Longevidad", "Esperanza de vida hasta ~1.500 años."),
+    ],
   },
   {
     id: "enano",
@@ -66,9 +90,18 @@ export const cronicasSpecies: SpeciesDef[] = [
     size: "pequeño",
     movement: 6,
     favoredClasses: ["barbaro", "bardo", "clerigo", "ladron", "guerrero"],
-    skillNotes: ["Como asesino o ladrón: +2 a encontrar trampas en el interior de construcciones."],
+    skillNotes: [
+      feat(
+        "Trampas en piedra",
+        "Como asesino o ladrón: +2 a encontrar trampas en el interior de construcciones.",
+      ),
+    ],
     notes: "Esperanza de vida hasta 550 años.",
-    traits: ["DES −1, CON +1.", "Tamaño pequeño; movimiento 6 m.", "Esperanza de vida hasta ~550 años."],
+    traits: [
+      feat("Modificadores", "DES −1, CON +1."),
+      feat("Tamaño y marcha", "Tamaño pequeño; movimiento 6 m."),
+      feat("Longevidad", "Esperanza de vida hasta ~550 años."),
+    ],
   },
   {
     id: "gnomo",
@@ -78,9 +111,13 @@ export const cronicasSpecies: SpeciesDef[] = [
     size: "pequeño",
     movement: 6,
     favoredClasses: ["bardo", "druida", "ilusionista", "ladron"],
-    skillNotes: ["Como asesino o ladrón: +3 a escuchar."],
+    skillNotes: [feat("Escuchar", "Como asesino o ladrón: +3 a escuchar.")],
     notes: "Esperanza de vida hasta 350 años.",
-    traits: ["INT +1, FUE −1.", "Tamaño pequeño; movimiento 6 m.", "Esperanza de vida hasta ~350 años."],
+    traits: [
+      feat("Modificadores", "INT +1, FUE −1."),
+      feat("Tamaño y marcha", "Tamaño pequeño; movimiento 6 m."),
+      feat("Longevidad", "Esperanza de vida hasta ~350 años."),
+    ],
   },
   {
     id: "halfling",
@@ -91,11 +128,21 @@ export const cronicasSpecies: SpeciesDef[] = [
     movement: 6,
     favoredClasses: ["bardo", "clerigo", "druida", "explorador", "guerrero", "ladron"],
     skillNotes: [
-      "Como explorador: +2 a camuflaje, +2 a moverse en silencio.",
-      "Como asesino o ladrón: +2 a moverse en silencio, +2 a esconderse.",
+      feat(
+        "Pericias (explorador)",
+        "Como explorador: +2 a camuflaje, +2 a moverse en silencio.",
+      ),
+      feat(
+        "Pericias (asesino/ladrón)",
+        "Como asesino o ladrón: +2 a moverse en silencio, +2 a esconderse.",
+      ),
     ],
     notes: "Esperanza de vida hasta 100 años.",
-    traits: ["DES +1, FUE −1.", "Tamaño pequeño; movimiento 6 m.", "Esperanza de vida hasta ~100 años."],
+    traits: [
+      feat("Modificadores", "DES +1, FUE −1."),
+      feat("Tamaño y marcha", "Tamaño pequeño; movimiento 6 m."),
+      feat("Longevidad", "Esperanza de vida hasta ~100 años."),
+    ],
   },
   {
     id: "semielfo",
@@ -106,11 +153,21 @@ export const cronicasSpecies: SpeciesDef[] = [
     movement: 10,
     favoredClasses: ALL_CLASSES,
     skillNotes: [
-      "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
-      "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      feat(
+        "Pericias (explorador)",
+        "Como explorador: +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
+      feat(
+        "Pericias (asesino/ladrón)",
+        "Como asesino o ladrón: +2 a escuchar, +2 a moverse en silencio, +2 a encontrar trampas.",
+      ),
     ],
     notes: "Esperanza de vida hasta 200 años.",
-    traits: ["DES +1, CON −1.", "Todas las clases predilectas.", "Movimiento 10 m; esperanza de vida ~200 años."],
+    traits: [
+      feat("Modificadores", "DES +1, CON −1."),
+      feat("Clases predilectas", "Todas las clases predilectas."),
+      feat("Tamaño y longevidad", "Movimiento 10 m; esperanza de vida ~200 años."),
+    ],
   },
   {
     id: "semiorco",
@@ -120,9 +177,13 @@ export const cronicasSpecies: SpeciesDef[] = [
     size: "mediano",
     movement: 10,
     favoredClasses: ["asesino", "barbaro", "clerigo", "explorador", "guerrero", "ladron"],
-    skillNotes: ["Como explorador: +2 a rastrear."],
+    skillNotes: [feat("Rastrear", "Como explorador: +2 a rastrear.")],
     notes: "Esperanza de vida hasta 60 años.",
-    traits: ["FUE +1, CON +1, CAR −2.", "Movimiento 10 m.", "Esperanza de vida hasta ~60 años."],
+    traits: [
+      feat("Modificadores", "FUE +1, CON +1, CAR −2."),
+      feat("Tamaño y marcha", "Movimiento 10 m."),
+      feat("Longevidad", "Esperanza de vida hasta ~60 años."),
+    ],
   },
 ];
 
@@ -167,9 +228,12 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera"],
     armor: ["armadura de cuero acolchado, endurecido o tachonado"],
     features: [
-      "Habilidades de asesino (sigilo, trampas, venenos… según tabla de clase).",
-      "Alineamiento: cualquiera no bueno.",
-      "Armadura de cuero; armas cualquiera. DG d6.",
+      feat(
+        "Habilidades de asesino",
+        "Sigilo, trampas, venenos… según la tabla de clase.",
+      ),
+      feat("Alineamiento", "Alineamiento: cualquiera no bueno."),
+      feat("Equipo y DG", "Armadura de cuero; armas cualquiera. DG d6."),
     ],
   }),
   def({
@@ -180,9 +244,9 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera"],
     armor: ["cualquiera"],
     features: [
-      "Furia / resistencia salvaje (según manual).",
-      "Cualquier arma y armadura. DG d12.",
-      "Afinidad con el yermo y la supervivencia.",
+      feat("Furia salvaje", "Furia / resistencia salvaje según el manual."),
+      feat("Arsenal completo", "Cualquier arma y armadura. DG d12."),
+      feat("Yermo", "Afinidad con el yermo y la supervivencia."),
     ],
   }),
   def({
@@ -214,9 +278,12 @@ const cronicasClassDefs: ClassDef[] = [
       "peto de coraza",
     ],
     features: [
-      "Música, lore e inspiración (habilidades de bardo).",
-      "Armas y armaduras limitadas (lista de clase).",
-      "Primaria CAR. DG d10.",
+      feat("Música y lore", "Música, lore e inspiración (habilidades de bardo)."),
+      feat(
+        "Equipo limitado",
+        "Armas y armaduras limitadas (lista de clase).",
+      ),
+      feat("Primaria CAR", "Primaria CAR. DG d10."),
     ],
   }),
   def({
@@ -227,9 +294,12 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera salvo las prohibidas por su código de conducta"],
     armor: ["cualquiera"],
     features: [
-      "Código de conducta / honor de caballería.",
-      "Montura y liderazgo (según manual).",
-      "Cualquier armadura; armas con restricciones del código. DG d10.",
+      feat("Código de conducta", "Código de conducta / honor de caballería."),
+      feat("Montura y liderazgo", "Montura y liderazgo según el manual."),
+      feat(
+        "Equipo y código",
+        "Cualquier armadura; armas con restricciones del código. DG d10.",
+      ),
     ],
   }),
   def({
@@ -241,9 +311,15 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["bastón", "cachiporra", "garrote", "honda", "lucero del alba", "martillo de guerra", "martillo ligero", "maza"],
     armor: ["cualquiera"],
     features: [
-      "Conjuros divinos; vínculo con deidad.",
-      "Expulsar / influir muertos vivientes (según manual).",
-      "Armas contundentes de la lista; cualquier armadura. DG d8.",
+      feat("Conjuros divinos", "Conjuros divinos; vínculo con deidad."),
+      feat(
+        "Expulsar muertos vivientes",
+        "Expulsar / influir muertos vivientes según el manual.",
+      ),
+      feat(
+        "Armamento sagrado",
+        "Armas contundentes de la lista; cualquier armadura. DG d8.",
+      ),
     ],
   }),
   def({
@@ -271,9 +347,15 @@ const cronicasClassDefs: ClassDef[] = [
     ],
     armor: ["solo armaduras de cuero"],
     features: [
-      "Conjuros druidicos; alineamiento neutral.",
-      "Solo armaduras de cuero; armas de la lista natural.",
-      "Formas / poderes de la naturaleza a niveles altos (manual). DG d8.",
+      feat("Conjuros druidicos", "Conjuros druidicos; alineamiento neutral."),
+      feat(
+        "Equipo natural",
+        "Solo armaduras de cuero; armas de la lista natural.",
+      ),
+      feat(
+        "Formas de la naturaleza",
+        "Formas / poderes de la naturaleza a niveles altos (manual). DG d8.",
+      ),
     ],
   }),
   def({
@@ -291,9 +373,15 @@ const cronicasClassDefs: ClassDef[] = [
       "peto de coraza",
     ],
     features: [
-      "Rastrear, camuflaje y supervivencia.",
-      "Armaduras medias/ligeras de la lista; cualquier arma. DG d10.",
-      "Bonificadores raciales de especie si aplica (ver especie).",
+      feat("Supervivencia", "Rastrear, camuflaje y supervivencia."),
+      feat(
+        "Equipo de campo",
+        "Armaduras medias/ligeras de la lista; cualquier arma. DG d10.",
+      ),
+      feat(
+        "Bonos de especie",
+        "Bonificadores raciales de especie si aplica (ver especie).",
+      ),
     ],
   }),
   def({
@@ -304,8 +392,11 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera"],
     armor: ["cualquiera"],
     features: [
-      "Especialista en combate; mejor progresión marcial.",
-      "Cualquier arma y armadura. DG d10.",
+      feat(
+        "Especialista en combate",
+        "Especialista en combate; mejor progresión marcial.",
+      ),
+      feat("Arsenal completo", "Cualquier arma y armadura. DG d10."),
     ],
   }),
   def({
@@ -317,8 +408,8 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["bastón", "daga", "dardo", "garrote"],
     armor: ["ninguna"],
     features: [
-      "Conjuros de ilusionista (lista propia).",
-      "Sin armadura; armas ligeras. DG d4.",
+      feat("Conjuros de ilusión", "Conjuros de ilusionista (lista propia)."),
+      feat("Sin armadura", "Sin armadura; armas ligeras. DG d4."),
     ],
   }),
   def({
@@ -329,9 +420,15 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera"],
     armor: ["armadura de cuero acolchado, endurecido o tachonado"],
     features: [
-      "Habilidades de ladrón (sigilo, trampas, abrir cerraduras…).",
-      "Armadura de cuero; cualquier arma. DG d6.",
-      "Bonificadores raciales de especie si aplica (ver especie).",
+      feat(
+        "Habilidades de ladrón",
+        "Sigilo, trampas, abrir cerraduras… según la tabla de clase.",
+      ),
+      feat("Equipo ligero", "Armadura de cuero; cualquier arma. DG d6."),
+      feat(
+        "Bonos de especie",
+        "Bonificadores raciales de especie si aplica (ver especie).",
+      ),
     ],
   }),
   def({
@@ -343,8 +440,8 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["bastón", "daga", "dardo", "garrote"],
     armor: ["ninguna"],
     features: [
-      "Conjuros arcanos; grimorio.",
-      "Sin armadura; armas ligeras. DG d4.",
+      feat("Conjuros arcanos", "Conjuros arcanos; grimorio."),
+      feat("Sin armadura", "Sin armadura; armas ligeras. DG d4."),
     ],
   }),
   def({
@@ -357,8 +454,11 @@ const cronicasClassDefs: ClassDef[] = [
     ],
     armor: ["ninguna"],
     features: [
-      "Poderes místicos / ki (según manual).",
-      "Sin armadura; armas restringidas (sin arcos ni armas muy pesadas). DG d12.",
+      feat("Poderes místicos", "Poderes místicos / ki según el manual."),
+      feat(
+        "Sin armadura",
+        "Sin armadura; armas restringidas (sin arcos ni armas muy pesadas). DG d12.",
+      ),
     ],
   }),
   def({
@@ -370,9 +470,12 @@ const cronicasClassDefs: ClassDef[] = [
     weapons: ["cualquiera"],
     armor: ["cualquiera"],
     features: [
-      "Solo legal bueno; código sagrado.",
-      "Poderes de imposición / aura (según manual).",
-      "Cualquier arma y armadura. DG d10.",
+      feat("Código sagrado", "Solo legal bueno; código sagrado."),
+      feat(
+        "Imposición y aura",
+        "Poderes de imposición / aura según el manual.",
+      ),
+      feat("Arsenal completo", "Cualquier arma y armadura. DG d10."),
     ],
   }),
 ];

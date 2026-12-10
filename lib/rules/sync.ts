@@ -5,6 +5,7 @@ import type { CatalogItem, ClassDef, FeatureDef, GameSystemId, Spell, SpeciesDef
 import { invalidateRulesCache } from "./db";
 import { resolveCatalogIcon } from "./icons";
 import { inferProficiencyModes } from "./proficiency";
+import { parseFeatureLine } from "./feature-text";
 import { attachProgression } from "./progression";
 import { defaultXpTableFor } from "./xp";
 
@@ -29,7 +30,10 @@ function prepareClass(c: ClassDef): ClassDef {
   const featureIds =
     withProf.featureIds?.length
       ? withProf.featureIds
-      : (withProf.features ?? []).map((f, i) => `${withProf.id}-feat-${i + 1}-${slugPart(f)}`);
+      : (withProf.features ?? []).map((f, i) => {
+          const name = parseFeatureLine(f).name || f;
+          return `${withProf.id}-feat-${i + 1}-${slugPart(name)}`;
+        });
   let prepared: ClassDef = { ...withProf, xpTable, featureIds };
   if (!prepared.progression?.length) {
     prepared = attachProgression(prepared);
@@ -37,23 +41,55 @@ function prepareClass(c: ClassDef): ClassDef {
   return prepared;
 }
 
-function featuresFromClass(sys: GameSystemId, c: ClassDef): FeatureDef[] {
-  return (c.features ?? []).map((text, i) => ({
-    id: c.featureIds?.[i] ?? `${c.id}-feat-${i + 1}-${slugPart(text)}`,
-    name: text.slice(0, 80),
-    description: text,
-    source: "class" as const,
-  }));
+/** Rasgos de clase (nivel 1 + hitos de progression) → rule_features. */
+function featuresFromClass(_sys: GameSystemId, c: ClassDef): FeatureDef[] {
+  const out: FeatureDef[] = [];
+  const seen = new Set<string>();
+
+  const push = (text: string, level: number | undefined, index: number, preferredId?: string) => {
+    const parsed = parseFeatureLine(text);
+    const id =
+      preferredId ||
+      (level && level > 1
+        ? `${c.id}-lv${level}-feat-${index + 1}-${slugPart(parsed.name || text)}`
+        : `${c.id}-feat-${index + 1}-${slugPart(parsed.name || text)}`);
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({
+      id,
+      name: parsed.name,
+      description: parsed.description,
+      source: "class",
+      ...(level && level > 1 ? { level } : {}),
+    });
+  };
+
+  // Preferir progression (incluye nv.1 con cls.features tras attachProgression).
+  if (c.progression?.length) {
+    for (const row of c.progression) {
+      (row.features ?? []).forEach((text, i) => {
+        const preferred =
+          row.level === 1 ? c.featureIds?.[i] ?? row.featureIds?.[i] : row.featureIds?.[i];
+        push(text, row.level, i, preferred);
+      });
+    }
+  } else {
+    (c.features ?? []).forEach((text, i) => push(text, undefined, i, c.featureIds?.[i]));
+  }
+  return out;
 }
 
-function featuresFromSpecies(sys: GameSystemId, s: SpeciesDef): FeatureDef[] {
+function featuresFromSpecies(_sys: GameSystemId, s: SpeciesDef): FeatureDef[] {
   const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
-  return texts.map((text, i) => ({
-    id: s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(text)}`,
-    name: text.slice(0, 80),
-    description: text,
-    source: "species" as const,
-  }));
+  return texts.map((text, i) => {
+    const parsed = parseFeatureLine(text);
+    return {
+      id: s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(parsed.name || text)}`,
+      name: parsed.name,
+      description: parsed.description,
+      source: "species" as const,
+    };
+  });
 }
 
 function itemRows(system: GameSystemId, items: CatalogItem[]) {
@@ -103,67 +139,130 @@ function spellRows(system: GameSystemId, spells: Spell[]) {
   });
 }
 
+export type RulesSeedCatalog = {
+  system: GameSystemId;
+  classes: Record<string, unknown>[];
+  species: Record<string, unknown>[];
+  features: Record<string, unknown>[];
+  items: Record<string, unknown>[];
+  spells: Record<string, unknown>[];
+};
+
+/** Construye filas seed (sin tocar BD). */
+export function buildRulesCatalog(system: GameSystemId): RulesSeedCatalog {
+  const b = bundles[system];
+  const preparedClasses = b.classes.map(prepareClass);
+  const featureMap = new Map<string, FeatureDef>();
+  for (const c of preparedClasses) {
+    for (const f of featuresFromClass(system, c)) featureMap.set(f.id, f);
+  }
+  for (const s of b.species) {
+    for (const f of featuresFromSpecies(system, s)) featureMap.set(f.id, f);
+  }
+
+  // PK es solo `id`: prefijamos sistema para no pisar AME ↔ Crónicas.
+  const classes = preparedClasses.map((c) => {
+    const id = c.id.startsWith(`${system}-`) ? c.id : `${system}-${c.id}`;
+    return {
+      id,
+      game_system: system,
+      name: c.name,
+      data: { ...c, id: c.id },
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+  });
+  const species = b.species.map((s) => {
+    const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
+    const featureIds = texts.map((t, i) => {
+      const name = parseFeatureLine(t).name || t;
+      return s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(name)}`;
+    });
+    const id = s.id.startsWith(`${system}-`) ? s.id : `${system}-${s.id}`;
+    return {
+      id,
+      game_system: system,
+      name: s.name,
+      data: { ...s, featureIds },
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+  });
+  const features = [...featureMap.values()].map((f) => {
+    const id = f.id.startsWith(`${system}-`) ? f.id : `${system}-${f.id}`;
+    return {
+      id,
+      game_system: system,
+      name: f.name,
+      description: f.description ?? null,
+      source: f.source,
+      data: { ...f, id: f.id },
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+  });
+  const items = [
+    ...itemRows(system, b.catalogs.weapons),
+    ...itemRows(system, b.catalogs.armor),
+    ...itemRows(system, b.catalogs.gear),
+    ...itemRows(system, b.catalogs.magicItems),
+  ];
+  const spells = spellRows(system, b.catalogs.spells);
+  return { system, classes, species, features, items, spells };
+}
+
+type IconExtra = { game_icon: string | null; image_url: string | null };
+
+function applyIconExtras(
+  catalog: RulesSeedCatalog,
+  itemExtras: Map<string, IconExtra>,
+  spellExtras: Map<string, IconExtra>,
+) {
+  for (const row of catalog.items as {
+    id: string;
+    kind: string;
+    name: string;
+    tags: string[];
+    game_icon: string;
+    data: Record<string, unknown>;
+    image_url?: string;
+  }[]) {
+    const prev = itemExtras.get(row.id);
+    if (prev?.game_icon) {
+      const icon = resolveCatalogIcon({
+        gameIcon: prev.game_icon,
+        kind: row.kind,
+        name: row.name,
+        tags: row.tags,
+      });
+      row.game_icon = icon;
+      row.data = { ...row.data, gameIcon: icon };
+    }
+    if (prev?.image_url) row.image_url = prev.image_url;
+  }
+  for (const row of catalog.spells as {
+    id: string;
+    game_icon: string;
+    data: Record<string, unknown>;
+    image_url?: string;
+  }[]) {
+    const prev = spellExtras.get(row.id);
+    if (prev?.game_icon) {
+      const icon = resolveCatalogIcon({ gameIcon: prev.game_icon, spell: true });
+      row.game_icon = icon;
+      row.data = { ...row.data, gameIcon: icon };
+    }
+    if (prev?.image_url) row.image_url = prev.image_url;
+  }
+}
+
 /** Importa/actualiza catálogos seed → tablas rule_*. */
 export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSystemId) {
   const systems: GameSystemId[] = system ? [system] : ["aventuras", "cronicas"];
   let upserted = 0;
 
   for (const sys of systems) {
-    const b = bundles[sys];
-    const preparedClasses = b.classes.map(prepareClass);
-    const featureMap = new Map<string, FeatureDef>();
-    for (const c of preparedClasses) {
-      for (const f of featuresFromClass(sys, c)) featureMap.set(f.id, f);
-    }
-    for (const s of b.species) {
-      for (const f of featuresFromSpecies(sys, s)) featureMap.set(f.id, f);
-    }
-
-    // PK es solo `id`: prefijamos sistema para no pisar AME ↔ Crónicas.
-    const classesPlain = preparedClasses.map((c) => {
-      const id = c.id.startsWith(`${sys}-`) ? c.id : `${sys}-${c.id}`;
-      return {
-        id,
-        game_system: sys,
-        name: c.name,
-        data: { ...c, id: c.id },
-        active: true,
-        updated_at: new Date().toISOString(),
-      };
-    });
-    const species = b.species.map((s) => {
-      const texts = [...(s.traits ?? []), ...(s.skillNotes ?? [])];
-      const featureIds = texts.map((t, i) => s.featureIds?.[i] ?? `${s.id}-trait-${i + 1}-${slugPart(t)}`);
-      const id = s.id.startsWith(`${sys}-`) ? s.id : `${sys}-${s.id}`;
-      return {
-        id,
-        game_system: sys,
-        name: s.name,
-        data: { ...s, featureIds },
-        active: true,
-        updated_at: new Date().toISOString(),
-      };
-    });
-    const features = [...featureMap.values()].map((f) => {
-      const id = f.id.startsWith(`${sys}-`) ? f.id : `${sys}-${f.id}`;
-      return {
-        id,
-        game_system: sys,
-        name: f.name,
-        description: f.description ?? null,
-        source: f.source,
-        data: f,
-        active: true,
-        updated_at: new Date().toISOString(),
-      };
-    });
-    const items = [
-      ...itemRows(sys, b.catalogs.weapons),
-      ...itemRows(sys, b.catalogs.armor),
-      ...itemRows(sys, b.catalogs.gear),
-      ...itemRows(sys, b.catalogs.magicItems),
-    ];
-    const spells = spellRows(sys, b.catalogs.spells);
+    const catalog = buildRulesCatalog(sys);
 
     // Conservar iconos/imagenes ya personalizados en BD al reimportar seed.
     const { data: existingItems } = await supabase
@@ -180,51 +279,29 @@ export async function syncRulesToDb(supabase: SupabaseClient, system?: GameSyste
     const spellExtras = new Map(
       (existingSpells ?? []).map((r) => [r.id as string, { game_icon: r.game_icon as string | null, image_url: r.image_url as string | null }]),
     );
-    for (const row of items) {
-      const prev = itemExtras.get(row.id);
-      if (prev?.game_icon) {
-        const icon = resolveCatalogIcon({
-          gameIcon: prev.game_icon,
-          kind: row.kind,
-          name: row.name,
-          tags: row.tags,
-        });
-        row.game_icon = icon;
-        row.data = { ...row.data, gameIcon: icon };
-      }
-      if (prev?.image_url) (row as { image_url?: string }).image_url = prev.image_url;
-    }
-    for (const row of spells) {
-      const prev = spellExtras.get(row.id);
-      if (prev?.game_icon) {
-        const icon = resolveCatalogIcon({ gameIcon: prev.game_icon, spell: true });
-        row.game_icon = icon;
-        row.data = { ...row.data, gameIcon: icon };
-      }
-      if (prev?.image_url) (row as { image_url?: string }).image_url = prev.image_url;
-    }
+    applyIconExtras(catalog, itemExtras, spellExtras);
 
-    for (const chunk of chunked(classesPlain, 100)) {
+    for (const chunk of chunked(catalog.classes, 100)) {
       const { error } = await supabase.from("rule_classes").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }
-    for (const chunk of chunked(species, 100)) {
+    for (const chunk of chunked(catalog.species, 100)) {
       const { error } = await supabase.from("rule_species").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }
-    for (const chunk of chunked(features, 100)) {
+    for (const chunk of chunked(catalog.features, 100)) {
       const { error } = await supabase.from("rule_features").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }
-    for (const chunk of chunked(items, 80)) {
+    for (const chunk of chunked(catalog.items, 80)) {
       const { error } = await supabase.from("rule_items").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;
     }
-    for (const chunk of chunked(spells, 80)) {
+    for (const chunk of chunked(catalog.spells, 80)) {
       const { error } = await supabase.from("rule_spells").upsert(chunk, { onConflict: "id" });
       if (error) throw new Error(error.message);
       upserted += chunk.length;

@@ -952,6 +952,10 @@
   .rule-card__dl-row { display: flex; flex-wrap: wrap; gap: .35rem .75rem; font-size: .875rem; }
   .rule-card__dl-row dt { color: var(--color-ash, #9a917f); min-width: 5.5rem; }
   .rule-card__dl-row dd { color: var(--color-bone, #e4dcc8); margin: 0; }
+  /* Tarjetas de rasgo: cuerpo siempre legible (estilo ficha Foundry). */
+  .rule-card--feature .rule-card__body {
+    border-left: 3px solid var(--color-gold-dark, #6b5328);
+  }
 
   /* Escala 1–5 (sellos de piedra). */
   .rating-scale {
@@ -1069,10 +1073,27 @@
     max-width: 100%;
     object-fit: contain;
   }
-  .system-seal--sm .system-seal__logo { max-height: 2.25rem; }
-  .system-seal--md .system-seal__logo { max-height: 3.75rem; }
-  .system-seal--lg .system-seal__logo { max-height: 5.5rem; }
-  .system-seal--xl .system-seal__logo { max-height: 7.5rem; max-width: min(92vw, 26rem); }
+  /* Logos anchos (sobre todo Aventuras ~3:1): priorizar altura + ancho mínimo legible. */
+  .system-seal--sm .system-seal__logo { max-height: 2.85rem; }
+  .system-seal--md .system-seal__logo { max-height: 4.85rem; }
+  .system-seal--lg .system-seal__logo { max-height: 6.75rem; }
+  .system-seal--xl .system-seal__logo { max-height: 9.5rem; max-width: min(94vw, 34rem); }
+  .system-seal[data-system="aventuras"].system-seal--sm .system-seal__logo {
+    max-height: 3.35rem;
+    max-width: min(100%, 13.5rem);
+  }
+  .system-seal[data-system="aventuras"].system-seal--md .system-seal__logo {
+    max-height: 5.75rem;
+    max-width: min(100%, 20rem);
+  }
+  .system-seal[data-system="aventuras"].system-seal--lg .system-seal__logo {
+    max-height: 7.5rem;
+    max-width: min(100%, 26rem);
+  }
+  .system-seal[data-system="aventuras"].system-seal--xl .system-seal__logo {
+    max-height: 10.5rem;
+    max-width: min(96vw, 38rem);
+  }
   .system-seal__label {
     line-height: 1.25;
   }
@@ -1089,7 +1110,11 @@
     align-items: flex-end;
     max-width: 100%;
   }
-  .stat-line .system-seal__logo { max-height: 1.85rem; }
+  .stat-line .system-seal__logo { max-height: 2.65rem; }
+  .stat-line .system-seal[data-system="aventuras"] .system-seal__logo {
+    max-height: 3.1rem;
+    max-width: min(100%, 12rem);
+  }
   .stat-line--system {
     flex-direction: column;
     align-items: stretch;
@@ -1106,7 +1131,11 @@
   .stat-line--system .system-seal {
     align-items: flex-start;
   }
-  .stat-line--system .system-seal__logo { max-height: 3.75rem; }
+  .stat-line--system .system-seal__logo { max-height: 4.85rem; }
+  .stat-line--system .system-seal[data-system="aventuras"] .system-seal__logo {
+    max-height: 5.75rem;
+    max-width: min(100%, 18rem);
+  }
   .hero-banner .subtitle-flavor {
     margin-top: 1.25rem;
     padding-inline: 0.5rem;

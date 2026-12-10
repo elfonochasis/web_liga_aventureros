@@ -14,8 +14,9 @@ import {
   type GameSystemId,
   type Spell,
 } from "@/lib/rules";
+import { parseFeatureLine } from "@/lib/rules/feature-text";
 import { createHeroFull } from "@/app/jugador/actions";
-import { ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
+import { FeatureRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { SystemSeal } from "@/components/SystemSeal";
 import { ImageStudio } from "@/components/ImageStudio";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
@@ -86,19 +87,36 @@ function emptyAttrs(): Attrs {
   return { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
 }
 
-/** Lista de rasgos / habilidades en el asistente. */
-function TraitList({ title, items }: { title: string; items: string[] }) {
+/** Lista de rasgos / habilidades en el asistente (tarjetas tipo Foundry). */
+function TraitList({ title, items, source }: { title: string; items: string[]; source?: "class" | "species" }) {
   if (!items.length) return null;
   return (
     <div className="mt-2">
       <p className="label mb-1">{title}</p>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-bone">
-        {items.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
+      <ul className="flex flex-col gap-1">
+        {items.map((t) => {
+          const parsed = parseFeatureLine(t);
+          return (
+            <li key={t}>
+              <FeatureRuleCard
+                title={parsed.name || t}
+                description={parsed.description || t}
+                source={source}
+                defaultOpen={false}
+              />
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
+}
+
+/** Vista previa corta de un rasgo (sin el pipe «Título | …»). */
+function featurePreview(raw: string): string {
+  const p = parseFeatureLine(raw);
+  if (p.name && p.description && p.name !== p.description) return `${p.name}: ${p.description}`;
+  return p.description || p.name || raw;
 }
 
 function meetsMins(attrs: Attrs, cls?: ClassDef): boolean {
@@ -510,31 +528,36 @@ export function HeroWizard({
     });
   }
 
-  const draftInner = (
+  const draftInner = (compact: boolean) => (
     <>
       <h3 className="panel-title !mx-0 !mt-0">Borrador</h3>
       <p className="font-heading text-xl text-gold-bright">{name || "Sin nombre"}</p>
-      <p className="mt-1 text-sm text-muted-strong">
-        <SystemSeal system={system} />
-        {classDef ? ` · ${classDef.name}` : ""}
-        {ancestry ? ` · ${ancestry}` : ""}
-        {` · nv ${forgeLevel}`}
+      <div className={compact ? "mt-2 max-w-[12rem]" : "mt-3"}>
+        <SystemSeal system={system} size={compact ? "sm" : "md"} />
+      </div>
+      <p className="mt-2 text-sm text-muted-strong">
+        {[classDef?.name, ancestry, `nv ${forgeLevel}`].filter(Boolean).join(" · ") || "Elige reglamento y clase"}
       </p>
       {league && <p className="mt-1 text-sm text-gold">Liga: {league.name}</p>}
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-        {ATTRS.map((a) => (
-          <div key={a.key} className={`rounded-none border border-stone-light p-1 ${classDef?.primaries?.includes(a.key) ? "border-gold" : ""}`}>
-            <dt className="text-muted-strong">{a.label}</dt>
-            <dd>
-              {attrs[a.key]}{" "}
-              <span className="text-muted-strong">
-                ({mod(a.key) >= 0 ? "+" : ""}
-                {mod(a.key)})
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {!compact && (
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+          {ATTRS.map((a) => (
+            <div
+              key={a.key}
+              className={`rounded-none border border-stone-light p-1 ${classDef?.primaries?.includes(a.key) ? "border-gold" : ""}`}
+            >
+              <dt className="text-muted-strong">{a.label}</dt>
+              <dd>
+                {attrs[a.key]}{" "}
+                <span className="text-muted-strong">
+                  ({mod(a.key) >= 0 ? "+" : ""}
+                  {mod(a.key)})
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="mt-3 text-sm">
         PG {hpEst} · CA {acEst ?? "—"} · {remaining} mo
       </p>
@@ -545,12 +568,12 @@ export function HeroWizard({
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       {/* Resumen compacto en móvil (el sticky lateral solo aparece en lg+). */}
       <aside className="panel lg:hidden" aria-label="Borrador del héroe">
-        {draftInner}
+        {draftInner(true)}
       </aside>
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <p className="text-sm text-muted-strong">
           Sigue los pasos en orden. Al final guardarás el Héroe; tu Director deberá validarlo antes de jugar en Liga.
         </p>
@@ -563,7 +586,7 @@ export function HeroWizard({
                 aria-current={i === step ? "step" : undefined}
                 onClick={() => goTo(i)}
               >
-                {i + 1}. {label}
+                <span className="tabular-nums">{i + 1}.</span> {label}
               </button>
             </li>
           ))}
@@ -592,12 +615,12 @@ export function HeroWizard({
                 [
                   {
                     id: "aventuras" as const,
-                    title: "Aventuras (Caja Roja)",
-                    blurb: "Sistema clásico OSR de la Marca. Elige esto si tu mesa juega la caja roja.",
+                    title: "Aventuras en la Marca del Este",
+                    blurb: "Sistema clásico OSR de la Marca (Clásicos). Elige esto si tu mesa juega Aventuras.",
                   },
                   {
                     id: "cronicas" as const,
-                    title: "Crónicas de la Marca",
+                    title: "Crónicas de la Marca del Este",
                     blurb: "Reglamento ampliado: especie y clase por separado. Elige esto si tu mesa juega Crónicas.",
                   },
                 ] as const
@@ -607,7 +630,9 @@ export function HeroWizard({
                   type="button"
                   disabled={leagueLocked && league?.game_system !== opt.id}
                   aria-pressed={system === opt.id}
-                  className={`panel text-left transition disabled:opacity-40 ${system === opt.id ? "ring-2 ring-gold" : ""}`}
+                  className={`border border-stone-light bg-black/25 p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                    system === opt.id ? "border-gold bg-black/45" : "hover:border-gold/60"
+                  }`}
                   onClick={() => {
                     if (leagueLocked) return;
                     setSystem(opt.id);
@@ -619,8 +644,8 @@ export function HeroWizard({
                     setPackId("");
                   }}
                 >
-                  <SystemSeal system={opt.id} />
-                  <p className="mt-2 font-heading text-xl text-gold-bright">{opt.title}</p>
+                  <SystemSeal system={opt.id} size="lg" />
+                  <p className="mt-3 font-heading text-lg text-gold-bright">{opt.title}</p>
                   <p className="mt-2 text-sm text-muted">{opt.blurb}</p>
                   <p className="mt-3 text-xs text-muted-strong">
                     {(catalogsBySystem?.[opt.id] ?? getBundle(opt.id)).catalogs.spells.length} conjuros ·{" "}
@@ -637,17 +662,17 @@ export function HeroWizard({
             {!rolled ? (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-muted">Elige cómo tirar, pulsa «Tirar atributos» y asigna cada resultado a FUE, DES, CON, INT, SAB y CAR.</p>
-                <div className="flex flex-wrap gap-3">
-                <label className="field">
-                  <span>Método</span>
-                  <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
-                    {allowedMethods.includes("3d6") && <option value="3d6">3d6 (reroll ≤5)</option>}
-                    {allowedMethods.includes("4d6") && <option value="4d6">4d6 descartando el menor</option>}
-                  </select>
-                </label>
-                <button type="button" className="btn self-end" onClick={rollAttrs}>
-                  Tirar atributos
-                </button>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                  <label className="field min-w-[12rem] flex-1">
+                    <span>Método</span>
+                    <select className="input" value={method} onChange={(e) => setMethod(e.target.value as "3d6" | "4d6")}>
+                      {allowedMethods.includes("3d6") && <option value="3d6">3d6 (reroll ≤5)</option>}
+                      {allowedMethods.includes("4d6") && <option value="4d6">4d6 descartando el menor</option>}
+                    </select>
+                  </label>
+                  <button type="button" className="btn sm:self-end" onClick={rollAttrs}>
+                    Tirar atributos
+                  </button>
                 </div>
               </div>
             ) : (
@@ -723,7 +748,9 @@ export function HeroWizard({
                         {[s.size, s.movement != null ? `${s.movement} m` : null].filter(Boolean).join(" · ")}
                       </p>
                       {(s.traits?.[0] || s.notes) && (
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{s.traits?.[0] ?? s.notes}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">
+                          {s.traits?.[0] ? featurePreview(s.traits[0]) : s.notes}
+                        </p>
                       )}
                     </button>
                   ))}
@@ -732,8 +759,8 @@ export function HeroWizard({
                   <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
                     <p className="font-heading text-gold-bright">Rasgos de {speciesDef.name}</p>
                     {speciesDef.notes && <p className="mt-1 text-sm text-bone">{speciesDef.notes}</p>}
-                    <TraitList title="Rasgos" items={speciesDef.traits ?? []} />
-                    <TraitList title="Bonificadores de habilidad" items={speciesDef.skillNotes ?? []} />
+                    <TraitList title="Rasgos" items={speciesDef.traits ?? []} source="species" />
+                    <TraitList title="Bonificadores de habilidad" items={speciesDef.skillNotes ?? []} source="species" />
                     {speciesDef.languages?.length ? (
                       <p className="mt-2 text-sm text-muted">
                         Idiomas: {speciesDef.languages.join(", ")}
@@ -787,7 +814,7 @@ export function HeroWizard({
                           : ""}
                       </p>
                       {c.features?.[0] && (
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{c.features[0]}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{featurePreview(c.features[0])}</p>
                       )}
                       {!ok && <p className="mt-1 text-xs t-red">No cumples requisitos</p>}
                     </button>
@@ -798,7 +825,7 @@ export function HeroWizard({
                 <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
                   <p className="font-heading text-gold-bright">Habilidades de {classDef.name}</p>
                   {classDef.notes && <p className="mt-1 text-sm text-bone">{classDef.notes}</p>}
-                  <TraitList title="Rasgos y poderes" items={classDef.features ?? []} />
+                  <TraitList title="Rasgos y poderes" items={classDef.features ?? []} source="class" />
                   {classDef.weapons?.length ? (
                     <p className="mt-2 text-sm text-muted">Armas: {classDef.weapons.join("; ")}</p>
                   ) : null}
@@ -1103,10 +1130,11 @@ export function HeroWizard({
         {step === 5 && (
           <article className="parchment">
             <h2 className="!mt-0">{name || "Sin nombre"}</h2>
+            <div className="mb-3">
+              <SystemSeal system={system} size="md" />
+            </div>
             <p className="mb-4 text-gold-dark">
-              {[ancestry, classDef?.name, alignment].filter(Boolean).join(" · ")} ·{" "}
-              {system === "cronicas" ? "Crónicas" : "Aventuras"} · nv {forgeLevel}
-              {league ? ` · ${league.name}` : ""}
+              {[ancestry, classDef?.name, alignment, `nv ${forgeLevel}`, league?.name].filter(Boolean).join(" · ")}
             </p>
             <p>
               PG {hpEst} · CA {acEst ?? "—"} · Oro {remaining} mo
@@ -1139,7 +1167,7 @@ export function HeroWizard({
                 <h3>Rasgos de clase</h3>
                 <ul>
                   {(startingBuild?.features ?? classDef?.features ?? []).map((f) => (
-                    <li key={f}>{f}</li>
+                    <li key={f}>{featurePreview(f)}</li>
                   ))}
                 </ul>
               </>
@@ -1149,7 +1177,7 @@ export function HeroWizard({
                 <h3>Rasgos de especie</h3>
                 <ul>
                   {[...(speciesDef.traits ?? []), ...(speciesDef.skillNotes ?? [])].map((f) => (
-                    <li key={f}>{f}</li>
+                    <li key={f}>{featurePreview(f)}</li>
                   ))}
                 </ul>
               </>
@@ -1174,8 +1202,8 @@ export function HeroWizard({
           )}
         </div>
       </div>
-      <aside className="panel sticky top-4 hidden lg:block" aria-label="Borrador del héroe">
-        {draftInner}
+      <aside className="panel sticky top-4 hidden self-start lg:block" aria-label="Borrador del héroe">
+        {draftInner(false)}
       </aside>
     </div>
   );

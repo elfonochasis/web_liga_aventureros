@@ -7,7 +7,7 @@ import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/compo
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod, findSpell, resolveGameSystem, weaponCombatLine } from "@/lib/rules";
-import { fmtDate, fmtNum, heroStatusLabel, inventoryKindText } from "@/lib/format";
+import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
 import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { ShareMenu } from "@/components/ShareMenu";
 import { SocialBlock } from "@/components/SocialBlock";
@@ -15,7 +15,9 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
+import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
+import { findItem } from "@/lib/rules";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
 type Row = ReportResult & {
@@ -210,19 +212,25 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <Panel title="Equipo visible">
           {equipped.length === 0 && <Empty>Nada equipado en público.</Empty>}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1">
             {equipped.map((it) => {
+              const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
               const combat = it.kind === "weapon" ? weaponCombatLine(system, hero, it) : null;
+              const combatMeta = combat
+                ? `Ataque ${combat.attack} · Daño ${combat.damage} · Alcance ${combat.range}`
+                : undefined;
               return (
-                <li key={it.id} className="catalog-row flex flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-heading text-gold font-semibold">{it.name}</span>
-                    <span className="badge badge-gold">{inventoryKindText(it.kind)}</span>
-                  </div>
-                  {combat && (
-                    <p className="text-sm text-bone">
-                      Ataque {combat.attack} · Daño {combat.damage} · Alcance {combat.range}
-                    </p>
+                <li key={it.id}>
+                  {catalog ? (
+                    <ItemRuleCard item={catalog} qty={it.qty} equipped extraMeta={combatMeta} />
+                  ) : (
+                    <GenericRuleCard
+                      title={it.name}
+                      kind={it.kind}
+                      meta={[`×${it.qty}`, combatMeta].filter(Boolean).join(" · ")}
+                      description={it.notes}
+                      defaultOpen
+                    />
                   )}
                 </li>
               );
@@ -231,13 +239,24 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         </Panel>
         <Panel title="Conjuros conocidos">
           {knownSpells.length === 0 && <Empty>Sin conjuros anotados.</Empty>}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1">
             {knownSpells.slice(0, 30).map((row) => {
               const sp = findSpell(system, row.catalog_id);
               return (
-                <li key={row.id} className="catalog-row">
-                  <span className="font-heading text-mana">{sp?.name ?? row.catalog_id}</span>
-                  <span className="text-sm text-muted-strong"> · nv {sp?.level ?? "?"}</span>
+                <li key={row.id}>
+                  {sp ? (
+                    <SpellRuleCard
+                      spell={sp}
+                      actions={row.prepared ? <span className="badge badge-mana">Preparado</span> : undefined}
+                    />
+                  ) : (
+                    <GenericRuleCard
+                      title={row.catalog_id}
+                      meta={row.prepared ? "Preparado" : undefined}
+                      titleClassName="text-mana"
+                      defaultOpen
+                    />
+                  )}
                 </li>
               );
             })}

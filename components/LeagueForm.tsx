@@ -71,7 +71,7 @@ export function LeagueFormBasicFields({ league }: { league?: Partial<League> }) 
           value={system}
           onChange={(e) => setSystem(resolveGameSystem(e.target.value))}
         >
-          <option value="aventuras">Aventuras en la Marca del Este (Caja Roja)</option>
+          <option value="aventuras">Aventuras en la Marca del Este</option>
           <option value="cronicas">Crónicas de la Marca del Este</option>
         </select>
       </label>
@@ -200,7 +200,7 @@ export function LeagueFormFields({
           value={system}
           onChange={(e) => setSystem(resolveGameSystem(e.target.value))}
         >
-          <option value="aventuras">Aventuras en la Marca del Este (Caja Roja)</option>
+          <option value="aventuras">Aventuras en la Marca del Este</option>
           <option value="cronicas">Crónicas de la Marca del Este</option>
         </select>
         <small>Determina clases, especies, alineamientos y catálogos al forjar héroes.</small>

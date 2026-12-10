@@ -187,15 +187,17 @@ export function RuleSpeciesForm({
       <LineListEditor
         name="traits_text"
         label="Rasgos raciales"
+        hint="Formato: Título corto | Descripción larga (el título va en la cabecera de la tarjeta)."
         defaultLines={defaults.traits}
-        placeholder="Visión en la oscuridad…"
+        placeholder="Visión en la oscuridad | Ves en penumbra hasta 18 m…"
       />
 
       <LineListEditor
         name="skill_notes"
         label="Bonificadores de habilidad"
+        hint="Opcional: Título | Detalle. Si no hay |, el texto se usa como título y descripción."
         defaultLines={defaults.skillNotes}
-        placeholder="+1 a Escuchar…"
+        placeholder="+1 Escuchar | Bonificación racial a Escuchar…"
       />
 
       <label className="field">

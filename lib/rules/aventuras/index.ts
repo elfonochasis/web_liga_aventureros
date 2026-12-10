@@ -11,7 +11,7 @@ export * from "./classes";
 export const aventurasBundle: SystemBundle = {
   id: "aventuras",
   label: "Aventuras en la Marca del Este",
-  shortLabel: "Aventuras (Caja Roja)",
+  shortLabel: "Aventuras",
   classes: aventurasClasses,
   species: aventurasSpecies,
   features: [],

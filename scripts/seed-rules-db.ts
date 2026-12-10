@@ -34,5 +34,12 @@ if (!url || !key) {
 
 const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const n = await syncRulesToDb(supabase);
-console.log(`OK: ${n} filas upserted`);
+async function main() {
+  const n = await syncRulesToDb(supabase);
+  console.log(`OK: ${n} filas upserted`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

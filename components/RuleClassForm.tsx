@@ -273,16 +273,16 @@ export function RuleClassForm({
         name="features_text"
         label="Rasgos / habilidades (nivel 1 / base)"
         defaultLines={defaults.features}
-        placeholder="Rasgo de clase…"
-        hint="Uno por línea. Se sincronizan a rule_features."
+        placeholder="Expulsar muertos | Expulsa o controla no-muertos según la tabla del clérigo."
+        hint="Uno por línea. Formato «Título corto | Descripción larga» (el pipe separa). Se sincronizan a rule_features."
       />
 
       <LineListEditor
         name="progression_text"
         label="Progresión por nivel"
         defaultLines={defaults.progressionLines}
-        placeholder="3: Acceso a conjuros de nivel 2"
-        hint="Una línea por hito: «nivel: rasgo; otro rasgo». El nivel 1 usa la lista base si no se indica."
+        placeholder="3: Conjuros nv.3 | Acceso a conjuros de nivel 3 de la lista de clérigo."
+        hint="Una línea por hito: «nivel: Título | Descripción; Otro título | …». El nivel 1 usa la lista base si no se indica."
       />
 
       <label className="field">

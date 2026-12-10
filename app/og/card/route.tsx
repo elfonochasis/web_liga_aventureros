@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
 import { absoluteUrl } from "@/lib/site";
+import { attrModFor, resolveGameSystem, type GameSystemId } from "@/lib/rules";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,17 @@ type LeagueStatBlock = {
 };
 
 type RosterFace = { name: string; portraitUrl: string | null };
+
+type HeroAttrCell = { label: string; score: number; mod: string };
+
+type HeroCombatBlock = {
+  hp: number;
+  hpMax: number;
+  ac: number | null;
+  gold: number;
+  alignment: string | null;
+  attrs: HeroAttrCell[];
+};
 
 type CardPayload = {
   eyebrow: string;
@@ -28,7 +40,38 @@ type CardPayload = {
   roster: RosterFace[] | null;
   aggregatePoints: number | null;
   badges: string[];
+  combat: HeroCombatBlock | null;
 };
+
+function fmtMod(n: number): string {
+  return n >= 0 ? `+${n}` : String(n);
+}
+
+function buildHeroAttrs(
+  system: GameSystemId,
+  row: {
+    attr_str: number | null;
+    attr_dex: number | null;
+    attr_con: number | null;
+    attr_int: number | null;
+    attr_wis: number | null;
+    attr_cha: number | null;
+  },
+): HeroAttrCell[] {
+  const pairs: [string, number][] = [
+    ["FUE", Number(row.attr_str ?? 10)],
+    ["DES", Number(row.attr_dex ?? 10)],
+    ["CON", Number(row.attr_con ?? 10)],
+    ["INT", Number(row.attr_int ?? 10)],
+    ["SAB", Number(row.attr_wis ?? 10)],
+    ["CAR", Number(row.attr_cha ?? 10)],
+  ];
+  return pairs.map(([label, score]) => ({
+    label,
+    score,
+    mod: fmtMod(attrModFor(system, score)),
+  }));
+}
 
 function fmtNum(n: number): string {
   if (!Number.isFinite(n)) return "0";
@@ -110,6 +153,7 @@ export async function GET(req: Request) {
     roster: null,
     aggregatePoints: null,
     badges: [],
+    combat: null,
   };
 
   const supabase = id || type === "recruit" ? await createClient() : null;
@@ -119,12 +163,15 @@ export async function GET(req: Request) {
     if (type === "hero") {
       const { data } = await supabase
         .from("heroes")
-        .select("name, class, ancestry, level, status, game_system, portrait_url, xp, groups(name)")
+        .select(
+          "name, class, ancestry, level, status, game_system, portrait_url, xp, gold, alignment, hp, hp_max, ac, attr_str, attr_dex, attr_con, attr_int, attr_wis, attr_cha, groups(name)",
+        )
         .eq("id", id)
         .maybeSingle();
       if (data) {
         const ancestry = data.ancestry as string | null;
         const klass = data.class as string | null;
+        const gameSystem = resolveGameSystem(data.game_system as string | null);
         const sys = systemLabel(data.game_system as string | null);
         const g = data.groups as unknown as { name?: string } | null;
         card.title = data.name as string;
@@ -134,6 +181,14 @@ export async function GET(req: Request) {
         card.xp = Number(data.xp ?? 0);
         card.level = Number(data.level ?? 0);
         card.systemLabel = sys;
+        card.combat = {
+          hp: Number(data.hp ?? 0),
+          hpMax: Number(data.hp_max ?? 0),
+          ac: data.ac == null ? null : Number(data.ac),
+          gold: Number(data.gold ?? 0),
+          alignment: (data.alignment as string | null) ?? null,
+          attrs: buildHeroAttrs(gameSystem, data),
+        };
         card.badges = [
           sys,
           card.level ? `Nivel ${card.level}` : "",
@@ -268,12 +323,12 @@ export async function GET(req: Request) {
             position: "relative",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", width: 300, flexShrink: 0, gap: 12 }}>
+          <div style={{ display: "flex", flexDirection: "column", width: 280, flexShrink: 0, gap: 10 }}>
             <div
               style={{
                 display: "flex",
-                width: 300,
-                height: 380,
+                width: 280,
+                height: 340,
                 border: "4px solid #000",
                 boxShadow: "6px 6px 0 rgba(0,0,0,0.55), inset 0 0 0 2px #a8843f",
                 background: "#16130f",
@@ -287,25 +342,51 @@ export async function GET(req: Request) {
                 <img
                   src={card.portraitUrl}
                   alt=""
-                  width={300}
-                  height={380}
+                  width={280}
+                  height={340}
                   style={{ objectFit: "cover", width: "100%", height: "100%" }}
                 />
               ) : (
-                <div style={{ display: "flex", fontSize: 108, color: "#a8843f", fontWeight: 700, lineHeight: 1 }}>
+                <div style={{ display: "flex", fontSize: 96, color: "#a8843f", fontWeight: 700, lineHeight: 1 }}>
                   {heroInitial(card.title)}
                 </div>
               )}
             </div>
+            {card.combat ? (
+              <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
+                {[
+                  { label: "PG", value: `${card.combat.hp}/${card.combat.hpMax}` },
+                  { label: "CA", value: card.combat.ac != null ? String(card.combat.ac) : "—" },
+                  { label: "Oro", value: `${fmtNum(card.combat.gold)}` },
+                ].map((chip) => (
+                  <div
+                    key={chip.label}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      flex: 1,
+                      padding: "8px 6px",
+                      background: "#0b0908",
+                      border: "2px solid #000",
+                      boxShadow: "inset 1px 1px 0 #3a3229",
+                    }}
+                  >
+                    <div style={{ display: "flex", fontSize: 13, color: goldDim, letterSpacing: 1 }}>{chip.label}</div>
+                    <div style={{ display: "flex", fontSize: 22, color: gold, fontWeight: 700, lineHeight: 1.1 }}>{chip.value}</div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {card.badges.length > 0 ? (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {card.badges.map((b) => (
                   <div
                     key={b}
                     style={{
                       display: "flex",
-                      padding: "5px 10px",
-                      fontSize: 17,
+                      padding: "4px 8px",
+                      fontSize: 15,
                       color: gold,
                       background: "#0b0908",
                       border: "2px solid #3a3229",
@@ -325,31 +406,31 @@ export async function GET(req: Request) {
               flex: 1,
               justifyContent: "space-between",
               minWidth: 0,
-              paddingTop: 4,
+              paddingTop: 2,
               paddingBottom: 2,
+              gap: 14,
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ display: "flex", fontSize: 18, color: goldDim, letterSpacing: 2 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", fontSize: 16, color: goldDim, letterSpacing: 2 }}>
                 {card.eyebrow}
               </div>
               <div
                 style={{
                   display: "flex",
-                  fontSize: card.title.length > 24 ? 44 : 54,
+                  fontSize: card.title.length > 24 ? 40 : 50,
                   color: gold,
                   lineHeight: 1.05,
                   fontWeight: 700,
-                  maxWidth: 760,
+                  maxWidth: 780,
                 }}
               >
                 {card.title}
               </div>
-              <div style={{ display: "flex", fontSize: 26, color: muted, maxWidth: 720 }}>
+              <div style={{ display: "flex", fontSize: 24, color: muted, maxWidth: 760 }}>
                 {card.subtitle}
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 22, color: parchment }}>
-                {card.systemLabel ? <span style={{ display: "flex" }}>{card.systemLabel}</span> : null}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 20, color: parchment }}>
                 {card.level != null && card.level > 0 ? (
                   <span style={{ display: "flex" }}>
                     Nivel {card.level}
@@ -358,14 +439,41 @@ export async function GET(req: Request) {
                 ) : card.xp != null ? (
                   <span style={{ display: "flex" }}>{fmtNum(card.xp)} PX</span>
                 ) : null}
+                {card.combat?.alignment ? (
+                  <span style={{ display: "flex", color: goldDim }}>{card.combat.alignment}</span>
+                ) : null}
               </div>
               {card.companyName ? (
-                <div style={{ display: "flex", fontSize: 22, color: goldDim }}>
+                <div style={{ display: "flex", fontSize: 20, color: goldDim }}>
                   Compañía: <span style={{ display: "flex", marginLeft: 8, color: parchment }}>{card.companyName}</span>
                 </div>
               ) : null}
-              {card.meta ? <div style={{ display: "flex", fontSize: 18, color: blood }}>{card.meta}</div> : null}
             </div>
+
+            {card.combat?.attrs?.length ? (
+              <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
+                {card.combat.attrs.map((a) => (
+                  <div
+                    key={a.label}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      flex: 1,
+                      minWidth: 0,
+                      padding: "10px 4px",
+                      background: "#0b0908",
+                      border: "2px solid #000",
+                      boxShadow: "inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000",
+                    }}
+                  >
+                    <div style={{ display: "flex", fontSize: 14, color: goldDim, letterSpacing: 1 }}>{a.label}</div>
+                    <div style={{ display: "flex", fontSize: 28, color: gold, fontWeight: 700, lineHeight: 1.05 }}>{a.score}</div>
+                    <div style={{ display: "flex", fontSize: 16, color: parchment }}>{a.mod}</div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
 
             {card.leagueStats ? (
               <div
@@ -373,14 +481,13 @@ export async function GET(req: Request) {
                   display: "flex",
                   flexDirection: "row",
                   flexWrap: "wrap",
-                  gap: 12,
-                  marginTop: 20,
+                  gap: 10,
                 }}
               >
                 {[
                   { label: "Misiones", value: fmtNum(card.leagueStats.missions) },
                   { label: "Enemigos", value: fmtNum(card.leagueStats.enemies) },
-                  { label: "Oro", value: fmtNum(card.leagueStats.gold) },
+                  { label: "Botín", value: fmtNum(card.leagueStats.gold) },
                   { label: "Puntos", value: fmtNum(card.leagueStats.points) },
                 ].map((s) => (
                   <div
@@ -389,21 +496,21 @@ export async function GET(req: Request) {
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
-                      minWidth: 120,
-                      padding: "12px 16px",
+                      minWidth: 110,
+                      padding: "10px 14px",
                       background: "#0b0908",
                       border: "2px solid #000",
                       boxShadow: "inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000",
                     }}
                   >
-                    <div style={{ display: "flex", fontSize: 15, color: "#a8843f", letterSpacing: 1 }}>{s.label}</div>
-                    <div style={{ display: "flex", fontSize: 34, color: gold, fontWeight: 700, lineHeight: 1.1 }}>{s.value}</div>
+                    <div style={{ display: "flex", fontSize: 13, color: "#a8843f", letterSpacing: 1 }}>{s.label}</div>
+                    <div style={{ display: "flex", fontSize: 28, color: gold, fontWeight: 700, lineHeight: 1.1 }}>{s.value}</div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div style={{ display: "flex", fontSize: 20, color: muted, marginTop: 24 }}>
-                Sin gestas validadas en liga{leagueId ? " seleccionada" : ""} aún.
+              <div style={{ display: "flex", fontSize: 18, color: muted }}>
+                {card.meta || `Sin gestas validadas en liga${leagueId ? " seleccionada" : ""} aún.`}
               </div>
             )}
           </div>

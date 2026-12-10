@@ -6,7 +6,7 @@ const LOGO: Record<GameSystemId, { src: string; width: number; height: number; a
     src: "/brand/logo-aventuras.png",
     width: 1024,
     height: 373,
-    alt: "Aventuras en la Marca del Este · Clásicos",
+    alt: "Aventuras en la Marca del Este",
   },
   cronicas: {
     src: "/brand/logo-cronicas.png",
@@ -26,23 +26,29 @@ const SIZE_CLASS: Record<SealSize, string> = {
 };
 
 /**
- * Logo + nombre del sistema de juego (Aventuras / Crónicas).
- * `short` oculta el texto largo y deja el logo con alt accesible.
+ * Sello del sistema (logo Aventuras / Crónicas).
+ * Por defecto solo logo: ambos logos ya llevan el nombre de marca y evitar
+ * duplicarlo con `system-seal__label`. Pasa `showLabel` si hace falta texto.
  */
 export function SystemSeal({
   system,
-  short = false,
+  short = true,
+  showLabel,
   size = "sm",
   className = "",
 }: {
   system: string | null | undefined;
+  /** @deprecated Preferir `showLabel`. true = solo logo (comportamiento por defecto). */
   short?: boolean;
+  /** Mostrar el nombre bajo el logo (por defecto no: el logo ya lo incluye). */
+  showLabel?: boolean;
   size?: SealSize;
   className?: string;
 }) {
   const id = resolveGameSystem(system);
   const logo = LOGO[id];
-  const label = short ? systemShortLabel(id) : systemLabel(id);
+  const visibleLabel = showLabel ?? short === false;
+  const label = visibleLabel ? systemLabel(id) : systemShortLabel(id);
 
   return (
     <span className={`system-seal ${SIZE_CLASS[size]} ${className}`.trim()} data-system={id} title={systemLabel(id)}>
@@ -54,15 +60,15 @@ export function SystemSeal({
         className="system-seal__logo"
         sizes={
           size === "xl"
-            ? "(max-width: 640px) 85vw, 420px"
+            ? "(max-width: 640px) 92vw, 560px"
             : size === "lg"
-              ? "(max-width: 640px) 70vw, 320px"
+              ? "(max-width: 640px) 80vw, 400px"
               : size === "md"
-                ? "180px"
-                : "120px"
+                ? "(max-width: 640px) 70vw, 280px"
+                : "160px"
         }
       />
-      <span className={short ? "sr-only" : "system-seal__label"}>{label}</span>
+      <span className={visibleLabel ? "system-seal__label" : "sr-only"}>{visibleLabel ? label : systemLabel(id)}</span>
     </span>
   );
 }

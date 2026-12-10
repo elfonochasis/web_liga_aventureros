@@ -8,6 +8,7 @@ import { syncRulesToDb } from "@/lib/rules/sync";
 import { invalidateRulesCache } from "@/lib/rules/db";
 import { resolveCatalogIcon } from "@/lib/rules/icons";
 import type { GameSystemId } from "@/lib/rules";
+import { parseFeatureLine } from "@/lib/rules/feature-text";
 
 const ADMIN = "/admin/reglas";
 
@@ -306,13 +307,14 @@ export async function upsertRuleClass(fd: FormData) {
   for (let i = 0; i < features.length; i++) {
     const fid = `${id}-feat-${i + 1}`;
     const featureRowId = `${game_system}-${fid}`;
+    const parsed = parseFeatureLine(features[i]);
     await supabase.from("rule_features").upsert({
       id: featureRowId,
       game_system,
-      name: features[i].slice(0, 80),
-      description: features[i],
+      name: parsed.name,
+      description: parsed.description,
       source: "class",
-      data: { id: fid, name: features[i].slice(0, 80), description: features[i], source: "class" },
+      data: { id: fid, name: parsed.name, description: parsed.description, source: "class" },
       active: true,
       updated_at: new Date().toISOString(),
     });
@@ -375,13 +377,14 @@ export async function upsertRuleSpecies(fd: FormData) {
   for (let i = 0; i < all.length; i++) {
     const fid = `${id}-trait-${i + 1}`;
     const featureRowId = `${game_system}-${fid}`;
+    const parsed = parseFeatureLine(all[i]);
     await supabase.from("rule_features").upsert({
       id: featureRowId,
       game_system,
-      name: all[i].slice(0, 80),
-      description: all[i],
+      name: parsed.name,
+      description: parsed.description,
       source: "species",
-      data: { id: fid, name: all[i].slice(0, 80), description: all[i], source: "species" },
+      data: { id: fid, name: parsed.name, description: parsed.description, source: "species" },
       active: true,
       updated_at: new Date().toISOString(),
     });
@@ -396,12 +399,14 @@ export async function upsertRuleFeature(fd: FormData) {
   const { supabase } = await admin();
   const id = str(fd, "id");
   const game_system = str(fd, "game_system");
-  const name = str(fd, "name");
+  const name = (str(fd, "name") ?? "").slice(0, 80);
   const back = str(fd, "back") || ADMIN;
   if (!id || !game_system || !name) redirect(withMsg(back, "err", "Faltan campos."));
   const source = str(fd, "source") || "general";
-  const description = str(fd, "description");
-  const data = { id, name, description, source };
+  const description = str(fd, "description") || name;
+  const levelRaw = str(fd, "level");
+  const level = levelRaw ? Math.round(num(fd, "level")) : undefined;
+  const data = scrub({ id, name, description, source, level: level && level > 0 ? level : undefined });
   const { error } = await supabase.from("rule_features").upsert({
     id,
     game_system,

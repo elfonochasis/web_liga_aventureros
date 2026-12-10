@@ -30,6 +30,7 @@ export default async function AdminRuleFeaturePage({
     name: "",
     description: "",
     source: "general",
+    data: {},
     active: true,
   }) as {
     id: string;
@@ -37,8 +38,10 @@ export default async function AdminRuleFeaturePage({
     name: string;
     description: string | null;
     source: string;
+    data: { level?: number } | null;
     active: boolean;
   };
+  const level = row.data?.level;
   const back = `/admin/reglas/feature/${isNew ? "nuevo" : id}`;
 
   return (
@@ -49,7 +52,7 @@ export default async function AdminRuleFeaturePage({
       </Link>
       <PageHeading
         title={isNew ? "Nuevo rasgo" : row.name}
-        subtitle="Rasgos y talentos del catálogo de reglas (clases y especies)."
+        subtitle="Título corto para la cabecera de la tarjeta y descripción larga para el cuerpo (estilo Foundry)."
         icon="quill-ink"
         helpKey="admin_reglas"
       />
@@ -77,12 +80,39 @@ export default async function AdminRuleFeaturePage({
             </select>
           </label>
           <label className="field">
-            <span>Nombre</span>
-            <input className="input" name="name" required defaultValue={row.name} />
+            <span>Título corto</span>
+            <input
+              className="input"
+              name="name"
+              required
+              maxLength={80}
+              defaultValue={row.name}
+              placeholder="Expulsar muertos"
+            />
+            <small className="text-muted">Cabecera de la tarjeta (máx. 80 caracteres).</small>
           </label>
           <label className="field">
-            <span>Descripción</span>
-            <textarea className="input" name="description" rows={5} defaultValue={row.description ?? ""} />
+            <span>Descripción larga</span>
+            <textarea
+              className="input"
+              name="description"
+              rows={6}
+              defaultValue={row.description ?? ""}
+              placeholder="Expulsa o controla no-muertos según la tabla del clérigo y el nivel del personaje."
+            />
+            <small className="text-muted">Cuerpo de la tarjeta; no repitas el título si no aporta.</small>
+          </label>
+          <label className="field">
+            <span>Nivel (opcional)</span>
+            <input
+              className="input"
+              type="number"
+              name="level"
+              min={1}
+              max={20}
+              defaultValue={level ?? ""}
+              placeholder="—"
+            />
           </label>
           <SubmitButton>Guardar rasgo</SubmitButton>
         </form>
