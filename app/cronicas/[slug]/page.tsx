@@ -12,6 +12,7 @@ import { absoluteUrl } from "@/lib/site";
 import { shareCronica } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
 import { Icon } from "@/components/Icon";
+import { SystemSeal } from "@/components/SystemSeal";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -29,9 +30,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ChroniclePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("chronicles").select("*, leagues(name, slug), profiles(display_name)").eq("slug", slug).maybeSingle();
+  const { data } = await supabase
+    .from("chronicles")
+    .select("*, leagues(name, slug, game_system), profiles(display_name)")
+    .eq("slug", slug)
+    .maybeSingle();
   if (!data) notFound();
-  const c = data as Chronicle & { leagues: { name: string; slug: string } | null; profiles: { display_name: string } | null };
+  const c = data as Chronicle & {
+    leagues: { name: string; slug: string; game_system: string | null } | null;
+    profiles: { display_name: string } | null;
+  };
   const cronicaShare = shareCronica({ title: c.title, excerpt: c.excerpt });
 
   return (
@@ -53,6 +61,11 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
           )}
         </p>
         <h1 className="title-epic mt-3 text-4xl md:text-5xl motion-rise motion-rise-delay-1">{c.title}</h1>
+        {c.leagues?.game_system && (
+          <div className="mt-4 flex justify-center motion-rise motion-rise-delay-2">
+            <SystemSeal system={c.leagues.game_system} size="md" short />
+          </div>
+        )}
         {c.profiles && (
           <p className="mt-3 text-sm text-muted motion-rise motion-rise-delay-2">Por {c.profiles.display_name}</p>
         )}

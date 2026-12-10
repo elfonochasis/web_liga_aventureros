@@ -4,6 +4,9 @@ import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel, Portrait } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { updateProfile } from "@/app/jugador/actions";
+import { changePassword, requestAccountDeletion } from "@/app/cuenta/security-actions";
+import { uploadMediaAction } from "@/app/cuenta/media-actions";
+import { ImageStudio } from "@/components/ImageStudio";
 import { PushOptIn } from "@/components/PushOptIn";
 import { getVapidPublicKey } from "@/lib/push";
 import { roleLabel, leagueStatusLabel } from "@/lib/format";
@@ -21,7 +24,7 @@ export default async function CuentaPage({
   const { supabase, user, profile } = await requireRole("any", "/cuenta");
   const karma = (profile as { karma?: number }).karma ?? 0;
 
-  const [{ data: heroes }, { data: memberships }, unreadRes] = await Promise.all([
+  const [{ data: heroes }, { data: memberships }, unreadRes, { data: pendingDeletion }] = await Promise.all([
     supabase
       .from("heroes")
       .select("id, name, level, status, portrait_url, groups(name)")
@@ -34,6 +37,12 @@ export default async function CuentaPage({
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .is("read_at", null),
+    supabase
+      .from("account_deletion_requests")
+      .select("id, created_at, status")
+      .eq("user_id", user.id)
+      .eq("status", "pendiente")
+      .maybeSingle(),
   ]);
   const unreadCount = unreadRes.error ? 0 : (unreadRes.count ?? 0);
 
@@ -113,35 +122,23 @@ export default async function CuentaPage({
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil" id="perfil">
-          <div className="mb-4 flex items-center gap-3">
-            {profile.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.avatar_url}
-                alt=""
-                width={64}
-                height={64}
-                className="border-2 border-black object-cover"
-              />
-            ) : (
-              <span className="user-menu__mono" style={{ width: 64, height: 64, fontSize: "1.5rem" }}>
-                {(profile.display_name.trim().charAt(0) || "?").toUpperCase()}
-              </span>
-            )}
-            <div>
-              <p className="font-heading text-gold-bright">{profile.display_name}</p>
-              <p className="text-sm text-muted">{roleLabel[profile.role]}</p>
-            </div>
+          <div className="mb-4">
+            <p className="font-heading text-gold-bright">{profile.display_name}</p>
+            <p className="text-sm text-muted">{roleLabel[profile.role]}</p>
+          </div>
+          <div className="mb-6">
+            <ImageStudio
+              kind="avatar"
+              action={uploadMediaAction}
+              currentUrl={profile.avatar_url}
+              label="Imagen de perfil"
+            />
           </div>
           <form action={updateProfile} className="flex flex-col gap-3">
             <input type="hidden" name="back" value="/cuenta" />
             <label className="field">
               <span>Nombre de jugador</span>
               <input className="input" name="display_name" defaultValue={profile.display_name} required maxLength={60} />
-            </label>
-            <label className="field">
-              <span>Avatar (URL)</span>
-              <input className="input" type="url" name="avatar_url" defaultValue={profile.avatar_url ?? ""} />
             </label>
             <label className="field">
               <span>Sobre mí</span>
@@ -206,6 +203,63 @@ export default async function CuentaPage({
             </ul>
           </Panel>
         </div>
+      </div>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <Panel title="Cambiar contraseña" icon="key" id="password">
+          <form action={changePassword} className="flex flex-col gap-3">
+            <label className="field">
+              <span>Contraseña actual</span>
+              <input className="input" type="password" name="current_password" required autoComplete="current-password" />
+            </label>
+            <label className="field">
+              <span>Nueva contraseña</span>
+              <input
+                className="input"
+                type="password"
+                name="new_password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </label>
+            <label className="field">
+              <span>Repetir nueva contraseña</span>
+              <input
+                className="input"
+                type="password"
+                name="new_password_confirm"
+                required
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </label>
+            <SubmitButton variant="btn-ghost">Actualizar contraseña</SubmitButton>
+          </form>
+        </Panel>
+
+        <Panel title="Borrar cuenta" icon="tombstone" id="borrar">
+          {pendingDeletion ? (
+            <p className="text-sm text-muted">
+              Tienes una solicitud de borrado pendiente desde{" "}
+              {new Date(pendingDeletion.created_at).toLocaleDateString("es-ES")}. El Consejo la revisará.
+            </p>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-muted">
+                Envía una solicitud al Consejo. Si diriges una compañía, debes ceder la dirección antes. El borrado es
+                irreversible.
+              </p>
+              <form action={requestAccountDeletion} className="flex flex-col gap-3">
+                <label className="field">
+                  <span>Motivo (opcional)</span>
+                  <textarea className="input" name="reason" rows={3} maxLength={500} />
+                </label>
+                <SubmitButton variant="btn-blood">Solicitar borrado de cuenta</SubmitButton>
+              </form>
+            </>
+          )}
+        </Panel>
       </div>
     </div>
   );

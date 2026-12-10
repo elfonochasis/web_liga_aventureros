@@ -14,6 +14,8 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareGroup } from "@/lib/share-copy";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
+import { SystemSeal } from "@/components/SystemSeal";
+import { resolveGameSystem } from "@/lib/rules";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: param } = await params;
@@ -52,7 +54,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }, followRes] = await Promise.all([
     supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
     supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
-    supabase.from("league_entries").select("status, leagues(id, name, slug)").eq("group_id", id),
+    supabase.from("league_entries").select("status, leagues(id, name, slug, game_system)").eq("group_id", id),
     supabase.from("group_league_stats").select("*").eq("group_id", id),
     supabase
       .from("mission_reports")
@@ -68,10 +70,20 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const following = !!followRes.data;
   const heroes = (h ?? []) as Hero[];
   const members = ((m ?? []) as unknown as { profiles: { id: string; display_name: string } | null }[]).map((x) => x.profiles).filter(Boolean);
-  const entries = (e ?? []) as unknown as { status: EntryStatus; leagues: { id: string; name: string; slug: string } | null }[];
+  const entries = (e ?? []) as unknown as {
+    status: EntryStatus;
+    leagues: { id: string; name: string; slug: string; game_system: string | null } | null;
+  }[];
   const stats = (s ?? []) as GroupStats[];
   const reports = (r ?? []) as (MissionReport & { adventures: { title: string } | null })[];
   const statsByLeague = new Map(stats.map((x) => [x.league_id, x]));
+  const systems = [
+    ...new Set(
+      entries
+        .filter((x) => x.status === "aprobada" && x.leagues?.game_system)
+        .map((x) => resolveGameSystem(x.leagues!.game_system)),
+    ),
+  ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -84,6 +96,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         )}
         <h1 className="title-epic text-5xl sm:text-6xl md:text-8xl">{group.name}</h1>
         {group.motto && <p className="subtitle-flavor text-xl">«{group.motto}»</p>}
+        {systems.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
+            {systems.map((sys) => (
+              <SystemSeal key={sys} system={sys} size="md" short />
+            ))}
+          </div>
+        )}
         <p className="text-sm text-muted">
           Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}
           {group.is_online ? " · Online" : ""}

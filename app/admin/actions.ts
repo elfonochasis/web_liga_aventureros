@@ -14,6 +14,10 @@ import type { Role } from "@/lib/types";
 import { resolveGameSystem } from "@/lib/rules";
 import { recordActivity } from "@/lib/social";
 import { notifyUser, notifyUsers } from "@/lib/notifications";
+import {
+  assertNotPlayerWhenEnrollingAsDirector,
+  PLAYER_LEAGUE_DIRECTOR_MSG,
+} from "@/lib/groups/director-guard";
 
 const ADMIN = "/admin";
 
@@ -386,18 +390,28 @@ export async function decideEntry(fd: FormData) {
     redirect(withMsg(ADMIN, "err", "Esa inscripción ya fue decidida."));
   }
 
+  const { data: grp } = await supabase
+    .from("groups")
+    .select("director_id, name")
+    .eq("id", entry.group_id)
+    .maybeSingle();
+
+  if (decision === "aprobada" && grp?.director_id) {
+    try {
+      await assertNotPlayerWhenEnrollingAsDirector(supabase, grp.director_id, entry.league_id);
+    } catch (e) {
+      redirect(
+        withMsg(ADMIN, "err", humanError(e instanceof Error ? e.message : PLAYER_LEAGUE_DIRECTOR_MSG)),
+      );
+    }
+  }
+
   const { error } = await supabase
     .from("league_entries")
     .update({ status: decision, decided_at: new Date().toISOString() })
     .eq("id", entry.id)
     .eq("status", "pendiente");
   if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
-
-  const { data: grp } = await supabase
-    .from("groups")
-    .select("director_id, name")
-    .eq("id", entry.group_id)
-    .maybeSingle();
   const { data: leagueMeta } = await supabase.from("leagues").select("name, slug").eq("id", entry.league_id).maybeSingle();
   const leagueName = leagueMeta?.name ?? "la liga";
   const href = leagueMeta?.slug ? `/ligas/${leagueMeta.slug}` : "/jugador";

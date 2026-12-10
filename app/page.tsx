@@ -9,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 import { heroPublicPath } from "@/lib/slugs";
+import { SystemSeal } from "@/components/SystemSeal";
 
 function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -88,9 +89,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           />
         </div>
         <h1 className="sr-only">La Marca del Este · Liga de Aventureros</h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-bone motion-rise motion-rise-delay-1">
-          Compañías de mesa, héroes con ficha oficial, misiones puntuadas y memoria de quienes no volvieron.
-        </p>
+        <div className="mt-6 max-w-xl space-y-3 text-left text-base leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center">
+          <p>
+            <strong className="text-gold-bright">Esta web es el marcador y la memoria</strong> de la Liga de
+            Aventureros de La Marca del Este: el lugar donde las mesas de juego organizado dejan constancia de
+            lo que ocurre en campaña.
+          </p>
+          <p className="text-muted-strong">
+            Aquí las compañías inscriben héroes con hoja de <em>Aventuras</em> o <em>Crónicas</em>, reciben
+            misiones puntuadas, suben gestas y se clasifican. También guardamos a quienes no volvieron.
+          </p>
+          <p className="text-sm text-muted">
+            No es un foro ni un reglamento suelto: es la herramienta de la liga para jugar, puntuar y recordar.
+          </p>
+        </div>
         {!profile && (
           <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">
             Para empezar:{" "}
@@ -153,6 +165,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
                   </span>
                 </div>
                 {featured.tagline && <p className="mb-5 text-muted">{featured.tagline}</p>}
+                <div className="mb-5">
+                  <SystemSeal system={featured.game_system} size="md" />
+                </div>
                 <GroupRankTable rows={groupRanking} />
                 <div className="mt-4 text-right">
                   <Link href={`/ligas/${featured.slug}?tab=clasificacion`} className="btn btn-sm">Clasificación completa</Link>

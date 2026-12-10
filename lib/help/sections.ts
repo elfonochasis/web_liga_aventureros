@@ -12,7 +12,7 @@ export const HELP_SECTIONS: Record<string, HelpSection> = {
   },
   cuenta_perfil: {
     title: "Perfil",
-    body: "Nombre visible, avatar por URL y una breve bio. El rango (aventurero, director o Gran Maestre) lo concede el Consejo.",
+    body: "Nombre visible, imagen de perfil (recorte y WebP), bio, cambio de contraseña y solicitud de borrado de cuenta. El rango lo concede el Consejo.",
   },
   cuenta_heroes: {
     title: "Tus héroes",

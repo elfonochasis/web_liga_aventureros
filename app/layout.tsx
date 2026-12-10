@@ -99,8 +99,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     ],
   };
 
+  const buildId =
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.NEXT_PUBLIC_BUILD_ID ||
+    process.env.VERCEL_DEPLOYMENT_ID ||
+    "dev";
+
   return (
-    <html lang="es" className={`${cinzel.variable} ${sourceSerif.variable}`}>
+    <html lang="es" data-build-id={buildId} className={`${cinzel.variable} ${sourceSerif.variable}`}>
       <head>
         <script
           type="application/ld+json"

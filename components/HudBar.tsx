@@ -55,7 +55,6 @@ function leagueHubSplit(slug: string): { primary: HudLink[]; more: HudLink[] } {
       { href: `${base}?tab=aventuras`, label: "Aventuras", icon: "treasure-map", title: "Aventuras", text: "Misiones de la liga" },
     ],
     more: [
-      { href: `${base}?tab=reglas`, label: "Reglas", icon: "stone-tablet", title: "Reglas", text: "Normativa de la convocatoria" },
       { href: `${base}?tab=clasificacion`, label: "Clasif.", icon: "podium", title: "Clasificación", text: "Ranking de esta liga" },
       { href: `${base}/tienda`, label: "Tienda", icon: "open-treasure-chest", title: "Tienda", text: "Comercio de la liga" },
       { href: `/gestas?liga=${encodeURIComponent(slug)}`, label: "Gestas", icon: "sword-brandish", title: "Gestas", text: "Hazañas de esta liga" },
@@ -126,11 +125,18 @@ export function HudBar({
     if (pathOnly === "/") return pathname === "/";
     if (href.includes("?tab=")) {
       const tab = new URLSearchParams(href.split("?")[1]).get("tab");
-      const cur = new URLSearchParams(search).get("tab") || "resumen";
+      const curRaw = new URLSearchParams(search).get("tab") || "resumen";
+      const cur = curRaw === "reglas" || curRaw === "heroes" ? "resumen" : curRaw;
       return (
         pathname.startsWith(pathOnly) &&
         (tab === "resumen" ? cur === "resumen" || !search.includes("tab=") : cur === tab)
       );
+    }
+    // Hub resumen sin ?tab=
+    if (pathOnly.startsWith("/ligas/") && pathOnly !== "/ligas" && !href.includes("?")) {
+      const curRaw = new URLSearchParams(search).get("tab");
+      const onResumen = !curRaw || curRaw === "resumen" || curRaw === "reglas" || curRaw === "heroes";
+      return pathname === pathOnly && onResumen;
     }
     return pathname.startsWith(pathOnly);
   };
@@ -160,6 +166,7 @@ export function HudBar({
       <Link
         key={l.href + l.label}
         href={l.href}
+        scroll={!l.href.includes("?tab=")}
         className={cls}
         aria-label={l.title}
         title={l.text}

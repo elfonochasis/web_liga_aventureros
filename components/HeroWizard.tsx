@@ -17,6 +17,7 @@ import {
 import { createHeroFull } from "@/app/jugador/actions";
 import { ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { SystemSeal } from "@/components/SystemSeal";
+import { ImageStudio } from "@/components/ImageStudio";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
 import type { LeagueEquipmentPack } from "@/lib/types";
 
@@ -170,7 +171,8 @@ export function HeroWizard({
   const [gearTab, setGearTab] = useState<"weapon" | "armor" | "gear">("weapon");
   const [appearance, setAppearance] = useState("");
   const [backstory, setBackstory] = useState("");
-  const [portrait, setPortrait] = useState("");
+  const [portraitBlob, setPortraitBlob] = useState<Blob | null>(null);
+  const [portraitPreview, setPortraitPreview] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
 
@@ -451,7 +453,10 @@ export function HeroWizard({
     fd.set("xp", String(build.xp));
     fd.set("appearance", appearance);
     fd.set("backstory", backstory);
-    fd.set("portrait_url", portrait);
+    fd.set("portrait_url", "");
+    if (portraitBlob) {
+      fd.set("portrait_image", portraitBlob, "portrait.png");
+    }
     if (league) {
       fd.set("league_id", league.id);
       fd.set("class_id", classDef.id);
@@ -856,10 +861,18 @@ export function HeroWizard({
                 <span>Trasfondo</span>
                 <textarea className="input" rows={3} value={backstory} onChange={(e) => setBackstory(e.target.value)} />
               </label>
-              <label className="field md:col-span-2">
-                <span>URL del retrato</span>
-                <input className="input" type="url" value={portrait} onChange={(e) => setPortrait(e.target.value)} />
-              </label>
+              <div className="md:col-span-2">
+                <ImageStudio
+                  kind="portrait"
+                  currentUrl={portraitPreview}
+                  label="Retrato del héroe"
+                  onPrepared={(blob, url) => {
+                    if (portraitPreview) URL.revokeObjectURL(portraitPreview);
+                    setPortraitBlob(blob);
+                    setPortraitPreview(url);
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}

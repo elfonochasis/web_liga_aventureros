@@ -78,6 +78,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // El SW debe revalidarse en cada visita para detectar deploys.
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
     ];
   },
 };

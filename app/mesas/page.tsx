@@ -75,12 +75,14 @@ export default async function MesasPage({
     <nav className="flex flex-wrap justify-center gap-2">
       <Link
         href="/mesas?tab=directorio"
+        scroll={false}
         className={`btn btn-sm ${tab === "directorio" ? "btn-blood" : "btn-ghost"}`}
       >
         Directorio
       </Link>
       <Link
         href="/mesas?tab=recluta"
+        scroll={false}
         className={`btn btn-sm ${tab === "recluta" ? "btn-blood" : "btn-ghost"}`}
       >
         Tablón de reclutamiento

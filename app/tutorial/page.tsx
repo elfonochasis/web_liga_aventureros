@@ -13,13 +13,13 @@ function stepsFor(role: "guest" | "jugador" | "director" | "admin"): Step[] {
   const common: Step[] = [
     {
       title: "Conoce el recibidor",
-      body: "Fuera de una liga usas la Taberna, Ligas, Mesas (directorio + recluta), Fama, Crónicas, Gestas y este Tutorial.",
+      body: "Fuera de una liga usas Inicio, Ligas, Mesas (directorio + recluta), Fama, Crónicas, Gestas y este Tutorial.",
       href: "/",
-      cta: "Ir a la Taberna",
+      cta: "Ir al Inicio",
     },
     {
       title: "Entra en una liga",
-      body: "Al abrir una convocatoria, la consola pasa al hub de esa liga: resumen, reglas, aventuras, clasificación, tienda y gestas.",
+      body: "Al abrir una convocatoria, la consola pasa al hub de esa liga: resumen (pregón, reglas y forja), aventuras, clasificación, tienda y gestas.",
       href: "/ligas",
       cta: "Ver ligas",
     },

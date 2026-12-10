@@ -35,7 +35,7 @@ export default function GlobalError({
             Algo ha fallado
           </h1>
           <p style={{ margin: "0 0 1.25rem", lineHeight: 1.5 }}>
-            No se ha podido mostrar la página. Puedes reintentarlo; si el problema sigue, vuelve a la taberna.
+            No se ha podido mostrar la página. Puedes reintentarlo; si el problema sigue, vuelve al inicio.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}>
             <button
@@ -71,7 +71,7 @@ export default function GlobalError({
                 alignItems: "center",
               }}
             >
-              Volver a la taberna
+              Volver al inicio
             </a>
           </div>
         </div>

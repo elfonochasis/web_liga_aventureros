@@ -10,6 +10,8 @@ import { HeroSheetEditor } from "@/components/HeroSheetEditor";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod } from "@/lib/rules";
 import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions";
+import { uploadMediaAction } from "@/app/cuenta/media-actions";
+import { ImageStudio } from "@/components/ImageStudio";
 import { canOwnerEditHero } from "@/lib/heroes/editable";
 import { heroIdentityLine } from "@/lib/heroes/fields";
 import { fmtDate, fmtNum } from "@/lib/format";
@@ -75,7 +77,7 @@ export default async function EditHeroPage({
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
           </div>
-          <SystemSeal system={hero.game_system} short />
+          <SystemSeal system={hero.game_system} size="md" short />
           <p className="text-sm text-muted-strong">
             {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nv{" "}
             {hero.level}
@@ -127,6 +129,18 @@ export default async function EditHeroPage({
         <div className="flex flex-col gap-10">
           <h1 className="title-epic text-4xl">{hero.name}</h1>
 
+          {(editable || hero.status === "caido") && (
+            <Panel title="Retrato" icon="visored-helm">
+              <ImageStudio
+                kind="portrait"
+                action={uploadMediaAction}
+                currentUrl={hero.portrait_url}
+                hiddenFields={{ hero_id: hero.id }}
+                label="Retrato del héroe"
+              />
+            </Panel>
+          )}
+
           {hero.status === "caido" ? (
             <Panel title="Lápida" icon="tombstone" className="graveyard">
               <p className="subtitle-flavor mb-5">
@@ -144,10 +158,6 @@ export default async function EditHeroPage({
                     defaultValue={hero.epitaph ?? ""}
                     placeholder="Aquí yace quien nunca dio un paso atrás…"
                   />
-                </label>
-                <label className="field">
-                  <span>URL del retrato</span>
-                  <input className="input" type="url" name="portrait_url" defaultValue={hero.portrait_url ?? ""} />
                 </label>
                 <label className="field">
                   <span>Trasfondo / memorias</span>

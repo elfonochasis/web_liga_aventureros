@@ -50,7 +50,7 @@ export async function Hud() {
 
   // Tutorial vive en AccountCorner; no repetirlo en la consola.
   const lobbyLeft: HudLink[] = [
-    { href: "/", label: "Taberna", icon: "beer-stein", title: "La Taberna", text: "Portada de la Liga y últimas noticias" },
+    { href: "/", label: "Inicio", icon: "castle", title: "Inicio", text: "Portada de la Liga y últimas noticias" },
     { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias y hub de cada liga" },
     { href: "/mesas", label: "Mesas", icon: "swords-emblem", title: "Mesas", text: "Directorio de compañías y tablón de recluta" },
     { href: "/fama", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación y cementerio" },

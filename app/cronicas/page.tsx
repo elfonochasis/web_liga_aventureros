@@ -6,6 +6,7 @@ import type { Chronicle } from "@/lib/types";
 import { Empty } from "@/components/ui";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
+import { SystemSeal } from "@/components/SystemSeal";
 
 export const metadata: Metadata = { title: "Crónicas" };
 
@@ -13,10 +14,12 @@ export default async function ChroniclesPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("chronicles")
-    .select("*, leagues(name, slug)")
+    .select("*, leagues(name, slug, game_system)")
     .eq("published", true)
     .order("published_at", { ascending: false });
-  const chronicles = (data ?? []) as (Chronicle & { leagues: { name: string; slug: string } | null })[];
+  const chronicles = (data ?? []) as (Chronicle & {
+    leagues: { name: string; slug: string; game_system: string | null } | null;
+  })[];
 
   return (
     <div className="mx-auto max-w-4xl px-4 pb-12">
@@ -67,6 +70,11 @@ export default async function ChroniclesPage() {
                       </>
                     )}
                   </p>
+                  {c.leagues?.game_system && (
+                    <div className="mt-2">
+                      <SystemSeal system={c.leagues.game_system} size="sm" short />
+                    </div>
+                  )}
                   <h2 className="!mt-2 !text-2xl md:!text-3xl">{c.title}</h2>
                   {c.excerpt && <p className="mt-3 text-[#2b1d0e]/90">{c.excerpt}</p>}
                   <p className="gothic mt-5 text-lg text-[#6e140c]">

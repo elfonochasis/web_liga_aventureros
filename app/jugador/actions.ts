@@ -16,9 +16,14 @@ import {
 } from "@/lib/heroes/editable";
 import { heroFieldVisibility } from "@/lib/heroes/fields";
 import { notifyUser } from "@/lib/notifications";
-import { assertNotDirectorOfGroup, assertNotDirectorOfInvite, DIRECTOR_PLAYER_MSG } from "@/lib/groups/director-guard";
+import {
+  assertCanPlayInGroup,
+  assertNotDirectorOfInvite,
+  DIRECTOR_PLAYER_MSG,
+} from "@/lib/groups/director-guard";
 import type { League, LeagueEquipmentPack, LeagueEquipmentPackItem } from "@/lib/types";
 import { allocateUniqueSlug, heroPublicPath, regeneratePublicSlug } from "@/lib/slugs";
+import { uploadUserMedia } from "@/lib/media/upload";
 
 const HOME = "/jugador";
 
@@ -194,7 +199,7 @@ export async function createHeroFull(fd: FormData) {
 
   if (fields.group_id) {
     try {
-      await assertNotDirectorOfGroup(supabase, user.id, fields.group_id);
+      await assertCanPlayInGroup(supabase, user.id, fields.group_id);
     } catch (e) {
       redirect(withMsg(backNuevo, "err", humanError(e instanceof Error ? e.message : DIRECTOR_PLAYER_MSG)));
     }
@@ -215,6 +220,16 @@ export async function createHeroFull(fd: FormData) {
       fields.group_id,
     );
     if (!gate.ok) redirect(withMsg(backNuevo, "err", gate.reason));
+  }
+
+  const portraitFile = fd.get("portrait_image");
+  if (portraitFile instanceof File && portraitFile.size > 0) {
+    try {
+      const { publicUrl } = await uploadUserMedia(user.id, "portrait", portraitFile);
+      fields.portrait_url = publicUrl;
+    } catch (e) {
+      redirect(withMsg(backNuevo, "err", humanError(e instanceof Error ? e.message : "No se pudo subir el retrato.")));
+    }
   }
 
   const slug = await allocateUniqueSlug(supabase, "heroes", fields.name, { fallback: "heroe" });
@@ -300,7 +315,7 @@ export async function updateHero(fd: FormData) {
   // Al cambiar de compañía (o asignar una), aplicar reglas de las ligas de destino.
   if (fields.group_id && fields.group_id !== current.group_id) {
     try {
-      await assertNotDirectorOfGroup(supabase, user.id, fields.group_id);
+      await assertCanPlayInGroup(supabase, user.id, fields.group_id);
     } catch (e) {
       redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : DIRECTOR_PLAYER_MSG)));
     }
@@ -455,7 +470,7 @@ export async function setEpitaph(fd: FormData) {
   const back = `${HOME}/heroes/${id}`;
   const { error } = await supabase
     .from("heroes")
-    .update({ epitaph: str(fd, "epitaph"), portrait_url: str(fd, "portrait_url"), backstory: str(fd, "backstory") })
+    .update({ epitaph: str(fd, "epitaph"), backstory: str(fd, "backstory") })
     .eq("id", id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/cementerio");
@@ -561,7 +576,7 @@ export async function updateProfile(fd: FormData) {
   if (!display_name) redirect(withMsg(back, "err", "Tu nombre no puede quedar en blanco."));
   const { error } = await supabase
     .from("profiles")
-    .update({ display_name, bio: str(fd, "bio"), avatar_url: str(fd, "avatar_url") })
+    .update({ display_name, bio: str(fd, "bio") })
     .eq("id", user.id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/", "layout");

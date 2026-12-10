@@ -63,12 +63,14 @@ export default async function FamaPage({
     <nav className="flex flex-wrap justify-center gap-2">
       <Link
         href="/fama?tab=clasificacion"
+        scroll={false}
         className={`btn btn-sm ${tab === "clasificacion" ? "btn-blood" : "btn-ghost"}`}
       >
         Clasificación
       </Link>
       <Link
         href="/fama?tab=cementerio"
+        scroll={false}
         className={`btn btn-sm ${tab === "cementerio" ? "btn-blood" : "btn-ghost"}`}
       >
         Cementerio

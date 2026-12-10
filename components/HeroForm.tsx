@@ -151,17 +151,13 @@ export function HeroFormFields({
           disabled={ro}
         />
       </label>
-      <label className="field md:col-span-2">
-        <span>URL del retrato</span>
-        <input
-          className="input"
-          type="url"
-          name="portrait_url"
-          defaultValue={hero?.portrait_url ?? ""}
-          readOnly={ro}
-          disabled={ro}
-        />
-      </label>
+      {hero?.id ? (
+        <p className="md:col-span-2 text-sm text-muted">
+          El retrato se sube y recorta en la ficha del héroe (panel Retrato).
+        </p>
+      ) : (
+        <input type="hidden" name="portrait_url" value="" />
+      )}
       <label className="field md:col-span-2">
         <span>Apariencia</span>
         {readOnly ? (

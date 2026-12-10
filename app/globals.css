@@ -77,12 +77,12 @@
   .brand-logo-wrap {
     max-width: min(92vw, 560px);
   }
+  /* Logos blancos con fondo transparente: sin invert (el filtro viejo los ennegrecía). */
   .brand-logo {
     width: 100%;
     height: auto;
     image-rendering: auto;
-    filter: invert(1) sepia(0.22) saturate(2.2) hue-rotate(5deg) brightness(1.05)
-      drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 2px 0 #000) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
   }
   .skip-link {
     position: absolute;
@@ -186,25 +186,25 @@
   .parchment {
     color: var(--color-ink);
     font-size: 1.0625rem;
-    line-height: 1.65;
-    padding: 1.6rem 2rem;
+    line-height: 1.7;
+    padding: 2rem 2.35rem;
     background: #d3b880 var(--ui-parchment) 0 0 / 256px 256px;
     border: 16px solid transparent;
     border-image: var(--ui-frame) 8 / 16px / 0 round;
     box-shadow: 8px 8px 0 rgba(0, 0, 0, .55);
   }
   .parchment h1, .parchment h2, .parchment h3, .parchment h4 {
-    font-family: var(--font-gothic); font-weight: 600; font-size: 1.35rem; color: #6e140c; margin: 1em 0 .3em; text-shadow: none;
-    letter-spacing: 0.01em; line-height: 1.25; overflow-wrap: anywhere;
+    font-family: var(--font-gothic); font-weight: 600; font-size: 1.35rem; color: #6e140c; margin: 1.35em 0 .55em; text-shadow: none;
+    letter-spacing: 0.01em; line-height: 1.3; overflow-wrap: anywhere;
   }
   .parchment h4 { font-size: 1.15rem; }
   .parchment h2:first-child, .parchment h3:first-child { margin-top: 0; }
   .parchment a { color: #6e140c; text-decoration: underline; }
   .parchment strong { color: #1a0f05; font-weight: 400; }
   .parchment ul { list-style: none; padding-left: 0; }
-  .parchment li { padding-left: 1.2em; position: relative; margin: .2em 0; }
+  .parchment li { padding-left: 1.2em; position: relative; margin: .35em 0; }
   .parchment li::before { content: ""; position: absolute; left: .1em; top: .6em; width: 6px; height: 6px; background: #6e140c; }
-  .parchment p + p { margin-top: .75em; }
+  .parchment p + p { margin-top: 1em; }
   /* Inicial iluminada, como en el diario de Baldur's Gate */
   .drop-cap::first-letter {
     float: left;
@@ -829,7 +829,7 @@
     .parchment {
       border-width: 12px;
       border-image-width: 12px;
-      padding: 1.1rem 1rem;
+      padding: 1.45rem 1.2rem;
       font-size: 1rem;
       box-shadow: 6px 6px 0 rgba(0, 0, 0, .55);
     }
@@ -860,11 +860,10 @@
     .league-tabs-track {
       gap: 0.25rem;
       padding-bottom: 0.35rem;
-      margin-inline: -0.25rem;
-      padding-inline: 0.25rem;
     }
     .league-tab {
-      padding: 0.5rem 0.65rem;
+      flex: 1 1 calc(50% - 0.25rem);
+      padding: 0.5rem 0.5rem;
       font-size: 0.75rem;
       min-height: 2.75rem;
     }
@@ -997,18 +996,19 @@
   }
   .league-tabs-track {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.35rem;
-    overflow-x: auto;
     padding-bottom: 0.5rem;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: visible;
   }
   .league-tab {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    flex: 0 0 auto;
-    padding: 0.55rem 0.85rem;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
     font-family: var(--font-heading);
     font-size: 0.8125rem;
     font-weight: 600;
@@ -1052,8 +1052,39 @@
   }
 
   .system-seal {
-    display: inline-block; font-family: var(--font-gothic); font-size: 0.875rem; font-weight: 600;
-    color: var(--color-gold-bright); letter-spacing: .015em; overflow-wrap: anywhere;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    max-width: 100%;
+    font-family: var(--font-gothic);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gold-bright);
+    letter-spacing: .015em;
+    overflow-wrap: anywhere;
+  }
+  .system-seal__logo {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .system-seal--sm .system-seal__logo { max-height: 2.25rem; }
+  .system-seal--md .system-seal__logo { max-height: 3.25rem; }
+  .system-seal--lg .system-seal__logo { max-height: 4.5rem; }
+  .system-seal__label {
+    line-height: 1.25;
+  }
+  .stat-line .system-seal {
+    align-items: flex-end;
+    max-width: 100%;
+  }
+  .stat-line .system-seal__logo { max-height: 1.85rem; }
+  .hero-banner .subtitle-flavor {
+    margin-top: 1.25rem;
+    padding-inline: 0.5rem;
+    line-height: 1.55;
   }
   .stat-line dd { color: #f2ede2; text-align: right; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; padding: .15rem .55rem; min-width: 4.5rem; max-width: 60%; overflow-wrap: anywhere; }
   .nav-link { font-weight: 400; }

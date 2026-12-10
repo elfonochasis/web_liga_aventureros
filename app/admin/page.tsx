@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import { decideDirectorRequest, decideEntry, deleteGroup } from "./actions";
+import { decideAccountDeletion } from "@/app/cuenta/security-actions";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { loadPendingDirectorRequests } from "@/lib/director-requests";
 import { groupPublicPath } from "@/lib/slugs";
@@ -33,6 +34,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     { count: openAssignments },
     { data: openMissionRows },
     { data: leagueRows },
+    { data: deletionRows },
   ] = await Promise.all([
     count("profiles"),
     count("leagues"),
@@ -52,6 +54,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       .order("assigned_at", { ascending: false })
       .limit(12),
     supabase.from("leagues").select("id, name, slug, format, status").order("name"),
+    supabase
+      .from("account_deletion_requests")
+      .select("id, reason, created_at, user_id, profiles(display_name)")
+      .eq("status", "pendiente")
+      .order("created_at"),
   ]);
 
   const pendingEntries = (entries ?? []) as unknown as {
@@ -66,6 +73,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     adventures: Pick<Adventure, "title" | "available_until"> | null;
     groups: { name: string } | null;
   })[];
+  const pendingDeletions = (deletionRows ?? []) as unknown as {
+    id: string;
+    reason: string | null;
+    created_at: string;
+    user_id: string;
+    profiles: { display_name: string } | null;
+  }[];
 
   const tiles: { label: string; value: number; icon: GameIconName }[] = [
     { label: "Usuarios", value: users.count ?? 0, icon: "three-friends" },
@@ -183,6 +197,41 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <form action={decideEntry}>
                     <input type="hidden" name="entry_id" value={e.id} />
                     <SubmitButton variant="btn-ghost" className="btn-sm" name="decision" value="rechazada">Rechazar</SubmitButton>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <Panel title="Borrado de cuentas" icon="tombstone">
+          {pendingDeletions.length === 0 && <Empty>No hay solicitudes de borrado.</Empty>}
+          <ul className="flex flex-col gap-4">
+            {pendingDeletions.map((r) => (
+              <li key={r.id} className="flex flex-col gap-3 border-b border-stone-light pb-3 last:border-0">
+                <div>
+                  <p className="font-heading">{r.profiles?.display_name ?? r.user_id}</p>
+                  <p className="text-sm text-muted">{fmtDate(r.created_at)}</p>
+                  {r.reason && <p className="mt-1 text-sm text-bone">«{r.reason}»</p>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <form action={decideAccountDeletion} className="flex flex-wrap items-end gap-2">
+                    <input type="hidden" name="request_id" value={r.id} />
+                    <input type="hidden" name="decision" value="aprobar" />
+                    <label className="field mb-0">
+                      <span className="sr-only">Nota</span>
+                      <input className="input" name="admin_note" placeholder="Nota (opcional)" />
+                    </label>
+                    <SubmitButton className="btn-sm" variant="btn-blood">
+                      Confirmar borrado
+                    </SubmitButton>
+                  </form>
+                  <form action={decideAccountDeletion}>
+                    <input type="hidden" name="request_id" value={r.id} />
+                    <input type="hidden" name="decision" value="rechazar" />
+                    <SubmitButton variant="btn-ghost" className="btn-sm">
+                      Rechazar
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

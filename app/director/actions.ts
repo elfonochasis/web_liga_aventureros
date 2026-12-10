@@ -15,6 +15,10 @@ import {
   heroPublicPath,
   regeneratePublicSlug,
 } from "@/lib/slugs";
+import {
+  assertNotPlayerWhenEnrollingAsDirector,
+  PLAYER_LEAGUE_DIRECTOR_MSG,
+} from "@/lib/groups/director-guard";
 
 const HOME = "/director";
 const groupPath = (id: string) => `${HOME}/grupos/${id}`;
@@ -157,10 +161,17 @@ export async function removeMember(fd: FormData) {
 }
 
 export async function enrollLeague(fd: FormData) {
-  const { supabase } = await requireRole(["director"], HOME);
+  const { supabase, user } = await requireRole(["director"], HOME);
   const id = str(fd, "group_id")!;
   const league = str(fd, "league_id");
   if (!league) redirect(withMsg(groupPath(id), "err", "Elige una liga."));
+  try {
+    await assertNotPlayerWhenEnrollingAsDirector(supabase, user.id, league);
+  } catch (e) {
+    redirect(
+      withMsg(groupPath(id), "err", humanError(e instanceof Error ? e.message : PLAYER_LEAGUE_DIRECTOR_MSG)),
+    );
+  }
   const { error } = await supabase.from("league_entries").insert({ group_id: id, league_id: league });
   if (error) redirect(withMsg(groupPath(id), "err", humanError(error.message)));
   const [{ data: g }, { data: L }] = await Promise.all([

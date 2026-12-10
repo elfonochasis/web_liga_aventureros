@@ -25,6 +25,8 @@ export function LeagueTabs({
             <Link
               key={t.id}
               href={`/ligas/${slug}?tab=${t.id}`}
+              scroll={false}
+              prefetch
               className={`league-tab ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
             >

@@ -154,7 +154,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
           </div>
-          <p className="mt-3"><SystemSeal system={hero.game_system} short /></p>
+          <p className="mt-3"><SystemSeal system={hero.game_system} size="md" short /></p>
         </aside>
 
         <Panel title="Registro">
