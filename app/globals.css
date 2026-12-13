@@ -12,8 +12,8 @@
    4. Los datos van en zócalos hundidos; las etiquetas, pequeñas y apagadas.
    5. Pantallas completas (registro, diario, inventario), no tarjetas sueltas.
 
-   Tipografías: next/font (Cinzel + Source Serif 4) inyecta --font-cinzel /
-   --font-source-serif en <html>.
+   Tipografías: next/font/local (Cinzel + Source Serif 4 desde @fontsource)
+   inyecta --font-cinzel / --font-source-serif en <html>. Sin Google Fonts.
    ===================================================================== */
 
 @theme {
@@ -39,6 +39,10 @@
   --color-muted-strong: #c9bda6;
   --color-venom: #7fbf5a;
   --color-ash: #9a917f;
+
+  /* Suelo de legibilidad (DESIGN.md): ningún texto de UI por debajo de 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
 }
 
 :root {
@@ -365,7 +369,7 @@
   }
   .mention-suggestions button.is-active,
   .mention-suggestions button:hover { background: rgba(200, 168, 92, 0.12); color: var(--color-gold-bright); }
-  .mention-suggestions__kind { font-size: 0.75rem; color: var(--color-muted); }
+  .mention-suggestions__kind { font-size: 0.8125rem; color: var(--color-muted); }
   .mention-suggestions--empty { padding: 0.5rem 0.65rem; font-size: 0.8125rem; color: var(--color-muted); }
 
   .rich-html { color: var(--color-bone); line-height: 1.55; overflow-wrap: anywhere; }
@@ -556,7 +560,7 @@
   }
   .hud-btn {
     display: flex; align-items: center; gap: .3rem; height: 44px; padding: 0 .45rem 2px;
-    font-family: var(--font-gothic); font-weight: 600; font-size: 0.75rem; line-height: 1.1;
+    font-family: var(--font-gothic); font-weight: 600; font-size: 0.8125rem; line-height: 1.1;
     letter-spacing: 0.01em;
     color: var(--color-gold);
     min-width: 0; max-width: 100%; overflow: hidden;
@@ -619,7 +623,7 @@
   .hud-orb .orb { width: 104px; height: 104px; background-size: 104px 104px; }
   .hud-orb-label {
     position: absolute; left: 0; right: 0; bottom: -2px;
-    font-size: 0.6875rem; letter-spacing: 0.01em; color: var(--color-muted-strong);
+    font-size: 0.8125rem; letter-spacing: 0.01em; color: var(--color-muted-strong);
     text-align: center; line-height: 1.15;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     text-shadow: 1px 1px 0 #000;
@@ -629,7 +633,7 @@
     .hud-orb { width: 88px; }
     .hud-orb .orb { width: 88px; height: 88px; background-size: 88px 88px; }
     .hud-buttons--left .hud-btn,
-    .hud-buttons--right .hud-btn { min-width: 3.75rem; max-width: 6.25rem; font-size: 0.6875rem; padding: 0 .3rem 2px; }
+    .hud-buttons--right .hud-btn { min-width: 3.75rem; max-width: 6.75rem; font-size: 0.8125rem; padding: 0 .3rem 2px; }
     .hud-info { height: 78px; padding: 0.3rem 0.55rem; }
   }
 
@@ -652,7 +656,7 @@
   .account-corner > * { pointer-events: auto; }
   .account-corner .hud-btn {
     height: 40px;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     padding: 0 0.45rem 2px;
   }
   .account-corner .view-mode-switch { flex-shrink: 0; }
@@ -733,12 +737,15 @@
   }
   .section-help { position: relative; flex-shrink: 0; }
   .section-help__btn {
+    position: relative;
     display: inline-flex; align-items: center; justify-content: center;
     width: 1.75rem; height: 1.75rem;
     font-family: var(--font-gothic); font-weight: 700; font-size: 0.95rem;
     color: var(--color-gold); background: #0b0908; border: 2px solid #000;
     box-shadow: inset 1px 1px 0 #3a3229;
   }
+  /* Área táctil ampliada (≥44px) sin cambiar el tamaño visual */
+  .section-help__btn::after { content: ""; position: absolute; inset: -0.5rem; }
   .section-help__btn:hover, .section-help__btn:focus-visible,
   .section-help__btn[aria-expanded="true"] {
     color: var(--color-gold-bright); border-color: #a8843f; outline: none;
@@ -768,7 +775,7 @@
     .hud-compact-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto; }
     .hud-compact .hud-btn {
       flex-direction: column; justify-content: center; height: 60px; gap: 3px;
-      font-size: 0.6875rem; letter-spacing: 0.01em; padding: 0 2px;
+      font-size: 0.8125rem; letter-spacing: 0; padding: 0 2px;
       min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     }
     .hud-sheet-backdrop {
@@ -852,9 +859,9 @@
       max-width: min(16rem, calc(100vw - 1.5rem));
     }
     .view-mode-switch button {
-      min-height: 2.25rem;
+      min-height: 2.75rem;
       padding: 0.35rem 0.55rem;
-      font-size: 0.625rem;
+      font-size: 0.8125rem;
     }
     .league-tabs-track {
       gap: 0.25rem;
@@ -863,7 +870,7 @@
     .league-tab {
       flex: 1 1 calc(50% - 0.25rem);
       padding: 0.5rem 0.5rem;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       min-height: 2.75rem;
     }
   }
@@ -929,7 +936,7 @@
   .rule-card__chips .badge {
     min-height: 1.75rem;
     padding: .15rem .45rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .rule-card__chip { font-size: .8125rem; color: var(--color-muted-strong); }
   .rule-card__chip-strong {
@@ -1040,7 +1047,7 @@
   }
   .view-mode-switch button {
     font-family: var(--font-heading);
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     padding: 0.25rem 0.5rem;
     color: var(--color-muted-strong);
@@ -1153,5 +1160,66 @@
       scroll-behavior: auto !important;
     }
     .btn:active { transform: none; }
+  }
+}
+
+/* =====================================================================
+   Mejoras de UX (dic. 2026): plegables, casilla de forja, índice de página
+   ===================================================================== */
+@layer components {
+  /* Casilla «Forjar héroe»: mismo formato que un retrato, hueca, como un hueco de inventario */
+  .forge-slot__frame {
+    display: grid; place-items: center;
+    aspect-ratio: 3 / 4;
+    color: var(--color-gold-dark);
+    background: #0b0908;
+    border: 2px dashed #3a3229;
+    box-shadow: inset 2px 2px 0 #000;
+  }
+  .forge-slot:hover .forge-slot__frame,
+  .forge-slot:focus-visible .forge-slot__frame { color: var(--color-gold); border-color: #a8843f; }
+
+  /* Fila plegable: el título siempre visible; el formulario o detalle, bajo demanda */
+  details.fold > summary.fold__summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  details.fold > summary.fold__summary::-webkit-details-marker { display: none; }
+  details.fold > summary.fold__summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.55rem; height: 0.55rem;
+    border-right: 2px solid var(--color-gold);
+    border-bottom: 2px solid var(--color-gold);
+    transform: rotate(45deg) translateY(-2px);
+  }
+  details.fold[open] > summary.fold__summary::after { transform: rotate(-135deg) translateY(-2px); }
+  details.fold > summary.fold__summary:focus-visible { outline: 2px solid #a8843f; outline-offset: 2px; }
+  details.fold[open] > summary .btn { display: none; }
+
+  /* Índice de secciones para pantallas largas de gestión */
+  .page-index {
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 6px);
+    z-index: 20;
+    display: flex; gap: 0.4rem; overflow-x: auto;
+    padding: 0.45rem;
+    margin-bottom: 1.5rem;
+    background: rgba(11, 9, 8, 0.94);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 1px #3a3229, 4px 4px 0 rgba(0,0,0,.5);
+    scrollbar-width: thin;
+  }
+  .page-index a { flex-shrink: 0; }
+}
+
+@layer components {
+  /* Enlaces principales de listas y clasificaciones: área táctil cómoda en móvil */
+  .rows > * > a:first-child,
+  .table-rpg td a {
+    display: inline-block;
+    padding-block: 0.3rem;
   }
 }

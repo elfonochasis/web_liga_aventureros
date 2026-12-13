@@ -75,12 +75,7 @@ export function AccountCorner({
             panelPlacement="down"
           />
         </>
-      ) : (
-        <Link href="/login" className="hud-btn" title="Entrar" aria-label="Entrar">
-          <Icon name="entry-door" size={16} />
-          <span className="hud-btn-label">Entrar</span>
-        </Link>
-      )}
+      ) : null /* Visitante: «Entrar» y «Unirse» ya están en la consola inferior. */}
     </div>
   );
 }

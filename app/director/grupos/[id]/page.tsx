@@ -147,11 +147,14 @@ export default async function ManageGroupPage({
           {/* -------- Héroes -------- */}
           <Panel title="Héroes de la compañía" icon="horned-helm" id="heroes">
             {heroes.length === 0 && <Empty>Tus jugadores aún no han asignado héroes a la compañía.</Empty>}
-            <div className="flex flex-col gap-6">
-              {heroes.map((hero) => (
-                <div key={hero.id} className="flex flex-col gap-4 border-b border-stone-light pb-6 last:border-0 md:flex-row">
-                  <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} className="w-20 shrink-0" />
-                  <div className="flex-1">
+            {/* Fila compacta por héroe: lo urgente (validar) a la vista; corregir o apartar, plegado. */}
+            <div className="rows">
+              {[...heroes]
+                .sort((x, y) => Number(x.validated) - Number(y.validated))
+                .map((hero) => (
+                <div key={hero.id} className="flex gap-4">
+                  <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} className="w-14 shrink-0 self-start" />
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={heroPublicPath(hero.slug)} className="font-heading text-lg">{hero.name}</Link>
                       <HeroStatusBadge status={hero.status} />
@@ -162,45 +165,52 @@ export default async function ManageGroupPage({
                         game_system: hero.game_system,
                         class: hero.class,
                         ancestry: hero.ancestry,
-                        extra: [hero.alignment],
+                        extra: [`nv ${hero.level}`, hero.alignment],
                       })}{" "}
                       — jugador: {hero.owner?.display_name}
                     </p>
-                    <form action={directorEditHero} className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-[5rem_10rem_1fr_auto]">
-                      <input type="hidden" name="hero_id" value={hero.id} />
-                      <input type="hidden" name="back" value={path} />
-                      <label className="field">
-                        <span>Nivel</span>
-                        <input className="input" type="number" min={0} name="level" defaultValue={hero.level} />
-                      </label>
-                      <label className="field">
-                        <span>Estado</span>
-                        <select className="input" name="status" defaultValue={hero.status}>
-                          <option value="activo">En activo</option>
-                          <option value="retirado">Retirado</option>
-                          <option value="caido">Caído</option>
-                        </select>
-                      </label>
-                      <label className="field col-span-2 sm:col-span-1">
-                        <span>Causa de la muerte</span>
-                        <input className="input" name="death_cause" defaultValue={hero.death_cause ?? ""} />
-                      </label>
-                      <SubmitButton variant="btn-ghost" className="col-span-2 sm:col-span-1">Corregir</SubmitButton>
-                    </form>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {!hero.validated && hero.status === "activo" && (
-                        <form action={validateHero}>
-                          <input type="hidden" name="hero_id" value={hero.id} />
-                          <input type="hidden" name="back" value={path} />
-                          <SubmitButton className="btn-sm"><Icon name="checked-shield" /> Validar hoja</SubmitButton>
-                        </form>
-                      )}
-                      <form action={unlinkHero}>
+                    {!hero.validated && hero.status === "activo" && (
+                      <form action={validateHero} className="mt-2">
                         <input type="hidden" name="hero_id" value={hero.id} />
                         <input type="hidden" name="back" value={path} />
-                        <SubmitButton variant="btn-ghost" className="btn-sm">Apartar de la compañía</SubmitButton>
+                        <SubmitButton className="btn-sm"><Icon name="checked-shield" /> Validar hoja</SubmitButton>
                       </form>
-                    </div>
+                    )}
+                    <details className="fold mt-1">
+                      <summary className="fold__summary text-sm text-gold">Corregir nivel o estado · apartar</summary>
+                      <form action={directorEditHero} className="mt-2 grid grid-cols-2 items-end gap-3 sm:grid-cols-[5rem_10rem_1fr_auto]">
+                        <input type="hidden" name="hero_id" value={hero.id} />
+                        <input type="hidden" name="back" value={path} />
+                        <label className="field">
+                          <span>Nivel</span>
+                          <input className="input" type="number" min={0} name="level" defaultValue={hero.level} />
+                        </label>
+                        <label className="field">
+                          <span>Estado</span>
+                          <select className="input" name="status" defaultValue={hero.status}>
+                            <option value="activo">En activo</option>
+                            <option value="retirado">Retirado</option>
+                            <option value="caido">Caído</option>
+                          </select>
+                        </label>
+                        <label className="field col-span-2 sm:col-span-1">
+                          <span>Causa de la muerte</span>
+                          <input className="input" name="death_cause" defaultValue={hero.death_cause ?? ""} />
+                        </label>
+                        <SubmitButton variant="btn-ghost" className="col-span-2 sm:col-span-1">Corregir</SubmitButton>
+                      </form>
+                      <form action={unlinkHero} className="mt-3">
+                        <input type="hidden" name="hero_id" value={hero.id} />
+                        <input type="hidden" name="back" value={path} />
+                        <ConfirmSubmitButton
+                          variant="btn-ghost"
+                          className="btn-sm"
+                          message={`¿Apartar a ${hero.name} de la compañía? Volverá a su jugador como héroe errante.`}
+                        >
+                          Apartar de la compañía
+                        </ConfirmSubmitButton>
+                      </form>
+                    </details>
                   </div>
                 </div>
               ))}

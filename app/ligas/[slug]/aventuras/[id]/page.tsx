@@ -44,6 +44,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <PageHeading
+        level={2}
         icon="treasure-map"
         title={String(adv.title)}
         subtitle={`${league.name} · paquete de mesa para Directores y Consejo`}

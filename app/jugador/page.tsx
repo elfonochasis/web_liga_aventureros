@@ -142,65 +142,14 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
 
       <div className="grid gap-10 lg:grid-cols-3">
         <div className="flex flex-col gap-10 lg:col-span-2">
-          {dispatched.length > 0 && (
-            <Panel title="Misiones de tu compañía" icon="treasure-map">
-              <p className="mb-4 text-sm text-muted">
-                Tu Director recibió la Aventura completa. Aquí solo ves el resumen para jugadores: prepara la mesa y habla con él si necesitas el material de DJ.
-              </p>
-              <ul className="flex flex-col gap-4">
-                {dispatched.map((m) => (
-                  <li key={m.assignment_id} className="border-b border-stone-light pb-3">
-                    <p className="font-heading text-lg text-gold-bright">{m.title}</p>
-                    <p className="text-sm text-muted">
-                      {m.league_name} · {m.assignment_status}
-                    </p>
-                    {m.player_brief && <p className="mt-2 text-sm text-bone whitespace-pre-wrap">{m.player_brief}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
-          {rateReports.length > 0 && (
-            <Panel title="Valora tu última gesta" icon="quill-ink">
-              <p className="mb-4 text-sm text-muted">Tras cada Informe validado puedes dejar una nota del 1 al 5. Ayuda al Consejo a pulir las Aventuras.</p>
-              {rateReports.slice(0, 3).map((r) => (
-                <form key={r.id} action={submitPlayerMissionFeedback} className="mb-6 border-b border-stone-light pb-4 last:border-0">
-                  <input type="hidden" name="report_id" value={r.id} />
-                  <input type="hidden" name="back" value="/jugador" />
-                  <p className="mb-2 font-heading text-gold">{r.title}</p>
-                  <RatingScale name="rating" label="¿Cómo fue la mesa?" />
-                  <label className="field mt-2">
-                    <span>Nota (opcional)</span>
-                    <input className="input" name="body" maxLength={280} />
-                  </label>
-                  <SubmitButton className="btn-sm mt-2">Enviar</SubmitButton>
-                </form>
-              ))}
-            </Panel>
-          )}
-          {leaguesEnded.length > 0 && (
-            <Panel title="Encuesta de liga" icon="knight-banner">
-              <p className="mb-3 text-sm text-muted">Ligas ya finalizadas: valora la temporada en la que participó tu Compañía (del 1 al 5).</p>
-              {leaguesEnded.slice(0, 2).map((L) => (
-                <form key={L.id} action={submitLeagueFeedback} className="mb-4">
-                  <input type="hidden" name="league_id" value={L.id} />
-                  <input type="hidden" name="back" value="/jugador" />
-                  <p className="font-heading text-gold-bright">{L.name}</p>
-                  <RatingScale name="rating" label="Valoración de la liga" />
-                  <label className="field mt-2">
-                    <span>Comentario</span>
-                    <input className="input" name="body" maxLength={400} />
-                  </label>
-                  <SubmitButton className="btn-sm mt-2">Enviar encuesta</SubmitButton>
-                </form>
-              ))}
-            </Panel>
-          )}
-          {sections.map((s) => {
+          {/* 1. Lo principal de «Mis héroes»: los héroes, con la forja como una casilla más. */}
+          {sections
+            .filter((sec) => sec.status === "activo" || heroes.some((x) => x.status === sec.status))
+            .map((s) => {
             const list = heroes.filter((x) => x.status === s.status);
             return (
               <Panel key={s.status} icon={s.icon} title={s.title} className={s.status === "caido" ? "graveyard" : ""}>
-                {list.length === 0 && <Empty>{s.empty}</Empty>}
+                {s.status === "activo" && list.length === 0 && <p className="mb-4 text-muted">{s.empty}</p>}
                 <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
                   {list.map((hero) => (
                     <Link
@@ -225,20 +174,96 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
                       </div>
                     </Link>
                   ))}
+                  {s.status === "activo" && (
+                    <Link
+                      href="/jugador/heroes/nuevo"
+                      id="nuevo"
+                      className="forge-slot card-link text-center hover:no-underline"
+                      aria-label="Forjar un nuevo héroe"
+                    >
+                      <span className="forge-slot__frame">
+                        <Icon name="anvil-impact" size={48} />
+                      </span>
+                      <span className="mt-2 block font-heading text-gold">Forjar héroe</span>
+                      <span className="block text-xs text-muted">Aventuras o Crónicas, paso a paso</span>
+                    </Link>
+                  )}
                 </div>
               </Panel>
             );
           })}
 
-          <Panel title="Forjar un nuevo héroe" icon="anvil-impact" id="nuevo">
-            <p className="subtitle-flavor mb-5">
-              Paso a paso: elige reglamento (<span className="text-gold">Aventuras</span> o{" "}
-              <span className="text-gold">Crónicas</span>), tira atributos, rellena la ficha y equipa al Héroe. Cuando termines, tu Director debe validarla.
-            </p>
-            <Link href="/jugador/heroes/nuevo" className="btn btn-blood inline-flex">
-              <Icon name="anvil-impact" /> Empezar a forjar
-            </Link>
-          </Panel>
+          {dispatched.length > 0 && (
+            <Panel title="Misiones de tu compañía" icon="treasure-map">
+              <p className="mb-4 text-sm text-muted">
+                Tu Director recibió la Aventura completa. Aquí solo ves el resumen para jugadores: prepara la mesa y habla con él si necesitas el material de DJ.
+              </p>
+              <ul className="flex flex-col gap-4">
+                {dispatched.map((m) => (
+                  <li key={m.assignment_id} className="border-b border-stone-light pb-3">
+                    <p className="font-heading text-lg text-gold-bright">{m.title}</p>
+                    <p className="text-sm text-muted">
+                      {m.league_name} · {m.assignment_status}
+                    </p>
+                    {m.player_brief && <p className="mt-2 text-sm text-bone whitespace-pre-wrap">{m.player_brief}</p>}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          {/* 3. Valoraciones: un único panel, cada formulario plegado tras su título. */}
+          {(rateReports.length > 0 || leaguesEnded.length > 0) && (
+            <Panel title={`Valoraciones pendientes (${Math.min(rateReports.length, 3) + Math.min(leaguesEnded.length, 2)})`} icon="quill-ink">
+              <p className="mb-3 text-sm text-muted">
+                Tu nota del 1 al 5 ayuda al Consejo a pulir Aventuras y ligas. Abre la que quieras valorar.
+              </p>
+              <div className="rows">
+                {rateReports.slice(0, 3).map((r) => (
+                  <details key={r.id} className="fold">
+                    <summary className="fold__summary">
+                      <span className="min-w-0">
+                        <span className="block font-heading text-gold">{r.title}</span>
+                        <span className="block text-sm text-muted">Gesta validada · ¿cómo fue la mesa?</span>
+                      </span>
+                      <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Valorar</span>
+                    </summary>
+                    <form action={submitPlayerMissionFeedback} className="pt-3">
+                      <input type="hidden" name="report_id" value={r.id} />
+                      <input type="hidden" name="back" value="/jugador" />
+                      <RatingScale name="rating" label="¿Cómo fue la mesa?" />
+                      <label className="field mt-2">
+                        <span>Nota (opcional)</span>
+                        <input className="input" name="body" maxLength={280} />
+                      </label>
+                      <SubmitButton className="btn-sm mt-3">Enviar valoración</SubmitButton>
+                    </form>
+                  </details>
+                ))}
+                {leaguesEnded.slice(0, 2).map((L) => (
+                  <details key={L.id} className="fold">
+                    <summary className="fold__summary">
+                      <span className="min-w-0">
+                        <span className="block font-heading text-gold-bright">{L.name}</span>
+                        <span className="block text-sm text-muted">Liga finalizada · encuesta de temporada</span>
+                      </span>
+                      <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Valorar</span>
+                    </summary>
+                    <form action={submitLeagueFeedback} className="pt-3">
+                      <input type="hidden" name="league_id" value={L.id} />
+                      <input type="hidden" name="back" value="/jugador" />
+                      <RatingScale name="rating" label="Valoración de la liga" />
+                      <label className="field mt-2">
+                        <span>Comentario (opcional)</span>
+                        <input className="input" name="body" maxLength={400} />
+                      </label>
+                      <SubmitButton className="btn-sm mt-3">Enviar encuesta</SubmitButton>
+                    </form>
+                  </details>
+                ))}
+              </div>
+            </Panel>
+          )}
         </div>
 
         <div className="flex flex-col gap-10">

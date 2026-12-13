@@ -58,16 +58,34 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
               <p className="text-sm text-muted">
                 {r.groups?.name} · {r.leagues?.name} · {r.report_results?.[0]?.count ?? 0} héroes
               </p>
-              <form action={setReportStatus} className="flex flex-wrap items-center gap-2">
-                <input type="hidden" name="report_id" value={r.id} />
-                <input type="hidden" name="back" value={back} />
-                <input className="input min-w-[12rem] flex-1 !py-1" name="review_notes" placeholder="Nota para el director (opcional)" defaultValue={r.review_notes ?? ""} />
-                <span className="flex flex-wrap gap-2">
-                  {r.status !== "validado" && <SubmitButton className="btn-sm" name="status" value="validado">Validar</SubmitButton>}
-                  {r.status !== "pendiente" && <SubmitButton variant="btn-ghost" className="btn-sm" name="status" value="pendiente">Reabrir</SubmitButton>}
-                  {r.status !== "rechazado" && <SubmitButton variant="btn-blood" className="btn-sm" name="status" value="rechazado">Anular</SubmitButton>}
-                </span>
-              </form>
+              {/* Pendientes: la decisión a la vista. Ya decididos: reabrir o anular queda plegado
+                  (anular revierte puntos, niveles y bajas, así que no debe estar a un toque). */}
+              {r.status === "pendiente" ? (
+                <form action={setReportStatus} className="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="report_id" value={r.id} />
+                  <input type="hidden" name="back" value={back} />
+                  <input className="input min-w-[12rem] flex-1 !py-1" name="review_notes" placeholder="Nota para el director (opcional)" defaultValue={r.review_notes ?? ""} />
+                  <span className="flex flex-wrap gap-2">
+                    {(r.status as string) !== "validado" && <SubmitButton className="btn-sm" name="status" value="validado">Validar</SubmitButton>}
+                    {(r.status as string) !== "pendiente" && <SubmitButton variant="btn-ghost" className="btn-sm" name="status" value="pendiente">Reabrir</SubmitButton>}
+                    {(r.status as string) !== "rechazado" && <SubmitButton variant="btn-blood" className="btn-sm" name="status" value="rechazado">Anular</SubmitButton>}
+                  </span>
+                </form>
+              ) : (
+                <details className="fold">
+                  <summary className="fold__summary text-sm text-gold">Revisar decisión</summary>
+                  <form action={setReportStatus} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="report_id" value={r.id} />
+                    <input type="hidden" name="back" value={back} />
+                    <input className="input min-w-[12rem] flex-1 !py-1" name="review_notes" placeholder="Nota para el director (opcional)" defaultValue={r.review_notes ?? ""} />
+                    <span className="flex flex-wrap gap-2">
+                      {(r.status as string) !== "validado" && <SubmitButton className="btn-sm" name="status" value="validado">Validar</SubmitButton>}
+                      {(r.status as string) !== "pendiente" && <SubmitButton variant="btn-ghost" className="btn-sm" name="status" value="pendiente">Reabrir</SubmitButton>}
+                      {(r.status as string) !== "rechazado" && <SubmitButton variant="btn-blood" className="btn-sm" name="status" value="rechazado">Anular</SubmitButton>}
+                    </span>
+                  </form>
+                </details>
+              )}
             </li>
           ))}
         </ul>

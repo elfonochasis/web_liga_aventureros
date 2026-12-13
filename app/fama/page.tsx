@@ -158,7 +158,16 @@ export default async function FamaPage({
     .neq("status", "borrador")
     .order("starts_on", { ascending: false });
   const leagues = (leaguesData ?? []) as League[];
-  const league = leagues.find((l) => l.slug === sp.liga) ?? leagues.find((l) => l.status === "en_curso") ?? leagues[0];
+  // Sin ?liga: abrir una liga con gestas validadas (la en curso si las tiene; si no,
+  // la más reciente con datos). Abrir una liga aún sin informes muestra un Salón vacío.
+  const { data: statsRows } = await supabase.from("group_league_stats").select("league_id");
+  const withStats = new Set((statsRows ?? []).map((r) => r.league_id as string));
+  const league =
+    leagues.find((l) => l.slug === sp.liga) ??
+    leagues.find((l) => l.status === "en_curso" && withStats.has(l.id)) ??
+    leagues.find((l) => withStats.has(l.id)) ??
+    leagues.find((l) => l.status === "en_curso") ??
+    leagues[0];
 
   if (!league) {
     return (
@@ -212,6 +221,11 @@ export default async function FamaPage({
         )}
       </PageHeading>
 
+      {heroes.length === 0 ? (
+        <p className="dialog-box mb-10 justify-center text-center">
+          Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando el Consejo sella los primeros informes.
+        </p>
+      ) : (
       <div className="mb-10 grid gap-6 md:grid-cols-3">
         <Trophy
           title="Azote de enemigos"
@@ -235,6 +249,7 @@ export default async function FamaPage({
           unit="PX"
         />
       </div>
+      )}
 
       <div className="flex flex-col gap-10">
         <Panel title="Clasificación de compañías" icon="swords-emblem">

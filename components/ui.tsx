@@ -58,13 +58,17 @@ export function PageHeading({
   icon,
   children,
   helpKey,
+  level = 1,
 }: {
   title: string;
   subtitle?: string;
   icon?: GameIconName;
   children?: ReactNode;
   helpKey?: string;
+  /** 2 cuando la página ya tiene un h1 en su layout (p. ej. subpáginas de liga). */
+  level?: 1 | 2;
 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <header className="page-heading-wrap mb-10 pt-6 text-center">
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
@@ -73,7 +77,7 @@ export function PageHeading({
           <Icon name={icon} size={40} />
         </div>
       ) : null}
-      <h1 className="title-epic text-5xl md:text-7xl">{title}</h1>
+      <Heading className={level === 1 ? "title-epic text-5xl md:text-7xl" : "title-epic text-4xl md:text-5xl"}>{title}</Heading>
       {subtitle && <p className="subtitle-flavor mx-auto mt-3 max-w-2xl">{subtitle}</p>}
       {children}
     </header>

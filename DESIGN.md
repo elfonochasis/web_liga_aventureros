@@ -235,7 +235,7 @@ Paleta corta y semántica: cada acento comunica estado de juego; los neutros con
 - **Label** (600, ~14px / 0.875rem): `.label`, `.field > span`, headers de tabla; color muted-strong. Suelo de legibilidad ≥13px en UI densa (HUD compacto).
 
 ### Named Rules
-**The Self-Hosted Type Rule.** Solo Cinzel y Source Serif 4 vía `@fontsource`. Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
+**The Self-Hosted Type Rule.** Solo Cinzel y Source Serif 4 vía `@fontsource`, cargadas con `next/font/local` (sin `next/font/google`: el build no depende de Google). Prohibido Inter, Roboto, Arial, system UI como tipografía visible y Google Fonts en runtime.
 
 ## Layout
 
@@ -316,6 +316,21 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - Labels: Muy pobre → Excelente; input hidden para server actions.
 - No estrellas ni sliders genéricos.
 
+### Fold (fila plegable)
+- `details.fold > summary.fold__summary`: título siempre visible + chevron de filete; el formulario o detalle se abre bajo demanda.
+- Úsalo para **tareas secundarias o repetitivas** dentro de una pantalla (valoraciones pendientes, corregir un héroe, revisar un informe ya decidido, fundar otra compañía, editar el edicto de una liga ya convocada).
+- Acciones destructivas o que revierten datos (anular, apartar) **nunca a un toque**: plegadas y/o con `ConfirmSubmitButton`.
+
+### Forge slot
+- Casilla hueca 3:4 (borde discontinuo, yunque) al final de la rejilla de héroes: crear es «una casilla más del inventario», no un panel aparte.
+
+### Page index
+- `.page-index`: barra fija de anclas (`btn btn-ghost btn-sm`) para pantallas de gestión largas (edición de liga). Cada sección enlazada lleva `id`.
+
+### Prioridad de contenido
+- Cada pantalla abre con **lo que su nombre promete** («Mis héroes» empieza por los héroes; el Salón abre una liga con datos). Paneles vacíos secundarios (retirados, caídos) no se renderizan.
+- Orbes del HUD: cifras propias si el aventurero tiene gestas («Tus enemigos», «Tu XP»); si no, totales de la Liga. Nunca un orbe a cero sin significado.
+
 ### Signature: ShareButtons
 - Grupo de `btn btn-ghost btn-sm` (nativo / Telegram / WhatsApp / X / copiar) bajo títulos públicos; copy desde `lib/share-copy`.
 
@@ -333,7 +348,8 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **Do** respetar `prefers-reduced-motion` y el espacio reservado al HUD.
 - **Do** renderizar textos largos con `RichText` (markdown ligero), no HTML libre.
 - **Do** usar ShareButtons + `lib/share-copy` en superficies públicas compartibles.
-- **Do** mantener targets táctiles ≥44px y texto de UI ≥13px (body ≥16px) en móvil.
+- **Do** mantener targets táctiles ≥44px y texto de UI ≥13px (body ≥16px) en móvil. El suelo de 13px está en el tema (`--text-xs: 0.8125rem`); las etiquetas del HUD y la esquina de cuenta también lo respetan.
+- **Do** usar `PageHeading level={2}` en subpáginas cuyo layout ya pinta el `h1` (hub de liga): un solo `h1` por página.
 
 ### Don't:
 - **Don't** introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.

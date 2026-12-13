@@ -135,13 +135,13 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
             PDF Liga
           </a>
-          <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm">
-            JSON Foundry
+          <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+            Foundry VTT
           </a>
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="mx-auto w-full max-w-[220px] lg:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
           <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
@@ -153,8 +153,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           <p className="mt-3"><SystemSeal system={hero.game_system} size="md" short /></p>
         </aside>
 
+        <div className="flex min-w-0 flex-col gap-8">
         <Panel title="Registro">
-          <dl className="flex flex-col gap-1">
+          <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
             <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
             {vis.showAncestry && <Stat label={vis.ancestryLabel}>{hero.ancestry ?? "—"}</Stat>}
             <Stat label={vis.classLabel}>{hero.class ?? "—"}</Stat>
@@ -173,15 +174,15 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
           </dl>
           <h3 className="label mb-2 mt-6">Hazañas</h3>
-          <dl className="flex flex-col gap-1">
+          <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
             <Stat label="Misiones">{results.length}</Stat>
             <Stat label="Enemigos abatidos" tone="t-red">{fmtNum(totals.e)}</Stat>
             <Stat label="Oro recuperado" tone="t-unique">{fmtNum(totals.g)} mo</Stat>
             <Stat label="Experiencia" tone="t-magic">{fmtNum(totals.x)} PX</Stat>
           </dl>
-          <HeroAbilitiesPanel hero={hero} />
         </Panel>
 
+        <div className="grid items-start gap-8 xl:grid-cols-2">
         {fallen ? (
           <div className="tomb self-start">
             <p className="tomb-rip">Aquí yace</p>
@@ -196,6 +197,11 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
           </article>
         )}
+        <Panel title="Rasgos">
+          <HeroAbilitiesPanel hero={hero} title="" />
+        </Panel>
+        </div>
+        </div>
       </div>
 
       {fallen && hero.backstory && (

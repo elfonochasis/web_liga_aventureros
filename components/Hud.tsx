@@ -19,7 +19,10 @@ export async function Hud() {
   const canDirector = profile?.role === "director" || profile?.role === "admin";
   const viewMode: ViewMode = parseViewMode(jar.get(VIEW_MODE_COOKIE)?.value, !!canDirector);
 
+  // Orbes: cifras propias si el aventurero ya tiene gestas; si no (visitante o
+  // recién llegado), los totales de toda la Liga. Nunca un orbe a cero sin sentido.
   let totals = { e: 0, x: 0 };
+  let personal = false;
   if (profile) {
     const { data: myHeroes } = await supabase.from("heroes").select("id").eq("owner_id", profile.id);
     const heroIds = (myHeroes ?? []).map((h) => h.id as string);
@@ -35,7 +38,18 @@ export async function Hud() {
         }),
         { e: 0, x: 0 },
       );
+      personal = totals.e + totals.x > 0;
     }
+  }
+  if (!personal) {
+    const { data } = await supabase.from("group_league_stats").select("enemies_defeated, xp_gained");
+    totals = (data ?? []).reduce(
+      (t: { e: number; x: number }, r: { enemies_defeated: number; xp_gained: number }) => ({
+        e: t.e + Number(r.enemies_defeated),
+        x: t.x + Number(r.xp_gained),
+      }),
+      { e: 0, x: 0 },
+    );
   }
 
   let unreadNotifs = 0;
@@ -151,8 +165,16 @@ export async function Hud() {
         right={right}
         idle={idle}
         orbs={{
-          left: { value: compact(totals.e), label: "Enemigos" },
-          right: { value: compact(totals.x), label: "XP" },
+          left: {
+            value: compact(totals.e),
+            label: personal ? "Tus enemigos" : "Enemigos",
+            hint: personal ? "Enemigos abatidos por tus héroes" : "Enemigos abatidos en toda la Liga",
+          },
+          right: {
+            value: compact(totals.x),
+            label: personal ? "Tu XP" : "XP",
+            hint: personal ? "Experiencia ganada por tus héroes" : "Experiencia ganada en toda la Liga",
+          },
         }}
       />
     </>

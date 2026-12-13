@@ -65,6 +65,34 @@ export default async function EditHeroPage({
       </Link>
       <Flash ok={sp.ok} err={sp.err} />
 
+      <header className="mb-8">
+        <h1 className="title-epic text-4xl md:text-5xl">{hero.name}</h1>
+        <p className="mt-2 text-muted-strong">
+          {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nivel {hero.level}
+          {" · "}
+          {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={heroPublicPath(hero.slug)} className="btn btn-sm">
+            Ver ficha pública
+          </Link>
+          <ShareMenu
+            url={absoluteUrl(heroPublicPath(hero.slug))}
+            title={heroShare.title}
+            text={heroShare.text}
+            textX={heroShare.textX}
+            cardType="hero"
+            cardId={hero.id}
+          />
+          <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
+            PDF Liga
+          </a>
+          <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+            Foundry VTT
+          </a>
+        </div>
+      </header>
+
       <div className="grid gap-10 md:grid-cols-[240px_1fr]">
         <aside className="mx-auto flex w-full max-w-[220px] flex-col gap-4 md:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
@@ -79,14 +107,7 @@ export default async function EditHeroPage({
             <ValidatedBadge validated={hero.validated} />
           </div>
           <SystemSeal system={hero.game_system} size="md" short />
-          <p className="text-sm text-muted-strong">
-            {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nv{" "}
-            {hero.level}
-          </p>
-          <p className="text-sm text-muted-strong">
-            {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX
-          </p>
-          <dl className="text-sm">
+          <dl className="hidden text-sm md:block">
             {(
               [
                 ["FUE", hero.attr_str],
@@ -106,42 +127,10 @@ export default async function EditHeroPage({
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-2">
-            <ShareMenu
-              url={absoluteUrl(heroPublicPath(hero.slug))}
-              title={heroShare.title}
-              text={heroShare.text}
-              textX={heroShare.textX}
-              cardType="hero"
-              cardId={hero.id}
-            />
-            <Link href={heroPublicPath(hero.slug)} className="btn btn-ghost btn-sm">
-              Ver ficha pública
-            </Link>
-            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
-              PDF Liga
-            </a>
-            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm">
-              JSON Foundry
-            </a>
-          </div>
         </aside>
 
-        <div className="flex flex-col gap-10">
-          <h1 className="title-epic text-4xl">{hero.name}</h1>
-
-          {(editable || hero.status === "caido") && (
-            <Panel title="Retrato" icon="visored-helm">
-              <ImageStudio
-                kind="portrait"
-                action={uploadMediaAction}
-                currentUrl={hero.portrait_url}
-                hiddenFields={{ hero_id: hero.id }}
-                label="Retrato del héroe"
-              />
-            </Panel>
-          )}
-
+        <div className="flex min-w-0 flex-col gap-10">
+          {/* Orden: primero lo que se edita (hoja o lápida), luego retrato y consulta. */}
           {hero.status === "caido" ? (
             <Panel title="Lápida" icon="tombstone" className="graveyard">
               <p className="subtitle-flavor mb-5">
@@ -169,14 +158,25 @@ export default async function EditHeroPage({
                 </div>
               </form>
             </Panel>
-          ) : editable ? (
-            <>
-              <Panel title="Rasgos" icon="spell-book">
-                <HeroAbilitiesPanel hero={hero} title="" />
-              </Panel>
-              <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} />
-            </>
-          ) : null}
+          ) : editable ? <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} /> : null}
+
+          {(editable || hero.status === "caido") && (
+            <Panel title="Retrato" icon="visored-helm">
+              <ImageStudio
+                kind="portrait"
+                action={uploadMediaAction}
+                currentUrl={hero.portrait_url}
+                hiddenFields={{ hero_id: hero.id }}
+                label="Retrato del héroe"
+              />
+            </Panel>
+          )}
+
+          {editable && hero.status !== "caido" && (
+            <Panel title="Rasgos" icon="spell-book">
+              <HeroAbilitiesPanel hero={hero} title="" />
+            </Panel>
+          )}
 
           <Panel title="Destino del héroe" icon="hourglass">
             <div className="flex flex-wrap gap-4">

@@ -4,7 +4,6 @@ import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { GenericRuleCard } from "@/components/RuleCard";
 import { createClient } from "@/lib/supabase/server";
 import { inventoryKindText } from "@/lib/format";
 import { importRulesFromJson } from "./actions";
@@ -25,6 +24,9 @@ export default async function AdminReglasPage({
       ? sp.tab
       : "items";
   const q = (sp.q ?? "").trim().toLowerCase();
+  // Patrón seguro para PostgREST: sin comodines ni separadores del usuario.
+  const qPattern = q.replace(/[%_*,()."\\]/g, " ").trim();
+  const searchFilter = qPattern ? `name.ilike.*${qPattern}*,id.ilike.*${qPattern}*` : null;
   const supabase = await createClient();
 
   const counts = await Promise.all([
@@ -40,9 +42,9 @@ export default async function AdminReglasPage({
   if (tab === "items") {
     let query = supabase.from("rule_items").select("id, name, kind, game_system, active").order("name").limit(80);
     if (system) query = query.eq("game_system", system);
+    if (searchFilter) query = query.or(searchFilter);
     const { data } = await query;
     rows = (data ?? [])
-      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -53,9 +55,9 @@ export default async function AdminReglasPage({
   } else if (tab === "spells") {
     let query = supabase.from("rule_spells").select("id, name, level, game_system, active").order("level").order("name").limit(100);
     if (system) query = query.eq("game_system", system);
+    if (searchFilter) query = query.or(searchFilter);
     const { data } = await query;
     rows = (data ?? [])
-      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -66,9 +68,9 @@ export default async function AdminReglasPage({
   } else if (tab === "classes") {
     let query = supabase.from("rule_classes").select("id, name, game_system, active").order("name").limit(80);
     if (system) query = query.eq("game_system", system);
+    if (searchFilter) query = query.or(searchFilter);
     const { data } = await query;
     rows = (data ?? [])
-      .filter((r) => !q || r.name.toLowerCase().includes(q))
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -79,9 +81,9 @@ export default async function AdminReglasPage({
   } else if (tab === "species") {
     let query = supabase.from("rule_species").select("id, name, game_system, active").order("name").limit(80);
     if (system) query = query.eq("game_system", system);
+    if (searchFilter) query = query.or(searchFilter);
     const { data } = await query;
     rows = (data ?? [])
-      .filter((r) => !q || r.name.toLowerCase().includes(q))
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -92,9 +94,9 @@ export default async function AdminReglasPage({
   } else {
     let query = supabase.from("rule_features").select("id, name, game_system, source, active").order("name").limit(100);
     if (system) query = query.eq("game_system", system);
+    if (searchFilter) query = query.or(searchFilter);
     const { data } = await query;
     rows = (data ?? [])
-      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q))
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -167,21 +169,7 @@ export default async function AdminReglasPage({
       </form>
 
       <Panel>
-        {rows.length === 0 && <p className="text-muted">Sin filas. Importa desde JSON o crea entradas.</p>}
-        <ul className="flex flex-col gap-2">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <GenericRuleCard
-                title={r.name}
-                href={r.href}
-                titleClassName="text-gold-bright"
-                meta={`${r.extra ?? ""}${!r.active ? " · inactivo" : ""}`}
-                actions={<code className="text-xs text-muted">{r.id}</code>}
-              />
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mb-4 flex flex-wrap gap-2">
           <Link href="/admin/reglas/item/nuevo" className="btn btn-sm">
             Nuevo objeto
           </Link>
@@ -198,6 +186,23 @@ export default async function AdminReglasPage({
             Nuevo rasgo
           </Link>
         </div>
+        {rows.length === 0 && (
+          <p className="text-muted">{q ? `Nada coincide con «${sp.q}».` : "Sin filas. Importa desde JSON o crea entradas."}</p>
+        )}
+        {/* Índice compacto: cada fila abre su editor; las fichas completas viven en la página de detalle. */}
+        <ul className="rows">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <Link href={r.href} className={`min-w-0 font-semibold ${r.active ? "text-gold-bright" : "text-muted line-through"}`}>
+                {r.name}
+              </Link>
+              <span className="text-sm text-muted">
+                {r.extra}
+                {!r.active && " · inactivo"} · <code className="text-xs">{r.id}</code>
+              </span>
+            </li>
+          ))}
+        </ul>
       </Panel>
     </div>
   );
