@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Icon, type GameIconName } from "@/components/Icon";
 import Link from "next/link";
+import { QuestPath } from "@/components/QuestPath";
 import { requireRole } from "@/lib/auth";
 import type { DirectorRequest, Hero, HeroStatus } from "@/lib/types";
 import {
@@ -38,8 +39,14 @@ const sections: { status: HeroStatus; title: string; empty: string; icon: GameIc
   { status: "caido", icon: "tombstone", title: "Caídos en combate", empty: "Ningún Héroe tuyo ha caído. Que la mesa sea benévola." },
 ];
 
-export default async function PlayerPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+export default async function PlayerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; err?: string; codigo?: string }>;
+}) {
   const sp = await searchParams;
+  // Enlace de invitación (/jugador?codigo=XXXX): rellena el código para unirse en un toque.
+  const inviteCode = (sp.codigo ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 12).toUpperCase();
   const { supabase, user, profile } = await requireRole("any", "/jugador");
 
   // Bundles estáticos bastan para badges de subida de nivel (evita cargar catálogos completos de BD).
@@ -139,6 +146,69 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
         helpKey="jugador"
       />
       <Flash ok={sp.ok} err={sp.err} />
+
+      <QuestPath
+        steps={[
+          {
+            title: "Únete a una compañía",
+            hint: groups.length
+              ? `Ya formas parte de ${groups[0].name}.`
+              : inviteCode
+                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
+                : "Introduce el código que te da tu Director.",
+            icon: "swords-emblem",
+            done: groups.length > 0,
+            action: (
+              <form action={joinGroup} className="mt-3 flex flex-col gap-2">
+                <label className="sr-only" htmlFor="quest-code">
+                  Código de invitación
+                </label>
+                <input
+                  id="quest-code"
+                  className="input font-heading uppercase tracking-widest"
+                  name="code"
+                  maxLength={12}
+                  placeholder="Código del Director"
+                  required
+                  defaultValue={inviteCode || undefined}
+                />
+                <SubmitButton variant="btn-blood" className="btn-sm w-full" pendingText="Llamando a la puerta…">
+                  <Icon name="key" /> Unirse
+                </SubmitButton>
+                <Link href="/mesas?tab=recluta" className="text-center text-sm text-gold">
+                  No tengo grupo: buscar mesa
+                </Link>
+              </form>
+            ),
+          },
+          {
+            title: "Forja tu héroe",
+            hint: heroes.length ? "Tu héroe ya está en la hoja." : "Elige sistema, clase y atributos paso a paso.",
+            icon: "anvil-impact",
+            done: heroes.length > 0,
+            href: "/jugador/heroes/nuevo",
+            cta: "Forjar héroe",
+          },
+          {
+            title: "Validación del Director",
+            hint: heroes.some((x) => x.validated)
+              ? "Tu Director ha revisado la ficha."
+              : "Tu Director revisa la ficha antes de jugar. No tienes que hacer nada más.",
+            icon: "wax-seal",
+            done: heroes.some((x) => x.validated),
+          },
+          {
+            title: "Entra en una liga",
+            hint: leagueMaxByGroup.length
+              ? "Tu compañía ya compite en una liga."
+              : "Tu Director inscribe a la compañía. Mientras, echa un ojo a las ligas abiertas.",
+            icon: "treasure-map",
+            done: leagueMaxByGroup.length > 0,
+            href: "/ligas",
+            cta: "Ver ligas",
+          },
+        ]}
+      />
 
       <div className="grid gap-10 lg:grid-cols-3">
         <div className="flex flex-col gap-10 lg:col-span-2">
@@ -267,7 +337,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
         </div>
 
         <div className="flex flex-col gap-10">
-          <Panel title="Mis compañías" icon="swords-emblem">
+          <Panel title="Mis compañías" icon="swords-emblem" id="unirse">
             {groups.length === 0 && (
               <Empty>
                 Aún no perteneces a ninguna Compañía. Pide a tu Director el código de invitación e introdúcelo abajo.
@@ -315,7 +385,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
           <Panel title="Busco mesa" icon="three-friends">
             <p className="subtitle-flavor mb-4">
               ¿Sin mesa cerca? Publica un cartel en el{" "}
-              <Link href="/reclutamiento" className="text-gold">
+              <Link href="/mesas?tab=recluta" className="text-gold">
                 tablón de reclutamiento
               </Link>{" "}
               y otros aventureros o Directores podrán contactarte.
@@ -324,7 +394,7 @@ export default async function PlayerPage({ searchParams }: { searchParams: Promi
               <ul className="mb-5 flex flex-col gap-2">
                 {myRecruitment.map((post) => (
                   <li key={post.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <Link href="/reclutamiento" className="font-heading text-gold-bright">
+                    <Link href="/mesas?tab=recluta" className="font-heading text-gold-bright">
                       {post.title}
                     </Link>
                     <form action={closePost}>

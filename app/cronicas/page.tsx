@@ -1,23 +1,32 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/og-meta";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { Chronicle } from "@/lib/types";
 import { Empty } from "@/components/ui";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 import { SystemSeal } from "@/components/SystemSeal";
 
-export const metadata: Metadata = { title: "Crónicas" };
+export const metadata: Metadata = socialMetadata({
+  title: "Crónicas",
+  description:
+    "Diario de crónicas de la Liga de Aventureros: lo que ocurrió en cada liga de La Marca del Este.",
+  path: "/cronicas",
+});
 
-export default async function ChroniclesPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
+const getChronicles = cachedPublic("chronicles-list", async () => {
+  const { data } = await publicClient()
     .from("chronicles")
     .select("*, leagues(name, slug, game_system)")
     .eq("published", true)
     .order("published_at", { ascending: false });
-  const chronicles = (data ?? []) as (Chronicle & {
+  return data ?? [];
+});
+
+export default async function ChroniclesPage() {
+  const chronicles = (await getChronicles()) as (Chronicle & {
     leagues: { name: string; slug: string; game_system: string | null } | null;
   })[];
 

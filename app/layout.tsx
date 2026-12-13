@@ -48,7 +48,6 @@ export const metadata: Metadata = {
     "AME",
   ],
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,

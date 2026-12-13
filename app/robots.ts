@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
           "/director/",
           "/jugador",
           "/jugador/",
+          "/cuenta",
+          "/cuenta/",
           "/api/",
           "/auth/",
           "/login",

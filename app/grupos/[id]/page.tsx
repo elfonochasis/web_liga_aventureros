@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { EntryStatus, Group, GroupStats, Hero, MissionReport } from "@/lib/types";
 import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
 import { IconSlot } from "@/components/Icon";
@@ -17,10 +17,50 @@ import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } f
 import { SystemSeal } from "@/components/SystemSeal";
 import { resolveGameSystem } from "@/lib/rules";
 
+/** Datos públicos de la compañía (caché compartida; metadatos y página). */
+const getGroupPage = cachedPublic("group-page", async (param: string) => {
+  const supabase = publicClient();
+  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "groups", param);
+  const empty = {
+    row,
+    redirectToSlug,
+    group: null as (Group & { profiles: { display_name: string } | null }) | null,
+    h: null as unknown[] | null,
+    m: null as unknown[] | null,
+    e: null as unknown[] | null,
+    s: null as unknown[] | null,
+    r: null as unknown[] | null,
+  };
+  if (!row || redirectToSlug) return empty;
+  const id = row.id as string;
+  const [g, h, m, e, s, r] = await Promise.all([
+    supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle(),
+    supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
+    supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
+    supabase.from("league_entries").select("status, leagues(id, name, slug, game_system)").eq("group_id", id),
+    supabase.from("group_league_stats").select("*").eq("group_id", id),
+    supabase
+      .from("mission_reports")
+      .select("*, adventures(title)")
+      .eq("group_id", id)
+      .eq("status", "validado")
+      .order("played_on", { ascending: false })
+      .limit(10),
+  ]);
+  return {
+    ...empty,
+    group: (g.data as typeof empty.group) ?? null,
+    h: h.data,
+    m: m.data,
+    e: e.data,
+    s: s.data,
+    r: r.data,
+  };
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: param } = await params;
-  const supabase = await createClient();
-  const { row } = await resolvePublicSlug(supabase, "groups", param);
+  const { row } = await getGroupPage(param);
   if (!row) return { title: "Compañía" };
   const data = row as unknown as Group;
   return socialMetadata({
@@ -33,15 +73,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: param } = await params;
-  const supabase = await createClient();
-  const { profile } = await getViewer();
-  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "groups", param);
+  const [page, { profile, supabase }] = await Promise.all([getGroupPage(param), getViewer()]);
+  const { row, redirectToSlug, group: data, h, m, e, s, r } = page;
   if (!row) notFound();
   if (redirectToSlug) permanentRedirect(groupPublicPath(redirectToSlug));
-
-  const { data } = await supabase.from("groups").select("*, profiles(display_name)").eq("id", row.id).maybeSingle();
   if (!data) notFound();
-  const group = data as Group & { profiles: { display_name: string } | null };
+  const group = data;
   const id = group.id;
   const publicPath = groupPublicPath(group.slug);
   const groupPlace = [group.city, group.province, group.region].filter(Boolean).join(" · ") || null;
@@ -52,22 +89,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     directorName: group.profiles?.display_name,
   });
 
-  const [{ data: h }, { data: m }, { data: e }, { data: s }, { data: r }, followRes] = await Promise.all([
-    supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
-    supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
-    supabase.from("league_entries").select("status, leagues(id, name, slug, game_system)").eq("group_id", id),
-    supabase.from("group_league_stats").select("*").eq("group_id", id),
-    supabase
-      .from("mission_reports")
-      .select("*, adventures(title)")
-      .eq("group_id", id)
-      .eq("status", "validado")
-      .order("played_on", { ascending: false })
-      .limit(10),
-    profile
-      ? supabase.from("group_follows").select("id").eq("user_id", profile.id).eq("group_id", id).maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
+  const followRes = profile
+    ? await supabase.from("group_follows").select("id").eq("user_id", profile.id).eq("group_id", id).maybeSingle()
+    : { data: null };
   const following = !!followRes.data;
   const heroes = (h ?? []) as Hero[];
   const members = ((m ?? []) as unknown as { profiles: { id: string; display_name: string } | null }[]).map((x) => x.profiles).filter(Boolean);

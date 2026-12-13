@@ -302,7 +302,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <div className="mt-4 text-right">
-            <Link href="/companias" className="btn btn-ghost btn-sm">Directorio completo →</Link>
+            <Link href="/mesas" className="btn btn-ghost btn-sm">Directorio completo →</Link>
           </div>
         </Panel>
 

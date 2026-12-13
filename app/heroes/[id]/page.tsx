@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/types";
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
@@ -31,10 +31,43 @@ type Row = ReportResult & {
   };
 };
 
+type HeroFull = Hero & {
+  owner: { display_name: string } | null;
+  groups: { id: string; name: string; slug: string } | null;
+};
+
+/** Ficha pública completa (caché compartida; la usan metadatos y página). */
+const getHeroPage = cachedPublic("hero-page", async (param: string) => {
+  const supabase = publicClient();
+  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "heroes", param);
+  const empty = { row, redirectToSlug, hero: null as HeroFull | null, rr: [] as Row[], inv: [] as HeroInventoryItem[], spellRows: [] as HeroSpellRow[] };
+  if (!row || redirectToSlug) return empty;
+  const [{ data: h }, { data: rr }, { data: inv }, { data: spellRows }] = await Promise.all([
+    supabase
+      .from("heroes")
+      .select("*, owner:profiles!heroes_owner_id_fkey(display_name), groups(id, name, slug)")
+      .eq("id", row.id)
+      .maybeSingle(),
+    supabase
+      .from("report_results")
+      .select("*, mission_reports!inner(id, slug, played_on, status, adventures(title), leagues(name, slug))")
+      .eq("hero_id", row.id)
+      .eq("mission_reports.status", "validado"),
+    supabase.from("hero_inventory").select("*").eq("hero_id", row.id).order("created_at"),
+    supabase.from("hero_spells").select("*").eq("hero_id", row.id),
+  ]);
+  return {
+    ...empty,
+    hero: (h as HeroFull | null) ?? null,
+    rr: (rr ?? []) as Row[],
+    inv: (inv ?? []) as HeroInventoryItem[],
+    spellRows: (spellRows ?? []) as HeroSpellRow[],
+  };
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: param } = await params;
-  const supabase = await createClient();
-  const { row } = await resolvePublicSlug(supabase, "heroes", param);
+  const { row } = await getHeroPage(param);
   if (!row) return { title: "Héroe" };
   const data = row as unknown as Hero;
   const identity = heroIdentityLine({
@@ -62,31 +95,12 @@ function Stat({ label, children, tone = "" }: { label: string; children: React.R
 
 export default async function HeroPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: param } = await params;
-  const supabase = await createClient();
-  const { row, redirectToSlug } = await resolvePublicSlug(supabase, "heroes", param);
+  const { row, redirectToSlug, hero: data, rr, inv, spellRows } = await getHeroPage(param);
   if (!row) notFound();
   if (redirectToSlug) permanentRedirect(heroPublicPath(redirectToSlug));
-
-  const { data } = await supabase
-    .from("heroes")
-    .select("*, owner:profiles!heroes_owner_id_fkey(display_name), groups(id, name, slug)")
-    .eq("id", row.id)
-    .maybeSingle();
   if (!data) notFound();
-  const hero = data as Hero & {
-    owner: { display_name: string } | null;
-    groups: { id: string; name: string; slug: string } | null;
-  };
+  const hero = data;
 
-  const [{ data: rr }, { data: inv }, { data: spellRows }] = await Promise.all([
-    supabase
-      .from("report_results")
-      .select("*, mission_reports!inner(id, slug, played_on, status, adventures(title), leagues(name, slug))")
-      .eq("hero_id", hero.id)
-      .eq("mission_reports.status", "validado"),
-    supabase.from("hero_inventory").select("*").eq("hero_id", hero.id).order("created_at"),
-    supabase.from("hero_spells").select("*").eq("hero_id", hero.id),
-  ]);
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
   const inventory = (inv ?? []) as HeroInventoryItem[];
   const equipped = inventory.filter((i) => i.equipped);

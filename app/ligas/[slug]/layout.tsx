@@ -5,13 +5,13 @@ import { LeagueStatusBadge } from "@/components/ui";
 import { ShareMenu } from "@/components/ShareMenu";
 import { AdminActions } from "@/components/AdminActions";
 import { SystemSeal } from "@/components/SystemSeal";
-import { createClient } from "@/lib/supabase/server";
+import { getLeagueBySlug } from "@/lib/league-data";
 import { getViewer } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { shareLeague } from "@/lib/share-copy";
 import { systemLabel } from "@/lib/rules";
-import type { League } from "@/lib/types";
 
 /**
  * Cabecera estable del hub de liga: no se remonta al cambiar solo ?tab=.
@@ -24,11 +24,21 @@ export default async function LeagueLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { profile } = await getViewer();
-  const { data } = await supabase.from("leagues").select("*").eq("slug", slug).maybeSingle();
-  if (!data) notFound();
-  const league = data as League;
+  const [league, { profile, supabase }] = await Promise.all([getLeagueBySlug(slug), getViewer()]);
+  if (!league) notFound();
+  const open = league.status === "inscripcion";
+  // Directores con la liga en inscripción: acceso directo al formulario de inscripción de su compañía.
+  let enrollHref: string | null = null;
+  if (open && profile && (profile.role === "director" || profile.role === "admin")) {
+    const { data: myGroups } = await supabase.from("groups").select("id").eq("director_id", profile.id).limit(2);
+    const gs = myGroups ?? [];
+    enrollHref =
+      gs.length === 1
+        ? `/director/grupos/${gs[0].id}?liga=${encodeURIComponent(league.slug)}#inscribir`
+        : gs.length > 1
+          ? "/director"
+          : null;
+  }
   const leagueShare = shareLeague({
     name: league.name,
     tagline: league.tagline,
@@ -37,6 +47,22 @@ export default async function LeagueLayout({
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Event",
+          name: league.name,
+          description: league.tagline || "Liga de juego organizado de La Marca del Este",
+          url: absoluteUrl(`/ligas/${league.slug}`),
+          ...(league.starts_on ? { startDate: league.starts_on } : {}),
+          ...(league.ends_on ? { endDate: league.ends_on } : {}),
+          eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+          eventStatus: "https://schema.org/EventScheduled",
+          location: { "@type": "Place", name: "Mesas de las compañías inscritas", address: { "@type": "PostalAddress", addressCountry: "ES" } },
+          organizer: { "@type": "Organization", name: "La Liga de Aventureros", url: absoluteUrl("/") },
+          inLanguage: "es-ES",
+        }}
+      />
       <section className="hero-banner">
         {league.banner_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -68,8 +94,18 @@ export default async function LeagueLayout({
               cardType="league"
               cardId={league.id}
             />
+            {!profile && open && (
+              <Link href="/registro" className="btn btn-blood btn-sm">
+                <Icon name="quill-ink" /> Apúntate a la Liga
+              </Link>
+            )}
+            {enrollHref && (
+              <Link href={enrollHref} className="btn btn-blood btn-sm">
+                <Icon name="knight-banner" /> Inscribir mi compañía
+              </Link>
+            )}
             {profile && (
-              <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className="btn btn-sm">
+              <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className={`btn btn-sm ${open && !enrollHref ? "btn-blood" : ""}`}>
                 <Icon name="anvil-impact" /> Forjar para esta liga
               </Link>
             )}

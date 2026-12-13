@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { safePath } from "@/lib/format";
 import { signUp } from "@/app/auth/actions";
 import { Flash, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -10,8 +11,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; err?: string; next?: string }>;
+}) {
   const sp = await searchParams;
+  const next = safePath(sp.next, "/jugador");
+  const invited = next.startsWith("/jugador?codigo=");
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="mb-8 flex flex-col items-center text-center">
@@ -21,7 +28,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       </div>
       <Flash ok={sp.ok} err={sp.err} />
       <Panel title="Nuevo aventurero" icon="quill-ink">
+        {invited && (
+          <p className="mb-4 border border-gold/40 bg-black/30 p-3 text-sm text-bone">
+            <strong className="text-gold">Te han invitado a una Compañía.</strong> Crea tu cuenta y te llevaremos directamente a
+            unirte con tu código.
+          </p>
+        )}
         <form action={signUp} className="flex flex-col gap-4">
+          <input type="hidden" name="next" value={next} />
           <label className="field">
             <span>Nombre de jugador</span>
             <input className="input" type="text" name="display_name" required maxLength={60} placeholder="Como te conocerán en la taberna" />
@@ -45,7 +59,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           cuando hayas entrado.
         </p>
         <p className="mt-3 text-center text-sm">
-          ¿Ya estás registrado? <Link href="/login">Entrar</Link>
+          ¿Ya estás registrado? <Link href={next === "/jugador" ? "/login" : `/login?next=${encodeURIComponent(next)}`}>Entrar</Link>
         </p>
       </Panel>
     </div>

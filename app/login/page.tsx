@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <SubmitButton className="mt-2 w-full" pendingText="Abriendo las puertas…">Entrar en la Liga</SubmitButton>
         </form>
         <p className="mt-5 text-center text-sm text-muted">
-          ¿Primera vez aquí? <Link href="/registro">Crea tu cuenta de aventurero</Link>
+          ¿Primera vez aquí? <Link href={next === "/jugador" ? "/registro" : `/registro?next=${encodeURIComponent(next)}`}>Crea tu cuenta de aventurero</Link>
         </p>
       </Panel>
     </div>
