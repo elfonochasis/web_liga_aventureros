@@ -50,7 +50,7 @@ function leagueHubSplit(slug: string): { primary: HudLink[]; more: HudLink[] } {
   const base = `/ligas/${slug}`;
   return {
     primary: [
-      { href: "/ligas", label: "Salir", icon: "exit-door", title: "Salir de la liga", text: "Volver al listado de ligas" },
+      { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Todas las ligas", text: "Volver al listado de ligas" },
       { href: base, label: "Resumen", icon: "castle", title: "Resumen", text: "Pregón y datos de la liga" },
       { href: `${base}?tab=aventuras`, label: "Aventuras", icon: "treasure-map", title: "Aventuras", text: "Misiones de la liga" },
     ],
@@ -78,7 +78,7 @@ export function HudBar({
   lobbyLeft: HudLink[];
   right: HudLink[];
   idle: { title: string; text: string };
-  orbs: { left: { value: string; label: string }; right: { value: string; label: string } };
+  orbs: { left: { value: string; label: string; hint?: string }; right: { value: string; label: string; hint?: string } };
 }) {
   const { pathname, search } = useClientLocation();
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
@@ -229,7 +229,7 @@ export function HudBar({
       </div>
 
       <div className="hud-inner">
-        <div className="hud-orb" title={orbs.left.label}>
+        <div className="hud-orb" title={orbs.left.hint ?? orbs.left.label}>
           <div className="orb orb-life">
             <span className="orb-value">{orbs.left.value}</span>
           </div>
@@ -265,7 +265,7 @@ export function HudBar({
 
         <div className="hud-buttons hud-buttons--right">{right.map((l) => renderBtn(l))}</div>
 
-        <div className="hud-orb" title={orbs.right.label}>
+        <div className="hud-orb" title={orbs.right.hint ?? orbs.right.label}>
           <div className="orb orb-mana">
             <span className="orb-value">{orbs.right.value}</span>
           </div>

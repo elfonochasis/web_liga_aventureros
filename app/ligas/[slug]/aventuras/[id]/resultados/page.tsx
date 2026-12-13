@@ -43,6 +43,7 @@ export default async function AdventureResultsPage({ params }: { params: Promise
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <PageHeading
+        level={2}
         icon="podium"
         title={totals?.title ?? String(advMeta.title)}
         subtitle={`${league.name} · resultados generales (sin relato ni briefing)`}

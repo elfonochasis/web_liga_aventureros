@@ -1,22 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Hud } from "@/components/Hud";
 import { PwaRegister } from "@/components/PwaRegister";
 import { siteUrl } from "@/lib/site";
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+// Tipografías self-hosted desde @fontsource (SIL OFL): sin descargas de Google
+// ni en build ni en runtime. El subconjunto «latin» cubre el español (á, é, ñ, ¿, ¡).
+const cinzel = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/cinzel/files/cinzel-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/cinzel/files/cinzel-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-cinzel",
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const sourceSerif = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-source-serif",
   display: "swap",
+  fallback: ["Iowan Old Style", "Georgia", "serif"],
 });
 
 const SITE_NAME = "La Marca del Este · Liga de Aventureros";

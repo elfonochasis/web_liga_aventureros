@@ -233,10 +233,17 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         </div>
 
         <Panel title="Fundar una compañía" icon="black-flag">
-          <p className="mb-4 text-sm text-muted">
-            Crea la Compañía, comparte el código de invitación con tus jugadores e inscríbela en una Liga desde su ficha.
-          </p>
-          <form action={createGroup} className="flex flex-col gap-4">
+          {/* Con compañías ya fundadas, el formulario queda plegado: no es la tarea habitual. */}
+          <details className="fold" open={groups.length === 0}>
+            <summary className="fold__summary">
+              <span className="text-sm text-muted">
+                {groups.length === 0
+                  ? "Crea la Compañía, comparte el código de invitación con tus jugadores e inscríbela en una Liga desde su ficha."
+                  : "¿Diriges otra mesa? Funda una nueva Compañía."}
+              </span>
+              <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Fundar</span>
+            </summary>
+          <form action={createGroup} className="mt-4 flex flex-col gap-4">
             <label className="field">
               <span>Nombre</span>
               <input className="input" name="name" required maxLength={80} placeholder="Los Lobos de Robleda" />
@@ -256,6 +263,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             </label>
             <SubmitButton variant="btn-blood" pendingText="Alzando el estandarte…">Fundar compañía</SubmitButton>
           </form>
+          </details>
         </Panel>
       </div>
     </div>

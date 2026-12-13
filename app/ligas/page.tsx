@@ -43,16 +43,15 @@ export default async function LeaguesPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={l.banner_url} alt="" className="-mx-6 -mt-6 mb-5 h-36 w-[calc(100%+3rem)] max-w-none object-cover opacity-80" />
               )}
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="label mb-2">Convocatoria</p>
-                  <h2 className="gothic flex items-center gap-3 text-3xl md:text-4xl">
-                    <Icon name="tower-flag" className="shrink-0 text-gold" />
-                    <span>{l.name}</span>
-                  </h2>
-                </div>
+              {/* Estado en la línea de la etiqueta: el título conserva todo el ancho y no se parte letra a letra. */}
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="label">Convocatoria</p>
                 <LeagueStatusBadge status={l.status} />
               </div>
+              <h2 className="gothic flex items-start gap-3 text-3xl md:text-4xl">
+                <Icon name="tower-flag" className="mt-1 shrink-0 text-gold" />
+                <span className="min-w-0">{l.name}</span>
+              </h2>
               {l.tagline && <p className="subtitle-flavor mt-3 max-w-3xl text-base">{l.tagline}</p>}
               <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
                 <div className="stat-line"><dt>Fechas</dt><dd>{fmtDate(l.starts_on)} — {fmtDate(l.ends_on)}</dd></div>

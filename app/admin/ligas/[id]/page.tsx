@@ -205,8 +205,24 @@ export default async function AdminLeaguePage({
         {league.format === "oneshot" && adventures.length === 0 && " Crea la misión única abajo."}
       </p>
 
-      <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10" helpKey="admin_ligas">
-        <form action={updateLeague} className="flex flex-col gap-6">
+      {/* Índice fijo: la página es larga (edicto + packs + aventuras); saltar sin hacer scroll a ciegas. */}
+      <nav className="page-index" aria-label="Secciones de la liga">
+        <a href="#edicto" className="btn btn-ghost btn-sm">Edicto</a>
+        <a href="#packs" className="btn btn-ghost btn-sm">Packs</a>
+        <a href="#aventuras" className="btn btn-ghost btn-sm">Aventuras ({adventures.length})</a>
+        <a href="#peligro" className="btn btn-ghost btn-sm">Zona de peligro</a>
+      </nav>
+
+      <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10" helpKey="admin_ligas" id="edicto">
+        <details className="fold" open={league.status === "borrador"}>
+          <summary className="fold__summary">
+            <span className="text-sm text-muted">
+              Reglas, pautas de forja, puntuación, fechas y tienda. Estado:{" "}
+              <span className="text-gold">{league.status === "borrador" ? "en preparación" : "convocada"}</span>.
+            </span>
+            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Editar</span>
+          </summary>
+        <form action={updateLeague} className="mt-4 flex flex-col gap-6">
           <input type="hidden" name="league_id" value={league.id} />
           <LeagueFormFields league={league} />
           <div className="text-right"><SubmitButton>Guardar liga</SubmitButton></div>
@@ -223,6 +239,7 @@ export default async function AdminLeaguePage({
           </label>
           <SubmitButton className="btn-sm" variant="btn-ghost">Guardar preset</SubmitButton>
         </form>
+        </details>
       </Panel>
 
       <Panel title="Packs de equipo inicial" icon="open-treasure-chest" id="packs" className="mb-10" helpKey="admin_packs">
@@ -513,7 +530,7 @@ export default async function AdminLeaguePage({
         </div>
       </Panel>
 
-      <Panel title="Zona de peligro" icon="skull-crossed-bones">
+      <Panel title="Zona de peligro" icon="skull-crossed-bones" id="peligro">
         <form action={deleteLeague} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="league_id" value={league.id} />
           <label className="field flex-1">
