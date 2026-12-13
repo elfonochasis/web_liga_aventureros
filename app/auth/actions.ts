@@ -25,8 +25,11 @@ export async function signUp(formData: FormData) {
   const email = str(formData, "email");
   const password = str(formData, "password");
   const displayName = str(formData, "display_name");
-  if (!email || !password || !displayName) redirect(withMsg("/registro", "err", "Rellena todos los campos del pergamino."));
-  if (password.length < 8) redirect(withMsg("/registro", "err", "La contraseña debe tener al menos 8 caracteres."));
+  // Destino tras registrarse (p. ej. el enlace de invitación de una compañía).
+  const next = safeNext(str(formData, "next"));
+  const back = next === "/jugador" ? "/registro" : `/registro?next=${encodeURIComponent(next)}`;
+  if (!email || !password || !displayName) redirect(withMsg(back, "err", "Rellena todos los campos del pergamino."));
+  if (password.length < 8) redirect(withMsg(back, "err", "La contraseña debe tener al menos 8 caracteres."));
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -34,10 +37,10 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: { display_name: displayName },
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/jugador`,
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
-  if (error) redirect(withMsg("/registro", "err", error.message));
-  if (data.session) redirect(withMsg("/jugador", "ok", `Bienvenido a la Liga, ${displayName}.`));
-  redirect(withMsg("/login", "ok", "Te hemos enviado un cuervo (correo) para confirmar tu cuenta."));
+  if (error) redirect(withMsg(back, "err", error.message));
+  if (data.session) redirect(withMsg(next, "ok", `Bienvenido a la Liga, ${displayName}.`));
+  redirect(withMsg(`/login?next=${encodeURIComponent(next)}`, "ok", "Te hemos enviado un cuervo (correo) para confirmar tu cuenta."));
 }

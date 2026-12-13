@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getLeagueBySlug, getLeagueTabData } from "@/lib/league-data";
 import type { Adventure, EntryStatus, GroupStats, HeroStats, League, MissionReport } from "@/lib/types";
 import { Empty, EntryStatusBadge, Panel, Skulls } from "@/components/ui";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
@@ -31,14 +31,10 @@ function resolveTab(raw: string | undefined): string {
   return tabs.some((t) => t.id === raw) ? raw : "resumen";
 }
 
-/** Campos públicos de aventura (sin briefing/PDF/description). */
-const ADVENTURE_PUBLIC =
-  "id, league_id, title, summary, difficulty, recommended_level, available_from, available_until, order_index, map_x, map_y, map_label, status";
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase.from("leagues").select("id, name, tagline").eq("slug", slug).maybeSingle();
+  const data = await getLeagueBySlug(slug);
   if (!data) return { title: "Liga" };
   return socialMetadata({
     title: data.name,
@@ -57,47 +53,21 @@ export default async function LeaguePage({
 }) {
   const { slug } = await params;
   const { tab } = await searchParams;
-  const supabase = await createClient();
-  const { profile } = await getViewer();
-
-  const { data: leagueData } = await supabase.from("leagues").select("*").eq("slug", slug).maybeSingle();
-  if (!leagueData) notFound();
-  const league = leagueData as League;
+  const [league, { profile, supabase }] = await Promise.all([getLeagueBySlug(slug), getViewer()]);
+  if (!league) notFound();
   const current = resolveTab(tab);
 
-  // Datos solo de la pestaña activa (evita refetch completo al cambiar tab).
-  let adventures: Adventure[] = [];
-  let groupStats: GroupStats[] = [];
-  let heroStats: HeroStats[] = [];
-  let enrolled: { status: EntryStatus; groups: { id: string; slug: string; name: string; motto: string | null } | null }[] =
-    [];
-  let deeds: (MissionReport & {
-    adventures: { title: string } | null;
-    groups: { slug: string; name: string } | null;
-  })[] = [];
-  let canConsultMissions = false;
-  const resultsReady = new Set<string>();
+  // Datos públicos de la pestaña activa: caché compartida (sin ir a la base de datos en cada visita).
+  const tabData = await getLeagueTabData(league.id, current);
+  const { adventures, groupStats, heroStats, enrolled, deeds } = tabData;
+  const resultsReady = new Set<string>(tabData.resultsReady);
 
-  if (current === "resumen") {
-    const [{ data: adv }, { data: entries }] = await Promise.all([
-      supabase.from("adventures").select("id").eq("league_id", league.id),
-      supabase
-        .from("league_entries")
-        .select("status, groups(id, slug, name, motto)")
-        .eq("league_id", league.id)
-        .neq("status", "rechazada"),
-    ]);
-    adventures = (adv ?? []) as Adventure[];
-    enrolled = (entries ?? []) as unknown as typeof enrolled;
-  } else if (current === "aventuras") {
-    const [{ data: adv }, readyRes] = await Promise.all([
-      supabase.from("adventures").select(ADVENTURE_PUBLIC).eq("league_id", league.id).order("order_index"),
-      supabase.rpc("adventure_results_ready", { p_league_id: league.id }),
-    ]);
-    adventures = (adv ?? []) as Adventure[];
-    if (profile?.role === "admin") {
+  // Lo único que depende de quién mira: si puede consultar el briefing de las aventuras.
+  let canConsultMissions = false;
+  if (current === "aventuras" && profile) {
+    if (profile.role === "admin") {
       canConsultMissions = true;
-    } else if (profile) {
+    } else {
       const { data: myGroups } = await supabase.from("groups").select("id").eq("director_id", profile.id);
       const gids = (myGroups ?? []).map((g) => g.id as string);
       if (gids.length) {
@@ -112,29 +82,6 @@ export default async function LeaguePage({
         canConsultMissions = !!entry;
       }
     }
-    const readyRows = (readyRes.data ?? []) as { adventure_id: string }[];
-    for (const row of readyRows) resultsReady.add(row.adventure_id);
-  } else if (current === "clasificacion") {
-    const [{ data: gs }, { data: hs }] = await Promise.all([
-      supabase.from("group_league_stats").select("*").eq("league_id", league.id).order("points", { ascending: false }),
-      supabase
-        .from("hero_league_stats")
-        .select("*")
-        .eq("league_id", league.id)
-        .order("points", { ascending: false })
-        .limit(50),
-    ]);
-    groupStats = (gs ?? []) as GroupStats[];
-    heroStats = (hs ?? []) as HeroStats[];
-  } else if (current === "gestas") {
-    const { data: reports } = await supabase
-      .from("mission_reports")
-      .select("*, adventures(title), groups(slug, name)")
-      .eq("league_id", league.id)
-      .eq("status", "validado")
-      .order("played_on", { ascending: false })
-      .limit(30);
-    deeds = (reports ?? []) as unknown as typeof deeds;
   }
 
   return (

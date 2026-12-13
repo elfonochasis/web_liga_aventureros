@@ -11,7 +11,7 @@ import { priceBuy, priceSell } from "@/lib/shop";
 import { ItemRuleCard, GenericRuleCard } from "@/components/RuleCard";
 import { buyFromShop, sellToShop } from "./actions";
 
-export const metadata: Metadata = { title: "Tienda de la liga" };
+export const metadata: Metadata = { title: "Tienda de la liga", robots: { index: false, follow: true } };
 
 export default async function LeagueShopPage({
   params,

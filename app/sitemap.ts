@@ -1,32 +1,14 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { siteUrl } from "@/lib/site";
 
-/** Sitemap de superficies públicas (listados + fichas indexables). */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = siteUrl();
-  const now = new Date();
+type Row = Record<string, string | null>;
 
-  const staticPaths: MetadataRoute.Sitemap = [
-    "",
-    "/ligas",
-    "/rankings",
-    "/cementerio",
-    "/cronicas",
-    "/companias",
-    "/gestas",
-    "/reclutamiento",
-  ].map((path) => ({
-    url: `${base}${path || "/"}`,
-    lastModified: now,
-    changeFrequency: path === "" || path === "/ligas" ? "daily" : "weekly",
-    priority: path === "" ? 1 : path === "/ligas" ? 0.9 : 0.7,
-  }));
-
-  try {
-    const supabase = await createClient();
-    const [{ data: leagues }, { data: chronicles }, { data: groups }, { data: reports }, { data: heroes }] =
-      await Promise.all([
+/** Slugs públicos para el sitemap (caché compartida; se invalida al publicar cambios). */
+const getSitemapData = cachedPublic("sitemap", async () => {
+  const supabase = publicClient();
+  const [{ data: leagues }, { data: chronicles }, { data: groups }, { data: reports }, { data: heroes }] =
+    await Promise.all([
         supabase.from("leagues").select("slug, created_at").neq("status", "borrador"),
         supabase.from("chronicles").select("slug, published_at, created_at").eq("published", true),
         supabase.from("groups").select("slug, created_at"),
@@ -37,7 +19,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           .order("validated_at", { ascending: false })
           .limit(200),
         supabase.from("heroes").select("slug, created_at").limit(500),
-      ]);
+    ]);
+  return {
+    leagues: (leagues ?? []) as Row[],
+    chronicles: (chronicles ?? []) as Row[],
+    groups: (groups ?? []) as Row[],
+    reports: (reports ?? []) as Row[],
+    heroes: (heroes ?? []) as Row[],
+  };
+});
+
+/** Sitemap de superficies públicas (listados + fichas indexables). */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const now = new Date();
+
+  const staticPaths: MetadataRoute.Sitemap = [
+    "",
+    "/ligas",
+    "/fama",
+    "/cronicas",
+    "/mesas",
+    "/gestas",
+    "/tutorial",
+  ].map((path) => ({
+    url: `${base}${path || "/"}`,
+    lastModified: now,
+    changeFrequency: path === "" || path === "/ligas" ? "daily" : "weekly",
+    priority: path === "" ? 1 : path === "/ligas" ? 0.9 : 0.7,
+  }));
+
+  try {
+    const { leagues, chronicles, groups, reports, heroes } = await getSitemapData();
 
     const leagueEntries: MetadataRoute.Sitemap = (leagues ?? []).map((l) => ({
       url: `${base}/ligas/${l.slug}`,

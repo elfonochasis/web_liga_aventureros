@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
@@ -12,7 +13,12 @@ import { shareRecruitment } from "@/lib/share-copy";
 import { closePost } from "@/app/reclutamiento/actions";
 import { groupPublicPath } from "@/lib/slugs";
 
-export const metadata: Metadata = { title: "Mesas" };
+export const metadata: Metadata = socialMetadata({
+  title: "Mesas y compañías",
+  description:
+    "Encuentra una compañía de juego cerca de ti o busca jugadores para tu mesa en la Liga de Aventureros.",
+  path: "/mesas",
+});
 
 type MesaTab = "directorio" | "recluta";
 

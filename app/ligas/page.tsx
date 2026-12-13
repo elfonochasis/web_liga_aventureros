@@ -1,19 +1,32 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/og-meta";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { League } from "@/lib/types";
 import { Empty, LeagueStatusBadge, Panel } from "@/components/ui";
 import { SystemSeal } from "@/components/SystemSeal";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Ligas" };
+export const metadata: Metadata = socialMetadata({
+  title: "Ligas",
+  description:
+    "Ligas de juego organizado de Aventuras y Crónicas de la Marca del Este: inscripciones abiertas, ligas en curso y ligas cerradas.",
+  path: "/ligas",
+});
+
+const getLeagues = cachedPublic("leagues-list", async () => {
+  const { data } = await publicClient()
+    .from("leagues")
+    .select("*")
+    .neq("status", "borrador")
+    .order("starts_on", { ascending: false });
+  return (data ?? []) as League[];
+});
 
 export default async function LeaguesPage() {
-  const supabase = await createClient();
-  const { data } = await supabase.from("leagues").select("*").neq("status", "borrador").order("starts_on", { ascending: false });
-  const leagues = (data ?? []) as League[];
+  const leagues = await getLeagues();
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12">

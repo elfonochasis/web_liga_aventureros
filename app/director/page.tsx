@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
+import { QuestPath } from "@/components/QuestPath";
 import { requireRole } from "@/lib/auth";
 import type { Adventure, AdventureAssignment, Group, Hero, MissionReport } from "@/lib/types";
 import { Empty, Flash, PageHeading, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
@@ -36,7 +37,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
   const groups = (g ?? []) as (Group & { group_members: { count: number }[]; group_invites: { code: string } | null })[];
   const ids = groups.map((x) => x.id);
 
-  const [{ data: ph }, { data: pr }, { data: missions }] = ids.length
+  const [{ data: ph }, { data: pr }, { data: missions }, { data: entryRows }] = ids.length
     ? await Promise.all([
         supabase.from("heroes").select("*, owner:profiles!heroes_owner_id_fkey(display_name), groups(name)").in("group_id", ids).eq("validated", false).neq("status", "caido"),
         supabase.from("mission_reports").select("*, adventures(title), groups(name)").in("group_id", ids).eq("status", "pendiente").order("played_on", { ascending: false }),
@@ -46,8 +47,12 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           .in("group_id", ids)
           .in("status", ["enviada", "aceptada", "jugada"])
           .order("assigned_at", { ascending: false }),
+        supabase.from("league_entries").select("status").in("group_id", ids).neq("status", "rechazada").limit(5),
       ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+  const entriesAny = (entryRows ?? []) as { status: string }[];
+  const firstGroup = groups[0];
+  const hasMembers = groups.some((x) => (x.group_members?.[0]?.count ?? 0) > 0);
   const pendingHeroes = (ph ?? []) as (Hero & { owner: { display_name: string } | null; groups: { name: string } | null })[];
   const pendingReports = (pr ?? []) as (MissionReport & { adventures: { title: string } | null; groups: { name: string } | null })[];
   const inbox = (missions ?? []) as MissionRow[];
@@ -61,6 +66,50 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         helpKey="director"
       />
       <Flash ok={sp.ok} err={sp.err} />
+
+      <QuestPath
+        title="Pon en marcha tu mesa"
+        steps={[
+          {
+            title: "Funda tu compañía",
+            hint: firstGroup ? `${firstGroup.name} ya ondea su estandarte.` : "Nombre, lema y dónde jugáis. Un minuto.",
+            icon: "black-flag",
+            done: groups.length > 0,
+            href: "#fundar",
+            cta: "Fundar compañía",
+          },
+          {
+            title: "Invita a tus jugadores",
+            hint: hasMembers
+              ? "Ya tienes jugadores en la compañía."
+              : "Comparte el enlace de invitación: llegan con el código puesto.",
+            icon: "three-friends",
+            done: hasMembers,
+            href: firstGroup ? `/director/grupos/${firstGroup.id}` : undefined,
+            cta: "Compartir invitación",
+          },
+          {
+            title: "Inscríbete en una liga",
+            hint: entriesAny.length
+              ? entriesAny.some((x) => x.status === "aprobada")
+                ? "Tu compañía compite en una liga."
+                : "Inscripción enviada: el Consejo la revisará."
+              : "Elige una liga abierta y solicita la inscripción.",
+            icon: "knight-banner",
+            done: entriesAny.length > 0,
+            href: firstGroup ? `/director/grupos/${firstGroup.id}#inscribir` : "/ligas",
+            cta: "Inscribir compañía",
+          },
+          {
+            title: "Valida héroes y juega",
+            hint: "Revisa las fichas pendientes, acepta la misión y envía el informe tras la partida.",
+            icon: "wax-seal",
+            done: entriesAny.some((x) => x.status === "aprobada") && pendingHeroes.length === 0,
+            href: pendingHeroes.length ? "#validar" : undefined,
+            cta: "Validar héroes",
+          },
+        ]}
+      />
 
       <div className="grid gap-10 lg:grid-cols-3">
         <div className="flex flex-col gap-10 lg:col-span-2">
@@ -181,7 +230,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             </div>
           </Panel>
 
-          <Panel title="Héroes pendientes de validar" icon="wax-seal">
+          <Panel title="Héroes pendientes de validar" icon="wax-seal" id="validar">
             {pendingHeroes.length === 0 && (
               <Empty>No hay Héroes pendientes de validar. Cuando un aventurero forje o edite una ficha, aparecerá aquí.</Empty>
             )}
@@ -232,7 +281,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           </Panel>
         </div>
 
-        <Panel title="Fundar una compañía" icon="black-flag">
+        <Panel title="Fundar una compañía" icon="black-flag" id="fundar">
           {/* Con compañías ya fundadas, el formulario queda plegado: no es la tarea habitual. */}
           <details className="fold" open={groups.length === 0}>
             <summary className="fold__summary">

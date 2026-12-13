@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import { PageHeading, Panel } from "@/components/ui";
 import { parseViewMode, VIEW_MODE_COOKIE } from "@/lib/view-mode";
 
-export const metadata: Metadata = { title: "Tutorial" };
+export const metadata: Metadata = socialMetadata({
+  title: "Cómo funciona la Liga",
+  description:
+    "Guía paso a paso: crea tu cuenta, únete a una compañía, forja tu héroe y juega las aventuras de la liga.",
+  path: "/tutorial",
+});
 
 type Step = { title: string; body: string; href?: string; cta?: string };
 

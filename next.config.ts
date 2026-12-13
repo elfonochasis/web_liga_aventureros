@@ -1,4 +1,5 @@
 import path from "node:path";
+import { randomBytes } from "node:crypto";
 import type { NextConfig } from "next";
 import { PRIVATE_ROBOTS_HEADER, SECURITY_HEADERS } from "./lib/security";
 
@@ -6,12 +7,25 @@ const projectRoot = path.resolve(__dirname);
 const reactPath = path.join(projectRoot, "node_modules/react");
 const reactDomPath = path.join(projectRoot, "node_modules/react-dom");
 
+// Se fija en process.env para que los workers del build (que heredan el entorno) usen la misma clave.
+process.env.LIGA_VIEWER_KEY ||= randomBytes(24).toString("hex");
+
 const nextConfig: NextConfig = {
+  // Clave por build para firmar las cabeceras internas proxy → servidor (lib/viewer-headers.ts).
+  // Solo la usa código de servidor; no se expone al cliente.
+  env: { LIGA_VIEWER_KEY: process.env.LIGA_VIEWER_KEY },
   // No filtrar el fingerprint de Next en respuestas.
   poweredByHeader: false,
-  // Retratos y banners pueden venir de cualquier https; next/image no se usa aún.
   images: {
+    // Retratos y banners pueden venir de cualquier https.
     remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // Imágenes locales optimizables (AVIF/WebP al tamaño de cada pantalla).
+    // Las consultas (?v=) se listan explícitamente para no abrir el optimizador a URLs arbitrarias.
+    localPatterns: [
+      { pathname: "/brand/**", search: "" },
+      { pathname: "/brand/logia-aventureros.png", search: "?v=twotone2" },
+    ],
+    formats: ["image/avif", "image/webp"],
   },
   // Ancla Turbopack al proyecto (evita el package-lock del home del usuario).
   turbopack: {

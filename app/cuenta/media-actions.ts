@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/revalidate";
 import { requireRole } from "@/lib/auth";
 import { uploadUserMedia } from "@/lib/media/upload";
 import { humanError, str } from "@/lib/format";

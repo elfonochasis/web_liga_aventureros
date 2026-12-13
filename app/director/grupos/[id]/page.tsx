@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
+import { absoluteUrl } from "@/lib/site";
+import { ShareMenu } from "@/components/ShareMenu";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import type { Adventure, EntryStatus, Group, Hero, League, MissionReport } from "@/lib/types";
@@ -32,7 +34,7 @@ export default async function ManageGroupPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; err?: string; adventure?: string }>;
+  searchParams: Promise<{ ok?: string; err?: string; adventure?: string; liga?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -221,14 +223,25 @@ export default async function ManageGroupPage({
         <div className="flex flex-col gap-10">
           <Panel title="Código de invitación" icon="key">
             <p className="text-center socket mx-auto w-fit font-heading text-3xl tracking-[.2em] text-gold-bright">{group.group_invites?.code ?? "—"}</p>
-            <p className="mt-2 text-center text-sm text-muted">Tus jugadores lo introducen en «Mis héroes» para unirse.</p>
+            <p className="mt-2 text-center text-sm text-muted">
+              Comparte el enlace: tus jugadores se registran (si no lo están) y llegan con el código ya puesto.
+            </p>
+            {group.group_invites?.code && (
+              <div className="mt-3 flex justify-center">
+                <ShareMenu
+                  url={absoluteUrl(`/jugador?codigo=${encodeURIComponent(group.group_invites.code)}`)}
+                  title={`Únete a ${group.name} en la Liga de Aventureros`}
+                  text={`Únete a mi compañía «${group.name}» en la Liga de Aventureros. Código: ${group.group_invites.code}`}
+                />
+              </div>
+            )}
             <form action={regenerateInvite} className="mt-4 text-center">
               <input type="hidden" name="group_id" value={id} />
               <SubmitButton variant="btn-ghost" className="btn-sm">Forjar nuevo código</SubmitButton>
             </form>
           </Panel>
 
-          <Panel title="Ligas" icon="knight-banner">
+          <Panel title="Ligas" icon="knight-banner" id="inscribir">
             <ul className="mb-5 flex flex-col gap-3">
               {entries.map((en) => (
                 <li key={en.id} className="flex items-center justify-between gap-2">
@@ -259,7 +272,13 @@ export default async function ManageGroupPage({
                 <input type="hidden" name="group_id" value={id} />
                 <label className="field">
                   <span>Inscribir en</span>
-                  <select className="input" name="league_id" required>
+                  <select
+                    className="input"
+                    name="league_id"
+                    required
+                    defaultValue={openLeagues.find((lg) => lg.slug === sp.liga)?.id}
+                    autoFocus={!!sp.liga}
+                  >
                     {openLeagues.map((lg) => (
                       <option key={lg.id} value={lg.id}>{lg.name}</option>
                     ))}
@@ -298,7 +317,7 @@ export default async function ManageGroupPage({
               <ul className="mb-5 flex flex-col gap-2">
                 {openRecruitment.map((post) => (
                   <li key={post.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <Link href="/reclutamiento" className="font-heading text-gold-bright">
+                    <Link href="/mesas?tab=recluta" className="font-heading text-gold-bright">
                       {post.title}
                     </Link>
                     <form action={closePost}>

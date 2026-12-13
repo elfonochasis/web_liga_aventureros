@@ -13,7 +13,7 @@ import { roleLabel, leagueStatusLabel } from "@/lib/format";
 import type { Hero, LeagueStatus } from "@/lib/types";
 import { groupPublicPath } from "@/lib/slugs";
 
-export const metadata: Metadata = { title: "Mi cuenta" };
+export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false, follow: false } };
 
 export default async function CuentaPage({
   searchParams,

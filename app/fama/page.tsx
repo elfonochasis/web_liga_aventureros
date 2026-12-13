@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { FallenHero, GroupStats, HeroStats, League } from "@/lib/types";
 import { Empty, PageHeading, Panel, Portrait } from "@/components/ui";
 import { Icon, IconSlot, type GameIconName } from "@/components/Icon";
@@ -8,7 +9,40 @@ import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { heroPublicPath } from "@/lib/slugs";
 
-export const metadata: Metadata = { title: "Salón de la Fama" };
+export const metadata: Metadata = socialMetadata({
+  title: "Salón de la Fama",
+  description:
+    "Clasificación de compañías y héroes de la Liga de Aventureros, y el cementerio de quienes cayeron en La Marca del Este.",
+  path: "/fama",
+});
+
+const getFallen = cachedPublic("fame-fallen", async (search: string) => {
+  let q = publicClient().from("fallen_heroes").select("*").order("died_at", { ascending: false });
+  if (search) q = q.or(`name.ilike.%${search}%,class.ilike.%${search}%,death_cause.ilike.%${search}%`);
+  const { data } = await q;
+  return (data ?? []) as FallenHero[];
+});
+
+const getFameLeagues = cachedPublic("fame-leagues", async () => {
+  const supabase = publicClient();
+  const [{ data: leaguesData }, { data: statsRows }] = await Promise.all([
+    supabase.from("leagues").select("*").neq("status", "borrador").order("starts_on", { ascending: false }),
+    supabase.from("group_league_stats").select("league_id"),
+  ]);
+  return {
+    leagues: (leaguesData ?? []) as League[],
+    withStats: [...new Set((statsRows ?? []).map((r) => r.league_id as string))],
+  };
+});
+
+const getFameRanking = cachedPublic("fame-ranking", async (leagueId: string) => {
+  const supabase = publicClient();
+  const [{ data: gs }, { data: hs }] = await Promise.all([
+    supabase.from("group_league_stats").select("*").eq("league_id", leagueId).order("points", { ascending: false }),
+    supabase.from("hero_league_stats").select("*").eq("league_id", leagueId).order("points", { ascending: false }),
+  ]);
+  return { groups: (gs ?? []) as GroupStats[], heroes: (hs ?? []) as HeroStats[] };
+});
 
 type FamaTab = "clasificacion" | "cementerio";
 
@@ -79,14 +113,8 @@ export default async function FamaPage({
   );
 
   if (tab === "cementerio") {
-    const supabase = await createClient();
-    let fallenQuery = supabase.from("fallen_heroes").select("*").order("died_at", { ascending: false });
-    const search = sp.q?.trim().replace(/[%_]/g, "") ?? "";
-    if (search) {
-      fallenQuery = fallenQuery.or(`name.ilike.%${search}%,class.ilike.%${search}%,death_cause.ilike.%${search}%`);
-    }
-    const { data } = await fallenQuery;
-    const fallen = (data ?? []) as FallenHero[];
+    const search = sp.q?.trim().replace(/[%_,()]/g, "") ?? "";
+    const fallen = await getFallen(search);
 
     return (
       <div className="graveyard min-h-screen">
@@ -151,21 +179,13 @@ export default async function FamaPage({
     );
   }
 
-  const supabase = await createClient();
-  const { data: leaguesData } = await supabase
-    .from("leagues")
-    .select("*")
-    .neq("status", "borrador")
-    .order("starts_on", { ascending: false });
-  const leagues = (leaguesData ?? []) as League[];
+  const { leagues, withStats } = await getFameLeagues();
   // Sin ?liga: abrir una liga con gestas validadas (la en curso si las tiene; si no,
   // la más reciente con datos). Abrir una liga aún sin informes muestra un Salón vacío.
-  const { data: statsRows } = await supabase.from("group_league_stats").select("league_id");
-  const withStats = new Set((statsRows ?? []).map((r) => r.league_id as string));
   const league =
     leagues.find((l) => l.slug === sp.liga) ??
-    leagues.find((l) => l.status === "en_curso" && withStats.has(l.id)) ??
-    leagues.find((l) => withStats.has(l.id)) ??
+    leagues.find((l) => l.status === "en_curso" && withStats.includes(l.id)) ??
+    leagues.find((l) => withStats.includes(l.id)) ??
     leagues.find((l) => l.status === "en_curso") ??
     leagues[0];
 
@@ -185,12 +205,7 @@ export default async function FamaPage({
     );
   }
 
-  const [{ data: gs }, { data: hs }] = await Promise.all([
-    supabase.from("group_league_stats").select("*").eq("league_id", league.id).order("points", { ascending: false }),
-    supabase.from("hero_league_stats").select("*").eq("league_id", league.id).order("points", { ascending: false }),
-  ]);
-  const groups = (gs ?? []) as GroupStats[];
-  const heroes = (hs ?? []) as HeroStats[];
+  const { groups, heroes } = await getFameRanking(league.id);
   const top = (key: keyof Pick<HeroStats, "enemies_defeated" | "treasure_gold" | "xp_gained">) =>
     [...heroes].sort((a, b) => Number(b[key]) - Number(a[key]))[0];
   const slayer = top("enemies_defeated");

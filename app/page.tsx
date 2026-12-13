@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { getViewer } from "@/lib/auth";
 import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, Panel } from "@/components/ui";
@@ -8,26 +9,17 @@ import { GroupRankTable } from "@/components/RankTables";
 import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { heroPublicPath } from "@/lib/slugs";
 import { SystemSeal } from "@/components/SystemSeal";
 
-function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link href={href}>
-        <Icon name="pentacle" size={32} className="sel" />
-        {children}
-        <Icon name="pentacle" size={32} className="sel" />
-      </Link>
-    </li>
-  );
-}
-
-export default async function Home({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
-  const sp = await searchParams;
-  const supabase = await createClient();
-  const { profile } = await getViewer();
-
+/**
+ * Datos de portada: iguales para cualquier visitante → caché pública compartida
+ * (se invalida en cada Server Action que cambie datos; caduca sola a los 5 min).
+ */
+const getHomeData = cachedPublic("home", async () => {
+  const supabase = publicClient();
   const [{ data: leaguesData }, { data: chroniclesData }, { data: fallenData }, { data: wallData }] = await Promise.all([
     supabase
       .from("leagues")
@@ -52,10 +44,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
       .limit(6),
   ]);
   const leagues = (leaguesData ?? []) as League[];
-  const chronicles = (chroniclesData ?? []) as Chronicle[];
-  const fallen = (fallenData ?? []) as FallenHero[];
-  const wall = wallData ?? [];
-
   const featured = leagues.find((l) => l.status === "en_curso") ?? leagues.find((l) => l.status === "inscripcion") ?? leagues[0];
   let groupRanking: GroupStats[] = [];
   if (featured) {
@@ -67,6 +55,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
       .limit(6);
     groupRanking = (data ?? []) as GroupStats[];
   }
+  return {
+    leagues,
+    featured,
+    groupRanking,
+    chronicles: (chroniclesData ?? []) as Chronicle[],
+    fallen: (fallenData ?? []) as FallenHero[],
+    wall: (wallData ?? []) as { id: string; kind: string; title: string; summary: string | null; url_path: string | null; created_at: string }[],
+  };
+});
+
+function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <li>
+      <Link href={href}>
+        <Icon name="pentacle" size={32} className="sel" />
+        {children}
+        <Icon name="pentacle" size={32} className="sel" />
+      </Link>
+    </li>
+  );
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
+  const sp = await searchParams;
+  const { profile } = await getViewer();
+
+  const { leagues, chronicles, fallen, wall, featured, groupRanking } = await getHomeData();
 
   return (
     <>
@@ -85,7 +100,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             width={1024}
             height={484}
             priority
-            unoptimized
             className="brand-logo h-auto w-full max-w-[min(92vw,560px)]"
             sizes="(max-width: 640px) 92vw, 560px"
           />
@@ -202,7 +216,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
                 {wall.map((ev) => (
                   <li key={ev.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <Link href={ev.url_path} className="text-lg font-semibold">
+                      <Link href={ev.url_path ?? "/gestas"} className="text-lg font-semibold">
                         {ev.title}
                       </Link>
                       <span className="text-sm text-muted">{fmtDate(ev.created_at)}</span>

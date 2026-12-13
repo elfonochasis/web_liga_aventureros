@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
+import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { fmtNum, roleLabel } from "@/lib/format";
 import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
 import { AccountCorner } from "./AccountCorner";
@@ -12,6 +13,18 @@ function compact(n: number) {
   return fmtNum(n);
 }
 
+type StatRow = { enemies_defeated: number; xp_gained: number };
+
+function sumTotals(rows: StatRow[] | null | undefined) {
+  return (rows ?? []).reduce((t, r) => ({ e: t.e + Number(r.enemies_defeated), x: t.x + Number(r.xp_gained) }), { e: 0, x: 0 });
+}
+
+/** Totales de toda la Liga para los orbes: públicos, iguales para todos → caché. */
+const getLeagueTotals = cachedPublic("hud-league-totals", async () => {
+  const { data } = await publicClient().from("group_league_stats").select("enemies_defeated, xp_gained");
+  return sumTotals(data as StatRow[] | null);
+});
+
 /** Consola inferior + chrome de cuenta (esquina superior). */
 export async function Hud() {
   const { supabase, profile } = await getViewer();
@@ -20,47 +33,36 @@ export async function Hud() {
   const viewMode: ViewMode = parseViewMode(jar.get(VIEW_MODE_COOKIE)?.value, !!canDirector);
 
   // Orbes: cifras propias si el aventurero ya tiene gestas; si no (visitante o
-  // recién llegado), los totales de toda la Liga. Nunca un orbe a cero sin sentido.
-  let totals = { e: 0, x: 0 };
-  let personal = false;
-  if (profile) {
-    const { data: myHeroes } = await supabase.from("heroes").select("id").eq("owner_id", profile.id);
-    const heroIds = (myHeroes ?? []).map((h) => h.id as string);
-    if (heroIds.length > 0) {
-      const { data } = await supabase
-        .from("hero_league_stats")
-        .select("enemies_defeated, xp_gained")
-        .in("hero_id", heroIds);
-      totals = (data ?? []).reduce(
-        (t: { e: number; x: number }, r: { enemies_defeated: number; xp_gained: number }) => ({
-          e: t.e + Number(r.enemies_defeated),
-          x: t.x + Number(r.xp_gained),
-        }),
-        { e: 0, x: 0 },
-      );
-      personal = totals.e + totals.x > 0;
-    }
-  }
-  if (!personal) {
-    const { data } = await supabase.from("group_league_stats").select("enemies_defeated, xp_gained");
-    totals = (data ?? []).reduce(
-      (t: { e: number; x: number }, r: { enemies_defeated: number; xp_gained: number }) => ({
-        e: t.e + Number(r.enemies_defeated),
-        x: t.x + Number(r.xp_gained),
-      }),
-      { e: 0, x: 0 },
-    );
-  }
-
-  let unreadNotifs = 0;
-  if (profile) {
-    const { count, error: notifErr } = await supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", profile.id)
-      .is("read_at", null);
-    if (!notifErr) unreadNotifs = count ?? 0;
-  }
+  // recién llegado), los totales de la Liga (cacheados). Nunca un orbe a cero sin sentido.
+  // Rendimiento: todo en paralelo (antes: héroes → stats → avisos, en cascada).
+  const [leagueTotals, personalTotals, unreadNotifs] = await Promise.all([
+    getLeagueTotals(),
+    profile
+      ? supabase
+          .from("heroes")
+          .select("id")
+          .eq("owner_id", profile.id)
+          .then(async ({ data: myHeroes }) => {
+            const heroIds = (myHeroes ?? []).map((h) => h.id as string);
+            if (heroIds.length === 0) return { e: 0, x: 0 };
+            const { data } = await supabase
+              .from("hero_league_stats")
+              .select("enemies_defeated, xp_gained")
+              .in("hero_id", heroIds);
+            return sumTotals(data);
+          })
+      : Promise.resolve({ e: 0, x: 0 }),
+    profile
+      ? supabase
+          .from("notifications")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", profile.id)
+          .is("read_at", null)
+          .then(({ count, error }) => (error ? 0 : count ?? 0))
+      : Promise.resolve(0),
+  ]);
+  const personal = personalTotals.e + personalTotals.x > 0;
+  const totals = personal ? personalTotals : leagueTotals;
 
   // Tutorial vive en AccountCorner; no repetirlo en la consola.
   const lobbyLeft: HudLink[] = [
