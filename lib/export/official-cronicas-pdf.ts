@@ -18,7 +18,7 @@ import {
   xpToNextLevel,
 } from "@/lib/rules";
 import { resolveHeroAbilities } from "@/lib/heroes/abilities";
-import { heroLoad } from "@/lib/heroes/load";
+import { heroLoad, shownArmorClass } from "@/lib/heroes/load";
 import { matchKey } from "@/lib/rules/foundry/names";
 import type { HeroInventoryItem } from "@/lib/types";
 import type { HeroPdfInput } from "./hero-pdf";
@@ -91,7 +91,6 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   setText(form, "modifint", mod(hero.attr_int));
   setText(form, "modifsab", mod(hero.attr_wis));
   setText(form, "modifcar", mod(hero.attr_cha));
-  setText(form, "ca", hero.ac);
   setText(form, "PGTOTALES", hero.hp_max);
   setText(form, "PGACTUALES", hero.hp);
   setText(form, "DG", cls?.hitDie ? `d${cls.hitDie}` : "");
@@ -99,6 +98,7 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     (item.catalog_id ? findItem(system, item.catalog_id) : undefined) ??
     allItems(system).find((c) => matchKey(c.name) === matchKey(item.name));
   const load = heroLoad(hero, inventory, catalogOf);
+  setText(form, "ca", shownArmorClass(hero, inventory, catalogOf));
   setText(form, "movimiento", load.system === "cronicas" ? load.movement : "");
   setText(form, "iniciativa", initiativeForHero(system, hero.attr_dex, sheet.iniciativa ?? sheet.initiative));
   const bab = classAttackBonus(cls, hero.level);
@@ -126,7 +126,8 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
     setText(form, `VE${i + 1}`, (catalogOf(it)?.encumbrance ?? 0) * it.qty);
   });
   if (load.system === "cronicas") {
-    setText(form, "FUEVE", hero.attr_str);
+    // La casilla dice «FUE:» dentro de VE; el 0 de la plantilla es VE de Fuerza, no la puntuación.
+    setText(form, "FUEVE", 0);
     setText(form, "LIMCARGA", load.lc);
     setText(form, "VE", load.ve);
     setText(form, "ExtrasVE", cronicasCoinEncumbrance(Number(hero.gold) || 0));

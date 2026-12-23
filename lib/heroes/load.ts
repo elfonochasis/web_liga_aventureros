@@ -3,11 +3,15 @@
  * Fuente: Crónicas cap. 5; Aventuras, «Carga soportable» (Caja Roja).
  */
 import {
+  allItems,
+  armorClassForHero,
+  attrModFor,
   cronicasCoinEncumbrance,
   cronicasLoadEffects,
   cronicasLoadLimitFor,
   cronicasLoadState,
   findHeroClass,
+  findItem,
   movementForHero,
   resolveGameSystem,
   type CatalogItem,
@@ -97,6 +101,39 @@ export function heroLoad(
     movement: effects.movement,
     label: `${stateLabel} · ${ve} VE (LC ${lc}) · ${effects.movement} m${dex}`,
   };
+}
+
+function catalogOfHero(
+  hero: Pick<Hero, "game_system">,
+  item: HeroInventoryItem,
+  catalogOf?: (item: HeroInventoryItem) => CatalogItem | undefined,
+): CatalogItem | undefined {
+  if (catalogOf) return catalogOf(item);
+  const system = resolveGameSystem(hero.game_system);
+  return (
+    (item.catalog_id ? findItem(system, item.catalog_id) : undefined) ??
+    allItems(system).find((c) => matchKey(c.name) === matchKey(item.name))
+  );
+}
+
+/**
+ * CA que enseña la hoja: la derivada del equipo, o la guardada.
+ * Crónicas sobrecargado quita el bono de DES y no escribe `heroes.ac`.
+ */
+export function shownArmorClass(
+  hero: Pick<Hero, "game_system" | "class" | "ancestry" | "gold" | "sheet" | "attr_str" | "attr_dex" | "ac">,
+  inventory: HeroInventoryItem[],
+  catalogOf?: (item: HeroInventoryItem) => CatalogItem | undefined,
+): number | null {
+  const of = (item: HeroInventoryItem) => catalogOfHero(hero, item, catalogOf);
+  const load = heroLoad(hero, inventory, of);
+  const lose = load.system === "cronicas" && load.state === "sobrecargado";
+  const derived = armorClassForHero(hero.game_system, hero, inventory, lose);
+  if (derived != null) return derived;
+  if (hero.ac == null) return null;
+  if (!lose) return hero.ac;
+  // shortcut: la CA guardada se asume con el bono positivo de DES; si se anotó sin DES, queda baja de más.
+  return hero.ac - Math.max(0, attrModFor("cronicas", hero.attr_dex));
 }
 
 /** Crónicas: no se añade ni se equipa si el total superaría LC×3. Aventuras no bloquea: el manual reduce el movimiento. */

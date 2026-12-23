@@ -6,7 +6,7 @@ import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import { attrModFor, findItem, findSpell, allItems, resolveGameSystem } from "@/lib/rules";
 import { matchKey } from "@/lib/rules/foundry/names";
 import { assignEquipSlots, EQUIP_SLOT_LABEL, EQUIP_SLOTS } from "@/lib/heroes/equip-slots";
-import { heroLoad } from "@/lib/heroes/load";
+import { heroLoad, shownArmorClass } from "@/lib/heroes/load";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { buildCronicasOfficialPdf } from "./official-cronicas-pdf";
 import { buildAventurasOfficialPdf } from "./official-aventuras-pdf";
@@ -73,7 +73,7 @@ async function drawHeroGameSheet(doc: PDFDocument, input: HeroPdfInput) {
     `FUE ${hero.attr_str}  DES ${hero.attr_dex}  CON ${hero.attr_con}  INT ${hero.attr_int}  SAB ${hero.attr_wis}  CAR ${hero.attr_cha}`,
     10,
   );
-  draw(`${hero.hp}/${hero.hp_max} PG · CA ${hero.ac ?? "—"} · ${hero.gold} mo`, 10);
+  draw(`${hero.hp}/${hero.hp_max} PG · CA ${shownArmorClass(hero, inventory, catalogOf) ?? "—"} · ${hero.gold} mo`, 10);
   draw(heroLoad(hero, inventory, catalogOf).label, 10);
   y -= 6;
   draw("Equipo", 13, bold, gold);
@@ -169,7 +169,7 @@ async function buildHeroPdfLegacy(input: HeroPdfInput): Promise<Uint8Array> {
       .join("   "),
     10,
   );
-  draw(`PG ${hero.hp}/${hero.hp_max}   CA ${hero.ac ?? "—"}   PX ${hero.xp}   Oro ${hero.gold} mo`, 10);
+  draw(`PG ${hero.hp}/${hero.hp_max}   CA ${shownArmorClass(hero, inventory, catalogOfPdf.bind(null, hero)) ?? "—"}   PX ${hero.xp}   Oro ${hero.gold} mo`, 10);
   if (hero.alignment) draw(`Alineamiento: ${hero.alignment}`, 10);
   y -= 4;
 

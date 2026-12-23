@@ -124,11 +124,11 @@ function assetPath(imageUrl: string): string | null {
   return at >= 0 ? imageUrl.slice(at + mark.length) : null;
 }
 
-/** PNG pixelado si el SVG es único; null si hay que usar la heurística o el SVG. */
+/** PNG pixelado del SVG Foundry, único o compartido. */
 export function foundryPixelSrc(imageUrl: string | undefined): string | null {
   if (!imageUrl) return null;
   const path = assetPath(imageUrl);
-  if (!path || sharedFoundrySvg.has(path) || !uniqueFoundryPng.has(path)) return null;
+  if (!path || (!uniqueFoundryPng.has(path) && !sharedFoundrySvg.has(path))) return null;
   return "/rule-pixel/" + path.replace(/\.svg$/i, ".png");
 }
 

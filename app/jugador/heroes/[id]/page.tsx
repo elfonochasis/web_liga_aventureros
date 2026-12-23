@@ -11,7 +11,7 @@ import { HeroSheetEditor } from "@/components/HeroSheetEditor";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod, resolveGameSystem } from "@/lib/rules";
 import { getBundleAsync } from "@/lib/rules/db";
-import { armorClassForHero } from "@/lib/rules/combat";
+import { shownArmorClass } from "@/lib/heroes/load";
 import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions";
 import { uploadMediaAction } from "@/app/cuenta/media-actions";
 import { ImageStudio } from "@/components/ImageStudio";
@@ -51,7 +51,7 @@ export default async function EditHeroPage({
   const inventory = (inv ?? []) as HeroInventoryItem[];
   const spells = (spRows ?? []) as HeroSpellRow[];
   const bundle = await getBundleAsync(resolveGameSystem(hero.game_system));
-  const derivedAc = armorClassForHero(hero.game_system, hero, inventory);
+  const derivedAc = shownArmorClass(hero, inventory);
 
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const editable = canOwnerEditHero(hero);

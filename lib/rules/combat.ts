@@ -276,6 +276,7 @@ export function armorClassForHero(
   system: GameSystemId | string | null | undefined,
   hero: { attr_dex: number; ac?: number | null },
   inventory: HeroInventoryItem[],
+  loseDexAc = false,
 ): number | null {
   const sys = resolveGameSystem(system);
   const equipped = inventory.filter((i) => i.equipped);
@@ -299,5 +300,6 @@ export function armorClassForHero(
   const bonus = (armor?.acBonus ?? 0) + (shield?.acBonus ?? 0);
   const cap = armor?.maxDex;
   const dexUse = cap != null && cap < 99 ? Math.min(dex, cap) : dex;
-  return 10 + bonus + dexUse;
+  // Sobrecarga: se pierde el bono de DES, no el penalizador.
+  return 10 + bonus + (loseDexAc ? Math.min(0, dexUse) : dexUse);
 }

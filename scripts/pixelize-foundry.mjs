@@ -1,7 +1,6 @@
 /**
- * Rasteriza SVG Foundry a PNG 32 px. Los SVG compartidos no se usan en la carta:
- * la heurística de nombre distingue objetos que Foundry pinta igual.
- * Uso: node scripts/pixelize-foundry.mjs
+ * Rasteriza SVG Foundry a PNG 32 px, únicos y compartidos.
+ * Uso: node scripts/pixelize-foundry.mjs urls.json
  */
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -20,15 +19,18 @@ const rows = JSON.parse(match[0]);
 
 const shared = [];
 const unique = [];
+const sharedRows = [];
 for (const row of rows) {
   const path = String(row.url).split("/rule-assets/")[1];
   if (!path) continue;
-  if (row.n > 1) shared.push(path);
-  else unique.push({ path, url: row.url });
+  if (row.n > 1) {
+    shared.push(path);
+    sharedRows.push({ path, url: row.url });
+  } else unique.push({ path, url: row.url });
 }
 
 mkdirSync("public/rule-pixel", { recursive: true });
-for (const row of unique) {
+for (const row of [...unique, ...sharedRows]) {
   const res = await fetch(row.url);
   if (!res.ok) throw new Error(`No se pudo bajar ${row.path}: ${res.status}`);
   const svg = Buffer.from(await res.arrayBuffer());
@@ -54,11 +56,11 @@ function assetPath(imageUrl: string): string | null {
   return at >= 0 ? imageUrl.slice(at + mark.length) : null;
 }
 
-/** PNG pixelado si el SVG es único; null si hay que usar la heurística o el SVG. */
+/** PNG pixelado del SVG Foundry, único o compartido. */
 export function foundryPixelSrc(imageUrl: string | undefined): string | null {
   if (!imageUrl) return null;
   const path = assetPath(imageUrl);
-  if (!path || sharedFoundrySvg.has(path) || !uniqueFoundryPng.has(path)) return null;
+  if (!path || (!uniqueFoundryPng.has(path) && !sharedFoundrySvg.has(path))) return null;
   return "/rule-pixel/" + path.replace(/\\.svg$/i, ".png");
 }
 
@@ -70,4 +72,4 @@ export function foundrySvgIsShared(imageUrl: string | undefined): boolean {
 `;
 
 writeFileSync("lib/rules/foundry/pixel-svgs.ts", body);
-console.log(`OK: ${unique.length} SVG únicos pixelados, ${shared.length} compartidos`);
+console.log(`OK: ${unique.length} SVG únicos y ${shared.length} compartidos pixelados`);

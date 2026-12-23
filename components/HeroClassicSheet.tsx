@@ -2,9 +2,9 @@
 
 /**
  * Hoja clásica: atributos, huecos, mochila y libro.
- * En edición se puede arrastrar a un hueco; Equipar y Guardar siguen para teclado y táctil.
+ * En edición se arrastra a un hueco con ratón o táctil; Equipar y Guardar siguen para teclado.
  */
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { HeroAttrSockets } from "@/components/HeroAttrSockets";
@@ -51,6 +51,8 @@ function SlotCell({
   open,
   onOpen,
   drop,
+  onPointerDown,
+  onOpenClick,
 }: {
   id: (typeof EQUIP_SLOTS)[number];
   row?: SlottedItem;
@@ -63,6 +65,8 @@ function SlotCell({
     onDrop: (event: DragEvent) => void;
     onDragStart?: (event: DragEvent) => void;
   };
+  onPointerDown?: (event: ReactPointerEvent) => void;
+  onOpenClick?: () => void;
 }) {
   const label = EQUIP_SLOT_LABEL[id];
   const name = row ? (row.catalog?.name ?? row.item.name) : label;
@@ -74,6 +78,7 @@ function SlotCell({
   return (
     <div
       className={`hero-slot${open ? " is-open" : ""}${drop?.legal ? " is-target" : ""}`}
+      data-drop-slot={drop ? id : undefined}
       onDragOver={drop?.onDragOver}
       onDrop={drop?.onDrop}
     >
@@ -85,7 +90,8 @@ function SlotCell({
           title={name}
           draggable={!!drop?.onDragStart}
           onDragStart={drop?.onDragStart}
-          onClick={onOpen}
+          onPointerDown={onPointerDown}
+          onClick={onOpenClick ?? onOpen}
         >
           {glyph}
         </button>
@@ -107,12 +113,16 @@ function PackCell({
   open,
   onOpen,
   onDragStart,
+  onPointerDown,
+  onOpenClick,
 }: {
   row: SlottedItem;
   actions?: ReactNode;
   open: boolean;
   onOpen: () => void;
   onDragStart?: (event: DragEvent) => void;
+  onPointerDown?: (event: ReactPointerEvent) => void;
+  onOpenClick?: () => void;
 }) {
   const name = row.catalog?.name ?? row.item.name;
   return (
@@ -124,7 +134,8 @@ function PackCell({
         title={name}
         draggable={!!onDragStart}
         onDragStart={onDragStart}
-        onClick={onOpen}
+        onPointerDown={onPointerDown}
+        onClick={onOpenClick ?? onOpen}
       >
         <IconSlot name={itemIcon(row)} size={48} />
       </button>
@@ -182,6 +193,8 @@ export function HeroClassicSheet({
   const itemRef = useRef<HTMLInputElement>(null);
   const equippedRef = useRef<HTMLInputElement>(null);
   const slotRef = useRef<HTMLInputElement>(null);
+  const skipClick = useRef(false);
+  const pointer = useRef<{ id: string; x: number; y: number } | null>(null);
   const editable = !!itemActions;
   const layout = assignEquipSlots(inventory, catalogOf);
   const pack = inventory.filter((item) => !item.equipped).map((item) => ({ item, catalog: catalogOf(item) }));
@@ -236,8 +249,73 @@ export function HeroClassicSheet({
     submitMove(item.id, false);
   };
 
+  const placeItem = (itemId: string, slot?: EquipSlotId) => {
+    const item = inventory.find((row) => row.id === itemId);
+    if (!item) return;
+    if (!slot) {
+      if (item.equipped) submitMove(item.id, false);
+      return;
+    }
+    const reason = slotRejectReason({ item, catalog: catalogOf(item) }, slot);
+    if (reason) {
+      setDropError(reason);
+      return;
+    }
+    submitMove(item.id, true, slot);
+  };
+
+  const startPointer = (itemId: string) => (event: ReactPointerEvent) => {
+    if (!editable || event.pointerType === "mouse") return;
+    pointer.current = { id: itemId, x: event.clientX, y: event.clientY };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* Sin puntero activo el arrastre sigue por los eventos que burbujean. */
+    }
+  };
+
+  const movePointer = (event: ReactPointerEvent) => {
+    const start = pointer.current;
+    if (!start) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) return;
+    event.preventDefault();
+    skipClick.current = true;
+    if (dragId !== start.id) {
+      setDragId(start.id);
+      setDropError(null);
+    }
+  };
+
+  const endPointer = (event: ReactPointerEvent) => {
+    const start = pointer.current;
+    pointer.current = null;
+    if (!start || !skipClick.current) {
+      setDragId(null);
+      return;
+    }
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const slot = hit?.closest("[data-drop-slot]")?.getAttribute("data-drop-slot") as EquipSlotId | null;
+    const packHit = !!hit?.closest("[data-drop-pack]");
+    setDragId(null);
+    if (slot) placeItem(start.id, slot);
+    else if (packHit) placeItem(start.id);
+  };
+
+  const openUnlessDragged = (id: string) => () => {
+    if (skipClick.current) {
+      skipClick.current = false;
+      return;
+    }
+    toggle(id);
+  };
+
   return (
-    <div className="hero-classic flex flex-col gap-6">
+    <div
+      className="hero-classic flex flex-col gap-6"
+      onPointerMove={editable ? movePointer : undefined}
+      onPointerUp={editable ? endPointer : undefined}
+      onPointerCancel={editable ? endPointer : undefined}
+    >
       {editable ? (
         <form ref={formRef} action={toggleInventoryEquipped} hidden>
           <input type="hidden" name="hero_id" value={hero.id} />
@@ -278,6 +356,8 @@ export function HeroClassicSheet({
                 row={row}
                 open={!!row && openId === row.item.id}
                 onOpen={row ? () => toggle(row.item.id) : undefined}
+                onOpenClick={row ? openUnlessDragged(row.item.id) : undefined}
+                onPointerDown={row && !twoHand && editable ? startPointer(row.item.id) : undefined}
                 actions={row && !twoHand ? itemActions?.(row.item) : undefined}
                 drop={
                   editable
@@ -305,6 +385,8 @@ export function HeroClassicSheet({
                   row={row}
                   open={openId === row.item.id}
                   onOpen={() => toggle(row.item.id)}
+                  onOpenClick={openUnlessDragged(row.item.id)}
+                  onPointerDown={editable ? startPointer(row.item.id) : undefined}
                   actions={itemActions?.(row.item)}
                   onDragStart={editable ? startDrag(row.item.id) : undefined}
                 />
@@ -322,6 +404,7 @@ export function HeroClassicSheet({
       <Panel title="Mochila" icon="backpack">
         <div
           className={`hero-pack-drop${dragId ? " is-target" : ""}`}
+          data-drop-pack={editable ? "" : undefined}
           onDragOver={editable ? (event) => event.preventDefault() : undefined}
           onDrop={editable ? dropOnPack : undefined}
         >
@@ -335,6 +418,8 @@ export function HeroClassicSheet({
                   row={row}
                   open={openId === row.item.id}
                   onOpen={() => toggle(row.item.id)}
+                  onOpenClick={openUnlessDragged(row.item.id)}
+                  onPointerDown={editable ? startPointer(row.item.id) : undefined}
                   actions={itemActions?.(row.item)}
                   onDragStart={editable ? startDrag(row.item.id) : undefined}
                 />

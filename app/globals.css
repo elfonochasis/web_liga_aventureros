@@ -1341,7 +1341,7 @@
   .hero-slot--empty { opacity: 0.45; }
   .hero-slot.is-target .icon-slot,
   .hero-pack-drop.is-target { outline: 2px dashed var(--color-gold); outline-offset: 3px; }
-  .hero-slot__open[draggable="true"] { cursor: grab; }
+  .hero-slot__open[draggable="true"] { cursor: grab; touch-action: none; }
   .hero-drop-error { color: #e7b2a4; }
   .hero-load { margin-bottom: 0.75rem; }
   .hero-slot__open {

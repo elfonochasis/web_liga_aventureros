@@ -8,7 +8,7 @@ import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { attrMod, resolveGameSystem } from "@/lib/rules";
 import { getBundleAsync, hydrateRules } from "@/lib/rules/db";
-import { armorClassForHero } from "@/lib/rules/combat";
+import { shownArmorClass } from "@/lib/heroes/load";
 import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
 import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -110,7 +110,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
   const inventory = (inv ?? []) as HeroInventoryItem[];
   const knownSpells = (spellRows ?? []) as HeroSpellRow[];
-  const derivedAc = armorClassForHero(resolveGameSystem(hero.game_system), hero, inventory);
+  const derivedAc = shownArmorClass(hero, inventory);
   const vis = heroFieldVisibility(hero.game_system);
   const catalogItems = preferImportedRows([
     ...bundle.catalogs.weapons,

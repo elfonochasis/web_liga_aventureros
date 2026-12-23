@@ -72,7 +72,7 @@ function RuleGlyph({
   return (
     <span className="icon-slot icon-slot-gold rule-card__glyph">
       {foundryPixelSrc(imageUrl) ? (
-        // PNG 32 px del SVG Foundry único; se pinta a 48 con nearest.
+        // PNG 32 px del SVG Foundry; se pinta a 48 con nearest.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={foundryPixelSrc(imageUrl)!} alt="" width={size} height={size} className="rule-card__icon is-pixel" />
       ) : imageUrl && !foundrySvgIsShared(imageUrl) ? (
