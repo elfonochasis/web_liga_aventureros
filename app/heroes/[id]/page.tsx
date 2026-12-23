@@ -19,7 +19,7 @@ import { shareHero } from "@/lib/share-copy";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
 import { HeroAttrSockets } from "@/components/HeroAttrSockets";
 import { HeroPublicGear } from "@/components/HeroPublicGear";
-import { HeroSheetMode } from "@/components/HeroSheetMode";
+import { HeroSheetMode, HeroSheetViews } from "@/components/HeroSheetMode";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
 import { preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
@@ -168,6 +168,47 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       </header>
 
       <HeroSheetMode>
+      <HeroSheetViews
+        classic={
+          <div className="flex flex-col gap-8">
+            <HeroPublicGear
+              hero={hero}
+              inventory={inventory}
+              spells={knownSpells}
+              catalogItems={catalogItems}
+              catalogSpells={catalogSpells}
+              ac={derivedAc}
+            />
+            <div className="grid items-start gap-8 xl:grid-cols-2">
+              {fallen ? (
+                <div className="tomb self-start">
+                  <p className="tomb-rip">Aquí yace</p>
+                  <p className="tomb-name">{hero.name}</p>
+                  <p className="text-sm">Cayó el {fmtDate(hero.died_at)}</p>
+                  {hero.death_cause && <p className="mt-2">{hero.death_cause}</p>}
+                  {hero.epitaph && <p className="tomb-epitaph mt-3">«{hero.epitaph}»</p>}
+                </div>
+              ) : (
+                <article className="parchment self-start">
+                  <h3>Biografía</h3>
+                  {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
+                </article>
+              )}
+              <Panel title="Rasgos">
+                <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+              </Panel>
+            </div>
+            {fallen && hero.backstory && (
+              <article className="parchment">
+                <h3>Biografía</h3>
+                <RichText text={hero.backstory} />
+              </article>
+            )}
+            <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />
+          </div>
+        }
+        simple={
+          <>
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="mx-auto w-full max-w-[220px] lg:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
@@ -255,6 +296,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           ac={derivedAc}
         />
       </div>
+          </>
+        }
+      />
 
       <Panel title="Diario de misiones" className="mt-8">
         {results.length === 0 && <Empty>Todavía no ha vuelto de ninguna misión.</Empty>}

@@ -91,7 +91,6 @@ export function HeroGearPanels({
   catalogItems,
   catalogSpells,
   ac,
-  showAttrs = true,
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
@@ -100,7 +99,6 @@ export function HeroGearPanels({
   catalogItems?: CatalogItem[];
   catalogSpells?: Spell[];
   ac?: number | null;
-  showAttrs?: boolean;
 }) {
   const system = resolveGameSystem(hero.game_system);
   const catalogs = getCatalogs(system);
@@ -150,7 +148,6 @@ export function HeroGearPanels({
               )
         }
         ac={ac}
-        showAttrs={showAttrs}
         spellFooter={
           locked ? (
             <p className="mt-3 text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté en consulta.</p>
