@@ -8,7 +8,7 @@ import { AdminNav } from "@/components/AdminNav";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import { decideDirectorRequest, decideEntry, deleteGroup } from "./actions";
 import { decideAccountDeletion } from "@/app/cuenta/security-actions";
-import { fmtDate, fmtNum } from "@/lib/format";
+import { directorLabel, fmtDate, fmtNum } from "@/lib/format";
 import { loadPendingDirectorRequests } from "@/lib/director-requests";
 import { groupPublicPath } from "@/lib/slugs";
 
@@ -44,7 +44,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     count("mission_reports").eq("status", "pendiente"),
     supabase.from("league_entries").select("id, requested_at, leagues(name), groups(id, slug, name)").eq("status", "pendiente").order("requested_at"),
     supabase.from("mission_reports").select("*, adventures(title), groups(name)").order("created_at", { ascending: false }).limit(8),
-    supabase.from("groups").select("*, profiles(display_name)").order("name"),
+    supabase.from("groups").select("*, profiles!groups_director_id_fkey(display_name)").order("name"),
     loadPendingDirectorRequests(supabase),
     supabase.from("adventure_assignments").select("id", { count: "exact", head: true }).in("status", ["enviada", "aceptada", "jugada"]),
     supabase
@@ -288,7 +288,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <p className="text-sm text-muted">
                     {[g.city, g.province, g.region].filter(Boolean).join(" · ") || "Sin región"}
                     {g.is_online ? " · Online" : ""}
-                    {" · "}Dir. {g.profiles?.display_name}
+                    {" · "}{directorLabel(g.profiles?.display_name)}
                   </p>
                 </div>
                 <div className="flex gap-2">

@@ -255,6 +255,8 @@ export interface HeroInventoryItem {
   kind: InventoryKind;
   qty: number;
   equipped: boolean;
+  /** Hueco de la hoja clásica; nulo si está en la mochila o aún no se guardó. */
+  equip_slot?: string | null;
   notes: string | null;
   stats: Record<string, unknown>;
 }

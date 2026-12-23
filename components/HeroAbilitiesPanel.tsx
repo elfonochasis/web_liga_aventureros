@@ -13,7 +13,7 @@ export function HeroAbilitiesPanel({
   catalog,
   classCards,
   speciesCards,
-  defaultOpen = true,
+  defaultOpen = false,
 }: {
   hero: Pick<Hero, "game_system" | "class" | "ancestry" | "level" | "sheet">;
   title?: string;
@@ -48,6 +48,8 @@ export function HeroAbilitiesPanel({
                   description={c.description}
                   source={c.source}
                   level={c.level}
+                  gameIcon={c.gameIcon}
+                  imageUrl={c.imageUrl}
                   defaultOpen={defaultOpen}
                 />
               </li>
@@ -66,6 +68,8 @@ export function HeroAbilitiesPanel({
                   description={c.description}
                   source={c.source}
                   level={c.level}
+                  gameIcon={c.gameIcon}
+                  imageUrl={c.imageUrl}
                   defaultOpen={defaultOpen}
                 />
               </li>

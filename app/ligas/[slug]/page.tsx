@@ -94,7 +94,13 @@ export default async function LeaguePage({
           ...(league.shop_enabled
             ? [{ href: `/ligas/${league.slug}/tienda`, label: "Tienda", icon: "open-treasure-chest" as const }]
             : []),
-          { href: `/jugador/heroes/nuevo?liga=${league.slug}`, label: "Forjar", icon: "anvil-impact" as const },
+          {
+            href: profile
+              ? `/jugador/heroes/nuevo?liga=${league.slug}`
+              : `/login?next=${encodeURIComponent(`/jugador/heroes/nuevo?liga=${league.slug}`)}`,
+            label: "Forjar",
+            icon: "anvil-impact" as const,
+          },
         ]}
       />
 
@@ -138,7 +144,14 @@ export default async function LeaguePage({
                 </em>
               </p>
               <p className="mt-4">
-                <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className="btn btn-sm">
+                <Link
+                  href={
+                    profile
+                      ? `/jugador/heroes/nuevo?liga=${league.slug}`
+                      : `/login?next=${encodeURIComponent(`/jugador/heroes/nuevo?liga=${league.slug}`)}`
+                  }
+                  className="btn btn-sm"
+                >
                   Forjar para esta liga
                 </Link>
               </p>

@@ -6,7 +6,7 @@ import type { EntryStatus, Group, GroupStats, Hero, MissionReport } from "@/lib/
 import { Empty, EntryStatusBadge, Panel, Portrait } from "@/components/ui";
 import { IconSlot } from "@/components/Icon";
 import { RichText } from "@/components/RichText";
-import { fmtDate, fmtNum } from "@/lib/format";
+import { directorPersonName, fmtDate, fmtNum } from "@/lib/format";
 import { ShareMenu } from "@/components/ShareMenu";
 import { FollowGroupForm } from "@/components/SocialForms";
 import { getViewer } from "@/lib/auth";
@@ -34,7 +34,7 @@ const getGroupPage = cachedPublic("group-page", async (param: string) => {
   if (!row || redirectToSlug) return empty;
   const id = row.id as string;
   const [g, h, m, e, s, r] = await Promise.all([
-    supabase.from("groups").select("*, profiles(display_name)").eq("id", id).maybeSingle(),
+    supabase.from("groups").select("*, profiles!groups_director_id_fkey(display_name)").eq("id", id).maybeSingle(),
     supabase.from("heroes").select("*").eq("group_id", id).order("status").order("level", { ascending: false }),
     supabase.from("group_members").select("profiles(id, display_name)").eq("group_id", id),
     supabase.from("league_entries").select("status, leagues(id, name, slug, game_system)").eq("group_id", id),
@@ -129,7 +129,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           </div>
         )}
         <p className="text-sm text-muted">
-          Dirigida por <span className="text-gold">{group.profiles?.display_name ?? "—"}</span> · fundada el {fmtDate(group.created_at)}
+          Dirigida por <span className="text-gold">{directorPersonName(group.profiles?.display_name)}</span> · fundada el {fmtDate(group.created_at)}
           {group.is_online ? " · Online" : ""}
           {[group.city, group.province, group.region].filter(Boolean).length
             ? ` · ${[group.city, group.province, group.region].filter(Boolean).join(" · ")}`

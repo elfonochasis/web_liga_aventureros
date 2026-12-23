@@ -26,6 +26,42 @@ export function AdventureMapPicker({
         <span>Etiqueta en el mapa</span>
         <input className="input" name="map_label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Valkiria, bosque de…" />
       </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="field">
+          <span>Posición X (%)</span>
+          <input
+            className="input"
+            type="number"
+            min={0}
+            max={100}
+            step={0.1}
+            inputMode="decimal"
+            value={coords?.x ?? ""}
+            onChange={(e) => {
+              const x = Number(e.target.value);
+              if (!Number.isFinite(x)) return;
+              setCoords({ x: Math.min(100, Math.max(0, x)), y: coords?.y ?? 50 });
+            }}
+          />
+        </label>
+        <label className="field">
+          <span>Posición Y (%)</span>
+          <input
+            className="input"
+            type="number"
+            min={0}
+            max={100}
+            step={0.1}
+            inputMode="decimal"
+            value={coords?.y ?? ""}
+            onChange={(e) => {
+              const y = Number(e.target.value);
+              if (!Number.isFinite(y)) return;
+              setCoords({ x: coords?.x ?? 50, y: Math.min(100, Math.max(0, y)) });
+            }}
+          />
+        </label>
+      </div>
       <WorldMap
         editable
         value={coords}

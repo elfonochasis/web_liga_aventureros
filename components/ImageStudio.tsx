@@ -14,7 +14,7 @@ type Props = {
    * Modo diferido (p. ej. forja): no sube; entrega el blob al padre.
    * Si está definido, tiene prioridad sobre `action`.
    */
-  onPrepared?: (blob: Blob, previewUrl: string) => void;
+  onPrepared?: (blob: Blob, previewUrl: string, pixelated?: boolean) => void;
   hiddenFields?: Record<string, string>;
   label?: string;
   currentUrl?: string | null;
@@ -48,6 +48,22 @@ const WARM_PALETTE = [
   [40, 80, 50],
   [70, 40, 90],
   [180, 40, 40],
+  [28, 22, 16],
+  [74, 52, 32],
+  [140, 96, 48],
+  [196, 148, 72],
+  [228, 196, 120],
+  [96, 28, 22],
+  [48, 36, 64],
+  [36, 56, 48],
+  [88, 112, 64],
+  [156, 72, 56],
+  [64, 48, 36],
+  [112, 88, 64],
+  [48, 40, 32],
+  [168, 120, 88],
+  [24, 48, 56],
+  [200, 88, 48],
 ];
 
 function clamp(n: number, a: number, b: number) {
@@ -124,58 +140,47 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
 
     if (!pixelate) return;
 
-    const raw = ctx.getImageData(0, 0, cw, ch);
-    const out = ctx.createImageData(cw, ch);
+    // Baja a una rejilla y vuelve a subir con vecino más cercano: bloques enteros, sin medios píxeles.
     const bs = clamp(blockSize, 2, 32);
+    const cols = Math.max(1, Math.round(cw / bs));
+    const rows = Math.max(1, Math.round(ch / bs));
+    const small = document.createElement("canvas");
+    small.width = cols;
+    small.height = rows;
+    const sctx = small.getContext("2d");
+    if (!sctx) return;
+    sctx.imageSmoothingEnabled = true;
+    sctx.drawImage(canvas, 0, 0, cols, rows);
+    const raw = sctx.getImageData(0, 0, cols, rows);
     const cFactor = contrast;
-    for (let y = 0; y < ch; y += bs) {
-      for (let x = 0; x < cw; x += bs) {
-        let r = 0;
-        let g = 0;
-        let b = 0;
-        let n = 0;
-        for (let j = 0; j < bs && y + j < ch; j++) {
-          for (let i = 0; i < bs && x + i < cw; i++) {
-            const idx = ((y + j) * cw + (x + i)) * 4;
-            r += raw.data[idx];
-            g += raw.data[idx + 1];
-            b += raw.data[idx + 2];
-            n++;
-          }
-        }
-        r = clamp(((r / n - 128) * cFactor + 128) | 0, 0, 255);
-        g = clamp(((g / n - 128) * cFactor + 128) | 0, 0, 255);
-        b = clamp(((b / n - 128) * cFactor + 128) | 0, 0, 255);
-
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const idx = (y * cols + x) * 4;
+        let r = clamp(((raw.data[idx] - 128) * cFactor + 128) | 0, 0, 255);
+        let g = clamp(((raw.data[idx + 1] - 128) * cFactor + 128) | 0, 0, 255);
+        let b = clamp(((raw.data[idx + 2] - 128) * cFactor + 128) | 0, 0, 255);
         if (dither === "bayer") {
           const t = (BAYER4[y % 4][x % 4] / 16 - 0.5) * 24;
           r = clamp(r + t, 0, 255);
           g = clamp(g + t, 0, 255);
           b = clamp(b + t, 0, 255);
         }
-
-        let pr = r;
-        let pg = g;
-        let pb = b;
         if (colorCount > 0) {
           const p = nearestPalette(r, g, b, colorCount);
-          pr = p[0];
-          pg = p[1];
-          pb = p[2];
+          r = p[0];
+          g = p[1];
+          b = p[2];
         }
-
-        for (let j = 0; j < bs && y + j < ch; j++) {
-          for (let i = 0; i < bs && x + i < cw; i++) {
-            const idx = ((y + j) * cw + (x + i)) * 4;
-            out.data[idx] = pr;
-            out.data[idx + 1] = pg;
-            out.data[idx + 2] = pb;
-            out.data[idx + 3] = 255;
-          }
-        }
+        raw.data[idx] = r;
+        raw.data[idx + 1] = g;
+        raw.data[idx + 2] = b;
+        raw.data[idx + 3] = 255;
       }
     }
-    ctx.putImageData(out, 0, 0);
+    sctx.putImageData(raw, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(small, 0, 0, cols, rows, 0, 0, cw, ch);
   }, [src, zoom, offset, pixelate, blockSize, colorCount, dither, contrast]);
 
   useEffect(() => {
@@ -204,7 +209,7 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
     img.src = url;
   };
 
-  const roundClass = kind === "avatar" ? "rounded-full" : "";
+  const roundClass = "";
 
   const submit = () => {
     const canvas = canvasRef.current;
@@ -223,7 +228,7 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
           const url = URL.createObjectURL(blob);
           setPreviewUrl(url);
           setSrc(null);
-          onPrepared(blob, url);
+          onPrepared(blob, url, pixelate);
           return;
         }
         if (!action) {
@@ -234,6 +239,7 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
         for (const [k, v] of Object.entries(hiddenFields ?? {})) fd.set(k, v);
         fd.set("kind", kind);
         fd.set("image", blob, `${kind}.png`);
+        if (pixelate) fd.set("pixelated", "1");
         startTransition(async () => {
           const res = await action(fd);
           if (!res.ok) {

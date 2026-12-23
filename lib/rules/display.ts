@@ -25,9 +25,18 @@ export function itemMetaChips(item: CatalogItem, opts?: { equipped?: boolean; qt
   if (item.costGold != null) chips.push({ key: "cost", label: `${item.costGold} mo`, emphasize: true });
   else if (item.cost) chips.push({ key: "cost", label: item.cost, emphasize: true });
   if (item.damage) chips.push({ key: "dmg", label: item.damage, emphasize: true });
-  if (item.acBonus != null) chips.push({ key: "acb", label: `CA +${item.acBonus}`, emphasize: true });
-  if (item.acAme != null) chips.push({ key: "aca", label: `CA ${item.acAme}`, emphasize: true });
-  if (item.encumbrance != null) chips.push({ key: "enc", label: `Estorbo ${item.encumbrance}`, badge: "muted" });
+  if (item.rangeM != null) chips.push({ key: "rng", label: `${item.rangeM} m`, emphasize: true });
+  // AME usa CA descendente; el +N de Crónicas solo si no hay CA AME.
+  if (item.acAme != null) {
+    chips.push({
+      key: "aca",
+      label: item.acAmeAlt != null ? `CA ${item.acAme} [${item.acAmeAlt}]` : `CA ${item.acAme}`,
+      emphasize: true,
+    });
+  } else if (item.acBonus) {
+    chips.push({ key: "acb", label: `CA +${item.acBonus}`, emphasize: true });
+  }
+  if (item.encumbrance) chips.push({ key: "enc", label: `Estorbo ${item.encumbrance}`, badge: "muted" });
   return chips;
 }
 
@@ -46,6 +55,14 @@ export function itemDetailLines(item: CatalogItem): { label: string; value: stri
   if (item.damageTwoHands) rows.push({ label: "Dos manos", value: item.damageTwoHands });
   if (item.rangeM != null) rows.push({ label: "Alcance", value: `${item.rangeM} m` });
   if (item.weightKg != null) rows.push({ label: "Peso", value: `${item.weightKg} kg` });
+  if (item.maxDex != null && item.maxDex < 99) rows.push({ label: "DES máx.", value: String(item.maxDex) });
+  if (item.checkPenalty) rows.push({ label: "Penalizador", value: String(item.checkPenalty) });
+  if (item.requirements?.forbiddenClassIds?.length) {
+    rows.push({ label: "Prohibido", value: item.requirements.forbiddenClassIds.join(", ") });
+  }
+  if (item.requirements?.allowedClassIds?.length) {
+    rows.push({ label: "Solo para", value: item.requirements.allowedClassIds.join(", ") });
+  }
   if (item.capacity != null) rows.push({ label: "Capacidad", value: String(item.capacity) });
   if (item.tags?.length) rows.push({ label: "Etiquetas", value: item.tags.join(", ") });
   if (item.requirements?.minAttrs) {
@@ -62,6 +79,7 @@ export function itemDetailLines(item: CatalogItem): { label: string; value: stri
 export function spellMetaLine(spell: Spell): string {
   const parts = [`nv ${spell.level}`];
   if (spell.lists?.length) parts.push(spell.lists.join(", "));
+  if (spell.range) parts.push(spell.range);
   if (spell.castingTime) parts.push(spell.castingTime);
   return parts.join(" · ");
 }

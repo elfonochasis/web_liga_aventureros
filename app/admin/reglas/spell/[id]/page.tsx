@@ -55,7 +55,7 @@ export default async function AdminRuleSpellPage({
       </Link>
       <PageHeading title={isNew ? "Nuevo conjuro" : row!.name} subtitle={row?.id ?? "Crear"} icon="pentacle" helpKey="admin_reglas" />
       <Flash ok={sp.ok} err={sp.err} />
-      <Panel title="Ficha del conjuro" helpKey="admin_reglas">
+      <Panel title="Ficha del conjuro">
         <form action={upsertRuleSpell} className="flex flex-col gap-3">
           <input type="hidden" name="back" value={back} />
           <label className="field">

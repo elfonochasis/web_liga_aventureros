@@ -190,6 +190,7 @@ export function HeroWizard({
   const [appearance, setAppearance] = useState("");
   const [backstory, setBackstory] = useState("");
   const [portraitBlob, setPortraitBlob] = useState<Blob | null>(null);
+  const [portraitPixelated, setPortraitPixelated] = useState(false);
   const [portraitPreview, setPortraitPreview] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
@@ -474,6 +475,7 @@ export function HeroWizard({
     fd.set("portrait_url", "");
     if (portraitBlob) {
       fd.set("portrait_image", portraitBlob, "portrait.png");
+      if (portraitPixelated) fd.set("portrait_pixelated", "1");
     }
     if (league) {
       fd.set("league_id", league.id);
@@ -893,10 +895,11 @@ export function HeroWizard({
                   kind="portrait"
                   currentUrl={portraitPreview}
                   label="Retrato del héroe"
-                  onPrepared={(blob, url) => {
+                  onPrepared={(blob, url, pixelated) => {
                     if (portraitPreview) URL.revokeObjectURL(portraitPreview);
                     setPortraitBlob(blob);
                     setPortraitPreview(url);
+                    setPortraitPixelated(!!pixelated);
                   }}
                 />
               </div>

@@ -7,6 +7,7 @@ import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero, HeroInventoryItem, League, LeagueShopListing } from "@/lib/types";
 import { findItem, resolveGameSystem } from "@/lib/rules";
+import { hydrateRules } from "@/lib/rules/db";
 import { priceBuy, priceSell } from "@/lib/shop";
 import { ItemRuleCard, GenericRuleCard } from "@/components/RuleCard";
 import { buyFromShop, sellToShop } from "./actions";
@@ -28,6 +29,7 @@ export default async function LeagueShopPage({
   const { data: league } = await supabase.from("leagues").select("*").eq("slug", slug).maybeSingle();
   if (!league) notFound();
   const L = league as League;
+  await hydrateRules();
   if (!L.shop_enabled) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">

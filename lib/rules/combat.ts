@@ -5,8 +5,10 @@
 import type { HeroInventoryItem } from "@/lib/types";
 import { aventurasBundle } from "./aventuras";
 import { cronicasBundle } from "./cronicas";
-import type { CatalogItem, ClassDef, GameSystemId, SystemBundle } from "./types";
+import { getRuntimeBundle } from "./runtime";
+import type { CatalogItem, ClassDef, ClassProgressionRow, GameSystemId, SystemBundle } from "./types";
 import { attrModFor } from "./mods";
+import { matchKey } from "./foundry/names";
 
 const bundles: Record<GameSystemId, SystemBundle> = {
   aventuras: aventurasBundle,
@@ -20,12 +22,23 @@ function resolveGameSystem(raw: string | null | undefined): GameSystemId {
 }
 
 function bundleOf(system: GameSystemId | string | null | undefined): SystemBundle {
-  return bundles[resolveGameSystem(typeof system === "string" ? system : system ?? null)];
+  const id = resolveGameSystem(typeof system === "string" ? system : system ?? null);
+  return getRuntimeBundle(id) ?? bundles[id];
 }
 
-function findItem(system: GameSystemId | string | null | undefined, id: string): CatalogItem | undefined {
+function progressionAt(cls: ClassDef | undefined, level: number): ClassProgressionRow | undefined {
+  const rows = cls?.progression;
+  if (!rows?.length) return undefined;
+  const lv = Math.max(1, level);
+  return rows.find((r) => r.level === lv) ?? [...rows].reverse().find((r) => r.level <= lv);
+}
+
+function catalogItems(system: GameSystemId | string | null | undefined): CatalogItem[] {
   const c = bundleOf(system).catalogs;
-  return [...c.weapons, ...c.armor, ...c.gear, ...c.magicItems].find((i) => i.id === id);
+  return [...c.weapons, ...c.armor, ...c.gear, ...c.magicItems];
+}
+function findItem(system: GameSystemId | string | null | undefined, id: string): CatalogItem | undefined {
+  return catalogItems(system).find((i) => i.id === id);
 }
 
 function getClasses(system: GameSystemId | string | null | undefined): ClassDef[] {
@@ -106,6 +119,16 @@ function pickBand(bands: SaveBand[], level: number): SaveRow {
 
 /** Tiradas de salvación (umbral en d20; menor o igual = éxito en AME). */
 export function savesForClass(cls: ClassDef | undefined, level: number): SaveRow {
+  const imported = progressionAt(cls, level)?.saves;
+  if (imported && imported.length >= 5) {
+    return {
+      poison: imported[0],
+      wands: imported[1],
+      paralysis: imported[2],
+      breath: imported[3],
+      spells: imported[4],
+    };
+  }
   const arch = combatArchetype(cls);
   if (arch === "cleric") return pickBand(CLERIC_SAVES, level);
   if (arch === "mage") return pickBand(MAGE_SAVES, level);
@@ -118,6 +141,8 @@ export function savesForClass(cls: ClassDef | undefined, level: number): SaveRow
  * shortcut: tablas OSE resumidas, no cubre reglas opcionales de maestría.
  */
 export function thac0ForClass(cls: ClassDef | undefined, level: number): number {
+  const imported = progressionAt(cls, level)?.thac0;
+  if (imported != null) return imported;
   const lv = Math.max(1, level);
   const arch = combatArchetype(cls);
   if (arch === "fighter") return Math.max(5, 19 - Math.floor((lv - 1) / 3) * 2);
@@ -127,6 +152,8 @@ export function thac0ForClass(cls: ClassDef | undefined, level: number): number 
 
 /** Bono de ataque de clase (20 − THAC0), sin mod de característica. */
 export function classAttackBonus(cls: ClassDef | undefined, level: number): number {
+  const imported = progressionAt(cls, level)?.ba;
+  if (imported != null) return imported;
   return 20 - thac0ForClass(cls, level);
 }
 
@@ -151,7 +178,15 @@ function resolveCatalog(
   system: GameSystemId,
   item: HeroInventoryItem,
 ): CatalogItem | undefined {
-  if (item.catalog_id) return findItem(system, item.catalog_id);
+  if (item.catalog_id) {
+    const byId = findItem(system, item.catalog_id);
+    if (byId) return byId;
+  }
+  // IDs viejos o de seed: resolver por nombre del inventario.
+  if (item.name) {
+    const key = matchKey(item.name);
+    return catalogItems(system).find((c) => matchKey(c.name) === key);
+  }
   return undefined;
 }
 
@@ -167,9 +202,7 @@ export function weaponCombatLine(
   item: HeroInventoryItem,
 ): WeaponCombatLine {
   const sys = resolveGameSystem(system);
-  const cls = hero.class
-    ? getClasses(sys).find((c) => c.id === hero.class || c.name === hero.class)
-    : undefined;
+  const cls = findHeroClass(sys, hero.class);
   const catalog = resolveCatalog(sys, item);
   const stats = (item.stats ?? {}) as { damage?: string; rangeM?: number };
   const tags = catalog?.tags ?? [];
@@ -208,7 +241,7 @@ export function movementForHero(
   if (sheetMovement != null && String(sheetMovement).trim()) return String(sheetMovement);
   const sys = resolveGameSystem(system);
   const sp = ancestry
-    ? getSpecies(sys).find((s) => s.id === ancestry || s.name === ancestry)
+    ? getSpecies(sys).find((s) => s.id === ancestry || matchKey(s.name) === matchKey(ancestry))
     : undefined;
   if (sp?.movement != null) return String(sp.movement);
   return sys === "cronicas" ? "9" : "12";
@@ -230,5 +263,41 @@ export function findHeroClass(
   className: string | null,
 ): ClassDef | undefined {
   if (!className) return undefined;
-  return getClasses(resolveGameSystem(system)).find((c) => c.id === className || c.name === className);
+  return getClasses(resolveGameSystem(system)).find(
+    (c) => c.id === className || matchKey(c.name) === matchKey(className),
+  );
+}
+
+/**
+ * CA derivada del equipo importado. Si no hay armadura/escudo con dato, null
+ * (la hoja sigue mostrando `hero.ac`).
+ */
+export function armorClassForHero(
+  system: GameSystemId | string | null | undefined,
+  hero: { attr_dex: number; ac?: number | null },
+  inventory: HeroInventoryItem[],
+): number | null {
+  const sys = resolveGameSystem(system);
+  const equipped = inventory.filter((i) => i.equipped);
+  const pieces = equipped
+    .map((it) => resolveCatalog(sys, it))
+    .filter((c): c is CatalogItem => !!c && (c.kind === "armor" || c.kind === "shield"));
+  if (!pieces.length) return null;
+
+  const armor = pieces.find((c) => c.kind === "armor");
+  const shield = pieces.find((c) => c.kind === "shield");
+  const dex = attrModFor(sys, hero.attr_dex);
+
+  if (sys === "aventuras") {
+    const base = armor?.acAme;
+    if (base == null && shield?.acAme == null && shield?.acBonus == null) return null;
+    let ac = base ?? 9;
+    if (shield) ac -= shield.acBonus != null ? shield.acBonus : 1;
+    return ac;
+  }
+
+  const bonus = (armor?.acBonus ?? 0) + (shield?.acBonus ?? 0);
+  const cap = armor?.maxDex;
+  const dexUse = cap != null && cap < 99 ? Math.min(dex, cap) : dex;
+  return 10 + bonus + dexUse;
 }

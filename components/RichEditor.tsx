@@ -321,12 +321,7 @@ export function RichEditor({
     );
   }
 
-  const hiddenValue =
-    maxLength != null && editor.getText().length > maxLength
-      ? ""
-      : editor.isEmpty
-        ? ""
-        : html;
+  const hiddenValue = editor.isEmpty ? "" : html;
 
   return (
     <div className={`rich-editor${compact ? " rich-editor--compact" : ""}`}>

@@ -1,5 +1,7 @@
 import { aventurasBundle } from "./aventuras";
 import { cronicasBundle } from "./cronicas";
+import { getRuntimeBundle } from "./runtime";
+import { matchKey } from "./foundry/names";
 import type { CatalogItem, ClassDef, GameSystemId, Spell, SpeciesDef, SystemBundle } from "./types";
 
 export * from "./types";
@@ -31,7 +33,8 @@ export function resolveGameSystem(raw: string | null | undefined): GameSystemId 
 }
 
 export function getBundle(system: GameSystemId | string | null | undefined): SystemBundle {
-  return bundles[resolveGameSystem(typeof system === "string" ? system : system ?? null)];
+  const id = resolveGameSystem(typeof system === "string" ? system : system ?? null);
+  return getRuntimeBundle(id) ?? bundles[id];
 }
 
 export function systemLabel(system: GameSystemId | string | null | undefined): string {
@@ -87,7 +90,7 @@ export function spellsForClass(
   heroLevel = 1,
 ): Spell[] {
   const bundle = getBundle(system);
-  const cls = bundle.classes.find((c) => c.id === classId || c.name.toLowerCase() === classId.toLowerCase());
+  const cls = bundle.classes.find((c) => c.id === classId || matchKey(c.name) === matchKey(classId));
   const lists = cls?.spellLists ?? [];
   if (!lists.length || heroLevel < (cls?.spellcastingStartLevel ?? 1)) return [];
   return bundle.catalogs.spells.filter((s) =>

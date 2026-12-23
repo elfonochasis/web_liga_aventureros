@@ -1,5 +1,5 @@
 /**
- * Rasteriza iconos de @iconify-json/game-icons a paths 16/24 px.
+ * Rasteriza iconos de @iconify-json/game-icons a paths 16/32 px.
  * Uso: node scripts/pixelize-icons.mjs
  */
 import { writeFileSync } from "node:fs";
@@ -127,9 +127,15 @@ if (missing.length) {
 }
 
 const THRESH = 0.42;
+/** Sobremuestreo por celda. El centro decide los huecos; la cobertura, los trazos finos. */
+const SAMPLE = 8;
+
+function alphaAt(data, w, x, y) {
+  return data[(y * w + x) * 4 + 3] / 255;
+}
 
 async function rasterize(name, body, n) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${n * 8}" height="${n * 8}">${body.replace(/currentColor/g, "#000")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${n * SAMPLE}" height="${n * SAMPLE}">${body.replace(/currentColor/g, "#000")}</svg>`;
   const { data, info } = await sharp(Buffer.from(svg))
     .ensureAlpha()
     .raw()
@@ -139,14 +145,19 @@ async function rasterize(name, body, n) {
   for (let y = 0; y < n; y++) {
     let row = "";
     for (let x = 0; x < n; x++) {
-      let s = 0;
-      for (let yy = 0; yy < 8; yy++) {
-        for (let xx = 0; xx < 8; xx++) {
-          const px = (y * 8 + yy) * w + (x * 8 + xx);
-          s += data[px * 4 + 3];
+      let ink = 0;
+      for (let yy = 0; yy < SAMPLE; yy++) {
+        for (let xx = 0; xx < SAMPLE; xx++) {
+          ink += alphaAt(data, w, x * SAMPLE + xx, y * SAMPLE + yy);
         }
       }
-      row += s / (64 * 255) > THRESH ? "#" : ".";
+      const coverage = ink / (SAMPLE * SAMPLE);
+      const cx = x * SAMPLE + (SAMPLE >> 1);
+      const cy = y * SAMPLE + (SAMPLE >> 1);
+      const center = alphaAt(data, w, cx, cy);
+      // Hueco: centro vacío y poca tinta. Un trazo que cruza la celda sigue entrando.
+      const hole = center < THRESH * 0.5 && coverage < 0.62;
+      row += coverage > THRESH && !hole ? "#" : ".";
     }
     rows.push(row);
   }
@@ -168,20 +179,18 @@ function toPath(rows) {
 }
 
 const out16 = {};
-const out24 = {};
+const out32 = {};
 for (const name of NAMES) {
   const body = allicons[name].body;
-  const r16 = await rasterize(name, body, 16);
-  const r24 = await rasterize(name, body, 24);
-  out16[name] = toPath(r16);
-  out24[name] = toPath(r24);
+  out16[name] = toPath(await rasterize(name, body, 16));
+  out32[name] = toPath(await rasterize(name, body, 32));
   process.stdout.write(".");
 }
 process.stdout.write("\n");
 
 const header = `// Iconos de game-icons.net (https://game-icons.net), licencia CC BY 3.0.
 // Autores: Lorc, Delapouite y colaboradores.
-// Rasterizados a rejillas de 16x16 y 24x24 píxeles para un acabado pixel art
+// Rasterizados a rejillas de 16x16 y 32x32 píxeles para un acabado pixel art
 // (generado con scripts/pixelize-icons.mjs a partir de @iconify-json/game-icons).
 
 `;
@@ -189,7 +198,7 @@ const header = `// Iconos de game-icons.net (https://game-icons.net), licencia C
 const ts =
   header +
   `export const pixelIcons16 = ${JSON.stringify(out16, null, 1)} as const;\n\n` +
-  `export const pixelIcons24 = ${JSON.stringify(out24, null, 1)} as const;\n\n` +
+  `export const pixelIcons32 = ${JSON.stringify(out32, null, 1)} as const;\n\n` +
   `export type GameIconName = keyof typeof pixelIcons16;\n`;
 
 writeFileSync("lib/game-icons.ts", ts);

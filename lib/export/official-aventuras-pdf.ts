@@ -6,10 +6,11 @@ import path from "path";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { resolveHeroAbilities } from "@/lib/heroes/abilities";
 import {
+  allItems,
   attrModFor,
+  findItem,
   findSpell,
   initiativeForHero,
-  movementForHero,
   resolveGameSystem,
   rollToHitAc,
   SAVE_ORDER,
@@ -17,6 +18,9 @@ import {
   thac0ForClass,
   weaponCombatLine,
 } from "@/lib/rules";
+import { heroLoad } from "@/lib/heroes/load";
+import { matchKey } from "@/lib/rules/foundry/names";
+import type { HeroInventoryItem } from "@/lib/types";
 import type { HeroPdfInput } from "./hero-pdf";
 import { AVENTURAS_FIELDS, type FieldPt } from "./aventuras-field-map";
 
@@ -82,7 +86,6 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
   const sheet = (hero.sheet ?? {}) as {
     species_languages?: string[];
     languages?: string[];
-    movement?: string | number;
     iniciativa?: string | number;
     initiative?: string | number;
   };
@@ -95,7 +98,11 @@ export async function buildAventurasOfficialPdf(input: HeroPdfInput): Promise<Ui
   drawAt(F.nivel, String(hero.level));
   drawAt(F.px, String(hero.xp));
   drawAt(F.alineamiento, hero.alignment ?? "");
-  drawAt(F.movimiento, movementForHero(system, hero.ancestry, sheet.movement));
+  const catalogOf = (item: HeroInventoryItem) =>
+    (item.catalog_id ? findItem(system, item.catalog_id) : undefined) ??
+    allItems(system).find((c) => matchKey(c.name) === matchKey(item.name));
+  const load = heroLoad(hero, inventory, catalogOf);
+  drawAt(F.movimiento, String(load.movement));
   drawAt(F.iniciativa, initiativeForHero(system, hero.attr_dex, sheet.iniciativa ?? sheet.initiative));
 
   if (hero.ac != null) drawAt(F.ca, String(hero.ac), bold);

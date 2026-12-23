@@ -101,7 +101,7 @@ export default async function MesasPage({
     const [{ data: regionRows }, filtered] = await Promise.all([
       supabase.from("groups").select("region").not("region", "is", null),
       (() => {
-        let q = supabase.from("groups").select("*, profiles(display_name)").order("name");
+        let q = supabase.from("groups").select("*, profiles!groups_director_id_fkey(display_name)").order("name");
         if (sp.region) q = q.ilike("region", `%${sp.region.replace(/[%_]/g, "")}%`);
         if (sp.q) q = q.ilike("name", `%${sp.q.replace(/[%_]/g, "")}%`);
         if (onlineOnly) q = q.eq("is_online", true);
@@ -163,7 +163,8 @@ export default async function MesasPage({
                   {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
                   <p className="text-sm text-muted">
                     {placeLabelGroup(g)}
-                    {" · "}Dir. {g.profiles?.display_name ?? "—"}
+                    {" · "}
+                    {g.profiles?.display_name ?? "—"}
                   </p>
                 </div>
                 <Link href={groupPublicPath(g.slug)} className="btn btn-ghost btn-sm">
@@ -315,7 +316,7 @@ export default async function MesasPage({
               <li
                 key={post.id}
                 id={post.id}
-                className={`border-b border-gold/20 pb-8 last:border-0 last:pb-0 ${highlight ? "rounded-lg ring-1 ring-gold/40" : ""}`}
+                className={`border-b border-gold/20 pb-8 last:border-0 last:pb-0 ${highlight ? "border-2 border-gold px-3 pt-3" : ""}`}
               >
                 <p className="label mb-1">{kindLabel[post.kind]}</p>
                 <h2 className="font-heading text-xl text-gold-bright">{post.title}</h2>

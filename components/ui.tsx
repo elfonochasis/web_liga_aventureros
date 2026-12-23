@@ -30,7 +30,7 @@ export function Panel({
       {title && (
         <div className="panel-title-row">
           <h2 className="panel-title">
-            {icon ? <Icon name={icon} size={18} /> : null}
+            {icon ? <Icon name={icon} size={16} /> : null}
             {title}
           </h2>
           {helpKey ? <SectionHelp helpKey={helpKey} /> : null}
@@ -74,7 +74,7 @@ export function PageHeading({
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
       {icon ? (
         <div className="mb-3 flex justify-center text-gold" aria-hidden>
-          <Icon name={icon} size={40} />
+          <Icon name={icon} size={32} />
         </div>
       ) : null}
       <Heading className={level === 1 ? "title-epic text-5xl md:text-7xl" : "title-epic text-4xl md:text-5xl"}>{title}</Heading>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 import { awardKarma, KARMA } from "@/lib/karma";
 
 const HOME = "/jugador";
@@ -12,7 +12,7 @@ const HOME = "/jugador";
 export async function submitPlayerMissionFeedback(fd: FormData) {
   const { supabase, user } = await requireRole("any", HOME);
   const rid = str(fd, "report_id")!;
-  const back = str(fd, "back") || HOME;
+  const back = formBack(fd, HOME);
   const ratingRaw = Math.round(num(fd, "rating", 0));
   if (ratingRaw < 1 || ratingRaw > 5) redirect(withMsg(back, "err", "Elige una valoración del 1 al 5."));
 
@@ -57,7 +57,7 @@ export async function submitPlayerMissionFeedback(fd: FormData) {
 export async function submitLeagueFeedback(fd: FormData) {
   const { supabase, user, profile } = await requireRole("any", HOME);
   const leagueId = str(fd, "league_id")!;
-  const back = str(fd, "back") || HOME;
+  const back = formBack(fd, HOME);
   const ratingRaw = Math.round(num(fd, "rating", 0));
   if (ratingRaw < 1 || ratingRaw > 5) redirect(withMsg(back, "err", "Elige una valoración del 1 al 5."));
 

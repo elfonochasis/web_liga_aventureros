@@ -26,6 +26,7 @@ export function ShareMenu({
   const [copied, setCopied] = useState(false);
   const [canNative, setCanNative] = useState(false);
   const [placeRight, setPlaceRight] = useState(false);
+  const [placeUp, setPlaceUp] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const body = (text || title).trim();
   const short = (textX || body).trim();
@@ -48,6 +49,10 @@ export function ShareMenu({
       const rect = el.getBoundingClientRect();
       // En móvil/centro: abre hacia el lado con más espacio para no salir del viewport.
       setPlaceRight(rect.left > window.innerWidth / 2);
+      const hud = document.querySelector(".hud");
+      const floor = hud ? hud.getBoundingClientRect().top : window.innerHeight;
+      // Cerca del HUD inferior: abre hacia arriba para no tapar acciones.
+      setPlaceUp(floor - rect.bottom < 280);
     }
     const onDoc = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
@@ -97,14 +102,22 @@ export function ShareMenu({
 
   return (
     <div className="share-menu relative inline-block" ref={root}>
-      <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        className="btn btn-sm"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-controls="share-menu-panel"
+        onClick={() => setOpen((v) => !v)}
+      >
         Compartir
       </button>
       {open && (
         <div
-          className={`share-menu__panel absolute z-40 mt-2 min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000] ${
+          id="share-menu-panel"
+          className={`share-menu__panel absolute z-[70] min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000] ${
             placeRight ? "right-0 left-auto" : "left-0 right-auto"
-          }`}
+          } ${placeUp ? "bottom-full mb-2" : "mt-2"}`}
           role="menu"
         >
           {canNative && (

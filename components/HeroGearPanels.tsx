@@ -1,12 +1,18 @@
-import { findItem, findSpell, getCatalogs, resolveGameSystem, weaponCombatLine } from "@/lib/rules";
+"use client";
+
+import { allItems, findItem, findSpell, getCatalogs, resolveGameSystem } from "@/lib/rules";
+import { HeroClassicSheet } from "@/components/HeroClassicSheet";
+import { HeroLoadLine } from "@/components/HeroLoadLine";
+import { useHeroSheetView } from "@/components/HeroSheetMode";
+import { matchKey } from "@/lib/rules/foundry/names";
+import type { CatalogItem, Spell } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { GrimoirePicker } from "@/components/GrimoirePicker";
+import { CatalogAddSearch } from "@/components/CatalogAddSearch";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
-import { inventoryKindText } from "@/lib/format";
 import {
-  addInventoryItem,
   removeInventoryItem,
   toggleHeroSpell,
   toggleInventoryEquipped,
@@ -34,82 +40,156 @@ function inventoryForms(hero: Hero, it: HeroInventoryItem) {
   );
 }
 
-/** Inventario + grimoire en la ficha del jugador. */
+function InventoryList({
+  hero,
+  items,
+  locked,
+  system,
+  catalogItems,
+}: {
+  hero: Hero;
+  items: HeroInventoryItem[];
+  locked: boolean;
+  system: ReturnType<typeof resolveGameSystem>;
+  catalogItems?: CatalogItem[];
+}) {
+  if (!items.length) return <p className="mb-3 text-sm text-muted-strong">Nada aquí.</p>;
+  return (
+    <ul className="mb-4 flex flex-col gap-2">
+      {items.map((it) => {
+        const catalog =
+          (it.catalog_id
+            ? catalogItems?.find((c) => c.id === it.catalog_id) ?? findItem(system, it.catalog_id)
+            : undefined) ??
+          (catalogItems ?? allItems(system)).find((c) => matchKey(c.name) === matchKey(it.name));
+        const forms = locked ? undefined : inventoryForms(hero, it);
+        return (
+          <li key={it.id}>
+            {catalog ? (
+              <ItemRuleCard item={catalog} qty={it.qty} equipped={it.equipped} actions={forms} />
+            ) : (
+              <GenericRuleCard
+                title={it.name}
+                kind={it.kind}
+                meta={`×${it.qty}${it.equipped ? " · Equipado" : ""}`}
+                actions={forms}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Inventario + grimorio en la ficha del jugador. */
 export function HeroGearPanels({
   hero,
   inventory,
   spells,
   locked = false,
+  catalogItems,
+  catalogSpells,
+  ac,
+  showAttrs = true,
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
   spells: HeroSpellRow[];
-  /** Héroe validado: solo lectura. */
   locked?: boolean;
+  catalogItems?: CatalogItem[];
+  catalogSpells?: Spell[];
+  ac?: number | null;
+  showAttrs?: boolean;
 }) {
   const system = resolveGameSystem(hero.game_system);
   const catalogs = getCatalogs(system);
   const known = new Set(spells.map((s) => s.catalog_id));
-  const allSpells = catalogs.spells;
-  const catalogItems = [...catalogs.weapons, ...catalogs.armor, ...catalogs.gear, ...catalogs.magicItems];
+  const allSpells = catalogSpells ?? catalogs.spells;
+  const items = catalogItems ?? [...catalogs.weapons, ...catalogs.armor, ...catalogs.gear, ...catalogs.magicItems];
+  const equipped = inventory.filter((i) => i.equipped);
+  const pack = inventory.filter((i) => !i.equipped);
+  const view = useHeroSheetView();
+  const catalogOf = (it: HeroInventoryItem) =>
+    (it.catalog_id ? catalogItems?.find((c) => c.id === it.catalog_id) ?? findItem(system, it.catalog_id) : undefined) ??
+    (catalogItems ?? allItems(system)).find((c) => matchKey(c.name) === matchKey(it.name));
+
+  if (view === "classic") {
+    return (
+      <>
+      <HeroClassicSheet
+        hero={hero}
+        inventory={inventory}
+        spells={spells}
+        catalogOf={catalogOf}
+        spellOf={(id) => (catalogSpells ?? catalogs.spells).find((s) => s.id === id) ?? findSpell(system, id)}
+        itemActions={locked ? undefined : (it) => inventoryForms(hero, it)}
+        spellActions={
+          locked
+            ? undefined
+            : (row) => (
+                <>
+                  <form action={toggleHeroSpell}>
+                    <input type="hidden" name="hero_id" value={hero.id} />
+                    <input type="hidden" name="catalog_id" value={row.catalog_id} />
+                    <input type="hidden" name="known" value="1" />
+                    <input type="hidden" name="prepared" value={row.prepared ? "0" : "1"} />
+                    <SubmitButton variant="btn-ghost" className="btn-sm">
+                      {row.prepared ? "Guardar" : "Preparar"}
+                    </SubmitButton>
+                  </form>
+                  <form action={toggleHeroSpell}>
+                    <input type="hidden" name="hero_id" value={hero.id} />
+                    <input type="hidden" name="catalog_id" value={row.catalog_id} />
+                    <input type="hidden" name="known" value="0" />
+                    <SubmitButton variant="btn-ghost" className="btn-sm">
+                      Olvidar
+                    </SubmitButton>
+                  </form>
+                </>
+              )
+        }
+        ac={ac}
+        showAttrs={showAttrs}
+        spellFooter={
+          locked ? (
+            <p className="mt-3 text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté en consulta.</p>
+          ) : (
+            <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
+          )
+        }
+      />
+      {!locked ? (
+        <CatalogAddSearch heroId={hero.id} items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind }))} />
+      ) : null}
+    </>
+    );
+  }
 
   return (
     <>
       <Panel title="Inventario" icon="open-treasure-chest">
-        <ul className="mb-4 flex flex-col gap-2">
-          {inventory.length === 0 && <li className="text-muted-strong">Mochila vacía.</li>}
-          {inventory.map((it) => {
-            const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
-            const forms = locked ? undefined : inventoryForms(hero, it);
-            const combat =
-              it.kind === "weapon" ? weaponCombatLine(system, hero, it) : null;
-            const combatMeta = combat
-              ? `Ataque ${combat.attack} · Daño ${combat.damage} · Alcance ${combat.range}`
-              : undefined;
-            return (
-              <li key={it.id}>
-                {catalog ? (
-                  <ItemRuleCard
-                    item={catalog}
-                    qty={it.qty}
-                    equipped={it.equipped}
-                    actions={forms}
-                    extraMeta={combatMeta}
-                  />
-                ) : (
-                  <GenericRuleCard
-                    title={it.name}
-                    kind={it.kind}
-                    meta={[`×${it.qty}${it.equipped ? " · Equipado" : ""}`, combatMeta].filter(Boolean).join(" · ")}
-                    actions={forms}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <HeroLoadLine hero={hero} inventory={inventory} catalogOf={catalogOf} />
+        {inventory.length === 0 && <p className="mb-3 text-muted-strong">Mochila vacía.</p>}
+        {equipped.length > 0 && (
+          <>
+            <h3 className="label mb-2">Equipado</h3>
+            <InventoryList hero={hero} items={equipped} locked={locked} system={system} catalogItems={catalogItems} />
+          </>
+        )}
+        {pack.length > 0 && (
+          <>
+            <h3 className="label mb-2">Mochila</h3>
+            <InventoryList hero={hero} items={pack} locked={locked} system={system} catalogItems={catalogItems} />
+          </>
+        )}
         {locked ? (
-          <p className="text-sm text-muted-strong">Inventario bloqueado mientras la hoja esté validada.</p>
+          <p className="text-sm text-muted-strong">Inventario bloqueado mientras la hoja esté en consulta.</p>
         ) : (
-        <form action={addInventoryItem} className="grid gap-3 md:grid-cols-[1fr_auto]">
-          <input type="hidden" name="hero_id" value={hero.id} />
-          <label className="field">
-            <span>Añadir del catálogo</span>
-            <select className="input" name="catalog_id" required defaultValue="">
-              <option value="" disabled>
-                — Elige un objeto —
-              </option>
-              {catalogItems.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name} ({inventoryKindText(i.kind)})
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="self-end">
-            <SubmitButton className="btn-sm">Añadir</SubmitButton>
-          </div>
-        </form>
+          <CatalogAddSearch
+            heroId={hero.id}
+            items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind }))}
+          />
         )}
         <p className="mt-2 text-sm text-muted-strong">
           Solo objetos del catálogo oficial. Los personalizados los crea el Gran Maestre en Administración → Reglas.
@@ -123,7 +203,7 @@ export function HeroGearPanels({
         {spells.length > 0 && (
           <ul className="mb-6 flex flex-col gap-2">
             {spells.map((row) => {
-              const sp = findSpell(system, row.catalog_id);
+              const sp = (catalogSpells ?? catalogs.spells).find((s) => s.id === row.catalog_id) ?? findSpell(system, row.catalog_id);
               const forgetForm = locked ? undefined : (
                 <form action={toggleHeroSpell}>
                   <input type="hidden" name="hero_id" value={hero.id} />
@@ -131,6 +211,17 @@ export function HeroGearPanels({
                   <input type="hidden" name="known" value="0" />
                   <SubmitButton variant="btn-ghost" className="btn-sm">
                     Olvidar
+                  </SubmitButton>
+                </form>
+              );
+              const prepForm = locked ? undefined : (
+                <form action={toggleHeroSpell}>
+                  <input type="hidden" name="hero_id" value={hero.id} />
+                  <input type="hidden" name="catalog_id" value={row.catalog_id} />
+                  <input type="hidden" name="known" value="1" />
+                  <input type="hidden" name="prepared" value={row.prepared ? "0" : "1"} />
+                  <SubmitButton variant="btn-ghost" className="btn-sm">
+                    {row.prepared ? "Guardar" : "Preparar"}
                   </SubmitButton>
                 </form>
               );
@@ -142,6 +233,7 @@ export function HeroGearPanels({
                       actions={
                         <>
                           {row.prepared && <span className="badge badge-mana">Preparado</span>}
+                          {prepForm}
                           {forgetForm}
                         </>
                       }
@@ -151,7 +243,12 @@ export function HeroGearPanels({
                       title={row.catalog_id}
                       meta={row.prepared ? "Preparado" : undefined}
                       titleClassName="text-mana"
-                      actions={forgetForm}
+                      actions={
+                        <>
+                          {prepForm}
+                          {forgetForm}
+                        </>
+                      }
                     />
                   )}
                 </li>
@@ -160,7 +257,7 @@ export function HeroGearPanels({
           </ul>
         )}
         {locked ? (
-          <p className="text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté validada.</p>
+          <p className="text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté en consulta.</p>
         ) : (
           <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
         )}

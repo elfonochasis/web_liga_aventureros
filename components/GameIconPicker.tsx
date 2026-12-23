@@ -66,7 +66,7 @@ export function GameIconPicker({
               aria-label={n}
               onClick={() => setSelected(n)}
             >
-              <Icon name={n} size={20} />
+              <Icon name={n} size={32} />
             </button>
           </li>
         ))}

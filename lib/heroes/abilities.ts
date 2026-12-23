@@ -12,6 +12,7 @@ import {
   type GameSystemId,
 } from "@/lib/rules";
 import { parseFeatureLine } from "@/lib/rules/feature-text";
+import { matchKey } from "@/lib/rules/foundry/names";
 import type { Hero } from "@/lib/types";
 
 /** Modelo de tarjeta de rasgo/habilidad (estilo hoja Foundry). */
@@ -21,6 +22,8 @@ export type FeatureCardModel = {
   description: string;
   source: FeatureDef["source"];
   level?: number;
+  gameIcon?: string;
+  imageUrl?: string;
 };
 
 export type HeroAbilitySheet = {
@@ -58,8 +61,13 @@ export function classFeaturesUpToLevel(cls: ClassDef | undefined, level: number)
       ?.filter((row) => row.level <= level)
       .flatMap((row) => row.features ?? []) ?? [];
   if (fromProgression.length) {
-    // Si hay progression, nv1 suele repetir features base; unificar.
-    const base = level >= 1 ? (cls.features ?? []) : [];
+    // Foundry copia todas las features a la clase; las de nivel futuro no se muestran aún.
+    const future = new Set(
+      (cls.progression ?? [])
+        .filter((row) => row.level > level)
+        .flatMap((row) => row.features ?? []),
+    );
+    const base = level >= 1 ? (cls.features ?? []).filter((f) => !future.has(f)) : [];
     return uniqPreserve([...base, ...fromProgression]);
   }
   return uniqPreserve(cls.features ?? []);
@@ -86,9 +94,7 @@ export function resolveHeroAbilities(
     sheetClass.length > 0 ? sheetClass : classFeaturesUpToLevel(classDef, hero.level ?? 1);
 
   const speciesDef = getSpecies(system).find(
-    (s) =>
-      s.id === hero.ancestry ||
-      s.name.toLowerCase() === String(hero.ancestry ?? "").toLowerCase(),
+    (s) => s.id === hero.ancestry || matchKey(s.name) === matchKey(hero.ancestry),
   );
   const sheetTraits = uniqPreserve(sheet.species_traits ?? []);
   const speciesTraits =
@@ -113,16 +119,26 @@ export function toFeatureCards(
     const parsed = parseFeatureLine(raw);
     const keyName = fold(parsed.name);
     const keyDesc = fold(parsed.description);
+    const descOf = (f: FeatureDef) => fold(f.description ?? "");
+    const sameDesc = (f: FeatureDef) => {
+      const fd = descOf(f);
+      return Boolean(keyDesc) && Boolean(fd) && (fd === keyDesc || fd.includes(keyDesc) || keyDesc.includes(fd));
+    };
+    // Varias especies comparten título («Modificadores»); exigir descripción para no mezclar rasgos.
     const hit =
-      catalog.find((f) => fold(f.name) === keyName || fold(f.description ?? "") === keyDesc) ??
-      catalog.find((f) => keyDesc.includes(fold(f.name)) && fold(f.name).length > 8);
+      catalog.find((f) => f.source === source && fold(f.name) === keyName && sameDesc(f)) ??
+      catalog.find((f) => fold(f.name) === keyName && sameDesc(f)) ??
+      catalog.find((f) => f.source === source && fold(f.name) === keyName && !catalog.some((o) => o !== f && fold(o.name) === keyName)) ??
+      catalog.find((f) => keyDesc.includes(fold(f.name)) && fold(f.name).length > 8 && sameDesc(f));
     if (hit) {
       return {
         id: hit.id || `${source}-${i}`,
-        title: hit.name,
-        description: (hit.description ?? hit.name).trim() || hit.name,
-        source: hit.source ?? source,
+        title: parsed.name || hit.name,
+        description: parsed.description || (hit.description ?? hit.name).trim() || hit.name,
+        source,
         level: hit.level,
+        gameIcon: hit.gameIcon,
+        imageUrl: hit.imageUrl,
       };
     }
     return {

@@ -74,7 +74,7 @@ export default async function AdminPackPresetsPage({
       />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <Panel title="Kits existentes" className="mb-8" helpKey="admin_packs">
+      <Panel title="Kits existentes" className="mb-8">
         {rows.length === 0 && <Empty>Aún no hay kits (o falta la migración).</Empty>}
         <ul className="flex flex-col gap-3">
           {rows.map((p) => (
@@ -92,7 +92,7 @@ export default async function AdminPackPresetsPage({
         </ul>
       </Panel>
 
-      <Panel title={`Nuevo kit · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`} helpKey="admin_packs">
+      <Panel title={`Nuevo kit · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}>
         <div className="mb-4 flex flex-wrap gap-2">
           <Link href="/admin/presets/packs?system=aventuras" className={`btn btn-sm ${system === "aventuras" ? "" : "btn-ghost"}`}>
             Aventuras

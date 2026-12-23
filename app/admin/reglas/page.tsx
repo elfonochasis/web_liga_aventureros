@@ -127,6 +127,12 @@ export default async function AdminReglasPage({
             Solo Crónicas
           </SubmitButton>
         </form>
+        <p className="mt-4 text-sm">
+          <Link href="/admin/reglas/foundry" className="btn btn-sm">
+            Importar desde Foundry
+          </Link>
+          <span className="ml-2 text-muted">Fuente principal: packs jugables e iconos del sistema VTT.</span>
+        </p>
       </Panel>
 
       <nav className="mb-4 flex flex-wrap gap-2">

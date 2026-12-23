@@ -49,6 +49,14 @@ export interface ClassProgressionRow {
   featureIds?: string[];
   /** Texto de rasgos que se ganan al llegar. */
   features?: string[];
+  /** Bono de ataque de clase (Foundry `ba`). */
+  ba?: number;
+  /** THAC0 AME del nivel (Foundry `thac0`). */
+  thac0?: number;
+  /** Salvaciones: veneno, varitas, parálisis, aliento, conjuros. */
+  saves?: number[];
+  /** Espacios de conjuro por nivel de conjuro. */
+  slots?: number[];
 }
 
 /** Rasgo / habilidad de catálogo (rule_features). */
@@ -59,6 +67,10 @@ export interface FeatureDef {
   source: "class" | "species" | "general";
   /** Nivel mínimo si aplica. */
   level?: number;
+  /** Nombre de icono game-icons (set pixelizado del proyecto). */
+  gameIcon?: string;
+  /** URL pública del SVG Foundry, si se importó. */
+  imageUrl?: string;
 }
 
 /** Requisitos para usar/equipar un objeto. */
@@ -107,6 +119,8 @@ export interface ClassDef {
   progression?: ClassProgressionRow[];
   /** Atajo: PX por nivel [nv1=0, nv2, …]. */
   xpTable?: number[];
+  gameIcon?: string;
+  imageUrl?: string;
 }
 
 export interface SpeciesDef {
@@ -126,6 +140,8 @@ export interface SpeciesDef {
   /** Rasgos raciales / de especie (resumen para forja / ficha). */
   traits?: string[];
   featureIds?: string[];
+  gameIcon?: string;
+  imageUrl?: string;
 }
 
 export interface CatalogItem {
@@ -151,6 +167,12 @@ export interface CatalogItem {
   acAme?: number;
   acAmeAlt?: number;
   rangeM?: number;
+  /** Tope de DES aplicable a la CA (Foundry `maxDex`; 99 = sin tope). */
+  maxDex?: number;
+  /** Penalizador a pruebas (Foundry `checkPenalty`). */
+  checkPenalty?: number;
+  /** Hueco de equipo Foundry (`body`, `shield`…). */
+  slot?: string;
   /** Capacidad de los contenedores (Crónicas). */
   capacity?: number;
   /** Atacantes cubiertos por un escudo (Crónicas). */
@@ -164,6 +186,8 @@ export interface CatalogItem {
   requirements?: ItemRequirements;
   /** Nombre de icono game-icons (set pixelizado del proyecto). */
   gameIcon?: string;
+  /** URL pública del SVG Foundry, si se importó. */
+  imageUrl?: string;
 }
 
 /** Alias semánticos: todos son `CatalogItem` discriminados por `kind`. */
@@ -201,6 +225,8 @@ export interface Spell {
   variants?: SpellVariant[];
   /** Nombre de icono game-icons (set pixelizado del proyecto). */
   gameIcon?: string;
+  /** URL pública del SVG Foundry, si se importó. */
+  imageUrl?: string;
 }
 
 export interface SystemCatalogs {

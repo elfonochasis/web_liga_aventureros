@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { formBack, humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, safeHttpUrl, str, withMsg } from "@/lib/format";
 import {
   allocateUniqueSlug,
   chroniclePublicPath,
@@ -184,6 +184,7 @@ export async function saveAdventure(fd: FormData) {
   const advId = str(fd, "adventure_id");
   const fields = adventureFields(fd);
   if (!fields.title) redirect(withMsg(back, "err", "La aventura necesita un título."));
+  if (fields.pdf_url && !safeHttpUrl(fields.pdf_url)) redirect(withMsg(back, "err", "La URL del PDF debe ser http o https."));
 
   let adventureId = advId;
   if (advId) {
@@ -504,7 +505,22 @@ export async function setRole(fd: FormData) {
   if (target === user.id && role !== "admin") redirect(withMsg(back, "err", "No puedes renunciar a tu propio rango de Gran Maestre desde aquí."));
   const { error } = await supabase.from("profiles").update({ role }).eq("id", target);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  // Otorgar Director a mano dejaba la solicitud pendiente y el badge mentía.
+  if (role === "director" || role === "admin") {
+    const { error: reqErr } = await supabase
+      .from("director_requests")
+      .update({
+        status: "aprobada",
+        decided_at: new Date().toISOString(),
+        decided_by: user.id,
+        decision_note: "Cerrada al otorgar el rango.",
+      })
+      .eq("user_id", target)
+      .eq("status", "pendiente");
+    if (reqErr) redirect(withMsg(back, "err", humanError(reqErr.message)));
+  }
   revalidatePath(back);
+  revalidatePath("/admin");
   redirect(withMsg(back, "ok", "Rango actualizado."));
 }
 

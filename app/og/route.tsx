@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-
 /** Imagen OG genérica (marca + título). */
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);

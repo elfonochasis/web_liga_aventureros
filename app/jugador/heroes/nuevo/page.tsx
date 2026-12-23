@@ -126,7 +126,7 @@ export default async function NuevoHeroePage({
           No encontramos la Liga «{sp.liga}». Puedes forjar igual; revisa el enlace con tu Director o elige liga desde la ficha de la Liga.
         </p>
       )}
-      <Panel title="Asistente de creación" icon="quill-ink" helpKey="forja">
+      <Panel title="Asistente de creación" icon="quill-ink">
         <HeroWizard
           groups={groups}
           defaultSystem={defaultSystem}

@@ -344,7 +344,7 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 ### Do:
 - **Do** reutilizar `.panel`, `.btn`, `.parchment`, `.socket`, badges, `Hud`, `RuleCard` y `RatingScale`.
 - **Do** asignar color solo con significado (oro / sangre / mana / venom / ash).
-- **Do** generar texturas nuevas vía `scripts/generate-textures.py` e iconos vía `scripts/pixelize-icons.py`.
+- **Do** generar texturas nuevas vía `scripts/generate-textures.py` e iconos vía `scripts/pixelize-icons.mjs`.
 - **Do** respetar `prefers-reduced-motion` y el espacio reservado al HUD.
 - **Do** renderizar textos largos con `RichText` (markdown ligero), no HTML libre.
 - **Do** usar ShareButtons + `lib/share-copy` en superficies públicas compartibles.

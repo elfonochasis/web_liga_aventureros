@@ -16,6 +16,7 @@ const MAX_INPUT_BYTES = 8 * 1024 * 1024;
 export async function optimizeUploadToWebp(
   input: Buffer,
   kind: MediaKind,
+  pixelated = false,
 ): Promise<{ buffer: Buffer; contentType: "image/webp"; ext: "webp" }> {
   if (input.byteLength > MAX_INPUT_BYTES) {
     throw new Error("La imagen supera el tamaño máximo (8 MB).");
@@ -23,7 +24,11 @@ export async function optimizeUploadToWebp(
   const { width, height } = TARGET[kind];
   const buffer = await sharp(input, { failOn: "none" })
     .rotate()
-    .resize(width, height, { fit: "cover", position: "centre" })
+    .resize(width, height, {
+      fit: "cover",
+      position: "centre",
+      kernel: pixelated ? "nearest" : "lanczos3",
+    })
     .webp({ quality: 82, effort: 4 })
     .toBuffer();
   return { buffer, contentType: "image/webp", ext: "webp" };

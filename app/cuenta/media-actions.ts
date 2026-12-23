@@ -21,7 +21,7 @@ export async function uploadMediaAction(fd: FormData): Promise<MediaActionResult
       return { ok: false, error: "Falta la imagen." };
     }
 
-    const { publicUrl } = await uploadUserMedia(user.id, kind, file);
+    const { publicUrl } = await uploadUserMedia(user.id, kind, file, str(fd, "pixelated") === "1");
 
     if (kind === "avatar") {
       const { error } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", user.id);

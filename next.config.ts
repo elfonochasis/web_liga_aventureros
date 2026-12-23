@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   env: { LIGA_VIEWER_KEY: process.env.LIGA_VIEWER_KEY },
   // No filtrar el fingerprint de Next en respuestas.
   poweredByHeader: false,
+  // En dev, localhost:3000 puede estar ocupado; el navegador entra por la IP LAN.
+  allowedDevOrigins: ["*.*.*.*"],
   images: {
     // Retratos y banners pueden venir de cualquier https.
     remotePatterns: [{ protocol: "https", hostname: "**" }],

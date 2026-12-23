@@ -21,11 +21,11 @@ export async function AdminNav({ current }: { current: string }) {
   const directorRequests = count ?? 0;
 
   return (
-    <nav className="mb-10 flex flex-wrap justify-center gap-2">
+    <nav className="mb-10 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
       {links.map((l) => {
         const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
         return (
-          <Link key={l.href} href={l.href} className={`btn btn-sm ${current === l.href ? "btn-blood" : "btn-ghost"}`}>
+          <Link key={l.href} href={l.href} className={`btn btn-sm w-full ${current === l.href ? "btn-blood" : "btn-ghost"}`}>
             <Icon name={l.icon} /> {l.label}
             {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
           </Link>

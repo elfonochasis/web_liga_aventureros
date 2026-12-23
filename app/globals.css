@@ -56,6 +56,11 @@
   --tomb-shape: polygon(0.00% 28.00%, 0.00% 23.14%, 0.76% 23.14%, 0.76% 18.42%, 3.02% 18.42%, 3.02% 14.00%, 6.70% 14.00%, 6.70% 10.00%, 11.70% 10.00%, 11.70% 6.55%, 17.86% 6.55%, 17.86% 3.75%, 25.00% 3.75%, 25.00% 1.69%, 32.90% 1.69%, 32.90% 0.43%, 41.32% 0.43%, 41.32% 0.00%, 50.00% 0.00%, 50.00% 0.00%, 58.68% 0.00%, 58.68% 0.43%, 67.10% 0.43%, 67.10% 1.69%, 75.00% 1.69%, 75.00% 3.75%, 82.14% 3.75%, 82.14% 6.55%, 88.30% 6.55%, 88.30% 10.00%, 93.30% 10.00%, 93.30% 14.00%, 96.98% 14.00%, 96.98% 18.42%, 99.24% 18.42%, 99.24% 23.14%, 100.00% 23.14%, 100.00% 28.00%, 100% 100%, 0 100%);
 }
 
+/* Unlayered: @layer components cannot override :root --hud-h. */
+@media (max-width: 1279px) {
+  :root { --hud-h: 78px; }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -257,7 +262,7 @@
     font-size: 0.8125rem; padding: .45rem .8rem .5rem;
   }
   .btn-ghost:active { box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; }
-  .btn-sm { font-size: 0.8125rem; padding: .4rem .7rem .45rem; min-height: 2.5rem; letter-spacing: 0.015em; }
+  .btn-sm { font-size: 0.8125rem; padding: .4rem .7rem .45rem; min-height: 2.75rem; letter-spacing: 0.015em; }
 
   /* ---------------------------------------------------------- formularios */
   .field { display: flex; flex-direction: column; gap: .3rem; }
@@ -899,12 +904,19 @@
     outline-offset: 4px;
   }
   .card-link:focus-visible .panel { filter: brightness(1.12); }
-  .hero-banner { position: relative; overflow: hidden; }
+  /* overflow visible: el menú Compartir nace dentro del banner y no debe recortarse. */
+  .hero-banner { position: relative; overflow: visible; }
+  /* El HUD fijo (z-50) tapaba las últimas acciones; el panel queda por encima y cabe en el viewport. */
+  .share-menu__panel {
+    z-index: 70;
+    max-height: min(28rem, calc(100dvh - var(--hud-h) - 6rem));
+    overflow-y: auto;
+  }
   /* filas separadas por una línea grabada */
   .rows > * { padding: .65rem 0; border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; }
   .rows > *:first-child { padding-top: 0; }
   .rows > *:last-child { border-bottom: 0; box-shadow: none; padding-bottom: 0; }
-  .stat-line { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .25rem 0; }
+  .stat-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .25rem 0; }
   .stat-line dt { color: var(--color-muted-strong); font-size: 0.875rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .catalog-row { border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; padding: .55rem 0; }
 
@@ -963,6 +975,17 @@
   .rule-card--feature .rule-card__body {
     border-left: 3px solid var(--color-gold-dark, #6b5328);
   }
+  .rule-card__glyph { flex-shrink: 0; }
+  .rule-card__icon {
+    width: 3rem; height: 3rem; object-fit: contain; flex-shrink: 0;
+    image-rendering: auto;
+  }
+  .rule-card__icon.is-pixel { image-rendering: pixelated; }
+  .rule-card--weapon { box-shadow: inset 3px 0 0 #8a3b2a, 0 1px 0 #2a241d; }
+  .rule-card--armor { box-shadow: inset 3px 0 0 #6b7a4a, 0 1px 0 #2a241d; }
+  .rule-card--spell { box-shadow: inset 3px 0 0 #4a5a8a, 0 1px 0 #2a241d; }
+  .rule-card--magic { box-shadow: inset 3px 0 0 #7a4a8a, 0 1px 0 #2a241d; }
+  .catalog-add-list { display: flex; flex-direction: column; gap: .25rem; }
 
   /* Escala 1–5 (sellos de piedra). */
   .rating-scale {
@@ -1085,6 +1108,11 @@
   .system-seal--md .system-seal__logo { max-height: 4.85rem; }
   .system-seal--lg .system-seal__logo { max-height: 6.75rem; }
   .system-seal--xl .system-seal__logo { max-height: 9.5rem; max-width: min(94vw, 34rem); }
+  /* En viewports bajos el sello XL empujaba CTAs del banner bajo el HUD. */
+  @media (max-height: 760px) {
+    .system-seal--xl .system-seal__logo { max-height: 7.25rem; }
+    .system-seal[data-system="aventuras"].system-seal--xl .system-seal__logo { max-height: 8rem; }
+  }
   .system-seal[data-system="aventuras"].system-seal--sm .system-seal__logo {
     max-height: 3.35rem;
     max-width: min(100%, 13.5rem);
@@ -1148,7 +1176,9 @@
     padding-inline: 0.5rem;
     line-height: 1.55;
   }
-  .stat-line dd { color: #f2ede2; text-align: right; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; padding: .15rem .55rem; min-width: 4.5rem; max-width: 60%; overflow-wrap: anywhere; }
+  .stat-line dd { color: #f2ede2; text-align: right; background: #0b0908; box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; padding: .15rem .55rem; min-width: 4.5rem; max-width: min(100%, 22rem); overflow-wrap: anywhere; }
+  /* El sello ya trae su propio fondo: el chip de stat-line lo recortaba. */
+  .stat-line dd:has(.system-seal) { background: transparent; box-shadow: none; padding: 0; min-width: 0; }
   .nav-link { font-weight: 400; }
   .torch-glow { }
   details > summary::-webkit-details-marker { display: none; }
@@ -1256,5 +1286,99 @@
   }
   .quest-step--done .quest-step__num {
     color: var(--color-mana);
+  }
+}
+
+/* Hoja de personaje: zocalos, huecos de equipo y libro. */
+@layer components {
+  .hero-readout .stat-line dt { overflow-wrap: normal; }
+
+  .hero-sheet-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-attrs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .hero-attrs__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.4rem 0.2rem;
+    text-align: center;
+  }
+  .hero-attrs__label {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    color: var(--color-gold);
+  }
+  .hero-attrs__cell strong { font-size: 1.15rem; color: var(--color-bone); line-height: 1; }
+  .hero-attrs__mod { font-size: 0.75rem; color: var(--color-muted, #9a917f); }
+
+  .hero-doll,
+  .hero-pack {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 0.5rem;
+  }
+
+  .hero-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+    text-align: center;
+  }
+  .hero-slot.is-open .icon-slot { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  .hero-slot--empty { opacity: 0.45; }
+  .hero-slot.is-target .icon-slot,
+  .hero-pack-drop.is-target { outline: 2px dashed var(--color-gold); outline-offset: 3px; }
+  .hero-slot__open[draggable="true"] { cursor: grab; }
+  .hero-drop-error { color: #e7b2a4; }
+  .hero-load { margin-bottom: 0.75rem; }
+  .hero-slot__open {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .hero-slot__open:focus-visible { outline: 2px solid #a8843f; outline-offset: 2px; }
+  .hero-slot__name {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--color-bone);
+  }
+  .hero-slot__qty { font-size: 0.7rem; color: var(--color-gold); }
+  .hero-slot .btn { width: 100%; }
+
+  .hero-spellbook {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.75rem;
+    background: #120e0b;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
+  }
+  .hero-spellbook__page + .hero-spellbook__page {
+    padding-top: 0.75rem;
+    border-top: 1px solid #3a3229;
+  }
+
+  @media (max-width: 640px) {
+    .hero-attrs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero-doll { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-pack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 }

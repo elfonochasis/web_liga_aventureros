@@ -4,7 +4,7 @@ import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { humanError, str, withMsg } from "@/lib/format";
-import { assertHeroEditableByOwner, HERO_LOCKED_MSG } from "@/lib/heroes/editable";
+import { assertHeroEditableByOwner, HERO_LOCKED_MSG, invalidateHeroValidation } from "@/lib/heroes/editable";
 import { heroPublicPath } from "@/lib/slugs";
 
 type LevelUpResult = {
@@ -35,6 +35,7 @@ export async function confirmLevelUp(fd: FormData) {
 
   const { data, error } = await supabase.rpc("hero_confirm_level_up", { p_hero_id: heroId });
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  await invalidateHeroValidation(supabase, heroId);
 
   const r = data as LevelUpResult;
   const mod = r.con_mod >= 0 ? `+${r.con_mod}` : String(r.con_mod);

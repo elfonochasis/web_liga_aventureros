@@ -11,25 +11,47 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { HeroFormFields } from "@/components/HeroForm";
 import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { HeroGearPanels } from "@/components/HeroGearPanels";
+import { HeroSheetMode, HeroSheetViews } from "@/components/HeroSheetMode";
+import { HeroSheetReadout } from "@/components/HeroSheetReadout";
 import { requestHeroValidation, updateHero } from "@/app/jugador/actions";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
+import type { CatalogItem, Spell, SystemBundle } from "@/lib/rules";
+import { preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
 
 export function HeroSheetEditor({
   hero,
   groups,
   inventory,
   spells,
+  bundle,
+  ac,
 }: {
   hero: Hero;
   groups: { id: string; name: string }[];
   inventory: HeroInventoryItem[];
   spells: HeroSpellRow[];
+  bundle?: SystemBundle;
+  ac?: number | null;
 }) {
+  const catalogItems: CatalogItem[] | undefined = bundle
+    ? preferImportedRows([
+        ...bundle.catalogs.weapons,
+        ...bundle.catalogs.armor,
+        ...bundle.catalogs.gear,
+        ...bundle.catalogs.magicItems,
+      ])
+    : undefined;
+  const catalogSpells: Spell[] | undefined = bundle
+    ? preferImportedRows(bundle.catalogs.spells, spellMatchKey)
+    : undefined;
   const [editing, setEditing] = useState(false);
   const pendingValidation = !hero.validated;
 
+  const groupName = groups.find((g) => g.id === hero.group_id)?.name;
+  const readout = <HeroSheetReadout hero={hero} groupName={groupName} ac={ac} />;
+
   return (
-    <>
+    <HeroSheetMode>
       <Panel title="Hoja de personaje" icon="spell-book">
         <div className="mb-4 flex flex-col gap-3">
           {hero.validated ? (
@@ -88,14 +110,21 @@ export function HeroSheetEditor({
             </div>
           </form>
         ) : (
-          <fieldset disabled className="pointer-events-none opacity-80">
-            <HeroFormFields hero={hero} groups={groups} readOnly />
-          </fieldset>
+          <HeroSheetViews simple={readout} classic={readout} />
         )}
       </Panel>
 
-      <HeroCombatStats hero={hero} inventory={inventory} />
-      <HeroGearPanels hero={hero} inventory={inventory} spells={spells} locked={!editing} />
-    </>
+      <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />
+      <HeroGearPanels
+        hero={hero}
+        inventory={inventory}
+        spells={spells}
+        locked={!editing}
+        catalogItems={catalogItems}
+        catalogSpells={catalogSpells}
+        ac={ac}
+        showAttrs={editing}
+      />
+    </HeroSheetMode>
   );
 }

@@ -30,14 +30,14 @@ export function LeagueTabs({
               className={`league-tab ${active ? "is-active" : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              <Icon name={t.icon} size={18} />
+              <Icon name={t.icon} size={16} />
               <span className="league-tab-label">{t.short ?? t.label}</span>
             </Link>
           );
         })}
         {extra?.map((e) => (
           <Link key={e.href} href={e.href} className="league-tab league-tab-extra">
-            <Icon name={e.icon} size={18} />
+            <Icon name={e.icon} size={16} />
             <span className="league-tab-label">{e.label}</span>
           </Link>
         ))}

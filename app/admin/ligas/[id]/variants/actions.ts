@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { humanError, num, safeHttpUrl, str, withMsg } from "@/lib/format";
 import type { AdventureReward } from "@/lib/types";
 
 function parseRewards(raw: string | null): AdventureReward[] {
@@ -39,6 +39,8 @@ export async function upsertAdventureVariant(fd: FormData) {
   const id = str(fd, "variant_id");
   const name = str(fd, "name");
   if (!name) redirect(withMsg(back, "err", "La variante necesita un nombre."));
+  const pdfUrl = str(fd, "pdf_url");
+  if (pdfUrl && !safeHttpUrl(pdfUrl)) redirect(withMsg(back, "err", "La URL del PDF debe ser http o https."));
 
   const row = {
     adventure_id: adventureId,
@@ -48,7 +50,7 @@ export async function upsertAdventureVariant(fd: FormData) {
     rewards: parseRewards(str(fd, "rewards_json")),
     rewards_notes: str(fd, "rewards_notes"),
     director_notes: str(fd, "director_notes"),
-    pdf_url: str(fd, "pdf_url"),
+    pdf_url: pdfUrl,
   };
 
   // `active` solo via setVariantActive o campo explícito.

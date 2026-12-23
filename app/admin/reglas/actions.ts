@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 import { syncRulesToDb } from "@/lib/rules/sync";
 import { invalidateRulesCache } from "@/lib/rules/db";
 import { resolveCatalogIcon } from "@/lib/rules/icons";
@@ -77,7 +77,7 @@ export async function upsertRuleItem(fd: FormData) {
   const game_system = str(fd, "game_system");
   const kind = str(fd, "kind");
   const name = str(fd, "name");
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   if (!id || !game_system || !kind || !name) redirect(withMsg(back, "err", "Faltan campos obligatorios."));
 
   const tags = csvIds(str(fd, "tags"));
@@ -178,7 +178,7 @@ export async function upsertRuleSpell(fd: FormData) {
   const id = str(fd, "id");
   const game_system = str(fd, "game_system");
   const name = str(fd, "name");
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   if (!id || !game_system || !name) redirect(withMsg(back, "err", "Faltan campos obligatorios."));
   const lists = (str(fd, "lists") || "")
     .split(",")
@@ -228,7 +228,7 @@ export async function upsertRuleClass(fd: FormData) {
   const id = str(fd, "id");
   const game_system = str(fd, "game_system");
   const name = str(fd, "name");
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   if (!id || !game_system || !name) redirect(withMsg(back, "err", "Faltan campos."));
 
   const features = lines(str(fd, "features_text"));
@@ -331,7 +331,7 @@ export async function upsertRuleSpecies(fd: FormData) {
   const id = str(fd, "id");
   const game_system = str(fd, "game_system");
   const name = str(fd, "name");
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   if (!id || !game_system || !name) redirect(withMsg(back, "err", "Faltan campos."));
 
   const traits = lines(str(fd, "traits_text"));
@@ -400,7 +400,7 @@ export async function upsertRuleFeature(fd: FormData) {
   const id = str(fd, "id");
   const game_system = str(fd, "game_system");
   const name = (str(fd, "name") ?? "").slice(0, 80);
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   if (!id || !game_system || !name) redirect(withMsg(back, "err", "Faltan campos."));
   const source = str(fd, "source") || "general";
   const description = str(fd, "description") || name;
@@ -428,7 +428,7 @@ export async function setRuleActive(fd: FormData) {
   const table = str(fd, "table");
   const id = str(fd, "id");
   const active = fd.get("active") !== "false";
-  const back = str(fd, "back") || ADMIN;
+  const back = formBack(fd, ADMIN);
   const allowed = ["rule_items", "rule_spells", "rule_classes", "rule_species", "rule_features"];
   if (!table || !allowed.includes(table) || !id) redirect(withMsg(back, "err", "Parámetros inválidos."));
   const { error } = await supabase.from(table).update({ active, updated_at: new Date().toISOString() }).eq("id", id);

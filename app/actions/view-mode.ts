@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "@/lib/revalidate";
+import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
 

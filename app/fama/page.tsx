@@ -160,8 +160,8 @@ export default async function FamaPage({
                     {[f.ancestry, f.class].filter(Boolean).join(" ")} · nivel {f.level}
                   </p>
                   <p className="mt-2 text-xs tracking-widest text-[#a9a499]">
-                    {fmtDate(f.created_at, { month: "short", year: "numeric" })} –{" "}
-                    {fmtDate(f.died_at, { month: "short", year: "numeric" })}
+                    {/* created_at es el alta en la web, no el nacimiento del héroe. */}
+                    Cayó en {fmtDate(f.died_at, { month: "short", year: "numeric" })}
                   </p>
                   <div className="mx-auto my-3 h-[2px] w-2/3 bg-[#3f3d39]" />
                   {f.death_cause && <p className="text-sm text-[#e3dfd5]">{f.death_cause}</p>}

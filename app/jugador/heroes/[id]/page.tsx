@@ -9,7 +9,9 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
 import { HeroSheetEditor } from "@/components/HeroSheetEditor";
 import { SystemSeal } from "@/components/SystemSeal";
-import { attrMod } from "@/lib/rules";
+import { attrMod, resolveGameSystem } from "@/lib/rules";
+import { getBundleAsync } from "@/lib/rules/db";
+import { armorClassForHero } from "@/lib/rules/combat";
 import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions";
 import { uploadMediaAction } from "@/app/cuenta/media-actions";
 import { ImageStudio } from "@/components/ImageStudio";
@@ -48,6 +50,8 @@ export default async function EditHeroPage({
     .filter((g): g is { id: string; name: string } => !!g);
   const inventory = (inv ?? []) as HeroInventoryItem[];
   const spells = (spRows ?? []) as HeroSpellRow[];
+  const bundle = await getBundleAsync(resolveGameSystem(hero.game_system));
+  const derivedAc = armorClassForHero(hero.game_system, hero, inventory);
 
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const editable = canOwnerEditHero(hero);
@@ -100,14 +104,15 @@ export default async function EditHeroPage({
             <span style={{ width: `${hero.status === "caido" ? 100 : hpPct}%` }} />
           </div>
           <p className="text-center text-sm text-bone">
-            {hero.hp}/{hero.hp_max} PG · CA {hero.ac ?? "—"}
+            {hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}
           </p>
           <div className="flex flex-wrap gap-2">
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
           </div>
           <SystemSeal system={hero.game_system} size="md" short />
-          <dl className="hidden text-sm md:block">
+          {/* En escritorio los atributos ya están en el formulario; en móvil el aside los muestra. */}
+          <dl className="grid grid-cols-2 gap-x-4 text-sm md:hidden">
             {(
               [
                 ["FUE", hero.attr_str],
@@ -158,7 +163,9 @@ export default async function EditHeroPage({
                 </div>
               </form>
             </Panel>
-          ) : editable ? <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} /> : null}
+          ) : editable ? (
+            <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} bundle={bundle} ac={derivedAc} />
+          ) : null}
 
           {(editable || hero.status === "caido") && (
             <Panel title="Retrato" icon="visored-helm">
@@ -174,7 +181,7 @@ export default async function EditHeroPage({
 
           {editable && hero.status !== "caido" && (
             <Panel title="Rasgos" icon="spell-book">
-              <HeroAbilitiesPanel hero={hero} title="" />
+              <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
             </Panel>
           )}
 

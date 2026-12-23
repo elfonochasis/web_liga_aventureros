@@ -53,6 +53,7 @@ export function UserMenu({
         className={`hud-btn user-menu__trigger ${open ? "is-active" : ""}`}
         aria-expanded={open}
         aria-haspopup="menu"
+        aria-label={`Cuenta de ${displayName}`}
         onClick={() => setOpen((v) => !v)}
         title={`${displayName} · ${roleLabel}`}
       >

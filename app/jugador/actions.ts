@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 import { getClasses, getSpecies, resolveGameSystem } from "@/lib/rules";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
 import { checkHeroLeagueEligibility } from "@/lib/leagues/hero-eligibility";
@@ -225,7 +225,7 @@ export async function createHeroFull(fd: FormData) {
   const portraitFile = fd.get("portrait_image");
   if (portraitFile instanceof File && portraitFile.size > 0) {
     try {
-      const { publicUrl } = await uploadUserMedia(user.id, "portrait", portraitFile);
+      const { publicUrl } = await uploadUserMedia(user.id, "portrait", portraitFile, str(fd, "portrait_pixelated") === "1");
       fields.portrait_url = publicUrl;
     } catch (e) {
       redirect(withMsg(backNuevo, "err", humanError(e instanceof Error ? e.message : "No se pudo subir el retrato.")));
@@ -241,7 +241,7 @@ export async function createHeroFull(fd: FormData) {
   if (error) redirect(withMsg(backNuevo, "err", humanError(error.message)));
 
   if (inv.length) {
-    await supabase.from("hero_inventory").insert(
+    const { error: invErr } = await supabase.from("hero_inventory").insert(
       inv.map((row) => ({
         hero_id: data.id,
         catalog_id: row.catalog_id ?? null,
@@ -252,17 +252,25 @@ export async function createHeroFull(fd: FormData) {
         stats: row.stats ?? {},
       })),
     );
+    if (invErr) {
+      await supabase.from("heroes").delete().eq("id", data.id);
+      redirect(withMsg(backNuevo, "err", humanError(invErr.message)));
+    }
   }
 
   const spells = parseJsonArray<{ catalog_id: string; prepared?: boolean }>(str(fd, "spells_json"));
   if (spells.length) {
-    await supabase.from("hero_spells").insert(
+    const { error: spellErr } = await supabase.from("hero_spells").insert(
       spells.map((s) => ({
         hero_id: data.id,
         catalog_id: s.catalog_id,
         prepared: !!s.prepared,
       })),
     );
+    if (spellErr) {
+      await supabase.from("heroes").delete().eq("id", data.id);
+      redirect(withMsg(backNuevo, "err", humanError(spellErr.message)));
+    }
   }
 
   const { recordActivity } = await import("@/lib/social");
@@ -377,12 +385,44 @@ export async function addInventoryItem(fd: FormData) {
   if (!catalogId) {
     redirect(withMsg(back, "err", "Elige un objeto del catálogo oficial."));
   }
-  const { data: hero } = await supabase.from("heroes").select("game_system").eq("id", heroId).maybeSingle();
-  const { findItem } = await import("@/lib/rules");
+  const { data: hero } = await supabase
+    .from("heroes")
+    .select("game_system, class, ancestry, gold, sheet, attr_str, attr_dex, attr_con, attr_int, attr_wis, attr_cha")
+    .eq("id", heroId)
+    .maybeSingle();
+  const { findItem, canUseItem, findHeroClass } = await import("@/lib/rules");
+  const { hydrateRules } = await import("@/lib/rules/db");
+  await hydrateRules();
   const item = findItem(hero?.game_system, catalogId);
   if (!item) redirect(withMsg(back, "err", "Ese objeto no está en el catálogo."));
   if (item.kind === "custom") {
     redirect(withMsg(back, "err", "Los objetos personalizados solo los añade el Consejo."));
+  }
+  if (hero) {
+    const cls = findHeroClass(hero.game_system, hero.class);
+    const use = canUseItem(item, cls, {
+      str: hero.attr_str,
+      dex: hero.attr_dex,
+      con: hero.attr_con,
+      int: hero.attr_int,
+      wis: hero.attr_wis,
+      cha: hero.attr_cha,
+    });
+    if (!use.ok) redirect(withMsg(back, "err", use.reason));
+    const qty = Math.max(1, Math.round(num(fd, "qty", 1)));
+    const { data: carried } = await supabase.from("hero_inventory").select("*").eq("hero_id", heroId);
+    const { allItems } = await import("@/lib/rules");
+    const { matchKey } = await import("@/lib/rules/foundry/names");
+    const { heroLoad, loadBlocksCarry } = await import("@/lib/heroes/load");
+    const catalogOf = (row: { catalog_id: string | null; name: string }) =>
+      (row.catalog_id ? findItem(hero.game_system, row.catalog_id) : undefined) ??
+      allItems(hero.game_system).find((c) => matchKey(c.name) === matchKey(row.name));
+    const nextInv = [
+      ...((carried ?? []) as import("@/lib/types").HeroInventoryItem[]),
+      { id: "new", hero_id: heroId, catalog_id: catalogId, name: item.name, kind: item.kind, qty, equipped: false, notes: null, stats: {} },
+    ];
+    const blocked = loadBlocksCarry(heroLoad(hero, nextInv, catalogOf));
+    if (blocked) redirect(withMsg(back, "err", blocked));
   }
   const { error } = await supabase.from("hero_inventory").insert({
     hero_id: heroId,
@@ -418,7 +458,53 @@ export async function toggleInventoryEquipped(fd: FormData) {
   }
   const itemId = str(fd, "item_id")!;
   const equipped = str(fd, "equipped") === "1";
-  await supabase.from("hero_inventory").update({ equipped }).eq("id", itemId).eq("hero_id", heroId);
+  const wanted = str(fd, "equip_slot");
+  const { data: hero } = await supabase
+    .from("heroes")
+    .select("game_system, class, ancestry, gold, sheet, attr_str, attr_dex, attr_con, attr_int, attr_wis, attr_cha")
+    .eq("id", heroId)
+    .maybeSingle();
+  const { data: inventory } = await supabase.from("hero_inventory").select("*").eq("hero_id", heroId);
+  const rows = (inventory ?? []) as import("@/lib/types").HeroInventoryItem[];
+  const current = rows.find((row) => row.id === itemId);
+  if (!current) redirect(withMsg(back, "err", "Ese objeto no está en el inventario."));
+  const { findItem, canUseItem, findHeroClass, allItems } = await import("@/lib/rules");
+  const { hydrateRules } = await import("@/lib/rules/db");
+  const { matchKey } = await import("@/lib/rules/foundry/names");
+  const { planEquipChange } = await import("@/lib/heroes/equip-slots");
+  const { heroLoad, loadBlocksCarry } = await import("@/lib/heroes/load");
+  await hydrateRules();
+  const catalogOf = (row: { catalog_id: string | null; name: string }) =>
+    (row.catalog_id ? findItem(hero?.game_system, row.catalog_id) : undefined) ??
+    allItems(hero?.game_system).find((c) => matchKey(c.name) === matchKey(row.name));
+  if (equipped && hero) {
+    const catalog = catalogOf(current);
+    if (catalog) {
+      const cls = findHeroClass(hero.game_system, hero.class);
+      const use = canUseItem(catalog, cls, {
+        str: hero.attr_str,
+        dex: hero.attr_dex,
+        con: hero.attr_con,
+        int: hero.attr_int,
+        wis: hero.attr_wis,
+        cha: hero.attr_cha,
+      });
+      if (!use.ok) redirect(withMsg(back, "err", use.reason));
+    }
+    // El objeto ya está en el inventario: equipar no suma VE, pero no se viste sobrecargado.
+    const blocked = loadBlocksCarry(heroLoad(hero, rows, catalogOf));
+    if (blocked) redirect(withMsg(back, "err", blocked));
+  }
+  const plan = planEquipChange(rows, catalogOf, itemId, equipped, wanted);
+  if (!plan.ok) redirect(withMsg(back, "err", plan.reason));
+  for (const patch of plan.patches) {
+    const { error: eqErr } = await supabase
+      .from("hero_inventory")
+      .update({ equipped: patch.equipped, equip_slot: patch.equip_slot })
+      .eq("id", patch.id)
+      .eq("hero_id", heroId);
+    if (eqErr) redirect(withMsg(back, "err", humanError(eqErr.message)));
+  }
   await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
   redirect(withMsg(back, "ok", equipped ? "Equipado." : "Guardado en la mochila."));
@@ -465,40 +551,41 @@ export async function toggleHeroSpell(fd: FormData) {
 }
 
 export async function setEpitaph(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const id = str(fd, "hero_id")!;
   const back = `${HOME}/heroes/${id}`;
   const { error } = await supabase
     .from("heroes")
     .update({ epitaph: str(fd, "epitaph"), backstory: str(fd, "backstory") })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("owner_id", user.id);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/cementerio");
   redirect(withMsg(back, "ok", "Las palabras han sido grabadas en la piedra."));
 }
 
 export async function retireHero(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const id = str(fd, "hero_id")!;
-  const { error } = await supabase.from("heroes").update({ status: "retirado" }).eq("id", id).eq("status", "activo");
+  const { error } = await supabase.from("heroes").update({ status: "retirado" }).eq("id", id).eq("owner_id", user.id).eq("status", "activo");
   if (error) redirect(withMsg(`${HOME}/heroes/${id}`, "err", humanError(error.message)));
   revalidatePath(HOME);
   redirect(withMsg(HOME, "ok", "Tu héroe cuelga la espada. Que disfrute de su retiro en la taberna."));
 }
 
 export async function unretireHero(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const id = str(fd, "hero_id")!;
-  const { error } = await supabase.from("heroes").update({ status: "activo", retired_at: null }).eq("id", id).eq("status", "retirado");
+  const { error } = await supabase.from("heroes").update({ status: "activo", retired_at: null }).eq("id", id).eq("owner_id", user.id).eq("status", "retirado");
   if (error) redirect(withMsg(`${HOME}/heroes/${id}`, "err", humanError(error.message)));
   revalidatePath(HOME);
   redirect(withMsg(`${HOME}/heroes/${id}`, "ok", "¡El viejo aventurero vuelve a los caminos!"));
 }
 
 export async function deleteHero(fd: FormData) {
-  const { supabase } = await requireRole("any", HOME);
+  const { supabase, user } = await requireRole("any", HOME);
   const id = str(fd, "hero_id")!;
-  const { error, count } = await supabase.from("heroes").delete({ count: "exact" }).eq("id", id);
+  const { error, count } = await supabase.from("heroes").delete({ count: "exact" }).eq("id", id).eq("owner_id", user.id);
   if (error || !count) redirect(withMsg(`${HOME}/heroes/${id}`, "err", error ? humanError(error.message) : "Solo puedes borrar héroes que aún no han sido validados."));
   revalidatePath(HOME);
   redirect(withMsg(HOME, "ok", "El héroe ha sido borrado de los registros."));
@@ -571,7 +658,7 @@ export async function leaveGroup(fd: FormData) {
 
 export async function updateProfile(fd: FormData) {
   const { supabase, user } = await requireRole("any", HOME);
-  const back = str(fd, "back") || HOME;
+  const back = formBack(fd, HOME);
   const display_name = str(fd, "display_name");
   if (!display_name) redirect(withMsg(back, "err", "Tu nombre no puede quedar en blanco."));
   const { error } = await supabase

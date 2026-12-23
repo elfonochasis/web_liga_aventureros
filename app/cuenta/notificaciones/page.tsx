@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { Flash, Empty, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, safePath } from "@/lib/format";
 import { markAllNotificationsRead, markNotificationRead } from "../actions";
 
 export const metadata: Metadata = { title: "Notificaciones" };
@@ -56,7 +56,7 @@ export default async function NotificacionesPage({
           Aún no está disponible la bandeja (aplica la migración de notificaciones en Supabase).
         </p>
       )}
-      <Panel title="Bandeja" helpKey="cuenta_notificaciones">
+      <Panel title="Bandeja">
         {unread > 0 && (
           <form action={markAllNotificationsRead} className="mb-4 text-right">
             <SubmitButton className="btn-sm" variant="btn-ghost">
@@ -82,7 +82,7 @@ export default async function NotificacionesPage({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {n.href && (
-                    <Link href={n.href} className="btn btn-ghost btn-sm">
+                    <Link href={safePath(n.href, "/cuenta/notificaciones")} className="btn btn-ghost btn-sm">
                       Abrir
                     </Link>
                   )}

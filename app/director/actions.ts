@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { formBack, humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, safeHttpUrl, str, withMsg } from "@/lib/format";
 import { assertHeroEligibleToValidate } from "@/lib/leagues/company-eligibility";
 import { recordActivity } from "@/lib/social";
 import { adminUserIds, notifyUser, notifyUsers } from "@/lib/notifications";
@@ -120,7 +120,11 @@ export async function openAdventurePdf(fd: FormData) {
   const adv = assign.adventures as unknown as { pdf_path: string | null; pdf_url: string | null } | null;
   const pdfUrl = variant?.pdf_url || adv?.pdf_url;
   const pdfPath = variant?.pdf_path || adv?.pdf_path;
-  if (pdfUrl) redirect(pdfUrl);
+  if (pdfUrl) {
+    const safePdf = safeHttpUrl(pdfUrl);
+    if (!safePdf) redirect(withMsg(HOME, "err", "El PDF de esta misión no tiene una URL válida."));
+    redirect(safePdf);
+  }
   if (!pdfPath) redirect(withMsg(HOME, "err", "Esta misión aún no tiene PDF adjunto."));
 
   const { data, error } = await supabase.storage.from("adventure-pdfs").createSignedUrl(pdfPath, 120);
@@ -136,8 +140,9 @@ export async function updateAssignmentStatus(fd: FormData) {
   if (!status || !["aceptada", "jugada"].includes(status)) redirect(withMsg(HOME, "err", "Estado no válido."));
   const { data: groups } = await supabase.from("groups").select("id").eq("director_id", user.id);
   const gids = (groups ?? []).map((g) => g.id);
-  const { error } = await supabase.from("adventure_assignments").update({ status }).eq("id", id).in("group_id", gids);
+  const { error, count } = await supabase.from("adventure_assignments").update({ status }, { count: "exact" }).eq("id", id).in("group_id", gids);
   if (error) redirect(withMsg(HOME, "err", humanError(error.message)));
+  if (!count) redirect(withMsg(HOME, "err", "Esa misión no está despachada a tus compañías."));
   revalidatePath(HOME);
   redirect(withMsg(HOME, "ok", "Estado de la misión actualizado."));
 }
@@ -436,38 +441,21 @@ export async function saveReport(fd: FormData) {
       url_path: reportSlug ? gestaPublicPath(reportSlug) : `/gestas/${rid}`,
     });
 
-    // Acumular PX/oro y, si sobreviven, abrir edición post-misión (validated=false).
+    // PX/oro/nivel/muerte los aplica el trigger apply_validated_report.
+    // Aquí solo se reabre la hoja de los supervivientes y se avisa al dueño.
     for (const u of upserts) {
       const { data: hero } = await supabase
         .from("heroes")
-        .select("id, xp, gold, status, owner_id, name")
+        .select("id, status, owner_id, name")
         .eq("id", u.hero_id)
         .maybeSingle();
-      if (!hero || hero.status === "caido") continue;
-      const patch: {
-        xp: number;
-        gold?: number;
-        status?: string;
-        died_at?: string;
-        death_cause?: string | null;
-        validated?: boolean;
-        validated_by?: null;
-        validated_at?: null;
-      } = {
-        xp: Number(hero.xp ?? 0) + u.xp_gained,
-      };
-      if (u.treasure_gold > 0) patch.gold = Number(hero.gold ?? 0) + u.treasure_gold;
-      if (u.died) {
-        patch.status = "caido";
-        patch.died_at = new Date().toISOString();
-        patch.death_cause = u.death_cause;
-      } else {
-        patch.validated = false;
-        patch.validated_by = null;
-        patch.validated_at = null;
-      }
-      await supabase.from("heroes").update(patch).eq("id", u.hero_id);
-      if (!u.died && hero.owner_id) {
+      if (!hero || u.died || hero.status === "caido") continue;
+      const { error: heroErr } = await supabase
+        .from("heroes")
+        .update({ validated: false, validated_by: null, validated_at: null })
+        .eq("id", u.hero_id);
+      if (heroErr) redirect(withMsg(back, "err", humanError(heroErr.message)));
+      if (hero.owner_id) {
         await notifyUser(supabase, {
           userId: hero.owner_id,
           kind: "hero_post_mission",
@@ -540,6 +528,11 @@ export async function submitMissionFeedback(fd: FormData) {
     .eq("status", "validado")
     .maybeSingle();
   if (!report) redirect(withMsg(back, "err", "Solo puedes valorar informes ya validados."));
+
+  const { data: group } = await supabase.from("groups").select("director_id").eq("id", report.group_id).maybeSingle();
+  if (group?.director_id !== user.id) {
+    redirect(withMsg(back, "err", "Solo el Director de esa compañía puede valorar esta gesta."));
+  }
 
   const { error } = await supabase.from("mission_feedback").upsert(
     {

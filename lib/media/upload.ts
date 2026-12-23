@@ -11,9 +11,10 @@ export async function uploadUserMedia(
   userId: string,
   kind: MediaKind,
   file: File,
+  pixelated = false,
 ): Promise<{ publicUrl: string }> {
   const bytes = Buffer.from(await file.arrayBuffer());
-  const { buffer, contentType, ext } = await optimizeUploadToWebp(bytes, kind);
+  const { buffer, contentType, ext } = await optimizeUploadToWebp(bytes, kind, pixelated);
   const path = `${userId}/${kind}/${Date.now()}.${ext}`;
   const supabase = await createClient();
   const { error } = await supabase.storage.from("media").upload(path, buffer, {

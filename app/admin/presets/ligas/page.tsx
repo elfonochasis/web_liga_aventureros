@@ -67,7 +67,7 @@ export default async function AdminLeaguePresetsPage({
       />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <Panel title="Plantillas existentes" className="mb-8" helpKey="admin_ligas">
+      <Panel title="Plantillas existentes" className="mb-8">
         {rows.length === 0 && <Empty>Aún no hay plantillas (o falta la migración).</Empty>}
         <ul className="flex flex-col gap-4">
           {rows.map((p) => (
@@ -128,7 +128,6 @@ export default async function AdminLeaguePresetsPage({
 
       <Panel
         title={`Nueva plantilla · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}
-        helpKey="admin_ligas"
       >
         <div className="mb-4 flex flex-wrap gap-2">
           <Link

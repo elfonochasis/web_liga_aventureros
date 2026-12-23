@@ -58,6 +58,7 @@ export function SystemSeal({
         width={logo.width}
         height={logo.height}
         className="system-seal__logo"
+        priority={size === "xl"}
         sizes={
           size === "xl"
             ? "(max-width: 640px) 92vw, 560px"

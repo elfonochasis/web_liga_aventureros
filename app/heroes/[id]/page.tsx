@@ -6,7 +6,9 @@ import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
-import { attrMod, findSpell, resolveGameSystem, weaponCombatLine } from "@/lib/rules";
+import { attrMod, resolveGameSystem } from "@/lib/rules";
+import { getBundleAsync, hydrateRules } from "@/lib/rules/db";
+import { armorClassForHero } from "@/lib/rules/combat";
 import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
 import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { ShareMenu } from "@/components/ShareMenu";
@@ -15,9 +17,11 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
-import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
+import { HeroAttrSockets } from "@/components/HeroAttrSockets";
+import { HeroPublicGear } from "@/components/HeroPublicGear";
+import { HeroSheetMode } from "@/components/HeroSheetMode";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
-import { findItem } from "@/lib/rules";
+import { preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
 
 type Row = ReportResult & {
@@ -100,13 +104,21 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   if (redirectToSlug) permanentRedirect(heroPublicPath(redirectToSlug));
   if (!data) notFound();
   const hero = data;
+  await hydrateRules();
+  const bundle = await getBundleAsync(resolveGameSystem(hero.game_system));
 
   const results = ((rr ?? []) as Row[]).sort((a, b) => b.mission_reports.played_on.localeCompare(a.mission_reports.played_on));
   const inventory = (inv ?? []) as HeroInventoryItem[];
-  const equipped = inventory.filter((i) => i.equipped);
   const knownSpells = (spellRows ?? []) as HeroSpellRow[];
-  const system = resolveGameSystem(hero.game_system);
+  const derivedAc = armorClassForHero(resolveGameSystem(hero.game_system), hero, inventory);
   const vis = heroFieldVisibility(hero.game_system);
+  const catalogItems = preferImportedRows([
+    ...bundle.catalogs.weapons,
+    ...bundle.catalogs.armor,
+    ...bundle.catalogs.gear,
+    ...bundle.catalogs.magicItems,
+  ]);
+  const catalogSpells = preferImportedRows(bundle.catalogs.spells, spellMatchKey);
 
   const totals = results.reduce(
     (t, r) => ({ e: t.e + r.enemies_defeated, g: t.g + Number(r.treasure_gold), x: t.x + r.xp_gained }),
@@ -155,11 +167,12 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
         </div>
       </header>
 
+      <HeroSheetMode>
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="mx-auto w-full max-w-[220px] lg:max-w-none">
           <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
           <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
-          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {hero.ac ?? "—"}</p>
+          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
@@ -187,6 +200,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
             <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
             <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
           </dl>
+          <div className="mt-4">
+            <HeroAttrSockets hero={hero} />
+          </div>
           <h3 className="label mb-2 mt-6">Hazañas</h3>
           <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
             <Stat label="Misiones">{results.length}</Stat>
@@ -212,7 +228,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
           </article>
         )}
         <Panel title="Rasgos">
-          <HeroAbilitiesPanel hero={hero} title="" />
+          <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
         </Panel>
         </div>
         </div>
@@ -226,62 +242,18 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       )}
 
       <div className="mt-8">
-        <HeroCombatStats hero={hero} inventory={inventory} />
+        <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <Panel title="Equipo visible">
-          {equipped.length === 0 && <Empty>Nada equipado en público.</Empty>}
-          <ul className="flex flex-col gap-1">
-            {equipped.map((it) => {
-              const catalog = it.catalog_id ? findItem(system, it.catalog_id) : undefined;
-              const combat = it.kind === "weapon" ? weaponCombatLine(system, hero, it) : null;
-              const combatMeta = combat
-                ? `Ataque ${combat.attack} · Daño ${combat.damage} · Alcance ${combat.range}`
-                : undefined;
-              return (
-                <li key={it.id}>
-                  {catalog ? (
-                    <ItemRuleCard item={catalog} qty={it.qty} equipped extraMeta={combatMeta} />
-                  ) : (
-                    <GenericRuleCard
-                      title={it.name}
-                      kind={it.kind}
-                      meta={[`×${it.qty}`, combatMeta].filter(Boolean).join(" · ")}
-                      description={it.notes}
-                      defaultOpen
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-        <Panel title="Conjuros conocidos">
-          {knownSpells.length === 0 && <Empty>Sin conjuros anotados.</Empty>}
-          <ul className="flex flex-col gap-1">
-            {knownSpells.slice(0, 30).map((row) => {
-              const sp = findSpell(system, row.catalog_id);
-              return (
-                <li key={row.id}>
-                  {sp ? (
-                    <SpellRuleCard
-                      spell={sp}
-                      actions={row.prepared ? <span className="badge badge-mana">Preparado</span> : undefined}
-                    />
-                  ) : (
-                    <GenericRuleCard
-                      title={row.catalog_id}
-                      meta={row.prepared ? "Preparado" : undefined}
-                      titleClassName="text-mana"
-                      defaultOpen
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
+      <div className="mt-8">
+        <HeroPublicGear
+          hero={hero}
+          inventory={inventory}
+          spells={knownSpells}
+          catalogItems={catalogItems}
+          catalogSpells={catalogSpells}
+          ac={derivedAc}
+        />
       </div>
 
       <Panel title="Diario de misiones" className="mt-8">
@@ -318,6 +290,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
       <div className="mt-8">
         <SocialBlock targetType="hero" targetId={hero.id} path={publicPath} />
       </div>
+      </HeroSheetMode>
     </div>
   );
 }

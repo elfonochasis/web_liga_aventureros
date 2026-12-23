@@ -3,7 +3,7 @@
 import { revalidatePath } from "@/lib/revalidate";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { humanError, num, str, withMsg } from "@/lib/format";
+import { formBack, humanError, num, str, withMsg } from "@/lib/format";
 import type { LeagueEquipmentPackItem } from "@/lib/types";
 import { leagueFields } from "@/lib/leagues/form-fields";
 
@@ -75,7 +75,7 @@ function leaguePresetPayload(fd: FormData) {
 /** Crea o actualiza una plantilla de liga reutilizable. */
 export async function upsertLeaguePreset(fd: FormData) {
   const { supabase } = await requireRole(["admin"], "/admin");
-  const back = str(fd, "back") || "/admin/presets/ligas";
+  const back = formBack(fd, "/admin/presets/ligas");
   const id = str(fd, "preset_id");
   const name = str(fd, "name");
   if (!name) redirect(withMsg(back, "err", "La plantilla necesita un nombre."));
@@ -102,7 +102,7 @@ export async function upsertLeaguePreset(fd: FormData) {
 /** Borra una plantilla de liga (no las del sistema). */
 export async function deleteLeaguePreset(fd: FormData) {
   const { supabase } = await requireRole(["admin"], "/admin");
-  const back = str(fd, "back") || "/admin/presets/ligas";
+  const back = formBack(fd, "/admin/presets/ligas");
   const id = str(fd, "preset_id");
   if (!id) redirect(withMsg(back, "err", "Plantilla no encontrada."));
 
@@ -120,7 +120,7 @@ export async function deleteLeaguePreset(fd: FormData) {
 /** Crea o actualiza un preset de pack de equipo. */
 export async function upsertPackPreset(fd: FormData) {
   const { supabase } = await requireRole(["admin"], "/admin");
-  const back = str(fd, "back") || "/admin/presets/packs";
+  const back = formBack(fd, "/admin/presets/packs");
   const id = str(fd, "preset_id");
   const name = str(fd, "name");
   if (!name) redirect(withMsg(back, "err", "El kit necesita un nombre."));

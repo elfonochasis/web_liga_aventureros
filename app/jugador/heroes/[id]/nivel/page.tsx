@@ -6,7 +6,7 @@ import { Flash, PageHeading, Panel } from "@/components/ui";
 import { FeatureRuleCard } from "@/components/RuleCard";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero } from "@/lib/types";
-import { attrModFor, canLevelUp, resolveGameSystem, xpToNextLevel } from "@/lib/rules";
+import { attrModFor, canLevelUp, findHeroClass, resolveGameSystem, xpToNextLevel } from "@/lib/rules";
 import { classFeaturesGainedAtLevel } from "@/lib/heroes/abilities";
 import { getBundleAsync } from "@/lib/rules/db";
 import { fmtNum } from "@/lib/format";
@@ -30,9 +30,7 @@ export default async function HeroLevelUpPage({
 
   const system = resolveGameSystem(hero.game_system);
   const bundle = await getBundleAsync(hero.game_system);
-  const cls =
-    bundle.classes.find((c) => c.id === hero.class || c.name === hero.class) ??
-    bundle.classes.find((c) => c.name.toLowerCase() === String(hero.class ?? "").toLowerCase());
+  const cls = findHeroClass(system, hero.class);
 
   let leagueMax: number | null = null;
   if (hero.group_id) {

@@ -112,8 +112,9 @@ export function resolveCatalogIcon(opts: {
   }
 
   const byName = iconFromName(opts.name, opts.tags);
-  if (isGameIconName(opts.gameIcon) && !GENERIC_ICONS.has(opts.gameIcon)) return opts.gameIcon;
+  // El nombre distingue objetos que el SVG Foundry dejó todos como "ring".
   if (byName) return byName;
+  if (isGameIconName(opts.gameIcon) && !GENERIC_ICONS.has(opts.gameIcon)) return opts.gameIcon;
   if (isGameIconName(opts.gameIcon)) return opts.gameIcon;
 
   const k = opts.kind ?? "gear";

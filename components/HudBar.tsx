@@ -148,14 +148,15 @@ export function HudBar({
     onBlur: () => setInfo(null),
   });
 
-  const renderBtn = (l: HudLink, opts?: { compact?: boolean }) => {
+  const renderBtn = (l: HudLink, opts?: { compact?: boolean; menuItem?: boolean }) => {
     const handlers = opts?.compact ? {} : hoverHandlers(l);
     const cls = `hud-btn ${isActive(l.href) ? "is-active" : ""}`;
-    const iconSize = opts?.compact ? 20 : 16;
+    const iconSize = opts?.compact ? 32 : 16;
+    const itemRole = opts?.menuItem ? "menuitem" : undefined;
     if (l.post) {
       return (
         <form key={l.href + l.label} action={l.href} method="post" className="contents">
-          <button type="submit" className={cls} aria-label={l.title} title={l.text} {...handlers}>
+          <button type="submit" className={cls} aria-label={l.title} title={l.text} role={itemRole} {...handlers}>
             <Icon name={l.icon} size={iconSize} />
             <span className="hud-btn-label">{l.label}</span>
           </button>
@@ -170,6 +171,7 @@ export function HudBar({
         className={cls}
         aria-label={l.title}
         title={l.text}
+        role={itemRole}
         onClick={() => setMenuOpen(false)}
         {...handlers}
       >
@@ -185,6 +187,7 @@ export function HudBar({
       className={`hud-btn ${menuOpen ? "is-active" : ""}`}
       aria-expanded={menuOpen}
       aria-controls={controlsId}
+      aria-haspopup="menu"
       aria-label={menuOpen ? "Cerrar más destinos" : "Más destinos"}
       onMouseEnter={() => !compact && setInfo({ title: "Más", text: "Otros destinos de la consola" })}
       onFocus={() => !compact && setInfo({ title: "Más", text: "Otros destinos de la consola" })}
@@ -192,7 +195,7 @@ export function HudBar({
       onBlur={() => !compact && setInfo(null)}
       onClick={() => setMenuOpen((v) => !v)}
     >
-      <Icon name="stone-tablet" size={compact ? 20 : 16} />
+      <Icon name="stone-tablet" size={compact ? 32 : 16} />
       <span className="hud-btn-label">Más</span>
     </button>
   );
@@ -250,7 +253,7 @@ export function HudBar({
                     onClick={() => setMenuOpen(false)}
                   />
                   <div className="hud-flyout" id="hud-sheet-desktop" role="menu">
-                    {leftMore.map((l) => renderBtn(l))}
+                    {leftMore.map((l) => renderBtn(l, { menuItem: true }))}
                   </div>
                 </>
               )}

@@ -1,10 +1,13 @@
 import type { Hero, HeroInventoryItem } from "@/lib/types";
+import type { SystemBundle } from "@/lib/rules";
+import { setRuntimeBundle } from "@/lib/rules/runtime";
 import {
   attrModFor,
   classAttackBonus,
   findHeroClass,
+  allItems,
+  findItem,
   initiativeForHero,
-  movementForHero,
   resolveGameSystem,
   SAVE_LABELS,
   SAVE_ORDER,
@@ -13,6 +16,8 @@ import {
   weaponCombatLine,
 } from "@/lib/rules";
 import { Panel } from "@/components/ui";
+import { heroLoad } from "@/lib/heroes/load";
+import { matchKey } from "@/lib/rules/foundry/names";
 
 /**
  * Bloque de combate derivado (salvaciones, BA, armas) para ficha web.
@@ -20,14 +25,17 @@ import { Panel } from "@/components/ui";
 export function HeroCombatStats({
   hero,
   inventory,
+  bundle,
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
+  /** Bundle de BD; en cliente hidrata el runtime para no caer al seed. */
+  bundle?: SystemBundle;
 }) {
   const system = resolveGameSystem(hero.game_system);
+  if (bundle) setRuntimeBundle(system, bundle);
   const cls = findHeroClass(system, hero.class);
   const sheet = (hero.sheet ?? {}) as {
-    movement?: string | number;
     iniciativa?: string | number;
     initiative?: string | number;
   };
@@ -35,6 +43,10 @@ export function HeroCombatStats({
   const bab = classAttackBonus(cls, hero.level);
   const thac0 = thac0ForClass(cls, hero.level);
   const weapons = inventory.filter((i) => i.kind === "weapon");
+  const catalogOf = (item: HeroInventoryItem) =>
+    (item.catalog_id ? findItem(system, item.catalog_id) : undefined) ??
+    allItems(system).find((c) => matchKey(c.name) === matchKey(item.name));
+  const load = heroLoad(hero, inventory, catalogOf);
 
   return (
     <Panel title="Combate" icon="crossed-swords">
@@ -45,7 +57,7 @@ export function HeroCombatStats({
         </div>
         <div className="stat-line">
           <dt>Movimiento</dt>
-          <dd>{movementForHero(system, hero.ancestry, sheet.movement)}</dd>
+          <dd>{load.movement}</dd>
         </div>
         <div className="stat-line">
           <dt>Iniciativa</dt>

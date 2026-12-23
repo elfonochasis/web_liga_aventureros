@@ -3,25 +3,47 @@
  */
 import { readFile } from "fs/promises";
 import path from "path";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNumber } from "pdf-lib";
 import {
+  allItems,
   attrModFor,
   classAttackBonus,
+  cronicasCoinEncumbrance,
   findHeroClass,
+  findItem,
   findSpell,
   initiativeForHero,
-  movementForHero,
   resolveGameSystem,
   weaponCombatLine,
   xpToNextLevel,
 } from "@/lib/rules";
 import { resolveHeroAbilities } from "@/lib/heroes/abilities";
+import { heroLoad } from "@/lib/heroes/load";
+import { matchKey } from "@/lib/rules/foundry/names";
+import type { HeroInventoryItem } from "@/lib/types";
 import type { HeroPdfInput } from "./hero-pdf";
+
+const RICH_TEXT = 1 << 25;
+
+/** pdf-lib no lee campos RichText al aplanar o guardar; se pasan a texto plano. */
+function unlockRichText(form: ReturnType<PDFDocument["getForm"]>) {
+  for (const field of form.getFields()) {
+    const dict = field.acroField.dict;
+    const ff = dict.lookup(PDFName.of("Ff"));
+    const flags = ff instanceof PDFNumber ? ff.asNumber() : 0;
+    if (flags & RICH_TEXT) {
+      dict.set(PDFName.of("Ff"), PDFNumber.of(flags & ~RICH_TEXT));
+      dict.delete(PDFName.of("RV"));
+    }
+  }
+}
 
 function setText(form: ReturnType<PDFDocument["getForm"]>, name: string, value: string | number | null | undefined) {
   try {
     const field = form.getTextField(name);
-    field.setText(value == null ? "" : String(value).slice(0, 200));
+    // La plantilla usa fuentes WinAnsi: el menos tipográfico y otros glifos raros tumban el guardado.
+    const text = value == null ? "" : String(value).replace(/\u2212/g, "-").replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g, "");
+    field.setText(text);
   } catch {
     /* campo ausente */
   }
@@ -34,6 +56,7 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   const bytes = await readFile(templatePath);
   const doc = await PDFDocument.load(bytes);
   const form = doc.getForm();
+  unlockRichText(form);
 
   const mod = (score: number) => {
     const m = attrModFor(system, score);
@@ -43,7 +66,6 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   const abilities = resolveHeroAbilities(hero);
   const cls = abilities.classDef ?? findHeroClass(system, hero.class);
   const sheet = (hero.sheet ?? {}) as {
-    movement?: string | number;
     iniciativa?: string | number;
     initiative?: string | number;
   };
@@ -73,7 +95,11 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   setText(form, "PGTOTALES", hero.hp_max);
   setText(form, "PGACTUALES", hero.hp);
   setText(form, "DG", cls?.hitDie ? `d${cls.hitDie}` : "");
-  setText(form, "movimiento", movementForHero(system, hero.ancestry, sheet.movement));
+  const catalogOf = (item: HeroInventoryItem) =>
+    (item.catalog_id ? findItem(system, item.catalog_id) : undefined) ??
+    allItems(system).find((c) => matchKey(c.name) === matchKey(item.name));
+  const load = heroLoad(hero, inventory, catalogOf);
+  setText(form, "movimiento", load.system === "cronicas" ? load.movement : "");
   setText(form, "iniciativa", initiativeForHero(system, hero.attr_dex, sheet.iniciativa ?? sheet.initiative));
   const bab = classAttackBonus(cls, hero.level);
   setText(form, "bono de ataque", bab >= 0 ? `+${bab}` : String(bab));
@@ -97,7 +123,14 @@ export async function buildCronicasOfficialPdf(input: HeroPdfInput): Promise<Uin
   const gear = inventory.slice(0, 7);
   gear.forEach((it, i) => {
     setText(form, `INVENTARIO ${i + 1}`, `${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}`);
+    setText(form, `VE${i + 1}`, (catalogOf(it)?.encumbrance ?? 0) * it.qty);
   });
+  if (load.system === "cronicas") {
+    setText(form, "FUEVE", hero.attr_str);
+    setText(form, "LIMCARGA", load.lc);
+    setText(form, "VE", load.ve);
+    setText(form, "ExtrasVE", cronicasCoinEncumbrance(Number(hero.gold) || 0));
+  }
 
   const spellLines = spells
     .slice(0, 24)

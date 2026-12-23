@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, Panel } from "@/components/ui";
 import { ShareButtons } from "@/components/ShareButtons";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, safePath } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
 import { shareGestasWall } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
@@ -70,7 +70,8 @@ export default async function GestasWallPage({
 
       <nav className="mb-6 flex flex-wrap justify-center gap-2" aria-label="Filtros">
         {filters.map((f) => {
-          const active = (kind === "" && f.href === "/gestas") || f.href.includes(`kind=${kind}`);
+          const filterKind = f.href === "/gestas" ? "" : new URL(f.href, "http://local").searchParams.get("kind") ?? "";
+          const active = kind === filterKind;
           return (
             <Link key={f.href} href={f.href} className={`btn btn-sm ${active ? "btn-blood" : "btn-ghost"}`}>
               {f.label}
@@ -89,7 +90,7 @@ export default async function GestasWallPage({
                 <span className="text-xs text-muted">{fmtDate(ev.created_at)}</span>
               </div>
               <h2 className="mt-1 font-heading text-xl text-gold-bright">
-                <Link href={ev.url_path}>{ev.title}</Link>
+                <Link href={safePath(ev.url_path, "/gestas")}>{ev.title}</Link>
               </h2>
               {ev.summary && <p className="mt-1 line-clamp-3 text-sm text-muted">{ev.summary}</p>}
             </li>

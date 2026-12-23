@@ -45,7 +45,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
         </Link>
       </p>
 
-      <Panel title="Ligas" icon="knight-banner" className="mb-10" helpKey="admin_ligas">
+      <Panel title="Ligas" icon="knight-banner" className="mb-10">
         {leagues.length === 0 && <Empty>No hay ligas. Convoca la primera.</Empty>}
         <ul className="rows">
           {leagues.map((l) => (
@@ -66,7 +66,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
         </ul>
       </Panel>
 
-      <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva" helpKey="admin_ligas">
+      <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva">
         <form action={createLeague} className="flex flex-col gap-6">
           <LeagueCreateWithPresets presets={presets} />
           <div className="text-right"><SubmitButton variant="btn-blood" pendingText="Redactando el edicto…">Convocar liga</SubmitButton></div>

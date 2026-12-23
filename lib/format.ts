@@ -113,6 +113,19 @@ export function safePath(path: string | null | undefined, fallback = "/"): strin
   return t;
 }
 
+
+/** Solo URLs http(s) absolutas; bloquea javascript: y similares. */
+export function safeHttpUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol === "https:" || u.protocol === "http:") return url;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /** Lee `back` de un FormData y lo sanitiza; si falta o es inválido, usa fallback. */
 export function formBack(fd: FormData, fallback: string): string {
   return safePath(str(fd, "back"), fallback);
@@ -123,6 +136,20 @@ export function withMsg(path: string, kind: "ok" | "err", msg: string) {
   const safe = safePath(path, "/");
   const sep = safe.includes("?") ? "&" : "?";
   return `${safe}${sep}${kind}=${encodeURIComponent(msg)}`;
+}
+
+/** Evita «Dir. Dir. Nombre» cuando el display_name ya trae el título. */
+export function directorLabel(name: string | null | undefined) {
+  const n = name?.trim();
+  if (!n) return "—";
+  return /^dir\.\s+/i.test(n) ? n : `Dir. ${n}`;
+}
+
+/** Nombre sin el prefijo Dir. para frases del tipo «Dirigida por …». */
+export function directorPersonName(name: string | null | undefined) {
+  const n = name?.trim();
+  if (!n) return "—";
+  return n.replace(/^dir\.\s+/i, "") || n;
 }
 
 /** Traduce errores técnicos de Supabase a mensajes comprensibles. */

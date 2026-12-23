@@ -2,6 +2,7 @@
  * Comprueba si un personaje puede usar un objeto (clase + requisitos del ítem).
  */
 import type { AttrBlock, AttrKey, CatalogItem, ClassDef, ItemRequirements } from "./types";
+import { classMatchesToken } from "./foundry/names";
 
 export type UseBlockReason = { ok: false; reason: string } | { ok: true };
 
@@ -78,17 +79,21 @@ function classAllowsArmor(cls: ClassDef, item: CatalogItem): string | null {
   return `${cls.name} no permite este tipo de armadura`;
 }
 
+function tokenHitsClass(cls: ClassDef, token: string): boolean {
+  return token === cls.id || classMatchesToken(cls, token);
+}
+
 function checkItemRequirements(
   item: CatalogItem,
   attrs: AttrBlock,
-  classId: string,
+  cls: ClassDef,
 ): string | null {
   const req: ItemRequirements | undefined = item.requirements;
   if (!req) return null;
   const attrFail = meetsMinAttrs(attrs, req.minAttrs);
   if (attrFail) return attrFail;
-  if (req.forbiddenClassIds?.includes(classId)) return `Prohibido para esta clase`;
-  if (req.allowedClassIds?.length && !req.allowedClassIds.includes(classId)) {
+  if (req.forbiddenClassIds?.some((id) => tokenHitsClass(cls, id))) return `Prohibido para esta clase`;
+  if (req.allowedClassIds?.length && !req.allowedClassIds.some((id) => tokenHitsClass(cls, id))) {
     return `Solo permitido a ciertas clases`;
   }
   return null;
@@ -101,7 +106,7 @@ export function canUseItem(
   attrs: AttrBlock,
 ): UseBlockReason {
   if (!cls) return { ok: false, reason: "Elige clase primero" };
-  const reqFail = checkItemRequirements(item, attrs, cls.id);
+  const reqFail = checkItemRequirements(item, attrs, cls);
   if (reqFail) return { ok: false, reason: reqFail };
 
   if (item.kind === "weapon") {
