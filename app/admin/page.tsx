@@ -172,7 +172,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <div className="mt-4 text-right">
-            <Link href="/admin/usuarios" className="btn btn-ghost btn-sm">Ir a usuarios →</Link>
+            <Link href="/admin/usuarios" className="quiet-link">Ir a usuarios →</Link>
           </div>
         </Panel>
 
@@ -252,7 +252,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </li>
             ))}
           </ul>
-          <div className="mt-4 text-right"><Link href="/admin/informes" className="btn btn-ghost btn-sm">Todos los informes →</Link></div>
+          <div className="mt-4 text-right"><Link href="/admin/informes" className="quiet-link">Todos los informes →</Link></div>
         </Panel>
 
         <Panel title="Misiones sin reportar" icon="treasure-map">
@@ -302,7 +302,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <div className="mt-4 text-right">
-            <Link href="/mesas" className="btn btn-ghost btn-sm">Directorio completo →</Link>
+            <Link href="/mesas" className="quiet-link">Directorio completo →</Link>
           </div>
         </Panel>
 

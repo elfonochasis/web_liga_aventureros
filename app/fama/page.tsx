@@ -94,18 +94,20 @@ export default async function FamaPage({
   const tab = parseTab(sp.tab);
 
   const tabNav = (
-    <nav className="flex flex-wrap justify-center gap-2">
+    <nav className="quiet-tabs" aria-label="Salón de la Fama">
       <Link
         href="/fama?tab=clasificacion"
         scroll={false}
-        className={`btn btn-sm ${tab === "clasificacion" ? "btn-blood" : "btn-ghost"}`}
+        className={`quiet-tab ${tab === "clasificacion" ? "is-active" : ""}`}
+        aria-current={tab === "clasificacion" ? "page" : undefined}
       >
         Clasificación
       </Link>
       <Link
         href="/fama?tab=cementerio"
         scroll={false}
-        className={`btn btn-sm ${tab === "cementerio" ? "btn-blood" : "btn-ghost"}`}
+        className={`quiet-tab ${tab === "cementerio" ? "is-active" : ""}`}
+        aria-current={tab === "cementerio" ? "page" : undefined}
       >
         Cementerio
       </Link>
@@ -222,12 +224,13 @@ export default async function FamaPage({
       >
         {tabNav}
         {leagues.length > 1 && (
-          <nav className="mt-3 flex flex-wrap justify-center gap-2">
+          <nav className="quiet-tabs mt-3" aria-label="Liga">
             {leagues.map((l) => (
               <Link
                 key={l.id}
                 href={`/fama?tab=clasificacion&liga=${l.slug}`}
-                className={`btn btn-sm ${l.id === league.id ? "btn-blood" : "btn-ghost"}`}
+                className={`quiet-tab ${l.id === league.id ? "is-active" : ""}`}
+                aria-current={l.id === league.id ? "page" : undefined}
               >
                 {l.name}
               </Link>

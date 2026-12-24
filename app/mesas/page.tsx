@@ -78,18 +78,20 @@ export default async function MesasPage({
   const { profile } = await getViewer();
 
   const tabNav = (
-    <nav className="flex flex-wrap justify-center gap-2">
+    <nav className="quiet-tabs" aria-label="Mesas">
       <Link
         href="/mesas?tab=directorio"
         scroll={false}
-        className={`btn btn-sm ${tab === "directorio" ? "btn-blood" : "btn-ghost"}`}
+        className={`quiet-tab ${tab === "directorio" ? "is-active" : ""}`}
+        aria-current={tab === "directorio" ? "page" : undefined}
       >
         Directorio
       </Link>
       <Link
         href="/mesas?tab=recluta"
         scroll={false}
-        className={`btn btn-sm ${tab === "recluta" ? "btn-blood" : "btn-ghost"}`}
+        className={`quiet-tab ${tab === "recluta" ? "is-active" : ""}`}
+        aria-current={tab === "recluta" ? "page" : undefined}
       >
         Tablón de reclutamiento
       </Link>

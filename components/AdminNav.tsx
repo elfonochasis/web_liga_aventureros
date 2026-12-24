@@ -21,16 +21,24 @@ export async function AdminNav({ current }: { current: string }) {
   const directorRequests = count ?? 0;
 
   return (
-    <nav className="admin-nav grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-      {links.map((l) => {
-        const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
-        return (
-          <Link key={l.href} href={l.href} className={`btn btn-sm w-full ${current === l.href ? "btn-blood" : "btn-ghost"}`}>
-            <Icon name={l.icon} /> {l.label}
-            {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
-          </Link>
-        );
-      })}
+    <nav className="admin-nav" aria-label="Consejo">
+      <div className="quiet-tabs">
+        {links.map((l) => {
+          const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
+          const on = current === l.href;
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`quiet-tab ${on ? "is-active" : ""}`}
+              aria-current={on ? "page" : undefined}
+            >
+              <Icon name={l.icon} /> {l.label}
+              {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

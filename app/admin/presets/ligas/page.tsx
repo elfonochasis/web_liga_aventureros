@@ -129,20 +129,20 @@ export default async function AdminLeaguePresetsPage({
       <Panel
         title={`Nueva plantilla · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}
       >
-        <div className="mb-4 flex flex-wrap gap-2">
+        <nav className="quiet-tabs mb-4" aria-label="Sistema">
           <Link
             href="/admin/presets/ligas?system=aventuras"
-            className={`btn btn-sm ${system === "aventuras" ? "" : "btn-ghost"}`}
+            className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}
           >
             Aventuras
           </Link>
           <Link
             href="/admin/presets/ligas?system=cronicas"
-            className={`btn btn-sm ${system === "cronicas" ? "" : "btn-ghost"}`}
+            className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}
           >
             Crónicas
           </Link>
-        </div>
+        </nav>
         <form action={upsertLeaguePreset} className="flex flex-col gap-4">
           <input type="hidden" name="back" value={back} />
           <div className="grid gap-3 md:grid-cols-2">

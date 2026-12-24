@@ -87,12 +87,12 @@ export default async function LeagueShopPage({
 
       {heroes.length > 0 && (
         /* Un héroe se elige por enlace: el select anterior no navegaba. */
-        <nav className="mb-4 flex flex-wrap gap-2" aria-label="Héroe comprador">
+        <nav className="quiet-tabs mb-4" aria-label="Héroe comprador">
           {heroes.map((h) => (
             <Link
               key={h.id}
               href={`/ligas/${slug}/tienda?hero=${h.id}`}
-              className={`btn btn-sm ${h.id === heroId ? "btn-blood" : "btn-ghost"}`}
+              className={`quiet-tab ${h.id === heroId ? "is-active" : ""}`}
             >
               {h.name} · {h.gold} mo
             </Link>

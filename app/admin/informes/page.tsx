@@ -36,10 +36,10 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
       <AdminNav current="/admin/informes" />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <nav className="status-filters" aria-label="Filtrar informes por estado">
-        <Link href="/admin/informes" className={`btn btn-sm ${!estado ? "btn-blood" : "btn-ghost"}`}>Todos</Link>
+      <nav className="status-filters quiet-tabs" aria-label="Filtrar informes por estado">
+        <Link href="/admin/informes" className={`quiet-tab ${!estado ? "is-active" : ""}`} aria-current={!estado ? "page" : undefined}>Todos</Link>
         {(Object.keys(reportStatusLabel) as ReportStatus[]).map((s) => (
-          <Link key={s} href={`/admin/informes?estado=${s}`} className={`btn btn-sm ${estado === s ? "btn-blood" : "btn-ghost"}`}>{reportStatusLabel[s]}</Link>
+          <Link key={s} href={`/admin/informes?estado=${s}`} className={`quiet-tab ${estado === s ? "is-active" : ""}`} aria-current={estado === s ? "page" : undefined}>{reportStatusLabel[s]}</Link>
         ))}
       </nav>
 

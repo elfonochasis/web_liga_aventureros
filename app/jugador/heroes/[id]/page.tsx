@@ -104,7 +104,6 @@ export default async function EditHeroPage({
         <details className="fold">
           <summary className="fold__summary">
             <span className="font-heading text-gold">Retrato</span>
-            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
           </summary>
           <div className="pt-3">
             <ImageStudio
@@ -122,7 +121,6 @@ export default async function EditHeroPage({
         <details className="fold">
           <summary className="fold__summary">
             <span className="font-heading text-gold">Rasgos</span>
-            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
           </summary>
           <div className="pt-3">
             <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
@@ -133,7 +131,6 @@ export default async function EditHeroPage({
       <details className="fold">
         <summary className="fold__summary">
           <span className="font-heading text-gold">Destino del héroe</span>
-          <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
         </summary>
         <div className="flex flex-wrap gap-4 pt-3">
           {hero.status === "activo" && (
@@ -174,7 +171,7 @@ export default async function EditHeroPage({
       {/* Cabecera compacta: el retrato tiene que caber sobre el HUD. */}
       <header className="hero-sheet-head">
         <div className="hero-sheet-head__row">
-          <Link href="/jugador" className="btn btn-ghost btn-sm">
+          <Link href="/jugador" className="quiet-link">
             ← Mis héroes
           </Link>
           <h1 className="title-tool text-2xl">{hero.name}</h1>
@@ -208,10 +205,10 @@ export default async function EditHeroPage({
               cardType="hero"
               cardId={hero.id}
             />
-            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
+            <a href={`/api/heroes/${hero.id}/pdf`} className="quiet-link">
               PDF Liga
             </a>
-            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+            <a href={`/api/heroes/${hero.id}/foundry`} className="quiet-link" title="Exportar la ficha para Foundry VTT">
               Foundry VTT
             </a>
           </div>

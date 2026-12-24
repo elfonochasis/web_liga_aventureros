@@ -234,7 +234,6 @@ export default async function PlayerPage({
                         <span className="block font-heading text-gold">{r.title}</span>
                         <span className="block text-sm text-muted">Gesta validada · ¿cómo fue la mesa?</span>
                       </span>
-                      <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Valorar</span>
                     </summary>
                     <form action={submitPlayerMissionFeedback} className="pt-3">
                       <input type="hidden" name="report_id" value={r.id} />
@@ -255,7 +254,6 @@ export default async function PlayerPage({
                         <span className="block font-heading text-gold-bright">{L.name}</span>
                         <span className="block text-sm text-muted">Liga finalizada · encuesta de temporada</span>
                       </span>
-                      <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Valorar</span>
                     </summary>
                     <form action={submitLeagueFeedback} className="pt-3">
                       <input type="hidden" name="league_id" value={L.id} />
@@ -324,7 +322,6 @@ export default async function PlayerPage({
             <details className="fold">
               <summary className="fold__summary">
                 <span className="text-sm text-muted">Publica un cartel si buscas mesa.</span>
-                <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
               </summary>
               <div className="pt-3">
             <p className="subtitle-flavor mb-4">
@@ -407,9 +404,6 @@ export default async function PlayerPage({
               </Link>
               .
             </p>
-            <Link href="/cuenta" className="btn btn-ghost btn-sm">
-              Abrir cuenta
-            </Link>
           </Panel>
 
           {profile.role === "jugador" && (

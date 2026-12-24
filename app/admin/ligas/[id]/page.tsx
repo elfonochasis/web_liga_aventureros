@@ -166,9 +166,9 @@ export default async function AdminLeaguePage({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="title-epic text-3xl md:text-4xl">{league.name}</h1>
         <div className="flex flex-wrap gap-2">
-          <Link href={`/admin/ligas/${league.id}/stats`} className="btn btn-sm">Estadísticas</Link>
-          <Link href={`/admin/ligas/${league.id}/tienda`} className="btn btn-sm">Tienda</Link>
-          <Link href={`/ligas/${league.slug}`} className="btn btn-ghost btn-sm">Ver página pública</Link>
+          <Link href={`/admin/ligas/${league.id}/stats`} className="quiet-link">Estadísticas</Link>
+          <Link href={`/admin/ligas/${league.id}/tienda`} className="quiet-link">Tienda</Link>
+          <Link href={`/ligas/${league.slug}`} className="quiet-link">Ver página pública</Link>
         </div>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
@@ -207,11 +207,11 @@ export default async function AdminLeaguePage({
       </p>
 
       {/* Índice fijo: la página es larga (edicto + packs + aventuras); saltar sin hacer scroll a ciegas. */}
-      <nav className="page-index" aria-label="Secciones de la liga">
-        <a href="#edicto" className="btn btn-ghost btn-sm">Edicto</a>
-        <a href="#packs" className="btn btn-ghost btn-sm">Packs</a>
-        <a href="#aventuras" className="btn btn-ghost btn-sm">Aventuras ({adventures.length})</a>
-        <a href="#peligro" className="btn btn-ghost btn-sm">Zona de peligro</a>
+      <nav className="page-index quiet-tabs" aria-label="Secciones de la liga">
+        <a href="#edicto" className="quiet-tab">Edicto</a>
+        <a href="#packs" className="quiet-tab">Packs</a>
+        <a href="#aventuras" className="quiet-tab">Aventuras ({adventures.length})</a>
+        <a href="#peligro" className="quiet-tab">Zona de peligro</a>
       </nav>
 
       <SectionTabs
@@ -229,7 +229,6 @@ export default async function AdminLeaguePage({
               Reglas, pautas de forja, puntuación, fechas y tienda. Estado:{" "}
               <span className="text-gold">{league.status === "borrador" ? "en preparación" : "convocada"}</span>.
             </span>
-            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Editar</span>
           </summary>
         <form action={updateLeague} className="mt-4 flex flex-col gap-6">
           <input type="hidden" name="league_id" value={league.id} />

@@ -35,11 +35,11 @@ export function HeroSheetToggle() {
   if (!ctx) return null;
   const { view, setView } = ctx;
   return (
-    <div className="hero-sheet-mode" role="group" aria-label="Vista de la hoja">
-      <button type="button" className={`btn btn-sm ${view === "simple" ? "" : "btn-ghost"}`} aria-pressed={view === "simple"} onClick={() => setView("simple")}>
+    <div className="view-mode-switch hero-sheet-mode" role="group" aria-label="Vista de la hoja">
+      <button type="button" className={view === "simple" ? "is-active" : ""} aria-pressed={view === "simple"} onClick={() => setView("simple")}>
         Simple
       </button>
-      <button type="button" className={`btn btn-sm ${view === "classic" ? "" : "btn-ghost"}`} aria-pressed={view === "classic"} onClick={() => setView("classic")}>
+      <button type="button" className={view === "classic" ? "is-active" : ""} aria-pressed={view === "classic"} onClick={() => setView("classic")}>
         Clásico
       </button>
     </div>

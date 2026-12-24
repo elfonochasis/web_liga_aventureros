@@ -104,17 +104,17 @@ export default async function CuentaPage({
       />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Link href="/cuenta/notificaciones" className="btn btn-sm">
+      <nav className="quiet-tabs mb-6" aria-label="Atajos de cuenta">
+        <Link href="/cuenta/notificaciones" className="quiet-tab">
           Notificaciones{unreadCount > 0 ? ` (${unreadCount})` : ""}
         </Link>
-        <Link href="/jugador" className="btn btn-ghost btn-sm">
+        <Link href="/jugador" className="quiet-tab">
           Mis héroes
         </Link>
-        <Link href="/tutorial" className="btn btn-ghost btn-sm">
+        <Link href="/tutorial" className="quiet-tab">
           Tutorial
         </Link>
-      </div>
+      </nav>
 
       <Panel title="Avisos del navegador" icon="scroll-quill" className="mb-4">
         <PushOptIn vapidPublicKey={getVapidPublicKey()} />

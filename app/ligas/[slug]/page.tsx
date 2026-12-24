@@ -94,13 +94,6 @@ export default async function LeaguePage({
           ...(league.shop_enabled
             ? [{ href: `/ligas/${league.slug}/tienda`, label: "Tienda", icon: "open-treasure-chest" as const }]
             : []),
-          {
-            href: profile
-              ? `/jugador/heroes/nuevo?liga=${league.slug}`
-              : `/login?next=${encodeURIComponent(`/jugador/heroes/nuevo?liga=${league.slug}`)}`,
-            label: "Forjar",
-            icon: "anvil-impact" as const,
-          },
         ]}
       />
 

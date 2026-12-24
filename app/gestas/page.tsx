@@ -66,12 +66,17 @@ export default async function GestasWallPage({
         </div>
       </PageHeading>
 
-      <nav className="section-tabs mb-4 justify-center" aria-label="Filtros">
+      <nav className="section-tabs quiet-tabs mb-4" aria-label="Filtros">
         {filters.map((f) => {
           const filterKind = f.href === "/gestas" ? "" : new URL(f.href, "http://local").searchParams.get("kind") ?? "";
           const active = kind === filterKind;
           return (
-            <Link key={f.href} href={f.href} className={`btn btn-sm ${active ? "btn-blood" : "btn-ghost"}`}>
+            <Link
+              key={f.href}
+              href={f.href}
+              className={`quiet-tab ${active ? "is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
               {f.label}
             </Link>
           );

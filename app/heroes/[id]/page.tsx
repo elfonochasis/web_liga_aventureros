@@ -165,10 +165,10 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
               cardType="hero"
               cardId={hero.id}
             />
-            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
+            <a href={`/api/heroes/${hero.id}/pdf`} className="quiet-link">
               PDF Liga
             </a>
-            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+            <a href={`/api/heroes/${hero.id}/foundry`} className="quiet-link" title="Exportar la ficha para Foundry VTT">
               Foundry VTT
             </a>
           </div>

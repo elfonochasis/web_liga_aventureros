@@ -979,7 +979,7 @@ export function HeroWizard({
                     style={{ width: `${gold > 0 ? Math.min(100, (spent / gold) * 100) : 0}%` }}
                   />
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="quiet-tabs" role="tablist" aria-label="Tipo de equipo">
                   {(
                     [
                       ["weapon", "Armas"],
@@ -990,7 +990,9 @@ export function HeroWizard({
                     <button
                       key={id}
                       type="button"
-                      className={`btn btn-sm ${gearTab === id ? "btn-blood" : "btn-ghost"}`}
+                      role="tab"
+                      className={`quiet-tab ${gearTab === id ? "is-active" : ""}`}
+                      aria-selected={gearTab === id}
                       onClick={() => setGearTab(id)}
                     >
                       {label}

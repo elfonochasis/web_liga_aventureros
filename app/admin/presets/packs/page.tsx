@@ -93,14 +93,14 @@ export default async function AdminPackPresetsPage({
       </Panel>
 
       <Panel title={`Nuevo kit · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}>
-        <div className="mb-4 flex flex-wrap gap-2">
-          <Link href="/admin/presets/packs?system=aventuras" className={`btn btn-sm ${system === "aventuras" ? "" : "btn-ghost"}`}>
+        <nav className="quiet-tabs mb-4" aria-label="Sistema">
+          <Link href="/admin/presets/packs?system=aventuras" className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}>
             Aventuras
           </Link>
-          <Link href="/admin/presets/packs?system=cronicas" className={`btn btn-sm ${system === "cronicas" ? "" : "btn-ghost"}`}>
+          <Link href="/admin/presets/packs?system=cronicas" className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}>
             Crónicas
           </Link>
-        </div>
+        </nav>
         <form action={upsertPackPreset} className="grid gap-3 md:grid-cols-2">
           <input type="hidden" name="back" value={`/admin/presets/packs?system=${system}`} />
           <input type="hidden" name="game_system" value={system} />

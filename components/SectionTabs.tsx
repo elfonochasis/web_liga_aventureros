@@ -45,14 +45,14 @@ export function SectionTabs({
   if (tabs.length === 0) return null;
 
   const nav = (
-    <nav className="section-tabs" aria-label={label}>
+    <nav className="section-tabs quiet-tabs" aria-label={label}>
       {tabs.map((t) => {
         const on = selected === t.id;
         return (
           <button
             key={t.id}
             type="button"
-            className={`btn btn-sm ${on ? "btn-blood" : "btn-ghost"}`}
+            className={`quiet-tab ${on ? "is-active" : ""}`}
             aria-pressed={on}
             onClick={() => {
               setActive(t.id);

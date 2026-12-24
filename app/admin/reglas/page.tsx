@@ -115,7 +115,6 @@ export default async function AdminReglasPage({
       <details className="fold mb-4">
         <summary className="fold__summary">
           <span className="font-heading text-gold">Importar catálogos</span>
-          <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
         </summary>
       <Panel title="Importar desde JSON" className="mt-3">
         <p className="mb-3 text-sm text-muted">
@@ -143,7 +142,7 @@ export default async function AdminReglasPage({
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
-      <nav className="mb-4 flex flex-wrap gap-2">
+      <nav className="quiet-tabs mb-2" aria-label="Catálogo">
         {[
           ["items", "Objetos"],
           ["spells", "Conjuros"],
@@ -154,23 +153,28 @@ export default async function AdminReglasPage({
           <Link
             key={id}
             href={`/admin/reglas?tab=${id}${system ? `&system=${system}` : ""}`}
-            className={`btn btn-sm ${tab === id ? "btn-blood" : "btn-ghost"}`}
+            className={`quiet-tab ${tab === id ? "is-active" : ""}`}
+            aria-current={tab === id ? "page" : undefined}
           >
             {label}
           </Link>
         ))}
-        <Link href={`/admin/reglas?tab=${tab}`} className={`btn btn-sm ${!system ? "btn-blood" : "btn-ghost"}`}>
+      </nav>
+      <nav className="quiet-tabs mb-4" aria-label="Sistema">
+        <Link href={`/admin/reglas?tab=${tab}`} className={`quiet-tab ${!system ? "is-active" : ""}`} aria-current={!system ? "page" : undefined}>
           Todos
         </Link>
         <Link
           href={`/admin/reglas?tab=${tab}&system=aventuras`}
-          className={`btn btn-sm ${system === "aventuras" ? "btn-blood" : "btn-ghost"}`}
+          className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}
+          aria-current={system === "aventuras" ? "page" : undefined}
         >
           Aventuras
         </Link>
         <Link
           href={`/admin/reglas?tab=${tab}&system=cronicas`}
-          className={`btn btn-sm ${system === "cronicas" ? "btn-blood" : "btn-ghost"}`}
+          className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}
+          aria-current={system === "cronicas" ? "page" : undefined}
         >
           Crónicas
         </Link>

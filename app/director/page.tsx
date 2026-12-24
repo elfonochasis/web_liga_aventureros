@@ -294,7 +294,6 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                   ? "Crea la Compañía, comparte el código de invitación con tus jugadores e inscríbela en una Liga desde su ficha."
                   : "¿Diriges otra mesa? Funda una nueva Compañía."}
               </span>
-              <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Fundar</span>
             </summary>
           <form action={createGroup} className="mt-4 flex flex-col gap-4">
             <label className="field">

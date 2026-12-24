@@ -27,11 +27,18 @@ export async function AdminActions({
   return (
     <div className={`flex flex-wrap items-center justify-center gap-2 ${className}`}>
       <span className="label tracking-widest text-muted-strong">{label}</span>
-      {actions.map((a) => (
-        <Link key={a.href + a.label} href={a.href} className={`btn btn-sm ${a.variant ?? "btn-ghost"}`}>
-          {a.label}
-        </Link>
-      ))}
+      {actions.map((a) => {
+        const primary = a.variant === "btn-blood" || a.variant === "btn-mana";
+        return (
+          <Link
+            key={a.href + a.label}
+            href={a.href}
+            className={primary ? `btn btn-sm ${a.variant}` : "quiet-link"}
+          >
+            {a.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

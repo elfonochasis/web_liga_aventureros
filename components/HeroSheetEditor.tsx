@@ -95,7 +95,7 @@ export function HeroSheetEditor({
                   </SubmitButton>
                 </form>
               )}
-              <Link href={`/jugador/heroes/${hero.id}/nivel`} className="btn btn-ghost btn-sm">
+              <Link href={`/jugador/heroes/${hero.id}/nivel`} className="quiet-link">
                 Subida de nivel
               </Link>
             </>

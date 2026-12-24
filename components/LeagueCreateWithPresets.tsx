@@ -39,17 +39,19 @@ export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="view-mode-switch" role="group" aria-label="Modo de convocatoria">
         <button
           type="button"
-          className={`btn btn-sm ${mode === "basic" ? "" : "btn-ghost"}`}
+          className={mode === "basic" ? "is-active" : ""}
+          aria-pressed={mode === "basic"}
           onClick={() => setMode("basic")}
         >
           Básico
         </button>
         <button
           type="button"
-          className={`btn btn-sm ${mode === "advanced" ? "" : "btn-ghost"}`}
+          className={mode === "advanced" ? "is-active" : ""}
+          aria-pressed={mode === "advanced"}
           onClick={() => setMode("advanced")}
         >
           Avanzado

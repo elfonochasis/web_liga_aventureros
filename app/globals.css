@@ -283,18 +283,18 @@
     gap: 0.25rem;
     margin-bottom: 1.5rem;
   }
-  .status-filters .btn {
+  .status-filters .quiet-tab {
     flex: 0 0 auto;
     padding-inline: 0.35rem;
     white-space: nowrap;
   }
   @media (max-width: 22.5rem) {
     .status-filters { gap: 0.2rem; }
-    .status-filters .btn { padding-inline: 0.2rem; font-size: 0.75rem; }
+    .status-filters .quiet-tab { padding-inline: 0.2rem; font-size: 0.75rem; }
   }
   @media (min-width: 28rem) {
     .status-filters { gap: 0.5rem; }
-    .status-filters .btn { padding-inline: 0.7rem; }
+    .status-filters .quiet-tab { padding-inline: 0.7rem; }
   }
 
   /* ---------------------------------------------------------- formularios */
@@ -1102,6 +1102,76 @@
   .league-tab-extra { color: var(--color-gold); }
   .league-tab svg { color: var(--color-gold-dark); flex-shrink: 0; }
   .league-tab.is-active svg, .league-tab:hover svg { color: var(--color-gold); }
+  /* Pestañas, filtros e índices: se recorren. El botón de piedra queda para ejecutar. */
+  .quiet-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.15rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .quiet-tabs:not(.section-tabs):not(.page-index):not(.status-filters) {
+    margin-bottom: 1rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 2px solid #1a1612;
+    box-shadow: 0 1px 0 #3a3229;
+  }
+  .quiet-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    color: var(--color-muted-strong);
+    background: transparent;
+    border: 2px solid transparent;
+    border-bottom-width: 0;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .quiet-tab:hover { color: var(--color-gold-bright); text-decoration: none; }
+  .quiet-tab:focus-visible {
+    color: var(--color-gold-bright);
+    outline: 2px solid #a8843f;
+    outline-offset: 2px;
+  }
+  .quiet-tab.is-active,
+  .quiet-tab[aria-current="page"],
+  .quiet-tab[aria-pressed="true"] {
+    color: var(--color-gold-bright);
+    background: #0b0908;
+    border-color: #3a3229 #3a3229 transparent;
+    box-shadow: inset 2px 2px 0 #000;
+  }
+  .quiet-tab svg { color: var(--color-gold-dark); flex-shrink: 0; }
+  .quiet-tab.is-active svg, .quiet-tab:hover svg { color: var(--color-gold); }
+  /* Destinos secundarios: exportar, volver, abrir un listado. */
+  .quiet-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.45rem;
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-gold);
+    text-decoration: none;
+  }
+  .quiet-link:hover { color: var(--color-gold-bright); text-decoration: underline; text-underline-offset: 0.2em; }
+  .quiet-link:focus-visible {
+    color: var(--color-gold-bright);
+    outline: 2px solid #a8843f;
+    outline-offset: 2px;
+  }
 
   .view-mode-switch {
     display: inline-flex;
@@ -1284,6 +1354,7 @@
     scrollbar-width: thin;
   }
   .page-index a { flex-shrink: 0; }
+  .page-index.quiet-tabs { gap: 0.15rem; }
 
   /* Navegacion de secciones en fichas y hubs (misma piel que page-index) */
   .section-tabs {
@@ -1304,6 +1375,7 @@
   .section-tabs button {
     flex-shrink: 0;
   }
+  .section-tabs.quiet-tabs { gap: 0.15rem; }
 
   /* Ficha: pestañas + PG/CA/atributos se pegan juntos bajo la esquina de cuenta. */
   .section-tabs-stick {
@@ -1346,6 +1418,7 @@
     padding: 0.4rem 0 0.55rem;
     background: rgba(11, 9, 8, 0.94);
   }
+  .admin-nav .quiet-tabs { margin-bottom: 0; }
 
   .page-shell { padding-bottom: 2.5rem; }
   .hub-header {
@@ -1418,6 +1491,7 @@
 
   /* Ficha: cabecera baja; PG, CA y atributos viven en la tira pegada a las pestañas. */
   .hero-sheet .hero-sheet-mode { margin-bottom: 0; }
+  .hero-sheet-mode.view-mode-switch button { min-height: 2.75rem; }
   .hero-sheet-head .hero-sheet-mode { margin-bottom: 0; }
   .hero-sheet .section-tabs { margin-bottom: 0.35rem; }
   .hero-sheet .section-tabs-stick .section-tabs { margin-bottom: 0; }
@@ -1447,7 +1521,8 @@
   .hero-sheet-head__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    align-items: center;
+    gap: 0.25rem 0.4rem;
   }
   .hero-sheet-head .hero-attrs { margin-top: 0.1rem; }
   .hero-sheet-head .hero-attrs__cell { padding: 0.28rem 0.15rem; }
