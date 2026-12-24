@@ -36,7 +36,7 @@ export default async function NotificacionesPage({
   const unread = rows.filter((r) => !r.read_at).length;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-4xl px-4 py-6">
       <Link href="/cuenta" className="btn btn-ghost btn-sm mb-6">
         ← Cuenta
       </Link>

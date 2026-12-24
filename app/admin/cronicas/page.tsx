@@ -22,7 +22,7 @@ export default async function AdminChroniclesPage({ searchParams }: { searchPara
   const leagues = (l ?? []) as Pick<League, "id" | "name">[];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <PageHeading title="Scriptorium" icon="quill-ink" subtitle="Aquí se escribe la narrativa que une todas las partidas de la Liga." />
       <AdminNav current="/admin/cronicas" />
       <Flash ok={sp.ok} err={sp.err} />

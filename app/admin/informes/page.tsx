@@ -31,15 +31,15 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
   const back = `/admin/informes${estado ? `?estado=${estado}` : ""}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <PageHeading title="Informes de misión" icon="tied-scroll" subtitle="El Gran Maestre puede validar, reabrir o anular cualquier informe. Anular revierte niveles, bajas, PX y oro." />
       <AdminNav current="/admin/informes" />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <nav className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
-        <Link href="/admin/informes" className={`btn btn-sm w-full sm:w-auto ${!estado ? "btn-blood" : "btn-ghost"}`}>Todos</Link>
+      <nav className="status-filters" aria-label="Filtrar informes por estado">
+        <Link href="/admin/informes" className={`btn btn-sm ${!estado ? "btn-blood" : "btn-ghost"}`}>Todos</Link>
         {(Object.keys(reportStatusLabel) as ReportStatus[]).map((s) => (
-          <Link key={s} href={`/admin/informes?estado=${s}`} className={`btn btn-sm w-full sm:w-auto ${estado === s ? "btn-blood" : "btn-ghost"}`}>{reportStatusLabel[s]}</Link>
+          <Link key={s} href={`/admin/informes?estado=${s}`} className={`btn btn-sm ${estado === s ? "btn-blood" : "btn-ghost"}`}>{reportStatusLabel[s]}</Link>
         ))}
       </nav>
 

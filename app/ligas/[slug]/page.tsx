@@ -85,7 +85,7 @@ export default async function LeaguePage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
       <LeagueTabs
         slug={league.slug}
         tabs={tabs}
@@ -105,8 +105,8 @@ export default async function LeaguePage({
       />
 
       {current === "resumen" && (
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="flex flex-col gap-8 lg:col-span-2">
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="flex flex-col gap-4 lg:col-span-2">
             <article className="parchment">
               {league.description ? (
                 <RichText text={league.description} dropCap />
@@ -114,20 +114,14 @@ export default async function LeaguePage({
                 <p>El Consejo aún no ha redactado el pregón de esta liga.</p>
               )}
             </article>
-            <article className="parchment">
-              <h2>Reglas de la liga</h2>
+            <details className="fold parchment">
+              <summary className="fold__summary gothic text-lg text-ink">Reglas de la liga</summary>
               {league.rules ? <RichText text={league.rules} /> : <p>Las reglas aún no se han publicado.</p>}
               <h2>Periodicidad</h2>
               <p>{league.periodicity ?? "Por anunciar."}</p>
-              {league.prizes && (
-                <>
-                  <h2>Premios</h2>
-                  <RichText text={league.prizes} />
-                </>
-              )}
-            </article>
-            <article className="parchment">
-              <h2>Forja de héroes</h2>
+            </details>
+            <details className="fold parchment">
+              <summary className="fold__summary gothic text-lg text-ink">Forja de héroes</summary>
               {league.hero_creation_guidelines ? (
                 <RichText text={league.hero_creation_guidelines} />
               ) : (
@@ -155,9 +149,9 @@ export default async function LeaguePage({
                   Forjar para esta liga
                 </Link>
               </p>
-            </article>
+            </details>
           </div>
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-6">
             <Panel title="Datos de la liga" icon="spell-book">
               <dl className="text-sm">
                 <div className="stat-line">
@@ -306,7 +300,7 @@ export default async function LeaguePage({
       )}
 
       {current === "clasificacion" && (
-        <div className="flex flex-col gap-10">
+        <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Compañías" icon="swords-emblem">
             <GroupRankTable rows={groupStats} />
           </Panel>

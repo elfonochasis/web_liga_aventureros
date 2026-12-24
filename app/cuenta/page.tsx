@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { Flash, PageHeading, Panel, Portrait } from "@/components/ui";
+import { Flash, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { updateProfile } from "@/app/jugador/actions";
 import { changePassword, requestAccountDeletion } from "@/app/cuenta/security-actions";
@@ -95,7 +95,7 @@ export default async function CuentaPage({
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <PageShell width="read">
       <PageHeading
         icon="hood"
         title="Mi cuenta"
@@ -116,11 +116,11 @@ export default async function CuentaPage({
         </Link>
       </div>
 
-      <Panel title="Avisos del navegador" icon="scroll-quill" className="mb-8">
+      <Panel title="Avisos del navegador" icon="scroll-quill" className="mb-4">
         <PushOptIn vapidPublicKey={getVapidPublicKey()} />
       </Panel>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
         <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil" id="perfil">
           <div className="mb-4">
             <p className="font-heading text-gold-bright">{profile.display_name}</p>
@@ -261,6 +261,6 @@ export default async function CuentaPage({
           )}
         </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

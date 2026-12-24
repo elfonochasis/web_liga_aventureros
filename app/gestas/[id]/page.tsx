@@ -96,10 +96,10 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8">
-      <header className="mb-8 text-center">
+    <div className="page-shell mx-auto max-w-4xl px-4 py-6">
+      <header className="mb-4 text-center">
         <p className="label mb-2">Gesta validada</p>
-        <h1 className="title-epic text-5xl sm:text-6xl">{title}</h1>
+        <h1 className="title-tool text-3xl sm:text-4xl">{title}</h1>
         <p className="mt-2 text-muted">
           {fmtDate(report.played_on)}
           {report.groups && (
@@ -118,7 +118,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
         <div className="mt-2 flex justify-center">
           <ValidatedBadge validated />
         </div>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-3 flex justify-center">
           <ShareMenu
             url={url}
             title={gestaShare.title}
@@ -138,7 +138,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
         </Panel>
       )}
 
-      <Panel title="Resultados" className="mt-8">
+      <Panel title="Resultados" className="mt-5">
         <p className="mb-4 text-sm text-muted">
           <span className="t-red">{fmtNum(totals.e)} enemigos</span>
           <span className="t-grey"> · </span>
@@ -169,7 +169,7 @@ export default async function GestaPage({ params }: { params: Promise<{ id: stri
         </ul>
       </Panel>
 
-      <div className="mt-8">
+      <div className="mt-5">
         <SocialBlock targetType="gesta" targetId={report.id} path={publicPath} />
       </div>
     </div>

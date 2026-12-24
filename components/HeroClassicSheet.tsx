@@ -7,7 +7,6 @@
 import { useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
-import { HeroAttrSockets } from "@/components/HeroAttrSockets";
 import { HeroLoadLine } from "@/components/HeroLoadLine";
 import { Panel, Portrait } from "@/components/ui";
 import { toggleInventoryEquipped } from "@/app/jugador/actions";
@@ -20,7 +19,6 @@ import {
   type EquipSlotId,
   type SlottedItem,
 } from "@/lib/heroes/equip-slots";
-import { itemMetaChips } from "@/lib/rules/display";
 import { resolveCatalogIcon } from "@/lib/rules/icons";
 import type { CatalogItem, Spell } from "@/lib/rules";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
@@ -56,7 +54,6 @@ function SlotCell({
   row,
   open,
   onOpen,
-  onPeek,
   drop,
   onPointerDown,
   onOpenClick,
@@ -65,7 +62,6 @@ function SlotCell({
   row?: SlottedItem;
   open: boolean;
   onOpen?: () => void;
-  onPeek?: (id: string | null) => void;
   drop?: {
     legal: boolean;
     onDragOver: (event: DragEvent) => void;
@@ -86,6 +82,7 @@ function SlotCell({
     <div
       className={`hero-slot hero-slot--${id}${open ? " is-open" : ""}${drop?.legal ? " is-target" : ""}`}
       data-drop-slot={drop ? id : undefined}
+      data-tip={row ? name : undefined}
       onDragOver={drop?.onDragOver}
       onDrop={drop?.onDrop}
     >
@@ -95,14 +92,9 @@ function SlotCell({
           className="hero-slot__open"
           aria-expanded={open}
           aria-label={name}
-          title={name}
           draggable={!!drop?.onDragStart}
           onDragStart={drop?.onDragStart}
           onPointerDown={onPointerDown}
-          onMouseEnter={() => onPeek?.(row.item.id)}
-          onMouseLeave={() => onPeek?.(null)}
-          onFocus={() => onPeek?.(row.item.id)}
-          onBlur={() => onPeek?.(null)}
           onClick={onOpenClick ?? onOpen}
         >
           {glyph}
@@ -121,7 +113,6 @@ function PackCell({
   row,
   open,
   onOpen,
-  onPeek,
   onDragStart,
   onPointerDown,
   onOpenClick,
@@ -129,54 +120,26 @@ function PackCell({
   row: SlottedItem;
   open: boolean;
   onOpen: () => void;
-  onPeek: (id: string | null) => void;
   onDragStart?: (event: DragEvent) => void;
   onPointerDown?: (event: ReactPointerEvent) => void;
   onOpenClick?: () => void;
 }) {
   const name = itemName(row);
   return (
-    <div className={`hero-slot${open ? " is-open" : ""}`}>
+    <div className={`hero-slot${open ? " is-open" : ""}`} data-tip={name}>
       <button
         type="button"
         className="hero-slot__open"
         aria-expanded={open}
         aria-label={name}
-        title={name}
         draggable={!!onDragStart}
         onDragStart={onDragStart}
         onPointerDown={onPointerDown}
-        onMouseEnter={() => onPeek(row.item.id)}
-        onMouseLeave={() => onPeek(null)}
-        onFocus={() => onPeek(row.item.id)}
-        onBlur={() => onPeek(null)}
         onClick={onOpenClick ?? onOpen}
       >
         <IconSlot name={itemIcon(row)} size={48} />
       </button>
       {row.item.qty > 1 ? <span className="hero-slot__qty tabular-nums">{row.item.qty}</span> : null}
-    </div>
-  );
-}
-
-function ItemInspect({ row, equipped }: { row: SlottedItem; equipped?: boolean }) {
-  const name = itemName(row);
-  const chips = row.catalog ? itemMetaChips(row.catalog, { equipped, qty: row.item.qty }) : [];
-  return (
-    <div className="hero-inspect">
-      <p className="hero-inspect__name">{name}</p>
-      {chips.length > 0 ? (
-        <p className="hero-inspect__meta">
-          {chips.map((chip) => (
-            <span key={chip.key}>{chip.label}</span>
-          ))}
-        </p>
-      ) : (
-        <p className="hero-inspect__meta">
-          <span>×{row.item.qty}</span>
-          {equipped ? <span>Equipado</span> : null}
-        </p>
-      )}
     </div>
   );
 }
@@ -213,7 +176,7 @@ export function HeroClassicSheet({
   itemActions,
   spellActions,
   spellFooter,
-  ac,
+  focus = "all",
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
@@ -223,10 +186,10 @@ export function HeroClassicSheet({
   itemActions?: (item: HeroInventoryItem) => ReactNode;
   spellActions?: (row: HeroSpellRow) => ReactNode;
   spellFooter?: ReactNode;
-  ac?: number | null;
+  /** all: mesa completa. personaje: muñeco. mochila: casillas y libro. */
+  focus?: "all" | "personaje" | "mochila";
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [peekId, setPeekId] = useState<string | null>(null);
   const [openSpell, setOpenSpell] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropError, setDropError] = useState<string | null>(null);
@@ -247,8 +210,6 @@ export function HeroClassicSheet({
     byLevel.set(level, list);
   }
   const levels = [...byLevel.keys()].sort((a, b) => a - b);
-  const inspectId = openId ?? peekId;
-  const inspectRow = inspectId ? inventory.find((item) => item.id === inspectId) : undefined;
   const openRow = openId ? inventory.find((item) => item.id === openId) : undefined;
   const toggle = (id: string) => setOpenId((cur) => (cur === id ? null : id));
   const dragRow = dragId ? inventory.find((item) => item.id === dragId) : undefined;
@@ -383,7 +344,8 @@ export function HeroClassicSheet({
         </form>
       ) : null}
 
-      <div className="hero-desk">
+      <div className={focus === "all" ? "hero-desk" : "hero-desk hero-desk--solo"}>
+        {focus !== "mochila" ? (
         <Panel title="Personaje" icon="visored-helm" className="hero-desk__char">
           <div className="hero-doll" onDragEnd={() => setDragId(null)}>
             {EQUIP_SLOTS.map((id) => {
@@ -398,7 +360,6 @@ export function HeroClassicSheet({
                   open={!!row && openId === row.item.id}
                   onOpen={row ? () => toggle(row.item.id) : undefined}
                   onOpenClick={row ? openUnlessDragged(row.item.id) : undefined}
-                  onPeek={setPeekId}
                   onPointerDown={row && !twoHand && editable ? startPointer(row.item.id) : undefined}
                   drop={slotDrop(id, row, twoHand)}
                 />
@@ -411,10 +372,8 @@ export function HeroClassicSheet({
               </div>
             </div>
           </div>
-          <HeroAttrSockets hero={hero} />
-          <p className="hero-desk__vitals tabular-nums">
-            {hero.hp}/{hero.hp_max} PG · CA {ac ?? hero.ac ?? "—"} · {hero.gold} mo
-          </p>
+          {/* PG, CA y atributos viven en la tira pegada; aquí solo el oro, que esa tira no muestra. */}
+          <p className="hero-desk__vitals tabular-nums">{hero.gold} mo</p>
           <HeroLoadLine hero={hero} inventory={inventory} catalogOf={catalogOf} />
           {editable ? <p className="text-sm text-muted-strong">Arrastra un objeto a un hueco, o ábrelo para Equipar.</p> : null}
           {dropError ? (
@@ -433,8 +392,7 @@ export function HeroClassicSheet({
                     open={openId === row.item.id}
                     onOpen={() => toggle(row.item.id)}
                     onOpenClick={openUnlessDragged(row.item.id)}
-                    onPeek={setPeekId}
-                    onPointerDown={editable ? startPointer(row.item.id) : undefined}
+                      onPointerDown={editable ? startPointer(row.item.id) : undefined}
                     onDragStart={editable ? startDrag(row.item.id) : undefined}
                   />
                 ))}
@@ -442,7 +400,9 @@ export function HeroClassicSheet({
             </>
           )}
         </Panel>
+        ) : null}
 
+        {focus !== "personaje" ? (
         <Panel title="Mochila" icon="backpack" className="hero-desk__bag">
           <div
             className={`hero-pack-drop${dragId ? " is-target" : ""}`}
@@ -458,7 +418,6 @@ export function HeroClassicSheet({
                   open={openId === row.item.id}
                   onOpen={() => toggle(row.item.id)}
                   onOpenClick={openUnlessDragged(row.item.id)}
-                  onPeek={setPeekId}
                   onPointerDown={editable ? startPointer(row.item.id) : undefined}
                   onDragStart={editable ? startDrag(row.item.id) : undefined}
                 />
@@ -470,8 +429,10 @@ export function HeroClassicSheet({
             {pack.length === 0 ? <p className="hero-pack__empty text-sm text-muted-strong">Nada en la mochila.</p> : null}
           </div>
         </Panel>
+        ) : null}
       </div>
 
+      {/* El nombre sale en el popout del hueco; la barra inferior solo abre el detalle. */}
       <div className="hero-inspect-slot" aria-live="polite">
         {openRow ? (
           <ItemDetail
@@ -479,13 +440,10 @@ export function HeroClassicSheet({
             equipped={openRow.equipped}
             actions={itemActions?.(openRow)}
           />
-        ) : inspectRow ? (
-          <ItemInspect row={{ item: inspectRow, catalog: catalogOf(inspectRow) }} equipped={inspectRow.equipped} />
-        ) : (
-          <p className="hero-inspect hero-inspect--idle text-sm text-muted-strong">Señala un objeto para ver su nombre.</p>
-        )}
+        ) : null}
       </div>
 
+      {focus !== "personaje" ? (
       <Panel title="Libro de conjuros" icon="spell-book">
         {spells.length === 0 && <p className="text-sm text-muted-strong">Sin conjuros anotados.</p>}
         <div className="hero-spellbook">
@@ -532,6 +490,7 @@ export function HeroClassicSheet({
         </div>
         {spellFooter}
       </Panel>
+      ) : null}
     </div>
   );
 }

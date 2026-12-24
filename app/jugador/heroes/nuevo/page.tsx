@@ -115,8 +115,8 @@ export default async function NuevoHeroePage({
     : "Elige Aventuras o Crónicas y completa la ficha paso a paso.";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <Link href="/jugador" className="btn btn-ghost btn-sm mb-8">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
+      <Link href="/jugador" className="btn btn-ghost btn-sm mb-2">
         ← Mis héroes
       </Link>
       <PageHeading title={title} subtitle={subtitle} icon="horned-helm" helpKey="forja" />

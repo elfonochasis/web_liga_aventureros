@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
-import { Flash, PageHeading, Panel } from "@/components/ui";
+import { Flash, PageHeading, PageShell, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero, HeroInventoryItem, League, LeagueShopListing } from "@/lib/types";
 import { findItem, resolveGameSystem } from "@/lib/rules";
@@ -32,13 +32,13 @@ export default async function LeagueShopPage({
   await hydrateRules();
   if (!L.shop_enabled) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <PageShell width="read">
         <PageHeading level={2} title="Tienda cerrada" subtitle={L.name} icon="open-treasure-chest" />
         <p className="text-muted">El Consejo aún no ha abierto el mercado de esta liga.</p>
         <Link href={`/ligas/${slug}`} className="btn btn-ghost mt-4">
           ← Liga
         </Link>
-      </div>
+      </PageShell>
     );
   }
 
@@ -66,10 +66,7 @@ export default async function LeagueShopPage({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <Link href={`/ligas/${slug}`} className="btn btn-ghost btn-sm mb-6">
-        ← {L.name}
-      </Link>
+    <PageShell width="list">
       <PageHeading
         level={2}
         title="Mercado de la liga"
@@ -89,38 +86,22 @@ export default async function LeagueShopPage({
       )}
 
       {heroes.length > 0 && (
-        <form className="mb-6">
-          <label className="field max-w-sm">
-            <span>Héroe comprador</span>
-            <select className="input" name="hero" defaultValue={heroId} onChange={() => undefined}>
-              {heroes.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name} · {h.gold} mo
-                </option>
-              ))}
-            </select>
-          </label>
-          <noscript>
-            <button className="btn btn-sm mt-2" type="submit">
-              Cambiar
-            </button>
-          </noscript>
-          {/* Enlace rápido por héroe */}
-          <div className="mt-2 flex flex-wrap gap-2">
-            {heroes.map((h) => (
-              <Link
-                key={h.id}
-                href={`/ligas/${slug}/tienda?hero=${h.id}`}
-                className={`btn btn-sm ${h.id === heroId ? "btn-blood" : "btn-ghost"}`}
-              >
-                {h.name}
-              </Link>
-            ))}
-          </div>
-        </form>
+        /* Un héroe se elige por enlace: el select anterior no navegaba. */
+        <nav className="mb-4 flex flex-wrap gap-2" aria-label="Héroe comprador">
+          {heroes.map((h) => (
+            <Link
+              key={h.id}
+              href={`/ligas/${slug}/tienda?hero=${h.id}`}
+              className={`btn btn-sm ${h.id === heroId ? "btn-blood" : "btn-ghost"}`}
+            >
+              {h.name} · {h.gold} mo
+            </Link>
+          ))}
+        </nav>
       )}
 
-      <Panel title="Escaparate" className="mb-8">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Panel title="Escaparate">
         {shop.length === 0 && <p className="text-muted">El almacén está vacío.</p>}
         <ul className="flex flex-col gap-2">
           {shop.map((r) => {
@@ -162,7 +143,7 @@ export default async function LeagueShopPage({
         </ul>
       </Panel>
 
-      {hero && (
+      {hero ? (
         <Panel title={`Vender desde ${hero.name}`}>
           {inventory.length === 0 && <p className="text-muted">Inventario vacío.</p>}
           <ul className="flex flex-col gap-2">
@@ -186,7 +167,12 @@ export default async function LeagueShopPage({
             })}
           </ul>
         </Panel>
+      ) : (
+        <Panel title="Vender">
+          <p className="text-muted">Elige un héroe para ver su inventario.</p>
+        </Panel>
       )}
-    </div>
+      </div>
+    </PageShell>
   );
 }

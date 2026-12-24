@@ -3,7 +3,7 @@ import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
-import { PageHeading, Panel } from "@/components/ui";
+import { PageHeading, PageShell, Panel } from "@/components/ui";
 import { parseViewMode, VIEW_MODE_COOKIE } from "@/lib/view-mode";
 
 export const metadata: Metadata = socialMetadata({
@@ -131,7 +131,7 @@ export default async function TutorialPage() {
     role === "guest" ? "visitante" : role === "admin" ? "Gran Maestre" : role === "director" ? "Director" : "aventurero";
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <PageShell width="read">
       <PageHeading
         icon="spell-book"
         title="Tutorial"
@@ -139,7 +139,7 @@ export default async function TutorialPage() {
         helpKey="tutorial"
       />
 
-      <ol className="flex flex-col gap-6">
+      <ol className="flex flex-col gap-4">
         {steps.map((s, i) => (
           <li key={s.title}>
             <Panel title={`${i + 1}. ${s.title}`} icon="quill-ink">
@@ -154,9 +154,9 @@ export default async function TutorialPage() {
         ))}
       </ol>
 
-      <p className="mt-10 text-center text-sm text-muted-strong">
+      <p className="mt-6 text-center text-sm text-muted-strong">
         ¿Dudas de una pantalla concreta? Usa el botón <span className="text-gold">?</span> junto a los títulos.
       </p>
-    </div>
+    </PageShell>
   );
 }

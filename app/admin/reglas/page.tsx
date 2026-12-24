@@ -107,12 +107,17 @@ export default async function AdminReglasPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <AdminNav current="/admin/reglas" />
       <PageHeading title="Catálogos de reglas" subtitle="AME y Crónicas editables desde el Consejo." icon="stone-tablet" />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <Panel title="Importar desde JSON" className="mb-8">
+      <details className="fold mb-4">
+        <summary className="fold__summary">
+          <span className="font-heading text-gold">Importar catálogos</span>
+          <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
+        </summary>
+      <Panel title="Importar desde JSON" className="mt-3">
         <p className="mb-3 text-sm text-muted">
           En BD: {counts[0].count ?? 0} objetos · {counts[1].count ?? 0} conjuros · {counts[2].count ?? 0} clases ·{" "}
           {counts[3].count ?? 0} especies · {counts[4].count ?? 0} rasgos. Con filas activas, el runtime lee solo la BD;
@@ -134,7 +139,10 @@ export default async function AdminReglasPage({
           <span className="ml-2 text-muted">Fuente principal: packs jugables e iconos del sistema VTT.</span>
         </p>
       </Panel>
+      </details>
 
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div>
       <nav className="mb-4 flex flex-wrap gap-2">
         {[
           ["items", "Objetos"],
@@ -175,23 +183,6 @@ export default async function AdminReglasPage({
       </form>
 
       <Panel>
-        <div className="mb-4 flex flex-wrap gap-2">
-          <Link href="/admin/reglas/item/nuevo" className="btn btn-sm">
-            Nuevo objeto
-          </Link>
-          <Link href="/admin/reglas/spell/nuevo" className="btn btn-sm">
-            Nuevo conjuro
-          </Link>
-          <Link href="/admin/reglas/class/nuevo" className="btn btn-sm">
-            Nueva clase
-          </Link>
-          <Link href="/admin/reglas/class/nuevo?kind=species" className="btn btn-sm">
-            Nueva especie
-          </Link>
-          <Link href="/admin/reglas/feature/nuevo" className="btn btn-sm">
-            Nuevo rasgo
-          </Link>
-        </div>
         {rows.length === 0 && (
           <p className="text-muted">{q ? `Nada coincide con «${sp.q}».` : "Sin filas. Importa desde JSON o crea entradas."}</p>
         )}
@@ -210,6 +201,38 @@ export default async function AdminReglasPage({
           ))}
         </ul>
       </Panel>
+      </div>
+      <Panel title="Ficha" className="lg:sticky lg:top-[calc(var(--account-corner-h,52px)+env(safe-area-inset-top,0px)+8px)]">
+        <p className="mb-3 text-sm text-muted">
+          El listado queda a la izquierda. Abre una fila para editar la ficha completa.
+        </p>
+        <div className="flex flex-col gap-2">
+          <Link href="/admin/reglas/item/nuevo" className="btn btn-sm">
+            Nuevo objeto
+          </Link>
+          <Link href="/admin/reglas/spell/nuevo" className="btn btn-sm">
+            Nuevo conjuro
+          </Link>
+          <Link href="/admin/reglas/class/nuevo" className="btn btn-sm">
+            Nueva clase
+          </Link>
+          <Link href="/admin/reglas/class/nuevo?kind=species" className="btn btn-sm">
+            Nueva especie
+          </Link>
+          <Link href="/admin/reglas/feature/nuevo" className="btn btn-sm">
+            Nuevo rasgo
+          </Link>
+        </div>
+        {rows[0] && (
+          <p className="mt-4 text-sm">
+            Primera coincidencia:{" "}
+            <Link href={rows[0].href} className="text-gold">
+              {rows[0].name}
+            </Link>
+          </p>
+        )}
+      </Panel>
+      </div>
     </div>
   );
 }

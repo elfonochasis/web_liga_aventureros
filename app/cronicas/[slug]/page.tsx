@@ -56,7 +56,7 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
   const cronicaShare = shareCronica({ title: c.title, excerpt: c.excerpt });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-12">
+    <div className="page-shell mx-auto max-w-4xl px-4 py-6">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -71,11 +71,11 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
           inLanguage: "es-ES",
         }}
       />
-      <header className="flex min-h-[min(36vh,calc(100vh-var(--hud-h)-18rem))] flex-col items-center justify-center py-10 text-center">
+      <header className="mb-5 flex flex-col items-center text-center">
         <Link href="/cronicas" className="btn btn-ghost btn-sm motion-rise">
           <Icon name="scroll-unfurled" /> Diario de crónicas
         </Link>
-        <p className="label mt-6 tracking-[0.12em] text-muted motion-rise motion-rise-delay-1">
+        <p className="label mt-4 tracking-[0.12em] text-muted motion-rise motion-rise-delay-1">
           {fmtDate(c.published_at)}
           {c.leagues && (
             <>
@@ -87,7 +87,7 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
             </>
           )}
         </p>
-        <h1 className="title-epic mt-3 text-4xl md:text-5xl motion-rise motion-rise-delay-1">{c.title}</h1>
+        <h1 className="title-tool mt-2 text-3xl md:text-4xl motion-rise motion-rise-delay-1">{c.title}</h1>
         {c.leagues?.game_system && (
           <div className="mt-4 flex justify-center motion-rise motion-rise-delay-2">
             <SystemSeal system={c.leagues.game_system} size="md" short />
@@ -96,7 +96,7 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
         {c.profiles && (
           <p className="mt-3 text-sm text-muted motion-rise motion-rise-delay-2">Por {c.profiles.display_name}</p>
         )}
-        <div className="mt-6 flex flex-col items-center gap-3 motion-rise motion-rise-delay-2">
+        <div className="mt-4 flex flex-col items-center gap-3 motion-rise motion-rise-delay-2">
           <ShareMenu
             url={absoluteUrl(`/cronicas/${slug}`)}
             title={cronicaShare.title}
@@ -117,7 +117,7 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
         <RichText text={c.body} dropCap />
       </article>
 
-      <div className="mt-8">
+      <div className="mt-5">
         <SocialBlock targetType="cronica" targetId={c.id} path={`/cronicas/${slug}`} />
       </div>
     </div>

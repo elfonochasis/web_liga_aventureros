@@ -14,6 +14,8 @@ import { HeroCombatStats } from "@/components/HeroCombatStats";
 import { HeroGearPanels } from "@/components/HeroGearPanels";
 import { HeroSheetViews } from "@/components/HeroSheetMode";
 import { HeroSheetReadout } from "@/components/HeroSheetReadout";
+import { HeroSheetVitalsStrip } from "@/components/HeroAttrSockets";
+import { SectionTabs } from "@/components/SectionTabs";
 import { requestHeroValidation, updateHero } from "@/app/jugador/actions";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import type { CatalogItem, Spell, SystemBundle } from "@/lib/rules";
@@ -58,7 +60,6 @@ export function HeroSheetEditor({
       locked={!editing}
       catalogItems={catalogItems}
       catalogSpells={catalogSpells}
-      ac={ac}
     />
   );
   const sheet = (
@@ -115,32 +116,46 @@ export function HeroSheetEditor({
         <form action={updateHero} className="flex flex-col gap-5">
           <input type="hidden" name="hero_id" value={hero.id} />
           <HeroFormFields hero={hero} groups={groups} />
-          <div className="text-right">
+          {/* Guardar queda visible mientras se recorre el formulario, por encima del HUD. */}
+          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex justify-end bg-[rgba(11,9,8,0.92)] py-2">
             <SubmitButton>Guardar cambios</SubmitButton>
           </div>
         </form>
       ) : (
-        <HeroSheetViews simple={readout} classic={null} />
+        <HeroSheetViews simple={readout} classic={readout} />
       )}
     </Panel>
   );
   const combat = <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />;
+  /* PG/CA y atributos viajan con las pestañas: al hacer scroll siguen a la vista. */
+  const vitals = <HeroSheetVitalsStrip hero={hero} ac={ac} />;
 
   return (
     <HeroSheetViews
       simple={
-        <>
-          {sheet}
-          {combat}
-          {gear}
-        </>
+        /* key: al cambiar de vista React no reutiliza la pestaña Hoja de Simple. */
+        <SectionTabs
+          key="simple"
+          label="Secciones de la ficha"
+          below={vitals}
+          tabs={[
+            { id: "hoja", label: "Hoja", content: sheet },
+            { id: "combate", label: "Combate", content: combat },
+            { id: "equipo", label: "Equipo", content: gear },
+          ]}
+        />
       }
       classic={
-        <>
-          {gear}
-          {sheet}
-          {combat}
-        </>
+        <SectionTabs
+          key="classic"
+          label="Secciones de la ficha"
+          below={vitals}
+          tabs={[
+            { id: "equipo", label: "Equipo", content: gear },
+            { id: "hoja", label: "Hoja", content: sheet },
+            { id: "combate", label: "Combate", content: combat },
+          ]}
+        />
       }
     />
   );

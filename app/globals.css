@@ -136,6 +136,17 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
+  /* Titulo de herramienta: misma voz que el display, escala de tablero. */
+  .title-tool {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-gold);
+    line-height: 1.2;
+    text-shadow: 2px 2px 0 #000;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
   .gothic { font-family: var(--font-gothic); font-weight: 600; letter-spacing: 0.01em; }
   .subtitle-flavor { color: var(--color-muted-strong); }
@@ -263,6 +274,28 @@
   }
   .btn-ghost:active { box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229; }
   .btn-sm { font-size: 0.8125rem; padding: .4rem .7rem .45rem; min-height: 2.75rem; letter-spacing: 0.015em; }
+
+  /* Informes: los cuatro estados caben en una fila. El wrap dejaba «Anulado» solo. */
+  .status-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .status-filters .btn {
+    flex: 0 0 auto;
+    padding-inline: 0.35rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 22.5rem) {
+    .status-filters { gap: 0.2rem; }
+    .status-filters .btn { padding-inline: 0.2rem; font-size: 0.75rem; }
+  }
+  @media (min-width: 28rem) {
+    .status-filters { gap: 0.5rem; }
+    .status-filters .btn { padding-inline: 0.7rem; }
+  }
 
   /* ---------------------------------------------------------- formularios */
   .field { display: flex; flex-direction: column; gap: .3rem; }
@@ -806,7 +839,8 @@
   }
 
   /* ---------------------------------------------------------- menú principal (Diablo) */
-  .main-menu { display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+  .main-menu { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: .05rem .4rem; width: min(100%, 28rem); }
+  .main-menu li:last-child { grid-column: 1 / -1; }
   .main-menu a {
     display: inline-flex; align-items: center; gap: .75rem;
     font-family: var(--font-display); font-weight: 600; font-size: 1.65rem; line-height: 1.3;
@@ -824,7 +858,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .main-menu a { white-space: nowrap; min-height: 2.75rem; padding: .25rem .5rem; }
   @media (max-width: 640px) {
-    .main-menu a { font-size: 1.25rem; gap: 0; letter-spacing: 0.01em; min-height: 3rem; }
+    .main-menu a { font-size: 1.05rem; gap: 0; letter-spacing: 0.01em; min-height: 2.75rem; }
     .main-menu a .sel { display: none; }
     .panel {
       border-width: 12px;
@@ -846,6 +880,7 @@
     }
     .drop-cap::first-letter { font-size: 48px; padding: 4px 8px 2px; margin: 2px 10px 0 0; }
     .title-epic { font-size: clamp(2rem, 11vw, 3.25rem); }
+    .title-tool { font-size: clamp(1.55rem, 7vw, 2.1rem); }
     /* Cuenta / compartir: paneles dentro del viewport en móvil */
     .account-corner {
       max-width: 100vw;
@@ -917,7 +952,7 @@
   .rows > *:first-child { padding-top: 0; }
   .rows > *:last-child { border-bottom: 0; box-shadow: none; padding-bottom: 0; }
   .stat-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding: .25rem 0; }
-  .stat-line dt { color: var(--color-muted-strong); font-size: 0.875rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .stat-line dt { color: var(--color-muted-strong); font-size: 0.875rem; flex: 0 0 auto; white-space: nowrap; }
   .catalog-row { border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; padding: .55rem 0; }
 
   /* Tarjetas expandibles de catálogo (ítems / conjuros / listados). */
@@ -1021,18 +1056,24 @@
   .motion-rise-delay-1 { animation-delay: .1s; }
   .motion-rise-delay-2 { animation-delay: .2s; }
 
-  /* Pestañas del hub de liga */
+  /* Pestanas del hub de liga: permanecen bajo la esquina de cuenta al hacer scroll */
   .league-tabs {
-    margin-bottom: 2rem;
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px));
+    z-index: 20;
+    margin-bottom: 1.25rem;
+    padding-top: 0.35rem;
+    background: rgba(11, 9, 8, 0.94);
     border-bottom: 2px solid #1a1612;
     box-shadow: 0 1px 0 #3a3229;
   }
   .league-tabs-track {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.35rem;
     padding-bottom: 0.5rem;
-    overflow-x: visible;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
   .league-tab {
     display: inline-flex;
@@ -1236,13 +1277,85 @@
     z-index: 20;
     display: flex; gap: 0.4rem; overflow-x: auto;
     padding: 0.45rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     background: rgba(11, 9, 8, 0.94);
     border: 2px solid #000;
     box-shadow: inset 0 0 0 1px #3a3229, 4px 4px 0 rgba(0,0,0,.5);
     scrollbar-width: thin;
   }
   .page-index a { flex-shrink: 0; }
+
+  /* Navegacion de secciones en fichas y hubs (misma piel que page-index) */
+  .section-tabs {
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 6px);
+    z-index: 20;
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.4rem;
+    margin-bottom: 1rem;
+    background: rgba(11, 9, 8, 0.94);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 1px #3a3229, 4px 4px 0 rgba(0,0,0,.5);
+    scrollbar-width: thin;
+  }
+  .section-tabs a,
+  .section-tabs button {
+    flex-shrink: 0;
+  }
+
+  /* Ficha: pestañas + PG/CA/atributos se pegan juntos bajo la esquina de cuenta. */
+  .section-tabs-stick {
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 6px);
+    z-index: 20;
+    margin-bottom: 0.35rem;
+    background: rgba(11, 9, 8, 0.94);
+    border: 2px solid #000;
+    box-shadow: inset 0 0 0 1px #3a3229, 4px 4px 0 rgba(0,0,0,.5);
+  }
+  .section-tabs-stick .section-tabs {
+    position: static;
+    top: auto;
+    margin-bottom: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  /* PG/CA comparte fila con los atributos para que el bloque pegado ocupe menos alto. */
+  .hero-sheet-stick {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.3rem 0.45rem;
+    padding: 0 0.3rem 0.3rem;
+  }
+  .hero-sheet-stick .hero-sheet-head__vitals {
+    white-space: nowrap;
+    padding: 0 0.2rem;
+  }
+  .hero-sheet-stick .hero-attrs { margin-top: 0; }
+  .hero-sheet-stick .hero-attrs__cell { padding: 0.18rem 0.1rem; }
+
+  .admin-nav {
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px));
+    z-index: 19;
+    margin-bottom: 1.25rem;
+    padding: 0.4rem 0 0.55rem;
+    background: rgba(11, 9, 8, 0.94);
+  }
+
+  .page-shell { padding-bottom: 2.5rem; }
+  .hub-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem 0 1rem;
+    text-align: center;
+  }
 }
 
 @layer components {
@@ -1256,6 +1369,9 @@
 
 /* «Tu camino»: primeros pasos del jugador como misiones encadenadas. */
 @layer components {
+  .quest-path--compact .quest-step--done,
+  .quest-path--compact .quest-step--todo { display: none; }
+  .quest-path--compact .quest-path__steps--compact { grid-template-columns: 1fr; }
   .quest-step {
     border: 2px solid var(--color-stone-light);
     background: rgb(0 0 0 / 0.25);
@@ -1297,9 +1413,64 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
+  /* Ficha: cabecera baja; PG, CA y atributos viven en la tira pegada a las pestañas. */
+  .hero-sheet .hero-sheet-mode { margin-bottom: 0; }
+  .hero-sheet-head .hero-sheet-mode { margin-bottom: 0; }
+  .hero-sheet .section-tabs { margin-bottom: 0.35rem; }
+  .hero-sheet .section-tabs-stick .section-tabs { margin-bottom: 0; }
+  .hero-sheet-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    margin-bottom: 0.4rem;
+  }
+  .hero-sheet-head__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+  .hero-sheet-head h1 { margin: 0; }
+  .hero-sheet-head__id {
+    margin: 0;
+    color: var(--color-muted-strong, #c9bda6);
+  }
+  .hero-sheet-head__vitals {
+    margin: 0;
+    color: var(--color-bone);
+    font-size: 0.95rem;
+  }
+  .hero-sheet-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .hero-sheet-head .hero-attrs { margin-top: 0.1rem; }
+  .hero-sheet-head .hero-attrs__cell { padding: 0.28rem 0.15rem; }
+  .hero-sheet .hero-sheet-status { margin-bottom: 0; }
+  .hero-sheet .section-tabs { padding: 0.25rem; }
+  .hero-sheet-head .system-seal { margin-left: auto; }
+  .hero-sheet-head .system-seal__logo,
+  .hero-sheet-head .system-seal[data-system="aventuras"] .system-seal__logo {
+    max-height: 1.65rem;
+    max-width: min(100%, 7.5rem);
+  }
+
+  .hero-sheet-aside .portrait { max-width: 180px; }
+  .hero-sheet-status .system-seal { margin-left: auto; }
+  /* El sello cabe en la celda del registro y no pisa la columna vecina. */
+  .hero-sheet-registro .stat-line { min-width: 0; }
+  .hero-sheet-registro .stat-line dd:has(.system-seal) { max-width: 100%; min-width: 0; }
+  .hero-sheet-registro .system-seal { max-width: 100%; align-items: flex-end; }
+  .hero-sheet-registro .system-seal__logo,
+  .hero-sheet-registro .system-seal[data-system="aventuras"] .system-seal__logo {
+    max-height: 2rem;
+    max-width: min(100%, 8.5rem);
+  }
   .hero-attrs {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1334,6 +1505,8 @@
     gap: 1rem;
     align-items: start;
   }
+  /* Una sola pieza (muñeco o mochila) usa todo el ancho de su columna. */
+  .hero-desk--solo { grid-template-columns: 1fr; }
 
   .hero-doll {
     display: grid;
@@ -1362,6 +1535,12 @@
     max-width: 7.5rem;
   }
   .hero-doll__figure .portrait-initial { font-size: 2.4rem; }
+  /* El muñeco de la mesa cabe sobre el HUD en el primer pantallazo. */
+  .hero-desk .panel { padding: 0.75rem 0.9rem 0.85rem; }
+  .hero-desk .panel-title,
+  .hero-desk .panel-title-row { margin-bottom: 0.65rem; }
+  .hero-desk .hero-doll { gap: 0.28rem; margin-bottom: 0.5rem; }
+  .hero-desk .hero-doll__figure { max-width: 6.25rem; }
   .hero-desk__vitals {
     margin: 0.65rem 0 0.35rem;
     color: var(--color-bone);
@@ -1383,7 +1562,7 @@
     height: 3.75rem;
   }
   .hero-slot.is-open .icon-slot { outline: 2px solid var(--color-gold); outline-offset: 1px; }
-  .hero-slot--empty { opacity: 0.45; }
+  .hero-slot--empty { opacity: 0.72; }
   .hero-slot--vacant {
     background: #0b0908;
     box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
@@ -1411,29 +1590,53 @@
     text-shadow: 1px 1px 0 #000;
     pointer-events: none;
   }
+  /* Popout del nombre al señalar el hueco, como en un inventario de juego. */
+  .hero-slot[data-tip] { z-index: 1; }
+  .hero-slot[data-tip]:hover,
+  .hero-slot[data-tip]:focus-within { z-index: 6; }
+  .hero-slot[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.4rem);
+    transform: translateX(-50%);
+    z-index: 7;
+    box-sizing: border-box;
+    /* El hueco mide 3.75rem: sin max-content el nombre se parte al ancho del slot. */
+    width: max-content;
+    max-width: min(12rem, calc(100vw - 1.5rem));
+    padding: 0.28rem 0.5rem;
+    color: var(--color-gold);
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    background: #120e0b;
+    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229, 3px 3px 0 rgba(0, 0, 0, 0.55);
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-slot[data-tip]:hover::after {
+      opacity: 1;
+      transition: opacity 120ms ease-out 80ms;
+    }
+  }
+  .hero-slot[data-tip]:focus-within::after { opacity: 1; }
+  /* En la mochila el popout baja: arriba choca con el título del panel. */
+  .hero-pack .hero-slot[data-tip]::after {
+    bottom: auto;
+    top: calc(100% + 0.4rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slot[data-tip]::after { transition: none; }
+  }
   .hero-pack-drop { min-height: 8rem; }
   .hero-pack__empty { margin: 0.5rem 0 0; }
 
-  .hero-inspect-slot { min-height: 3.25rem; }
-  .hero-inspect {
-    padding: 0.55rem 0.75rem;
-    background: #120e0b;
-    box-shadow: inset 2px 2px 0 #000, inset -2px -2px 0 #3a3229;
-  }
-  .hero-inspect__name {
-    margin: 0;
-    color: var(--color-gold);
-    font-family: var(--font-heading);
-  }
-  .hero-inspect__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.75rem;
-    margin: 0.2rem 0 0;
-    color: var(--color-bone);
-    font-size: 0.85rem;
-  }
-  .hero-inspect .btn,
+  /* Sin hueco reservado: la barra solo aparece al abrir un objeto. */
+  .hero-inspect-slot:empty { display: none; }
   .hero-classic .rule-card .btn { width: auto; }
 
   .hero-spellbook {
@@ -1477,8 +1680,11 @@
 
   @media (max-width: 720px) {
     .hero-attrs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero-sheet-stick { grid-template-columns: 1fr; }
+    .hero-sheet-stick .hero-sheet-head__vitals { text-align: center; }
     .hero-desk { grid-template-columns: 1fr; }
     .hero-pack { grid-template-columns: repeat(4, 3.75rem); }
+    .hero-sheet-status .system-seal { margin-left: 0; }
     /* El muñeco cabe en el ancho estrecho: se centra y no se aplana a una rejilla. */
     .hero-doll {
       width: max-content;

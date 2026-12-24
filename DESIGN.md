@@ -241,16 +241,16 @@ Paleta corta y semántica: cada acento comunica estado de juego; los neutros con
 
 Shell: `main` flexible + footer muted + HUD fijo (`--hud-h: 124px`; `78px` bajo 1100px). El body reserva `padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom) + 8px)`.
 
-- **Portada:** primer viewport a altura útil (`100vh − HUD`); marca + un headline + menú; `motion-rise` en capas; contenido secundario debajo en grid `max-w-7xl`.
-- **Páginas internas:** `PageHeading` centrado + contenedor `max-w-4xl|5xl|6xl|7xl` + paneles o `article.parchment`.
-- **Ligas / Crónicas:** hero tipográfico con icono de sistema + listados en panel/pergamino; ShareButtons bajo el título.
+- **Portada:** marca + un headline + menú en el primer viewport, sin forzar pantalla vacía; la liga destacada asoma debajo; `motion-rise` en capas; contenido secundario en grid `max-w-7xl`.
+- **Páginas internas:** `PageHeading` compacto (`title-tool`) + `PageShell` (`read` `max-w-4xl`, `list` `max-w-6xl`, `board` `max-w-7xl`) + paneles o `article.parchment`. El display grande (`title-epic`) queda para portada y, en menor medida, el hub de liga.
+- **Ligas / Crónicas:** cabecera compacta + listados en panel/pergamino; ShareButtons junto a las acciones. Las pestañas del hub (`league-tabs`) son sticky bajo la esquina de cuenta.
 - **Ficha de héroe:** retrato 3:4 + barra HP + stats en zócalos + biografía en pergamino; catálogos vía RuleCard.
 - **Cementerio:** grid de lápidas (`clip-path: --tomb-shape`).
 - **HUD desktop:** grid orbe | botones | info | botones | orbe (`max-width: 1280px`).
 - **HUD &lt;1100px:** fila compacta de 5 (targets ~60px) + sheet expandible; `--hud-h: 78px`.
 - **≤640px:** paneles/pergaminos con marco 12px y padding reducido; menú principal con targets ≥48px.
 
-Ritmo: gaps de panel ~1rem; filas `.rows` / `.rule-card` con línea grabada; sin cards flotantes en hero. Touch floor ~44px en botones y sellos.
+Ritmo: cabeceras de tablero compactas; gaps de panel ~1rem; filas `.rows` / `.rule-card` con línea grabada; sin cards flotantes en hero. Touch floor ~44px en botones y sellos.
 
 ## Elevation & Depth
 

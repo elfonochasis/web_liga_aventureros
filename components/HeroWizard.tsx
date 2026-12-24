@@ -571,10 +571,6 @@ export function HeroWizard({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      {/* Resumen compacto en móvil (el sticky lateral solo aparece en lg+). */}
-      <aside className="panel lg:hidden" aria-label="Borrador del héroe">
-        {draftInner(true)}
-      </aside>
       <div className="flex min-w-0 flex-col gap-6">
         <p className="text-sm text-muted-strong">
           Sigue los pasos en orden. Al final guardarás el Héroe; tu Director deberá validarlo antes de jugar en Liga.
@@ -1205,6 +1201,10 @@ export function HeroWizard({
           )}
         </div>
       </div>
+      {/* En móvil el borrador va tras los pasos para que el asistente entre en el primer viewport. */}
+      <aside className="panel lg:hidden" aria-label="Borrador del héroe">
+        {draftInner(true)}
+      </aside>
       <aside className="panel sticky top-4 hidden self-start lg:block" aria-label="Borrador del héroe">
         {draftInner(false)}
       </aside>

@@ -10,6 +10,18 @@ const ATTRS = [
   ["CAR", "attr_cha"],
 ] as const;
 
+/** PG, CA y atributos en una sola fila: la tira pegada bajo las pestañas. */
+export function HeroSheetVitalsStrip({ hero, ac }: { hero: Hero; ac?: number | null }) {
+  return (
+    <div className="hero-sheet-stick">
+      <p className="hero-sheet-head__vitals tabular-nums">
+        {hero.hp}/{hero.hp_max} PG · CA {ac ?? hero.ac ?? "—"}
+      </p>
+      <HeroAttrSockets hero={hero} />
+    </div>
+  );
+}
+
 /** Atributos en zócalos, con modificador, para leerlos de un vistazo. */
 export function HeroAttrSockets({ hero }: { hero: Hero }) {
   const system = resolveGameSystem(hero.game_system);

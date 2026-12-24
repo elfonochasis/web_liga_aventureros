@@ -10,6 +10,7 @@ import {
   HeroStatusBadge,
   LevelUpReadyBadge,
   PageHeading,
+  PageShell,
   Panel,
   Portrait,
   ValidatedBadge,
@@ -138,7 +139,7 @@ export default async function PlayerPage({
   const leaguesEnded = (endedLeagues ?? []) as { id: string; name: string; slug: string }[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <PageShell width="board">
       <PageHeading
         icon="horned-helm"
         title="Mis héroes"
@@ -147,71 +148,8 @@ export default async function PlayerPage({
       />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <QuestPath
-        steps={[
-          {
-            title: "Únete a una compañía",
-            hint: groups.length
-              ? `Ya formas parte de ${groups[0].name}.`
-              : inviteCode
-                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
-                : "Introduce el código que te da tu Director.",
-            icon: "swords-emblem",
-            done: groups.length > 0,
-            action: (
-              <form action={joinGroup} className="mt-3 flex flex-col gap-2">
-                <label className="sr-only" htmlFor="quest-code">
-                  Código de invitación
-                </label>
-                <input
-                  id="quest-code"
-                  className="input font-heading uppercase tracking-widest"
-                  name="code"
-                  maxLength={12}
-                  placeholder="Código del Director"
-                  required
-                  defaultValue={inviteCode || undefined}
-                />
-                <SubmitButton variant="btn-blood" className="btn-sm w-full" pendingText="Llamando a la puerta…">
-                  <Icon name="key" /> Unirse
-                </SubmitButton>
-                <Link href="/mesas?tab=recluta" className="text-center text-sm text-gold">
-                  No tengo grupo: buscar mesa
-                </Link>
-              </form>
-            ),
-          },
-          {
-            title: "Forja tu héroe",
-            hint: heroes.length ? "Tu héroe ya está en la hoja." : "Elige sistema, clase y atributos paso a paso.",
-            icon: "anvil-impact",
-            done: heroes.length > 0,
-            href: "/jugador/heroes/nuevo",
-            cta: "Forjar héroe",
-          },
-          {
-            title: "Validación del Director",
-            hint: heroes.some((x) => x.validated)
-              ? "Tu Director ha revisado la ficha."
-              : "Tu Director revisa la ficha antes de jugar. No tienes que hacer nada más.",
-            icon: "wax-seal",
-            done: heroes.some((x) => x.validated),
-          },
-          {
-            title: "Entra en una liga",
-            hint: leagueMaxByGroup.length
-              ? "Tu compañía ya compite en una liga."
-              : "Tu Director inscribe a la compañía. Mientras, echa un ojo a las ligas abiertas.",
-            icon: "treasure-map",
-            done: leagueMaxByGroup.length > 0,
-            href: "/ligas",
-            cta: "Ver ligas",
-          },
-        ]}
-      />
-
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="flex flex-col gap-10 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           {/* 1. Lo principal de «Mis héroes»: los héroes, con la forja como una casilla más. */}
           {sections
             .filter((sec) => sec.status === "activo" || heroes.some((x) => x.status === sec.status))
@@ -336,7 +274,7 @@ export default async function PlayerPage({
           )}
         </div>
 
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-6">
           <Panel title="Mis compañías" icon="swords-emblem" id="unirse">
             {groups.length === 0 && (
               <Empty>
@@ -375,7 +313,7 @@ export default async function PlayerPage({
             <form action={joinGroup} className="flex flex-col gap-3">
               <label className="field">
                 <span>Código de invitación</span>
-                <input className="input font-heading uppercase tracking-widest" name="code" maxLength={12} placeholder="A1B2C3D4" required />
+                <input className="input font-heading uppercase tracking-widest" name="code" maxLength={12} placeholder="A1B2C3D4" required defaultValue={inviteCode || undefined} />
                 <small>Te lo da el Director de la Compañía (suele ser un código corto en mayúsculas).</small>
               </label>
               <SubmitButton pendingText="Llamando a la puerta…"><Icon name="key" /> Unirse a la compañía</SubmitButton>
@@ -383,6 +321,12 @@ export default async function PlayerPage({
           </Panel>
 
           <Panel title="Busco mesa" icon="three-friends">
+            <details className="fold">
+              <summary className="fold__summary">
+                <span className="text-sm text-muted">Publica un cartel si buscas mesa.</span>
+                <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
+              </summary>
+              <div className="pt-3">
             <p className="subtitle-flavor mb-4">
               ¿Sin mesa cerca? Publica un cartel en el{" "}
               <Link href="/mesas?tab=recluta" className="text-gold">
@@ -451,6 +395,8 @@ export default async function PlayerPage({
               </label>
               <SubmitButton pendingText="Publicando…">Publicar cartel</SubmitButton>
             </form>
+              </div>
+            </details>
           </Panel>
 
           <Panel title="Mi perfil" icon="hood" helpKey="cuenta_perfil">
@@ -516,6 +462,51 @@ export default async function PlayerPage({
           )}
         </div>
       </div>
-    </div>
+
+      <QuestPath
+        steps={[
+          {
+            title: "Únete a una compañía",
+            hint: groups.length
+              ? `Ya formas parte de ${groups[0].name}.`
+              : inviteCode
+                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
+                : "Introduce el código que te da tu Director.",
+            icon: "swords-emblem",
+            done: groups.length > 0,
+            href: "#unirse",
+            cta: "Unirse",
+
+          },
+          {
+            title: "Forja tu héroe",
+            hint: heroes.length ? "Tu héroe ya está en la hoja." : "Elige sistema, clase y atributos paso a paso.",
+            icon: "anvil-impact",
+            done: heroes.length > 0,
+            href: "/jugador/heroes/nuevo",
+            cta: "Forjar héroe",
+          },
+          {
+            title: "Validación del Director",
+            hint: heroes.some((x) => x.validated)
+              ? "Tu Director ha revisado la ficha."
+              : "Tu Director revisa la ficha antes de jugar. No tienes que hacer nada más.",
+            icon: "wax-seal",
+            done: heroes.some((x) => x.validated),
+          },
+          {
+            title: "Entra en una liga",
+            hint: leagueMaxByGroup.length
+              ? "Tu compañía ya compite en una liga."
+              : "Tu Director inscribe a la compañía. Mientras, echa un ojo a las ligas abiertas.",
+            icon: "treasure-map",
+            done: leagueMaxByGroup.length > 0,
+            href: "/ligas",
+            cta: "Ver ligas",
+          },
+        ]}
+      />
+
+    </PageShell>
   );
 }

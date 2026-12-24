@@ -12,6 +12,7 @@ import type {
 import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
+import { SectionTabs } from "@/components/SectionTabs";
 import { LeagueFormFields } from "@/components/LeagueForm";
 import { CatalogMultiPicker } from "@/components/CatalogMultiPicker";
 import { PackItemsEditor } from "@/components/PackItemsEditor";
@@ -160,7 +161,7 @@ export default async function AdminLeaguePage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <AdminNav current="/admin/ligas" />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="title-epic text-3xl md:text-4xl">{league.name}</h1>
@@ -213,7 +214,15 @@ export default async function AdminLeaguePage({
         <a href="#peligro" className="btn btn-ghost btn-sm">Zona de peligro</a>
       </nav>
 
-      <Panel title="Edicto de la liga" icon="scroll-unfurled" className="mb-10" helpKey="admin_ligas" id="edicto">
+      <SectionTabs
+        label="Secciones de la liga"
+        tabs={[
+          {
+            id: "edicto",
+            label: "Edicto",
+            content: (
+              <>
+      <Panel title="Edicto de la liga" icon="scroll-unfurled" helpKey="admin_ligas">
         <details className="fold" open={league.status === "borrador"}>
           <summary className="fold__summary">
             <span className="text-sm text-muted">
@@ -242,7 +251,15 @@ export default async function AdminLeaguePage({
         </details>
       </Panel>
 
-      <Panel title="Packs de equipo inicial" icon="open-treasure-chest" id="packs" className="mb-10" helpKey="admin_packs">
+              </>
+            ),
+          },
+          {
+            id: "packs",
+            label: "Packs",
+            content: (
+              <>
+      <Panel title="Packs de equipo inicial" icon="open-treasure-chest" helpKey="admin_packs">
         <p className="mb-4 text-sm text-muted">
           Modo actual: <span className="text-gold">{league.equipment_mode === "packs" ? "solo packs" : "compra libre"}</span>.
           Si eliges «solo packs» en el edicto, la forja obliga a uno de estos.
@@ -367,7 +384,15 @@ export default async function AdminLeaguePage({
         </form>
       </Panel>
 
-      <Panel title="Aventuras y despacho" icon="treasure-map" id="aventuras" className="mb-10">
+              </>
+            ),
+          },
+          {
+            id: "aventuras",
+            label: "Aventuras",
+            content: (
+              <>
+      <Panel title="Aventuras y despacho" icon="treasure-map">
         <div className="flex flex-col gap-6">
           {adventures.map((a) => {
             const sent = byAdventure.get(a.id) ?? [];
@@ -530,6 +555,11 @@ export default async function AdminLeaguePage({
         </div>
       </Panel>
 
+              </>
+            ),
+          },
+        ]}
+      />
       <Panel title="Zona de peligro" icon="skull-crossed-bones" id="peligro">
         <form action={deleteLeague} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="league_id" value={league.id} />

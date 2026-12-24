@@ -135,7 +135,7 @@ export default async function LeagueStatsPage({ params }: { params: Promise<{ id
     role === "director" ? "DJ" : role === "player" ? "jugador" : role ?? "";
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <AdminNav current="/admin/ligas" />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="title-epic text-3xl">Estadísticas · {league.name}</h1>

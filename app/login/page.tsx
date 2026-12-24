@@ -15,10 +15,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const next = safePath(sp.next, "/jugador");
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <div className="mb-8 flex flex-col items-center text-center">
-        <Crest size={72} />
-        <h1 className="title-epic mt-4 text-3xl">Las puertas de la Liga</h1>
+    <div className="mx-auto max-w-md px-4 py-8">
+      <div className="mb-5 flex flex-col items-center text-center">
+        <Crest size={56} />
+        <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
         <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />

@@ -56,7 +56,7 @@ export default async function AdminPackPresetsPage({
   }));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
       <AdminNav current="/admin/ligas" />
       <div className="mb-6 flex flex-wrap gap-3 text-sm">
         <Link href="/admin/ligas" className="btn btn-ghost btn-sm">

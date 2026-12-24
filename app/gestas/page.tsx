@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Empty, Panel } from "@/components/ui";
+import { Empty, PageHeading, PageShell, Panel } from "@/components/ui";
 import { ShareButtons } from "@/components/ShareButtons";
 import { fmtDate, safePath } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
@@ -54,11 +54,9 @@ export default async function GestasWallPage({
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pt-8">
-      <header className="mb-8 text-center">
-        <h1 className="title-epic text-5xl sm:text-6xl">Muro de gestas</h1>
-        <p className="mt-2 text-muted">Las hazañas que resonaron en la taberna.</p>
-        <div className="mt-4 flex justify-center">
+    <PageShell width="list">
+      <PageHeading title="Muro de gestas" subtitle="Las hazañas que resonaron en la taberna.">
+        <div className="mt-3 flex justify-center">
           <ShareButtons
             url={absoluteUrl("/gestas")}
             title={wallShare.title}
@@ -66,9 +64,9 @@ export default async function GestasWallPage({
             textX={wallShare.textX}
           />
         </div>
-      </header>
+      </PageHeading>
 
-      <nav className="mb-6 flex flex-wrap justify-center gap-2" aria-label="Filtros">
+      <nav className="section-tabs mb-4 justify-center" aria-label="Filtros">
         {filters.map((f) => {
           const filterKind = f.href === "/gestas" ? "" : new URL(f.href, "http://local").searchParams.get("kind") ?? "";
           const active = kind === filterKind;
@@ -97,6 +95,6 @@ export default async function GestasWallPage({
           ))}
         </ul>
       </Panel>
-    </div>
+    </PageShell>
   );
 }

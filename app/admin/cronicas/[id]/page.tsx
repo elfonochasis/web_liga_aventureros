@@ -29,7 +29,7 @@ export default async function EditChroniclePage({
   const c = data as Chronicle;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-4xl px-4 py-6">
       <AdminNav current="/admin/cronicas" />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="title-epic text-3xl">{c.title}</h1>

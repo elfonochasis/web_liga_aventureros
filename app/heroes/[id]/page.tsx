@@ -6,7 +6,7 @@ import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
-import { attrMod, resolveGameSystem } from "@/lib/rules";
+import { resolveGameSystem } from "@/lib/rules";
 import { getBundleAsync, hydrateRules } from "@/lib/rules/db";
 import { shownArmorClass } from "@/lib/heroes/load";
 import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
@@ -17,9 +17,10 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
-import { HeroAttrSockets } from "@/components/HeroAttrSockets";
+import { HeroAttrSockets, HeroSheetVitalsStrip } from "@/components/HeroAttrSockets";
 import { HeroPublicGear } from "@/components/HeroPublicGear";
-import { HeroSheetMode, HeroSheetViews } from "@/components/HeroSheetMode";
+import { HeroSheetMode, HeroSheetToggle, HeroSheetViews } from "@/components/HeroSheetMode";
+import { SectionTabs } from "@/components/SectionTabs";
 import { heroFieldVisibility, heroIdentityLine } from "@/lib/heroes/fields";
 import { preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
 import { gestaPublicPath, groupPublicPath, heroPublicPath, resolvePublicSlug } from "@/lib/slugs";
@@ -138,202 +139,229 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8">
-      <header className="mb-8 text-center">
-        <h1 className={`title-epic text-5xl sm:text-6xl md:text-8xl ${nameTone}`}>{hero.name}</h1>
-        <p className="mt-2 text-muted">
-          {heroIdentityLine({
-            game_system: hero.game_system,
-            class: hero.class,
-            ancestry: hero.ancestry,
-            extra: [`nivel ${hero.level}`, heroStatusLabel[hero.status].toLowerCase()],
-          })}
-        </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <ShareMenu
-            url={absoluteUrl(publicPath)}
-            title={heroShare.title}
-            text={heroShare.text}
-            textX={heroShare.textX}
-            cardType="hero"
-            cardId={hero.id}
-          />
-          <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
-            PDF Liga
-          </a>
-          <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
-            Foundry VTT
-          </a>
+    <div className="hero-sheet page-shell mx-auto max-w-6xl px-4 py-3">
+      <HeroSheetMode>
+      {/* Cabecera compacta: el nombre y las acciones; PG/CA y atributos van bajo las pestañas. */}
+      <header className="hero-sheet-head">
+        <div className="hero-sheet-head__row">
+          <h1 className={`title-tool text-2xl sm:text-3xl ${nameTone}`}>{hero.name}</h1>
+          <HeroSheetToggle />
+        </div>
+        <div className="hero-sheet-head__row">
+          <p className="hero-sheet-head__id">
+            {heroIdentityLine({
+              game_system: hero.game_system,
+              class: hero.class,
+              ancestry: hero.ancestry,
+              extra: [`nivel ${hero.level}`, heroStatusLabel[hero.status].toLowerCase()],
+            })}
+          </p>
+          <div className="hero-sheet-head__actions">
+            <ShareMenu
+              url={absoluteUrl(publicPath)}
+              title={heroShare.title}
+              text={heroShare.text}
+              textX={heroShare.textX}
+              cardType="hero"
+              cardId={hero.id}
+            />
+            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-sm">
+              PDF Liga
+            </a>
+            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+              Foundry VTT
+            </a>
+          </div>
         </div>
       </header>
 
-      <HeroSheetMode>
-      <HeroSheetViews
-        classic={
-          <div className="flex flex-col gap-8">
-            <HeroPublicGear
-              hero={hero}
-              inventory={inventory}
-              spells={knownSpells}
-              catalogItems={catalogItems}
-              catalogSpells={catalogSpells}
-              ac={derivedAc}
-            />
-            <div className="grid items-start gap-8 xl:grid-cols-2">
-              {fallen ? (
-                <div className="tomb self-start">
-                  <p className="tomb-rip">Aquí yace</p>
-                  <p className="tomb-name">{hero.name}</p>
-                  <p className="text-sm">Cayó el {fmtDate(hero.died_at)}</p>
-                  {hero.death_cause && <p className="mt-2">{hero.death_cause}</p>}
-                  {hero.epitaph && <p className="tomb-epitaph mt-3">«{hero.epitaph}»</p>}
-                </div>
-              ) : (
-                <article className="parchment self-start">
-                  <h3>Biografía</h3>
-                  {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
-                </article>
-              )}
-              <Panel title="Rasgos">
-                <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+      {/* El modo Simple/Clásico envuelve todas las pestañas: Equipo lee la misma vista. */}
+      <SectionTabs
+        label="Secciones de la ficha"
+        below={<HeroSheetVitalsStrip hero={hero} ac={derivedAc} />}
+        tabs={[
+          {
+            id: "hoja",
+            label: "Hoja",
+            content: (
+                <HeroSheetViews
+                  classic={
+                    <div className="flex flex-col gap-6">
+                      {/* El muñeco es la hoja: biografía y rasgos quedan al lado, no encima. */}
+                      <div className="grid items-start gap-6 md:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)]">
+                        <HeroPublicGear
+                          hero={hero}
+                          inventory={inventory}
+                          spells={knownSpells}
+                          catalogItems={catalogItems}
+                          catalogSpells={catalogSpells}
+                          focus="personaje"
+                        />
+                        <div className="flex min-w-0 flex-col gap-6">
+                          {fallen ? (
+                            <div className="tomb self-start">
+                              <p className="tomb-rip">Aquí yace</p>
+                              <p className="tomb-name">{hero.name}</p>
+                              <p className="text-sm">Cayó el {fmtDate(hero.died_at)}</p>
+                              {hero.death_cause && <p className="mt-2">{hero.death_cause}</p>}
+                              {hero.epitaph && <p className="tomb-epitaph mt-3">«{hero.epitaph}»</p>}
+                            </div>
+                          ) : (
+                            <article className="parchment">
+                              <h3>Biografía</h3>
+                              {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
+                            </article>
+                          )}
+                          <Panel title="Rasgos">
+                            <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+                          </Panel>
+                        </div>
+                      </div>
+                      {fallen && hero.backstory && (
+                        <article className="parchment">
+                          <h3>Biografía</h3>
+                          <RichText text={hero.backstory} />
+                        </article>
+                      )}
+                    </div>
+                  }
+                  simple={
+                    <>
+                      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+                        <aside className="hero-sheet-aside mx-auto w-full max-w-[180px] md:max-w-none">
+                          <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
+                          <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
+                          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}</p>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <HeroStatusBadge status={hero.status} />
+                            <ValidatedBadge validated={hero.validated} />
+                          </div>
+                          <p className="mt-3"><SystemSeal system={hero.game_system} size="sm" short /></p>
+                        </aside>
+
+                        <div className="flex min-w-0 flex-col gap-6">
+                          <Panel title="Registro" className="hero-sheet-registro">
+                            <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+                              <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
+                              {vis.showAncestry && <Stat label={vis.ancestryLabel}>{hero.ancestry ?? "—"}</Stat>}
+                              <Stat label={vis.classLabel}>{hero.class ?? "—"}</Stat>
+                              <Stat label="Nivel">{hero.level}</Stat>
+                              <Stat label="Alineamiento">{hero.alignment ?? "—"}</Stat>
+                              {vis.showDeity && <Stat label="Deidad">{hero.deity ?? "—"}</Stat>}
+                              <Stat label="PG">{hero.hp}/{hero.hp_max}</Stat>
+                              <Stat label="CA">{derivedAc ?? hero.ac ?? "—"}</Stat>
+                              <Stat label="Oro" tone="t-unique">{fmtNum(hero.gold)} mo</Stat>
+                              <Stat label="Compañía">{hero.groups ? <Link href={groupPublicPath(hero.groups.slug)}>{hero.groups.name}</Link> : "Errante"}</Stat>
+                              <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
+                              <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
+                            </dl>
+                            <div className="mt-4">
+                              <HeroAttrSockets hero={hero} />
+                            </div>
+                            <h3 className="label mb-2 mt-6">Hazañas</h3>
+                            <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+                              <Stat label="Misiones">{results.length}</Stat>
+                              <Stat label="Enemigos abatidos" tone="t-red">{fmtNum(totals.e)}</Stat>
+                              <Stat label="Oro recuperado" tone="t-unique">{fmtNum(totals.g)} mo</Stat>
+                              <Stat label="Experiencia" tone="t-magic">{fmtNum(totals.x)} PX</Stat>
+                            </dl>
+                          </Panel>
+
+                          <div className="grid items-start gap-6 xl:grid-cols-2">
+                            {fallen ? (
+                              <div className="tomb self-start">
+                                <p className="tomb-rip">Aquí yace</p>
+                                <p className="tomb-name">{hero.name}</p>
+                                <p className="text-sm">Cayó el {fmtDate(hero.died_at)}</p>
+                                {hero.death_cause && <p className="mt-2">{hero.death_cause}</p>}
+                                {hero.epitaph && <p className="tomb-epitaph mt-3">«{hero.epitaph}»</p>}
+                              </div>
+                            ) : (
+                              <article className="parchment self-start">
+                                <h3>Biografía</h3>
+                                {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
+                              </article>
+                            )}
+                            <Panel title="Rasgos">
+                              <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+                            </Panel>
+                          </div>
+                        </div>
+                      </div>
+
+                      {fallen && hero.backstory && (
+                        <article className="parchment mt-6">
+                          <h3>Biografía</h3>
+                          <RichText text={hero.backstory} />
+                        </article>
+                      )}
+                    </>
+                  }
+                />
+            ),
+          },
+          {
+            id: "combate",
+            label: "Combate",
+            content: <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />,
+          },
+          {
+            id: "equipo",
+            label: "Equipo",
+            content: (
+              <HeroPublicGear
+                hero={hero}
+                inventory={inventory}
+                spells={knownSpells}
+                catalogItems={catalogItems}
+                catalogSpells={catalogSpells}
+                focus="mochila"
+              />
+            ),
+          },
+          {
+            id: "diario",
+            label: "Diario",
+            content: (
+              <Panel title="Diario de misiones">
+                {results.length === 0 && <Empty>Todavía no ha vuelto de ninguna misión.</Empty>}
+                <ol className="flex flex-col">
+                  {results.map((r) => (
+                    <li key={r.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <Link href={gestaPublicPath(r.mission_reports.slug)} className="font-semibold text-gold">
+                          {r.mission_reports.adventures?.title}
+                        </Link>
+                        <span className="text-sm text-muted">
+                          {fmtDate(r.mission_reports.played_on)}
+                          {r.mission_reports.leagues && (
+                            <> · <Link href={`/ligas/${r.mission_reports.leagues.slug}`}>{r.mission_reports.leagues.name}</Link></>
+                          )}
+                        </span>
+                      </div>
+                      <p>
+                        <span className="t-red">{fmtNum(r.enemies_defeated)} enemigos</span>
+                        <span className="t-grey"> · </span>
+                        <span className="t-unique">{fmtNum(r.treasure_gold)} mo</span>
+                        <span className="t-grey"> · </span>
+                        <span className="t-magic">{fmtNum(r.xp_gained)} PX</span>
+                        {r.level_after && <span className="t-white"> · sube a nivel {r.level_after}</span>}
+                        {r.died && <span className="t-red"> · cayó en esta misión</span>}
+                      </p>
+                      {r.notable_deed && <p className="text-muted">«{r.notable_deed}»</p>}
+                    </li>
+                  ))}
+                </ol>
               </Panel>
-            </div>
-            {fallen && hero.backstory && (
-              <article className="parchment">
-                <h3>Biografía</h3>
-                <RichText text={hero.backstory} />
-              </article>
-            )}
-            <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />
-          </div>
-        }
-        simple={
-          <>
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <aside className="mx-auto w-full max-w-[220px] lg:max-w-none">
-          <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
-          <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
-          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <HeroStatusBadge status={hero.status} />
-            <ValidatedBadge validated={hero.validated} />
-          </div>
-          <p className="mt-3"><SystemSeal system={hero.game_system} size="md" short /></p>
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-8">
-        <Panel title="Registro">
-          <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-            <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
-            {vis.showAncestry && <Stat label={vis.ancestryLabel}>{hero.ancestry ?? "—"}</Stat>}
-            <Stat label={vis.classLabel}>{hero.class ?? "—"}</Stat>
-            <Stat label="Nivel">{hero.level}</Stat>
-            <Stat label="Alineamiento">{hero.alignment ?? "—"}</Stat>
-            {vis.showDeity && <Stat label="Deidad">{hero.deity ?? "—"}</Stat>}
-            <Stat label="FUE">{hero.attr_str} ({attrMod(hero.attr_str) >= 0 ? "+" : ""}{attrMod(hero.attr_str)})</Stat>
-            <Stat label="DES">{hero.attr_dex} ({attrMod(hero.attr_dex) >= 0 ? "+" : ""}{attrMod(hero.attr_dex)})</Stat>
-            <Stat label="CON">{hero.attr_con} ({attrMod(hero.attr_con) >= 0 ? "+" : ""}{attrMod(hero.attr_con)})</Stat>
-            <Stat label="INT">{hero.attr_int} ({attrMod(hero.attr_int) >= 0 ? "+" : ""}{attrMod(hero.attr_int)})</Stat>
-            <Stat label="SAB">{hero.attr_wis} ({attrMod(hero.attr_wis) >= 0 ? "+" : ""}{attrMod(hero.attr_wis)})</Stat>
-            <Stat label="CAR">{hero.attr_cha} ({attrMod(hero.attr_cha) >= 0 ? "+" : ""}{attrMod(hero.attr_cha)})</Stat>
-            <Stat label="Oro" tone="t-unique">{fmtNum(hero.gold)} mo</Stat>
-            <Stat label="Compañía">{hero.groups ? <Link href={groupPublicPath(hero.groups.slug)}>{hero.groups.name}</Link> : "Errante"}</Stat>
-            <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
-            <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
-          </dl>
-          <div className="mt-4">
-            <HeroAttrSockets hero={hero} />
-          </div>
-          <h3 className="label mb-2 mt-6">Hazañas</h3>
-          <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-            <Stat label="Misiones">{results.length}</Stat>
-            <Stat label="Enemigos abatidos" tone="t-red">{fmtNum(totals.e)}</Stat>
-            <Stat label="Oro recuperado" tone="t-unique">{fmtNum(totals.g)} mo</Stat>
-            <Stat label="Experiencia" tone="t-magic">{fmtNum(totals.x)} PX</Stat>
-          </dl>
-        </Panel>
-
-        <div className="grid items-start gap-8 xl:grid-cols-2">
-        {fallen ? (
-          <div className="tomb self-start">
-            <p className="tomb-rip">Aquí yace</p>
-            <p className="tomb-name">{hero.name}</p>
-            <p className="text-sm">Cayó el {fmtDate(hero.died_at)}</p>
-            {hero.death_cause && <p className="mt-2">{hero.death_cause}</p>}
-            {hero.epitaph && <p className="tomb-epitaph mt-3">«{hero.epitaph}»</p>}
-          </div>
-        ) : (
-          <article className="parchment self-start">
-            <h3>Biografía</h3>
-            {hero.backstory ? <RichText text={hero.backstory} /> : <p>Su historia aún está por escribir.</p>}
-          </article>
-        )}
-        <Panel title="Rasgos">
-          <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
-        </Panel>
-        </div>
-        </div>
-      </div>
-
-      {fallen && hero.backstory && (
-        <article className="parchment mt-8">
-          <h3>Biografía</h3>
-          <RichText text={hero.backstory} />
-        </article>
-      )}
-
-      <div className="mt-8">
-        <HeroCombatStats hero={hero} inventory={inventory} bundle={bundle} />
-      </div>
-
-      <div className="mt-8">
-        <HeroPublicGear
-          hero={hero}
-          inventory={inventory}
-          spells={knownSpells}
-          catalogItems={catalogItems}
-          catalogSpells={catalogSpells}
-          ac={derivedAc}
-        />
-      </div>
-          </>
-        }
+            ),
+          },
+          {
+            id: "taberna",
+            label: "Taberna",
+            content: <SocialBlock targetType="hero" targetId={hero.id} path={publicPath} />,
+          },
+        ]}
       />
-
-      <Panel title="Diario de misiones" className="mt-8">
-        {results.length === 0 && <Empty>Todavía no ha vuelto de ninguna misión.</Empty>}
-        <ol className="flex flex-col">
-          {results.map((r) => (
-            <li key={r.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Link href={gestaPublicPath(r.mission_reports.slug)} className="font-semibold text-gold">
-                  {r.mission_reports.adventures?.title}
-                </Link>
-                <span className="text-sm text-muted">
-                  {fmtDate(r.mission_reports.played_on)}
-                  {r.mission_reports.leagues && (
-                    <> · <Link href={`/ligas/${r.mission_reports.leagues.slug}`}>{r.mission_reports.leagues.name}</Link></>
-                  )}
-                </span>
-              </div>
-              <p>
-                <span className="t-red">{fmtNum(r.enemies_defeated)} enemigos</span>
-                <span className="t-grey"> · </span>
-                <span className="t-unique">{fmtNum(r.treasure_gold)} mo</span>
-                <span className="t-grey"> · </span>
-                <span className="t-magic">{fmtNum(r.xp_gained)} PX</span>
-                {r.level_after && <span className="t-white"> · sube a nivel {r.level_after}</span>}
-                {r.died && <span className="t-red"> · cayó en esta misión</span>}
-              </p>
-              {r.notable_deed && <p className="text-muted">«{r.notable_deed}»</p>}
-            </li>
-          ))}
-        </ol>
-      </Panel>
-
-      <div className="mt-8">
-        <SocialBlock targetType="hero" targetId={hero.id} path={publicPath} />
-      </div>
       </HeroSheetMode>
     </div>
   );

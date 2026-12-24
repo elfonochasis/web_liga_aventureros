@@ -4,7 +4,7 @@ import Link from "next/link";
 import { QuestPath } from "@/components/QuestPath";
 import { requireRole } from "@/lib/auth";
 import type { Adventure, AdventureAssignment, Group, Hero, MissionReport } from "@/lib/types";
-import { Empty, Flash, PageHeading, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
+import { Empty, Flash, PageHeading, PageShell, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { MesaOnlineLocationFields } from "@/components/MesaOnlineLocationFields";
 import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "./actions";
@@ -58,7 +58,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
   const inbox = (missions ?? []) as MissionRow[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <PageShell width="board">
       <PageHeading
         icon="rolling-dices"
         title="Mesa del Director"
@@ -111,8 +111,8 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
         ]}
       />
 
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="flex flex-col gap-10 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           <Panel title="Misiones recibidas" icon="treasure-map">
             {inbox.length === 0 && (
               <Empty>
@@ -199,7 +199,11 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                           </form>
                         )}
                         <Link
-                          href={`/director/grupos/${m.group_id}?adventure=${m.adventure_id}`}
+                          href={
+                            pendingReports.find((r) => r.group_id === m.group_id && r.adventure_id === m.adventure_id)
+                              ? `/director/informes/${pendingReports.find((r) => r.group_id === m.group_id && r.adventure_id === m.adventure_id)!.id}`
+                              : `/director/grupos/${m.group_id}?adventure=${m.adventure_id}`
+                          }
                           className="btn btn-sm"
                         >
                           Rellenar Informe
@@ -315,6 +319,6 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           </details>
         </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

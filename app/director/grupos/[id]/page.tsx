@@ -74,19 +74,19 @@ export default async function ManageGroupPage({
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/director" className="btn btn-ghost btn-sm">← Mesa del Director</Link>
         <Link href={groupPublicPath(group.slug)} className="btn btn-ghost btn-sm">Ver página pública</Link>
       </div>
-      <h1 className="title-epic mb-2 text-center text-4xl md:text-5xl">{group.name}</h1>
-      {group.motto && <p className="subtitle-flavor mb-8 text-center text-lg">«{group.motto}»</p>}
+      <h1 className="title-tool mb-2 text-center text-3xl md:text-4xl">{group.name}</h1>
+      {group.motto && <p className="subtitle-flavor mb-4 text-center text-lg">«{group.motto}»</p>}
       <Flash ok={sp.ok} err={sp.err} />
 
-      <div className="grid gap-10 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-10 lg:col-span-2">
           {/* -------- Informes -------- */}
-          <Panel title="Registrar una misión" icon="treasure-map">
+          <Panel title="Registrar una misión" icon="treasure-map" id="informe">
             {adventures.length === 0 ? (
               <Empty>Necesitas una inscripción aprobada en una liga para registrar misiones.</Empty>
             ) : (

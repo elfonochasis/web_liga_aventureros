@@ -27,7 +27,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
   const presets = (presetRows ?? []) as LeaguePresetRow[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <PageHeading
         title="Ligas y aventuras"
         subtitle="Crea convocatorias, parte de un preset, despacha misiones y revisa el pulso de cada temporada."

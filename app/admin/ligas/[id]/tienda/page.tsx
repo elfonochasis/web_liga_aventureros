@@ -39,7 +39,7 @@ export default async function AdminLeagueShopPage({
   const rows = (listings ?? []) as LeagueShopListing[];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
       <AdminNav current="/admin/ligas" />
       <Link href={`/admin/ligas/${id}`} className="btn btn-ghost btn-sm mb-6">
         ← Liga

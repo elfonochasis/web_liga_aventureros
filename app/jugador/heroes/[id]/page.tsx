@@ -7,10 +7,11 @@ import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Flash, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
+import { HeroAttrSockets } from "@/components/HeroAttrSockets";
 import { HeroSheetEditor } from "@/components/HeroSheetEditor";
-import { HeroSheetMode, HeroSheetViews } from "@/components/HeroSheetMode";
+import { HeroSheetMode, HeroSheetToggle, HeroSheetViews } from "@/components/HeroSheetMode";
 import { SystemSeal } from "@/components/SystemSeal";
-import { attrMod, resolveGameSystem } from "@/lib/rules";
+import { resolveGameSystem } from "@/lib/rules";
 import { getBundleAsync } from "@/lib/rules/db";
 import { shownArmorClass } from "@/lib/heroes/load";
 import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions";
@@ -56,6 +57,8 @@ export default async function EditHeroPage({
 
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const editable = canOwnerEditHero(hero);
+  /* Con pestañas, PG/CA y atributos se pegan debajo; sin ellas (caído o bloqueado) siguen en la cabecera. */
+  const sheetHasTabs = editable && hero.status !== "caido";
   const heroShare = shareHero({
     name: hero.name,
     className: hero.class,
@@ -63,9 +66,9 @@ export default async function EditHeroPage({
     status: hero.status,
   });
 
-  /* Orden: primero lo que se edita (hoja o lápida), luego retrato y consulta. */
+  /* La hoja (con pestañas de combate y equipo) va primero; retrato, rasgos y destino se pliegan. */
   const sheetBody = (
-    <div className="flex min-w-0 flex-col gap-10">
+    <div className="flex min-w-0 flex-col gap-4">
       {hero.status === "caido" ? (
         <Panel title="Lápida" icon="tombstone" className="graveyard">
           <p className="subtitle-flavor mb-5">
@@ -98,25 +101,41 @@ export default async function EditHeroPage({
       ) : null}
 
       {(editable || hero.status === "caido") && (
-        <Panel title="Retrato" icon="visored-helm">
-          <ImageStudio
-            kind="portrait"
-            action={uploadMediaAction}
-            currentUrl={hero.portrait_url}
-            hiddenFields={{ hero_id: hero.id }}
-            label="Retrato del héroe"
-          />
-        </Panel>
+        <details className="fold">
+          <summary className="fold__summary">
+            <span className="font-heading text-gold">Retrato</span>
+            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
+          </summary>
+          <div className="pt-3">
+            <ImageStudio
+              kind="portrait"
+              action={uploadMediaAction}
+              currentUrl={hero.portrait_url}
+              hiddenFields={{ hero_id: hero.id }}
+              label="Retrato del héroe"
+            />
+          </div>
+        </details>
       )}
 
       {editable && hero.status !== "caido" && (
-        <Panel title="Rasgos" icon="spell-book">
-          <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
-        </Panel>
+        <details className="fold">
+          <summary className="fold__summary">
+            <span className="font-heading text-gold">Rasgos</span>
+            <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
+          </summary>
+          <div className="pt-3">
+            <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+          </div>
+        </details>
       )}
 
-      <Panel title="Destino del héroe" icon="hourglass">
-        <div className="flex flex-wrap gap-4">
+      <details className="fold">
+        <summary className="fold__summary">
+          <span className="font-heading text-gold">Destino del héroe</span>
+          <span className="btn btn-ghost btn-sm shrink-0" aria-hidden>Abrir</span>
+        </summary>
+        <div className="flex flex-wrap gap-4 pt-3">
           {hero.status === "activo" && (
             <form action={retireHero}>
               <input type="hidden" name="hero_id" value={hero.id} />
@@ -143,61 +162,69 @@ export default async function EditHeroPage({
         <p className="mt-4 text-sm text-muted-strong">
           La muerte en combate solo la certifica tu director al validar el informe de la misión.
         </p>
-      </Panel>
+      </details>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
-      <Link href="/jugador" className="btn btn-ghost btn-sm mb-8">
-        ← Mis héroes
-      </Link>
+    <div className="hero-sheet page-shell mx-auto max-w-6xl px-4 py-3">
       <Flash ok={sp.ok} err={sp.err} />
 
-      <header className="mb-8">
-        <h1 className="title-epic text-4xl md:text-5xl">{hero.name}</h1>
-        <p className="mt-2 text-muted-strong">
-          {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nivel {hero.level}
-          {" · "}
-          {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={heroPublicPath(hero.slug)} className="btn btn-sm">
-            Ver ficha pública
+      <HeroSheetMode>
+      {/* Cabecera compacta: el retrato tiene que caber sobre el HUD. */}
+      <header className="hero-sheet-head">
+        <div className="hero-sheet-head__row">
+          <Link href="/jugador" className="btn btn-ghost btn-sm">
+            ← Mis héroes
           </Link>
-          <ShareMenu
-            url={absoluteUrl(heroPublicPath(hero.slug))}
-            title={heroShare.title}
-            text={heroShare.text}
-            textX={heroShare.textX}
-            cardType="hero"
-            cardId={hero.id}
-          />
-          <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
-            PDF Liga
-          </a>
-          <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
-            Foundry VTT
-          </a>
+          <h1 className="title-tool text-2xl">{hero.name}</h1>
+          <HeroSheetToggle />
+          {!sheetHasTabs && (
+            <p className="hero-sheet-head__vitals tabular-nums">
+              {hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}
+            </p>
+          )}
         </div>
+        <div className="hero-sheet-head__row">
+          <p className="hero-sheet-head__id">
+            {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nivel {hero.level}
+            {" · "}
+            {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX
+          </p>
+          <div className="hero-sheet-status flex flex-wrap items-center gap-2">
+            <HeroStatusBadge status={hero.status} />
+            <ValidatedBadge validated={hero.validated} />
+            <SystemSeal system={hero.game_system} size="sm" short />
+          </div>
+          <div className="hero-sheet-head__actions">
+            <Link href={heroPublicPath(hero.slug)} className="btn btn-sm">
+              Ver ficha pública
+            </Link>
+            <ShareMenu
+              url={absoluteUrl(heroPublicPath(hero.slug))}
+              title={heroShare.title}
+              text={heroShare.text}
+              textX={heroShare.textX}
+              cardType="hero"
+              cardId={hero.id}
+            />
+            <a href={`/api/heroes/${hero.id}/pdf`} className="btn btn-ghost btn-sm">
+              PDF Liga
+            </a>
+            <a href={`/api/heroes/${hero.id}/foundry`} className="btn btn-ghost btn-sm" title="Exportar la ficha para Foundry VTT">
+              Foundry VTT
+            </a>
+          </div>
+        </div>
+        {!sheetHasTabs && <HeroAttrSockets hero={hero} />}
       </header>
 
-      <HeroSheetMode>
       {/* Clásico usa el ancho entero: la mesa no cabe en la columna junto al retrato. */}
       <HeroSheetViews
-        classic={
-          <div className="flex flex-col gap-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <HeroStatusBadge status={hero.status} />
-              <ValidatedBadge validated={hero.validated} />
-              <SystemSeal system={hero.game_system} size="md" short />
-            </div>
-            {sheetBody}
-          </div>
-        }
+        classic={sheetBody}
         simple={
-          <div className="grid gap-10 md:grid-cols-[240px_1fr]">
-            <aside className="mx-auto flex w-full max-w-[220px] flex-col gap-4 md:max-w-none">
+          <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+            <aside className="hero-sheet-aside mx-auto flex w-full max-w-[180px] flex-col gap-3 md:max-w-none">
               <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
               <div className={`hp-bar ${hero.status === "caido" ? "hp-dead" : "hp-ok"}`}>
                 <span style={{ width: `${hero.status === "caido" ? 100 : hpPct}%` }} />
@@ -205,32 +232,6 @@ export default async function EditHeroPage({
               <p className="text-center text-sm text-bone">
                 {hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <HeroStatusBadge status={hero.status} />
-                <ValidatedBadge validated={hero.validated} />
-              </div>
-              <SystemSeal system={hero.game_system} size="md" short />
-              {/* En escritorio los atributos ya están en el formulario; en móvil el aside los muestra. */}
-              <dl className="grid grid-cols-2 gap-x-4 text-sm md:hidden">
-                {(
-                  [
-                    ["FUE", hero.attr_str],
-                    ["DES", hero.attr_dex],
-                    ["CON", hero.attr_con],
-                    ["INT", hero.attr_int],
-                    ["SAB", hero.attr_wis],
-                    ["CAR", hero.attr_cha],
-                  ] as const
-                ).map(([l, v]) => (
-                  <div key={l} className="stat-line">
-                    <dt>{l}</dt>
-                    <dd>
-                      {v} ({attrMod(v) >= 0 ? "+" : ""}
-                      {attrMod(v)})
-                    </dd>
-                  </div>
-                ))}
-              </dl>
             </aside>
             {sheetBody}
           </div>

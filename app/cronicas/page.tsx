@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/og-meta";
-import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { Chronicle } from "@/lib/types";
-import { Empty } from "@/components/ui";
+import { Empty, PageHeading, PageShell } from "@/components/ui";
+import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
 import { fmtDate } from "@/lib/format";
 import { SystemSeal } from "@/components/SystemSeal";
@@ -31,14 +31,12 @@ export default async function ChroniclesPage() {
   })[];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-12">
-      <header className="flex min-h-[min(38vh,calc(100vh-var(--hud-h)-12rem))] flex-col items-center justify-center py-10 text-center">
-        <Icon name="scroll-unfurled" size={48} className="text-gold motion-rise" aria-hidden />
-        <h1 className="title-epic mt-4 text-5xl md:text-7xl motion-rise motion-rise-delay-1">Crónicas de la Liga</h1>
-        <p className="subtitle-flavor mx-auto mt-4 max-w-xl text-lg motion-rise motion-rise-delay-2">
-          Relatos del reino, fechados y firmados por quien los vivió.
-        </p>
-      </header>
+    <PageShell width="read">
+      <PageHeading
+        icon="scroll-unfurled"
+        title="Crónicas de la Liga"
+        subtitle="Relatos del reino, fechados y firmados por quien los vivió."
+      />
 
       <AdminActions
         className="mb-8 justify-center motion-rise motion-rise-delay-2"
@@ -50,7 +48,7 @@ export default async function ChroniclesPage() {
 
       {chronicles.length === 0 && <Empty>Los cronistas aún no han publicado nada.</Empty>}
 
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-5">
         {chronicles.map((c, i) => (
           <Link
             key={c.id}
@@ -96,6 +94,6 @@ export default async function ChroniclesPage() {
           </Link>
         ))}
       </div>
-    </div>
+    </PageShell>
   );
 }

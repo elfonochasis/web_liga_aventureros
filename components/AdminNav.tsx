@@ -21,7 +21,7 @@ export async function AdminNav({ current }: { current: string }) {
   const directorRequests = count ?? 0;
 
   return (
-    <nav className="mb-10 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+    <nav className="admin-nav grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
       {links.map((l) => {
         const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
         return (

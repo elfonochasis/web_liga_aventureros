@@ -3,7 +3,7 @@ import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
 import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { FallenHero, GroupStats, HeroStats, League } from "@/lib/types";
-import { Empty, PageHeading, Panel, Portrait } from "@/components/ui";
+import { Empty, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
 import { Icon, IconSlot, type GameIconName } from "@/components/Icon";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { fmtDate, fmtNum } from "@/lib/format";
@@ -65,12 +65,12 @@ function Trophy({
 }) {
   return (
     <Panel className="text-center">
-      <IconSlot name={icon} size={64} />
+      <IconSlot name={icon} size={40} />
       <p className="label mt-2">{title}</p>
       {hero ? (
         <>
-          <Portrait name={hero.hero_name} url={hero.portrait_url} fallen={hero.status === "caido"} className="mx-auto mt-4 w-24" />
-          <Link href={heroPublicPath(hero.hero_slug)} className="mt-3 block font-heading text-lg">
+          <Portrait name={hero.hero_name} url={hero.portrait_url} fallen={hero.status === "caido"} className="mx-auto mt-2 w-12" />
+          <Link href={heroPublicPath(hero.hero_slug)} className="mt-2 block font-heading text-base">
             {hero.hero_name}
           </Link>
           <p className="text-sm text-muted">{hero.group_name}</p>
@@ -118,13 +118,13 @@ export default async function FamaPage({
 
     return (
       <div className="graveyard min-h-screen">
-        <div className="mx-auto max-w-6xl px-4 py-12">
+        <PageShell width="list">
           <PageHeading
             title="Salón de la Fama"
             subtitle="Clasificación por gestas y memoria de quienes no volvieron del camino."
           >
             {tabNav}
-            <Icon name="graveyard" size={96} className="mx-auto mb-4 mt-6 text-[#9fb0c4] opacity-80" />
+            <Icon name="graveyard" size={48} className="mx-auto mb-2 mt-3 text-[#9fb0c4] opacity-80" />
             <div className="flex justify-center gap-6" aria-hidden>
               <span className="candle" />
               <span className="candle" />
@@ -132,7 +132,7 @@ export default async function FamaPage({
             </div>
           </PageHeading>
 
-          <form className="mb-10 mx-auto max-w-md" action="/fama" method="get">
+          <form className="mb-6 mx-auto max-w-md" action="/fama" method="get">
             <input type="hidden" name="tab" value="cementerio" />
             <label className="field">
               <span>Buscar por nombre, clase o causa</span>
@@ -149,7 +149,7 @@ export default async function FamaPage({
             <Empty>{search ? "Ningún héroe coincide con esa búsqueda." : "El camposanto está vacío. Por ahora."}</Empty>
           )}
 
-          <div className="grid items-start gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid items-start gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {fallen.map((f) => (
               <Link key={f.id} href={heroPublicPath(f.slug)} className="card-link">
                 <article className="tomb">
@@ -174,7 +174,7 @@ export default async function FamaPage({
               </Link>
             ))}
           </div>
-        </div>
+        </PageShell>
       </div>
     );
   }
@@ -191,7 +191,7 @@ export default async function FamaPage({
 
   if (!league) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12">
+      <PageShell width="read">
         <PageHeading
           title="Salón de la Fama"
           subtitle="El Salón ordena compañías y héroes según gestas, enemigos y botín de cada liga."
@@ -201,7 +201,7 @@ export default async function FamaPage({
           {tabNav}
         </PageHeading>
         <Empty>Todavía no hay ligas en marcha.</Empty>
-      </div>
+      </PageShell>
     );
   }
 
@@ -213,7 +213,7 @@ export default async function FamaPage({
   const wise = top("xp_gained");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <PageShell width="list">
       <PageHeading
         title="Salón de la Fama"
         subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
@@ -222,7 +222,7 @@ export default async function FamaPage({
       >
         {tabNav}
         {leagues.length > 1 && (
-          <nav className="mt-4 flex flex-wrap justify-center gap-2">
+          <nav className="mt-3 flex flex-wrap justify-center gap-2">
             {leagues.map((l) => (
               <Link
                 key={l.id}
@@ -236,12 +236,22 @@ export default async function FamaPage({
         )}
       </PageHeading>
 
+      <div className="flex flex-col">
+      <div className="order-1 grid gap-6 lg:order-2 lg:grid-cols-2">
+        <Panel title="Clasificación de compañías" icon="swords-emblem">
+          <GroupRankTable rows={groups} />
+        </Panel>
+        <Panel title="Clasificación de héroes" icon="horned-helm">
+          <HeroRankTable rows={heroes} />
+        </Panel>
+      </div>
+
       {heroes.length === 0 ? (
-        <p className="dialog-box mb-10 justify-center text-center">
+        <p className="dialog-box order-2 mt-4 justify-center text-center lg:order-1">
           Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando el Consejo sella los primeros informes.
         </p>
       ) : (
-      <div className="mb-10 grid gap-6 md:grid-cols-3">
+      <div className="order-2 mt-4 grid gap-3 md:grid-cols-3 lg:order-1 lg:mb-4 lg:mt-0">
         <Trophy
           title="Azote de enemigos"
           icon="broadsword"
@@ -265,15 +275,7 @@ export default async function FamaPage({
         />
       </div>
       )}
-
-      <div className="flex flex-col gap-10">
-        <Panel title="Clasificación de compañías" icon="swords-emblem">
-          <GroupRankTable rows={groups} />
-        </Panel>
-        <Panel title="Clasificación de héroes" icon="horned-helm">
-          <HeroRankTable rows={heroes} />
-        </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

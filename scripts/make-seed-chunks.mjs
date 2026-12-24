@@ -2,10 +2,12 @@
  * Genera SQL por lotes desde scripts/.rules-seed.json para execute_sql/MCP.
  */
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const src = resolve("scripts/.rules-seed.json");
-const dir = resolve("scripts/seed-chunks");
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const src = resolve(repoRoot, "scripts/.rules-seed.json");
+const dir = resolve(repoRoot, "scripts/seed-chunks");
 const data = JSON.parse(readFileSync(src, "utf8"));
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
@@ -25,7 +27,8 @@ const files = [];
 function write(name, sql) {
   const p = resolve(dir, name);
   writeFileSync(p, sql);
-  files.push(p);
+  // Rutas relativas al repo: el manifiesto no debe depender de la máquina.
+  files.push(relative(repoRoot, p).replace(/\\/g, "/"));
 }
 
 write(
@@ -142,5 +145,5 @@ on conflict (id) do update set
   );
 });
 
-writeFileSync(resolve(dir, "manifest.json"), JSON.stringify(files.map((f) => f.replace(/\\/g, "/")), null, 2));
+writeFileSync(resolve(dir, "manifest.json"), JSON.stringify(files, null, 2));
 console.log(JSON.stringify({ chunks: files.length, dir }));

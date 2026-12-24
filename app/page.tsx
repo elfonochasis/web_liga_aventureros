@@ -86,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   return (
     <>
       {/* Pantalla de título: logo de la iniciativa + menú en un solo primer viewport */}
-      <section className="mx-auto flex min-h-[calc(100vh-var(--hud-h)-24px)] max-w-4xl flex-col items-center justify-center px-4 py-12 text-center">
+      <section className="mx-auto flex max-w-4xl flex-col items-center px-4 pb-6 pt-6 text-center">
         {(sp.ok || sp.err) && (
           <div className="motion-rise mb-6 w-full max-w-xl text-left">
             <Flash ok={sp.ok} err={sp.err} />
@@ -100,12 +100,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             width={1024}
             height={484}
             priority
-            className="brand-logo h-auto w-full max-w-[min(92vw,560px)]"
+            className="brand-logo h-auto w-full max-w-[min(72vw,260px)] sm:max-w-[300px]"
             sizes="(max-width: 640px) 92vw, 560px"
           />
         </div>
         <h1 className="sr-only">La Marca del Este · Liga de Aventureros</h1>
-        <div className="mt-6 max-w-xl space-y-3 text-left text-base leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center">
+        <div className="mt-4 max-w-xl space-y-2 text-left text-sm leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center sm:text-base">
           <p>
             <strong className="text-gold-bright">Esta web es el marcador y la memoria</strong> de la Liga de
             Aventureros de La Marca del Este: el lugar donde las mesas de juego organizado dejan constancia de
@@ -133,7 +133,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           </p>
         )}
         {/* Menú de título: pocas entradas primarias; el resto vive en la consola inferior. */}
-        <ul className="main-menu mt-10 motion-rise motion-rise-delay-2">
+        <ul className="main-menu mt-4 motion-rise motion-rise-delay-2">
           {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
           <MenuItem href="/ligas">Ligas</MenuItem>
           <MenuItem href="/fama">Salón de la Fama</MenuItem>
@@ -143,7 +143,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           <MenuItem href="/gestas">Muro de gestas</MenuItem>
         </ul>
         {featured && (
-          <p className="mt-10 motion-rise motion-rise-delay-2">
+          <p className="mt-3 motion-rise motion-rise-delay-2">
             <Link href={`/ligas/${featured.slug}`} className="btn btn-sm">
               {featured.name}
             </Link>

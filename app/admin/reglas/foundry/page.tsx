@@ -14,7 +14,7 @@ export const maxDuration = 300;
 export default async function AdminFoundryImportPage() {
   await requireRole(["admin"], "/admin");
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
       <AdminNav current="/admin/reglas" />
       <Link href="/admin/reglas" className="btn btn-ghost btn-sm mb-6">
         ← Catálogo

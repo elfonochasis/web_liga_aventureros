@@ -45,7 +45,7 @@ export default async function AdminRuleFeaturePage({
   const back = `/admin/reglas/feature/${isNew ? "nuevo" : id}`;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="page-shell mx-auto max-w-4xl px-4 py-6">
       <AdminNav current="/admin/reglas" />
       <Link href="/admin/reglas?tab=features" className="btn btn-ghost btn-sm mb-6">
         ← Catálogo

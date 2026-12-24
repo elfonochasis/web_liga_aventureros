@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 
 export type HeroSheetView = "simple" | "classic";
 
@@ -11,7 +11,8 @@ const Ctx = createContext<{ view: HeroSheetView; setView: (view: HeroSheetView) 
 export function HeroSheetMode({ children }: { children: ReactNode }) {
   const [view, setViewState] = useState<HeroSheetView>("simple");
 
-  useEffect(() => {
+  /* useLayoutEffect: aplica la vista guardada antes del primer pintado y evita el destello de Simple. */
+  useLayoutEffect(() => {
     const saved = window.localStorage.getItem(KEY);
     if (saved === "classic" || saved === "simple") setViewState(saved);
   }, []);
@@ -19,20 +20,29 @@ export function HeroSheetMode({ children }: { children: ReactNode }) {
   const setView = (next: HeroSheetView) => {
     setViewState(next);
     window.localStorage.setItem(KEY, next);
+    /* Cada vista empieza en su primera pestaña: en Clásico privado esa es la mesa. */
+    if (window.location.hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   };
 
+  return <Ctx.Provider value={{ view, setView }}>{children}</Ctx.Provider>;
+}
+
+/** Simple / Clásico, pensado para ir en la cabecera de la ficha. */
+export function HeroSheetToggle() {
+  const ctx = useContext(Ctx);
+  if (!ctx) return null;
+  const { view, setView } = ctx;
   return (
-    <Ctx.Provider value={{ view, setView }}>
-      <div className="hero-sheet-mode" role="group" aria-label="Vista de la hoja">
-        <button type="button" className={`btn btn-sm ${view === "simple" ? "" : "btn-ghost"}`} aria-pressed={view === "simple"} onClick={() => setView("simple")}>
-          Simple
-        </button>
-        <button type="button" className={`btn btn-sm ${view === "classic" ? "" : "btn-ghost"}`} aria-pressed={view === "classic"} onClick={() => setView("classic")}>
-          Clásico
-        </button>
-      </div>
-      {children}
-    </Ctx.Provider>
+    <div className="hero-sheet-mode" role="group" aria-label="Vista de la hoja">
+      <button type="button" className={`btn btn-sm ${view === "simple" ? "" : "btn-ghost"}`} aria-pressed={view === "simple"} onClick={() => setView("simple")}>
+        Simple
+      </button>
+      <button type="button" className={`btn btn-sm ${view === "classic" ? "" : "btn-ghost"}`} aria-pressed={view === "classic"} onClick={() => setView("classic")}>
+        Clásico
+      </button>
+    </div>
   );
 }
 

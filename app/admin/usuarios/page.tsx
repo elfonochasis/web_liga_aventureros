@@ -24,7 +24,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const back = `/admin/usuarios?${new URLSearchParams({ ...(sp.q ? { q: sp.q } : {}), ...(sp.rol ? { rol: sp.rol } : {}) })}`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <PageHeading title="Registro de miembros" icon="three-friends" subtitle="Aprueba solicitudes de Director y otorga rangos." />
       <AdminNav current="/admin/usuarios" />
       <Flash ok={sp.ok} err={sp.err ?? pending.error ?? undefined} />

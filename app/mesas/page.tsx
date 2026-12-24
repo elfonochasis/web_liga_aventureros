@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import type { Group, RecruitmentKind, RecruitmentModality, RecruitmentPost } from "@/lib/types";
-import { Empty, Flash, PageHeading, Panel } from "@/components/ui";
+import { Empty, Flash, PageHeading, PageShell, Panel } from "@/components/ui";
 import { ShareMenu } from "@/components/ShareMenu";
 import { SubmitButton } from "@/components/SubmitButton";
 import { absoluteUrl } from "@/lib/site";
@@ -112,7 +112,7 @@ export default async function MesasPage({
     const regions = [...new Set((regionRows ?? []).map((r) => r.region).filter(Boolean) as string[])].sort();
 
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12">
+      <PageShell width="list">
         <PageHeading
           title="Mesas"
           subtitle="Directorio de compañías y tablón de reclutamiento: encuentra mesa, jugadores o presenta la tuya."
@@ -174,7 +174,7 @@ export default async function MesasPage({
             ))}
           </ul>
         </Panel>
-      </div>
+      </PageShell>
     );
   }
 
@@ -213,7 +213,7 @@ export default async function MesasPage({
   const backPath = `/mesas?${baseQs}`;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <PageShell width="list">
       <PageHeading
         icon="swords-emblem"
         title="Mesas"
@@ -298,7 +298,7 @@ export default async function MesasPage({
             No hay carteles que coincidan con estos filtros. Prueba «Todas» en tipo y modalidad, o vuelve en unos días.
           </Empty>
         )}
-        <ul className="flex flex-col gap-8">
+        <ul className="flex flex-col gap-4">
           {posts.map((post) => {
             const share = shareRecruitment({
               title: post.title,
@@ -369,6 +369,6 @@ export default async function MesasPage({
           })}
         </ul>
       </Panel>
-    </div>
+    </PageShell>
   );
 }

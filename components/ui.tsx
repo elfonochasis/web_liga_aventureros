@@ -52,6 +52,29 @@ export function Flash({ ok, err }: { ok?: string; err?: string }) {
   );
 }
 
+/** Anchos de página por tipo de tarea: lectura, listado/ficha o tablero de rol. */
+const PAGE_SHELL_WIDTH = {
+  read: "max-w-4xl",
+  list: "max-w-6xl",
+  board: "max-w-7xl",
+  auth: "max-w-md",
+} as const;
+
+export type PageShellWidth = keyof typeof PAGE_SHELL_WIDTH;
+
+/** Contenedor de página: mismo padding y un ancho según el tipo de pantalla. */
+export function PageShell({
+  width = "list",
+  className = "",
+  children,
+}: {
+  width?: PageShellWidth;
+  className?: string;
+  children: ReactNode;
+}) {
+  return <div className={`page-shell mx-auto ${PAGE_SHELL_WIDTH[width]} px-4 py-6 ${className}`}>{children}</div>;
+}
+
 export function PageHeading({
   title,
   subtitle,
@@ -59,6 +82,7 @@ export function PageHeading({
   children,
   helpKey,
   level = 1,
+  size = "tool",
 }: {
   title: string;
   subtitle?: string;
@@ -67,18 +91,33 @@ export function PageHeading({
   helpKey?: string;
   /** 2 cuando la página ya tiene un h1 en su layout (p. ej. subpáginas de liga). */
   level?: 1 | 2;
+  /** `tool` densifica Operate; `hero` reserva el display grande a superficies ceremoniales. */
+  size?: "tool" | "hero";
 }) {
   const Heading = level === 1 ? "h1" : "h2";
+  const hero = size === "hero";
   return (
-    <header className="page-heading-wrap mb-10 pt-6 text-center">
+    <header className={`page-heading-wrap text-center ${hero ? "mb-6 pt-4" : "mb-5 pt-2"}`}>
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
       {icon ? (
-        <div className="mb-3 flex justify-center text-gold" aria-hidden>
-          <Icon name={icon} size={32} />
+        <div className={`flex justify-center text-gold ${hero ? "mb-3" : "mb-2"}`} aria-hidden>
+          <Icon name={icon} size={hero ? 32 : 24} />
         </div>
       ) : null}
-      <Heading className={level === 1 ? "title-epic text-5xl md:text-7xl" : "title-epic text-4xl md:text-5xl"}>{title}</Heading>
-      {subtitle && <p className="subtitle-flavor mx-auto mt-3 max-w-2xl">{subtitle}</p>}
+      <Heading
+        className={
+          hero
+            ? level === 1
+              ? "title-epic text-4xl md:text-6xl"
+              : "title-epic text-3xl md:text-5xl"
+            : level === 1
+              ? "title-tool text-3xl md:text-4xl"
+              : "title-tool text-2xl md:text-3xl"
+        }
+      >
+        {title}
+      </Heading>
+      {subtitle && <p className={`subtitle-flavor mx-auto max-w-2xl ${hero ? "mt-3" : "mt-2"}`}>{subtitle}</p>}
       {children}
     </header>
   );

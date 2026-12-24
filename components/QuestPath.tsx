@@ -20,9 +20,13 @@ export function QuestPath({ steps, title = "Tu camino en la Liga" }: { steps: Qu
   const current = steps.findIndex((s) => !s.done);
   if (current === -1) return null;
   const doneCount = steps.filter((s) => s.done).length;
+  const almostDone = doneCount >= steps.length - 1;
   return (
-    <section aria-labelledby="quest-path-title" className="quest-path panel mb-10">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <section
+      aria-labelledby="quest-path-title"
+      className={`quest-path panel ${almostDone ? "quest-path--compact mb-4" : "mb-6"}`}
+    >
+      <div className={`flex flex-wrap items-baseline justify-between gap-2 ${almostDone ? "mb-2" : "mb-4"}`}>
         <h2 id="quest-path-title" className="font-heading text-xl text-gold-bright">
           {title}
         </h2>
@@ -30,7 +34,7 @@ export function QuestPath({ steps, title = "Tu camino en la Liga" }: { steps: Qu
           {doneCount} de {steps.length} completados
         </p>
       </div>
-      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${almostDone ? "quest-path__steps--compact" : ""}`}>
         {steps.map((s, i) => {
           const state = s.done ? "done" : i === current ? "current" : "todo";
           return (

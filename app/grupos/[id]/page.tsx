@@ -111,15 +111,15 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <header className="mb-10 flex flex-col items-center gap-4 text-center">
+    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
+      <header className="mb-5 flex flex-col items-center gap-3 text-center">
         {group.emblem_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={group.emblem_url} alt="" className="icon-slot h-24 w-24 object-cover" />
+          <img src={group.emblem_url} alt="" className="icon-slot h-16 w-16 object-cover" />
         ) : (
-          <IconSlot name="swords-emblem" size={96} />
+          <IconSlot name="swords-emblem" size={64} />
         )}
-        <h1 className="title-epic text-5xl sm:text-6xl md:text-8xl">{group.name}</h1>
+        <h1 className="title-tool text-3xl sm:text-4xl md:text-5xl">{group.name}</h1>
         {group.motto && <p className="subtitle-flavor text-xl">«{group.motto}»</p>}
         {systems.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
@@ -135,7 +135,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             ? ` · ${[group.city, group.province, group.region].filter(Boolean).join(" · ")}`
             : ""}
         </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
           <ShareMenu
             url={absoluteUrl(publicPath)}
             title={groupShare.title}
@@ -148,8 +148,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="flex flex-col gap-10 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
           {group.description && (
             <article className="parchment"><RichText text={group.description} dropCap /></article>
           )}
@@ -190,7 +190,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           </Panel>
         </div>
 
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-6">
           <Panel title="Ligas" icon="knight-banner">
             {entries.length === 0 && <Empty>Sin inscripciones.</Empty>}
             <ul className="flex flex-col gap-4">

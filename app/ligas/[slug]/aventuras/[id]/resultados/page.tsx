@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Empty, PageHeading, Panel } from "@/components/ui";
+import { Empty, PageHeading, PageShell, Panel } from "@/components/ui";
 import { fmtNum } from "@/lib/format";
 
 type Params = { slug: string; id: string };
@@ -41,7 +41,7 @@ export default async function AdventureResultsPage({ params }: { params: Promise
   } | null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <PageShell width="read">
       <PageHeading
         level={2}
         icon="podium"
@@ -88,6 +88,6 @@ export default async function AdventureResultsPage({ params }: { params: Promise
           </p>
         </Panel>
       )}
-    </div>
+    </PageShell>
   );
 }

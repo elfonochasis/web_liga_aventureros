@@ -3,7 +3,7 @@ import { Icon, type GameIconName } from "@/components/Icon";
 
 export type LeagueTab = { id: string; label: string; icon: GameIconName; short?: string };
 
-/** Barra de pestañas del hub de liga (scroll horizontal en móvil). */
+/** Barra de pestañas del hub de liga: sticky y con scroll horizontal. */
 export function LeagueTabs({
   slug,
   tabs,

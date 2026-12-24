@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import type { Hero, MissionFeedback, MissionReport, ReportResult } from "@/lib/types";
-import { Empty, Flash, Panel, ReportStatusBadge } from "@/components/ui";
+import { Empty, Flash, PageShell, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { RatingScale } from "@/components/RatingScale";
@@ -60,11 +60,11 @@ export default async function ReportPage({
   const existingFb = (existingFbRaw ?? null) as MissionFeedback | null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
-      <Link href={`/director/grupos/${report.group_id}`} className="btn btn-ghost btn-sm mb-6">← {report.groups?.name}</Link>
-      <header className="mb-8 text-center">
+    <PageShell width="board">
+      <Link href={`/director/grupos/${report.group_id}`} className="btn btn-ghost btn-sm mb-4">← {report.groups?.name}</Link>
+      <header className="mb-4 text-center">
         <p className="text-muted">Informe de misión · {report.leagues?.name}</p>
-        <h1 className="title-epic mt-2 text-3xl md:text-5xl">{report.adventures?.title}</h1>
+        <h1 className="title-tool mt-2 text-3xl md:text-4xl">{report.adventures?.title}</h1>
         <div className="mt-3 flex items-center justify-center gap-3">
           <ReportStatusBadge status={report.status} />
           <span className="text-sm text-muted">{report.groups?.name} · {fmtDate(report.played_on)}</span>
@@ -90,11 +90,20 @@ export default async function ReportPage({
 
           <Panel title="Resultados por héroe" icon="horned-helm">
             {heroes.length === 0 && <Empty>No hay héroes validados y en activo en esta compañía.</Empty>}
-            <div className="flex flex-col gap-6">
+            {heroes.length > 1 && (
+              <nav className="section-tabs mb-4" aria-label="Héroes del informe">
+                {heroes.map((hero) => (
+                  <a key={hero.id} href={`#heroe-${hero.id}`} className="btn btn-ghost btn-sm">
+                    {hero.name}
+                  </a>
+                ))}
+              </nav>
+            )}
+            <div className="flex flex-col gap-4">
               {heroes.map((hero) => {
                 const r = resultByHero.get(hero.id);
                 return (
-                  <fieldset key={hero.id} className="border border-gold-dark/50 bg-black/25 p-4">
+                  <fieldset key={hero.id} id={`heroe-${hero.id}`} className="border border-gold-dark/50 bg-black/25 p-4">
                     <input type="hidden" name="hero_ids" value={hero.id} />
                     <legend className="max-w-full px-2">
                       <label className="flex flex-wrap items-center gap-x-2 font-heading text-gold-bright">
@@ -121,7 +130,8 @@ export default async function ReportPage({
             <p className="mt-4 text-sm text-muted">Marca la casilla junto al nombre de cada héroe que participó. Los no marcados se ignoran.</p>
           </Panel>
 
-          <div className="flex flex-wrap justify-end gap-4">
+          {/* Acciones visibles mientras se recorre el informe, por encima del HUD. */}
+          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex flex-wrap justify-end gap-4 bg-[rgba(11,9,8,0.92)] py-2">
             <SubmitButton variant="btn-ghost" name="intent" value="save">Guardar borrador</SubmitButton>
             <SubmitButton variant="btn-blood" name="intent" value="validate" pendingText="Sellando…"><Icon name="wax-seal" /> Validar informe</SubmitButton>
           </div>
@@ -221,6 +231,6 @@ export default async function ReportPage({
           </ConfirmSubmitButton>
         </form>
       )}
-    </div>
+    </PageShell>
   );
 }

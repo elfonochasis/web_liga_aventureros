@@ -20,10 +20,10 @@ export default async function RegisterPage({
   const next = safePath(sp.next, "/jugador");
   const invited = next.startsWith("/jugador?codigo=");
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <div className="mb-8 flex flex-col items-center text-center">
-        <Crest size={72} />
-        <h1 className="title-epic mt-4 text-3xl">Firma en el Libro de la Liga</h1>
+    <div className="mx-auto max-w-md px-4 py-8">
+      <div className="mb-5 flex flex-col items-center text-center">
+        <Crest size={56} />
+        <h1 className="title-tool mt-3 text-3xl">Firma en el Libro de la Liga</h1>
         <p className="subtitle-flavor mt-2">Regístrate gratis. Luego podrás unirte a una Compañía y forjar tu primer Héroe.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />

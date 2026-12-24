@@ -3,6 +3,7 @@
 /**
  * Equipo y conjuros de la ficha pública.
  * Simple: cartas de catálogo. Clásico: huecos, mochila y libro.
+ * `focus` parte la mesa clásica: el muñeco va en Hoja y la mochila en Equipo.
  */
 import { Empty, Panel } from "@/components/ui";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
@@ -20,14 +21,14 @@ export function HeroPublicGear({
   spells,
   catalogItems,
   catalogSpells,
-  ac,
+  focus = "all",
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
   spells: HeroSpellRow[];
   catalogItems: CatalogItem[];
   catalogSpells: Spell[];
-  ac?: number | null;
+  focus?: "all" | "personaje" | "mochila";
 }) {
   const view = useHeroSheetView();
   const system = resolveGameSystem(hero.game_system);
@@ -44,7 +45,7 @@ export function HeroPublicGear({
         spells={spells}
         catalogOf={catalogOf}
         spellOf={spellOf}
-        ac={ac}
+        focus={focus}
       />
     );
   }

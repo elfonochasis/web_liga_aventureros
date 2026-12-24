@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import type { Adventure, AdventureAssignment, Group, MissionReport } from "@/lib/types";
-import { Empty, Flash, PageHeading, Panel, ReportStatusBadge } from "@/components/ui";
+import { Empty, Flash, PageHeading, PageShell, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { IconSlot, type GameIconName } from "@/components/Icon";
@@ -93,12 +93,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <PageShell width="board">
       <PageHeading title="Salón del Consejo" subtitle="Desde aquí el Gran Maestre gobierna la Liga." icon="crown" />
       <AdminNav current="/admin" />
       <Flash ok={sp.ok} err={sp.err ?? pendingDirs.error ?? undefined} />
 
-      <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-4">
         {tiles.map((t) => {
           const href =
             t.label === "Ligas"
@@ -325,6 +325,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </ul>
         </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

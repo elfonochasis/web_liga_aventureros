@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
-import { Empty, PageHeading, Panel, Skulls } from "@/components/ui";
+import { Empty, PageHeading, PageShell, Panel, Skulls } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { fmtDate } from "@/lib/format";
 import { openAdventurePdfForLeague } from "@/app/ligas/[slug]/aventuras/actions";
@@ -42,23 +42,31 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
     .order("sort_index");
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <PageShell width="read">
       <PageHeading
         level={2}
         icon="treasure-map"
         title={String(adv.title)}
         subtitle={`${league.name} · paquete de mesa para Directores y Consejo`}
       />
-      <div className="mb-6 flex flex-wrap gap-2">
+      {/* Acciones de mesa al inicio: no quedan debajo del briefing. */}
+      <div className="sticky top-[calc(var(--account-corner-h,52px)+env(safe-area-inset-top,0px)+6px)] z-20 mb-4 flex flex-wrap gap-2 border-2 border-black bg-[rgba(11,9,8,0.94)] p-2 shadow-[inset_0_0_0_1px_#3a3229,4px_4px_0_rgba(0,0,0,.5)]">
         <Link href={`/ligas/${slug}?tab=aventuras`} className="btn btn-ghost btn-sm" scroll={false}>
           Volver a aventuras
         </Link>
         <Link href={`/ligas/${slug}/aventuras/${id}/resultados`} className="btn btn-ghost btn-sm">
           Resultados
         </Link>
+        {Boolean(adv.pdf_path || adv.pdf_url) && (
+          <form action={openAdventurePdfForLeague}>
+            <input type="hidden" name="adventure_id" value={id} />
+            <input type="hidden" name="league_slug" value={slug} />
+            <SubmitButton className="btn-sm">Abrir PDF</SubmitButton>
+          </form>
+        )}
       </div>
 
-      <Panel title="Ficha" className="mb-6">
+      <Panel title="Ficha" className="mb-4">
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
           <Skulls n={Number(adv.difficulty) || 1} />
           {adv.recommended_level ? <span>Nivel {String(adv.recommended_level)}</span> : null}
@@ -74,31 +82,31 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
       </Panel>
 
       {adv.description ? (
-        <article className="parchment mb-6">
+        <article className="parchment mb-4">
           <h2>Descripción</h2>
           <RichText text={String(adv.description)} />
         </article>
       ) : null}
 
       {adv.briefing ? (
-        <article className="parchment mb-6">
+        <article className="parchment mb-4">
           <h2>Briefing de mesa</h2>
           <RichText text={String(adv.briefing)} />
         </article>
       ) : (
-        <Panel title="Briefing de mesa" className="mb-6">
+        <Panel title="Briefing de mesa" className="mb-4">
           <Empty>El Consejo aún no ha publicado el briefing.</Empty>
         </Panel>
       )}
 
       {adv.player_brief ? (
-        <Panel title="Nota para jugadores" className="mb-6">
+        <Panel title="Nota para jugadores" className="mb-4">
           <RichText text={String(adv.player_brief)} />
         </Panel>
       ) : null}
 
       {(variants ?? []).length > 0 && (
-        <Panel title="Variantes" className="mb-6">
+        <Panel title="Variantes" className="mb-4">
           <ul className="flex flex-col gap-4">
             {(variants ?? []).map((v) => (
               <li key={v.id} className="border-b border-black/40 pb-3 last:border-0">
@@ -114,13 +122,6 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
         </Panel>
       )}
 
-      {Boolean(adv.pdf_path || adv.pdf_url) && (
-        <form action={openAdventurePdfForLeague} className="mb-8">
-          <input type="hidden" name="adventure_id" value={id} />
-          <input type="hidden" name="league_slug" value={slug} />
-          <SubmitButton>Abrir PDF de la aventura</SubmitButton>
-        </form>
-      )}
-    </div>
+    </PageShell>
   );
 }
