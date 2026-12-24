@@ -1114,6 +1114,16 @@
     overflow-x: auto;
     scrollbar-width: thin;
   }
+  /* 320px: las 4 secciones no caben en una fila sin recortar Gestas. */
+  @media (max-width: 360px) {
+    .league-tabs-track {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+    .league-tabs-track .league-tab {
+      flex: 1 1 calc(50% - 0.25rem);
+    }
+  }
   .league-tabs-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1378,7 +1388,6 @@
   }
   details.fold[open] > summary.fold__summary::after { transform: rotate(-135deg) translateY(-2px); }
   details.fold > summary.fold__summary:focus-visible { outline: 2px solid #a8843f; outline-offset: 2px; }
-  details.fold[open] > summary .btn { display: none; }
 
   /* Navegacion de secciones en fichas y hubs */
   .section-tabs {
