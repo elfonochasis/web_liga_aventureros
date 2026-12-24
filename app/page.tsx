@@ -5,6 +5,7 @@ import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { getViewer } from "@/lib/auth";
 import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, Panel } from "@/components/ui";
+import { ActivityFeedList } from "@/components/ActivityFeedList";
 import { GroupRankTable } from "@/components/RankTables";
 import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
@@ -104,21 +105,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             sizes="(max-width: 640px) 92vw, 560px"
           />
         </div>
-        <h1 className="sr-only">La Marca del Este · Liga de Aventureros</h1>
-        <div className="mt-4 max-w-xl space-y-2 text-left text-sm leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center sm:text-base">
-          <p>
-            <strong className="text-gold-bright">Esta web es el marcador y la memoria</strong> de la Liga de
-            Aventureros de La Marca del Este: el lugar donde las mesas de juego organizado dejan constancia de
-            lo que ocurre en campaña.
-          </p>
-          <p className="text-muted-strong">
-            Aquí las compañías inscriben héroes con hoja de <em>Aventuras</em> o <em>Crónicas</em>, reciben
-            misiones puntuadas, suben gestas y se clasifican. También guardamos a quienes no volvieron.
-          </p>
-          <p className="text-sm text-muted">
-            No es un foro ni un reglamento suelto: es la herramienta de la liga para jugar, puntuar y recordar.
-          </p>
-        </div>
+        <h1 className="title-tool mt-3 text-2xl motion-rise sm:text-3xl">La Marca del Este · Liga de Aventureros</h1>
+        <p className="mt-3 max-w-xl text-left text-sm leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center sm:text-base">
+          Marcador y memoria de la Liga: las compañías inscriben héroes, juegan misiones puntuadas y dejan constancia de las gestas.
+        </p>
         {!profile && (
           <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">
             Para empezar:{" "}
@@ -212,19 +202,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
             <Panel title="Últimas gestas del muro">
               {wall.length === 0 && <Empty>Aún no hay gestas en el muro. Aparecerán cuando se validen informes de misión.</Empty>}
-              <ul className="flex flex-col">
-                {wall.map((ev) => (
-                  <li key={ev.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <Link href={ev.url_path ?? "/gestas"} className="text-lg font-semibold">
-                        {ev.title}
-                      </Link>
-                      <span className="text-sm text-muted">{fmtDate(ev.created_at)}</span>
-                    </div>
-                    {ev.summary && <p className="line-clamp-2 text-muted">{ev.summary}</p>}
-                  </li>
-                ))}
-              </ul>
+              <ActivityFeedList items={wall} />
               <div className="mt-4 text-right">
                 <Link href="/gestas" className="btn btn-sm">
                   Muro completo

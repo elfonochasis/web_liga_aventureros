@@ -45,22 +45,6 @@ function useClientLocation() {
   return loc;
 }
 
-/** Hub de liga: primarios + resto (tabs de página cubren el detalle). */
-function leagueHubSplit(slug: string): { primary: HudLink[]; more: HudLink[] } {
-  const base = `/ligas/${slug}`;
-  return {
-    primary: [
-      { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Todas las ligas", text: "Volver al listado de ligas" },
-      { href: base, label: "Resumen", icon: "castle", title: "Resumen", text: "Pregón y datos de la liga" },
-      { href: `${base}?tab=aventuras`, label: "Aventuras", icon: "treasure-map", title: "Aventuras", text: "Misiones de la liga" },
-    ],
-    more: [
-      { href: `${base}?tab=clasificacion`, label: "Clasif.", icon: "podium", title: "Clasificación", text: "Ranking de esta liga" },
-      { href: `${base}/tienda`, label: "Tienda", icon: "open-treasure-chest", title: "Tienda", text: "Comercio de la liga" },
-      { href: `/gestas?liga=${encodeURIComponent(slug)}`, label: "Gestas", icon: "sword-brandish", title: "Gestas", text: "Hazañas de esta liga" },
-    ],
-  };
-}
 
 function lobbySplit(lobbyLeft: HudLink[]): { primary: HudLink[]; more: HudLink[] } {
   return { primary: lobbyLeft.slice(0, 4), more: lobbyLeft.slice(4) };
@@ -89,8 +73,8 @@ export function HudBar({
   const inLeague = !!leagueSlug;
 
   const { primary: leftPrimary, more: leftMore } = useMemo(() => {
-    if (!leagueSlug) return lobbySplit(lobbyLeft);
-    return leagueHubSplit(leagueSlug);
+    // En el hub de liga las secciones viven en LeagueTabs; el HUD queda global.
+    return lobbySplit(lobbyLeft);
   }, [leagueSlug, lobbyLeft]);
 
   // Cierra al navegar (incluye solo cambio de ?tab=).

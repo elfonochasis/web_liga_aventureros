@@ -206,14 +206,6 @@ export default async function AdminLeaguePage({
         {league.format === "oneshot" && adventures.length === 0 && " Crea la misión única abajo."}
       </p>
 
-      {/* Índice fijo: la página es larga (edicto + packs + aventuras); saltar sin hacer scroll a ciegas. */}
-      <nav className="page-index quiet-tabs" aria-label="Secciones de la liga">
-        <a href="#edicto" className="quiet-tab">Edicto</a>
-        <a href="#packs" className="quiet-tab">Packs</a>
-        <a href="#aventuras" className="quiet-tab">Aventuras ({adventures.length})</a>
-        <a href="#peligro" className="quiet-tab">Zona de peligro</a>
-      </nav>
-
       <SectionTabs
         label="Secciones de la liga"
         tabs={[
@@ -388,7 +380,7 @@ export default async function AdminLeaguePage({
           },
           {
             id: "aventuras",
-            label: "Aventuras",
+            label: `Aventuras (${adventures.length})`,
             content: (
               <>
       <Panel title="Aventuras y despacho" icon="treasure-map">
@@ -557,18 +549,24 @@ export default async function AdminLeaguePage({
               </>
             ),
           },
+          {
+            id: "peligro",
+            label: "Zona de peligro",
+            content: (
+              <Panel title="Zona de peligro" icon="skull-crossed-bones">
+                <form action={deleteLeague} className="flex flex-wrap items-end gap-3">
+                  <input type="hidden" name="league_id" value={league.id} />
+                  <label className="field flex-1">
+                    <span>Escribe BORRAR para eliminar la liga con todas sus aventuras, inscripciones e informes</span>
+                    <input className="input" name="confirm" autoComplete="off" />
+                  </label>
+                  <SubmitButton variant="btn-blood">Eliminar liga</SubmitButton>
+                </form>
+              </Panel>
+            ),
+          },
         ]}
       />
-      <Panel title="Zona de peligro" icon="skull-crossed-bones" id="peligro">
-        <form action={deleteLeague} className="flex flex-wrap items-end gap-3">
-          <input type="hidden" name="league_id" value={league.id} />
-          <label className="field flex-1">
-            <span>Escribe BORRAR para eliminar la liga con todas sus aventuras, inscripciones e informes</span>
-            <input className="input" name="confirm" autoComplete="off" />
-          </label>
-          <SubmitButton variant="btn-blood">Eliminar liga</SubmitButton>
-        </form>
-      </Panel>
     </div>
   );
 }

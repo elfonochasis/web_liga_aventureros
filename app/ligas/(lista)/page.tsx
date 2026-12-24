@@ -46,6 +46,7 @@ export default async function LeaguesPage() {
 
       {leagues.length === 0 && <Empty>No hay ligas convocadas por ahora.</Empty>}
 
+      {leagues.length > 0 && <h2 className="sr-only">Convocatorias</h2>}
       <div className="flex flex-col gap-5">
         {leagues.map((l) => (
           <Link key={l.id} href={`/ligas/${l.slug}`} className="card-link hover:no-underline">
@@ -59,10 +60,10 @@ export default async function LeaguesPage() {
                 <p className="label">Convocatoria</p>
                 <LeagueStatusBadge status={l.status} />
               </div>
-              <h2 className="gothic flex items-start gap-3 text-2xl md:text-3xl">
+              <h3 className="gothic flex items-start gap-3 text-2xl md:text-3xl">
                 <Icon name="tower-flag" className="mt-1 shrink-0 text-gold" />
                 <span className="min-w-0">{l.name}</span>
-              </h2>
+              </h3>
               {l.tagline && <p className="subtitle-flavor mt-3 max-w-3xl text-base">{l.tagline}</p>}
               <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
                 <div className="stat-line"><dt>Fechas</dt><dd>{fmtDate(l.starts_on)} — {fmtDate(l.ends_on)}</dd></div>

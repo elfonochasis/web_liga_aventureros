@@ -7,7 +7,7 @@ import type { Adventure, AdventureAssignment, Group, Hero, MissionReport } from 
 import { Empty, Flash, PageHeading, PageShell, Panel, Portrait, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { MesaOnlineLocationFields } from "@/components/MesaOnlineLocationFields";
-import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "./actions";
+import { createGroup, openAdventurePdf, updateAssignmentStatus, validateHero } from "../actions";
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { fmtDate } from "@/lib/format";
 import { heroIdentityLine } from "@/lib/heroes/fields";
@@ -204,7 +204,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                               ? `/director/informes/${pendingReports.find((r) => r.group_id === m.group_id && r.adventure_id === m.adventure_id)!.id}`
                               : `/director/grupos/${m.group_id}?adventure=${m.adventure_id}`
                           }
-                          className="btn btn-sm"
+                          className={m.status === "enviada" ? "quiet-link" : "btn btn-sm"}
                         >
                           Rellenar Informe
                         </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
+import { QuietTabs } from "@/components/QuietTabs";
 import { Flash, Empty, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { LeagueFormFields } from "@/components/LeagueForm";
@@ -129,20 +130,14 @@ export default async function AdminLeaguePresetsPage({
       <Panel
         title={`Nueva plantilla · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}
       >
-        <nav className="quiet-tabs mb-4" aria-label="Sistema">
-          <Link
-            href="/admin/presets/ligas?system=aventuras"
-            className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}
-          >
-            Aventuras
-          </Link>
-          <Link
-            href="/admin/presets/ligas?system=cronicas"
-            className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}
-          >
-            Crónicas
-          </Link>
-        </nav>
+        <QuietTabs
+          className="mb-4"
+          label="Sistema"
+          items={[
+            { href: "/admin/presets/ligas?system=aventuras", label: "Aventuras", current: system === "aventuras" },
+            { href: "/admin/presets/ligas?system=cronicas", label: "Crónicas", current: system === "cronicas" },
+          ]}
+        />
         <form action={upsertLeaguePreset} className="flex flex-col gap-4">
           <input type="hidden" name="back" value={back} />
           <div className="grid gap-3 md:grid-cols-2">

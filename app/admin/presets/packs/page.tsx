@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
+import { QuietTabs } from "@/components/QuietTabs";
 import { Flash, Empty, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PackItemsEditor } from "@/components/PackItemsEditor";
@@ -93,14 +94,14 @@ export default async function AdminPackPresetsPage({
       </Panel>
 
       <Panel title={`Nuevo kit · ${system === "cronicas" ? "Crónicas" : "Aventuras"}`}>
-        <nav className="quiet-tabs mb-4" aria-label="Sistema">
-          <Link href="/admin/presets/packs?system=aventuras" className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}>
-            Aventuras
-          </Link>
-          <Link href="/admin/presets/packs?system=cronicas" className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}>
-            Crónicas
-          </Link>
-        </nav>
+        <QuietTabs
+          className="mb-4"
+          label="Sistema"
+          items={[
+            { href: "/admin/presets/packs?system=aventuras", label: "Aventuras", current: system === "aventuras" },
+            { href: "/admin/presets/packs?system=cronicas", label: "Crónicas", current: system === "cronicas" },
+          ]}
+        />
         <form action={upsertPackPreset} className="grid gap-3 md:grid-cols-2">
           <input type="hidden" name="back" value={`/admin/presets/packs?system=${system}`} />
           <input type="hidden" name="game_system" value={system} />

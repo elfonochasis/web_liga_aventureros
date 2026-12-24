@@ -194,7 +194,7 @@ export default async function EditHeroPage({
             <SystemSeal system={hero.game_system} size="sm" short />
           </div>
           <div className="hero-sheet-head__actions">
-            <Link href={heroPublicPath(hero.slug)} className="btn btn-sm">
+            <Link href={heroPublicPath(hero.slug)} className="quiet-link">
               Ver ficha pública
             </Link>
             <ShareMenu

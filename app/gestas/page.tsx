@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PageHeading, PageShell, Panel } from "@/components/ui";
 import { ShareButtons } from "@/components/ShareButtons";
-import { fmtDate, safePath } from "@/lib/format";
+import { QuietTabs } from "@/components/QuietTabs";
+import { ActivityFeedList } from "@/components/ActivityFeedList";
 import { absoluteUrl } from "@/lib/site";
 import { shareGestasWall } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
@@ -21,6 +21,15 @@ const KIND_LABELS: Record<string, string> = {
   league_opened: "Liga",
   chronicle_published: "Crónica",
 };
+
+const FILTERS = [
+  { href: "/gestas", label: "Todo", kind: "" },
+  { href: "/gestas?kind=report_validated", label: "Gestas", kind: "report_validated" },
+  { href: "/gestas?kind=hero_created", label: "Héroes", kind: "hero_created" },
+  { href: "/gestas?kind=hero_fallen", label: "Caídos", kind: "hero_fallen" },
+  { href: "/gestas?kind=league_opened", label: "Ligas", kind: "league_opened" },
+  { href: "/gestas?kind=chronicle_published", label: "Crónicas", kind: "chronicle_published" },
+];
 
 /** Muro cronológico de actividad social. */
 export default async function GestasWallPage({
@@ -44,15 +53,6 @@ export default async function GestasWallPage({
 
   const wallShare = shareGestasWall();
 
-  const filters = [
-    { href: "/gestas", label: "Todo" },
-    { href: "/gestas?kind=report_validated", label: "Gestas" },
-    { href: "/gestas?kind=hero_created", label: "Héroes" },
-    { href: "/gestas?kind=hero_fallen", label: "Caídos" },
-    { href: "/gestas?kind=league_opened", label: "Ligas" },
-    { href: "/gestas?kind=chronicle_published", label: "Crónicas" },
-  ];
-
   return (
     <PageShell width="list">
       <PageHeading title="Muro de gestas" subtitle="Las hazañas que resonaron en la taberna.">
@@ -66,39 +66,16 @@ export default async function GestasWallPage({
         </div>
       </PageHeading>
 
-      <nav className="section-tabs quiet-tabs mb-4" aria-label="Filtros">
-        {filters.map((f) => {
-          const filterKind = f.href === "/gestas" ? "" : new URL(f.href, "http://local").searchParams.get("kind") ?? "";
-          const active = kind === filterKind;
-          return (
-            <Link
-              key={f.href}
-              href={f.href}
-              className={`quiet-tab ${active ? "is-active" : ""}`}
-              aria-current={active ? "page" : undefined}
-            >
-              {f.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <QuietTabs
+        className="section-tabs mb-4"
+        label="Filtros"
+        items={FILTERS.map((f) => ({ href: f.href, label: f.label, current: kind === f.kind }))}
+      />
 
       <Panel>
+        <h2 className="sr-only">Actividad reciente</h2>
         {events.length === 0 && <Empty>Aún no hay actividad en el muro.</Empty>}
-        <ul className="flex flex-col gap-5">
-          {events.map((ev) => (
-            <li key={ev.id} className="border-b border-stone-light pb-4 last:border-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="label">{KIND_LABELS[ev.kind] ?? ev.kind}</span>
-                <span className="text-xs text-muted">{fmtDate(ev.created_at)}</span>
-              </div>
-              <h2 className="mt-1 font-heading text-xl text-gold-bright">
-                <Link href={safePath(ev.url_path, "/gestas")}>{ev.title}</Link>
-              </h2>
-              {ev.summary && <p className="mt-1 line-clamp-3 text-sm text-muted">{ev.summary}</p>}
-            </li>
-          ))}
-        </ul>
+        <ActivityFeedList items={events} kindLabels={KIND_LABELS} summaryClamp={3} />
       </Panel>
     </PageShell>
   );

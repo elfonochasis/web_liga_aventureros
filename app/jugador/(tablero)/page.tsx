@@ -16,9 +16,9 @@ import {
   ValidatedBadge,
 } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { joinGroup, leaveGroup, requestDirector } from "./actions";
+import { joinGroup, leaveGroup, requestDirector } from "../actions";
 import { closePost, createPost } from "@/app/reclutamiento/actions";
-import { submitLeagueFeedback, submitPlayerMissionFeedback } from "./feedback-actions";
+import { submitLeagueFeedback, submitPlayerMissionFeedback } from "../feedback-actions";
 import type { RecruitmentPost } from "@/lib/types";
 import { heroIdentityLine } from "@/lib/heroes/fields";
 import { RatingScale } from "@/components/RatingScale";
@@ -147,6 +147,50 @@ export default async function PlayerPage({
         helpKey="jugador"
       />
       <Flash ok={sp.ok} err={sp.err} />
+
+      <QuestPath
+        steps={[
+          {
+            title: "Únete a una compañía",
+            hint: groups.length
+              ? `Ya formas parte de ${groups[0].name}.`
+              : inviteCode
+                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
+                : "Introduce el código que te da tu Director.",
+            icon: "swords-emblem",
+            done: groups.length > 0,
+            href: "#unirse",
+            cta: "Unirse",
+
+          },
+          {
+            title: "Forja tu héroe",
+            hint: heroes.length ? "Tu héroe ya está en la hoja." : "Elige sistema, clase y atributos paso a paso.",
+            icon: "anvil-impact",
+            done: heroes.length > 0,
+            href: "/jugador/heroes/nuevo",
+            cta: "Forjar héroe",
+          },
+          {
+            title: "Validación del Director",
+            hint: heroes.some((x) => x.validated)
+              ? "Tu Director ha revisado la ficha."
+              : "Tu Director revisa la ficha antes de jugar. No tienes que hacer nada más.",
+            icon: "wax-seal",
+            done: heroes.some((x) => x.validated),
+          },
+          {
+            title: "Entra en una liga",
+            hint: leagueMaxByGroup.length
+              ? "Tu compañía ya compite en una liga."
+              : "Tu Director inscribe a la compañía. Mientras, echa un ojo a las ligas abiertas.",
+            icon: "treasure-map",
+            done: leagueMaxByGroup.length > 0,
+            href: "/ligas",
+            cta: "Ver ligas",
+          },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -286,10 +330,15 @@ export default async function PlayerPage({
                     <Link href={groupPublicPath(g.slug)} className="font-heading">{g.name}</Link>
                     {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
                   </div>
-                  <form action={leaveGroup}>
-                    <input type="hidden" name="group_id" value={g.id} />
-                    <SubmitButton variant="btn-ghost" className="btn-sm" pendingText="…">Abandonar</SubmitButton>
-                  </form>
+                  <details className="fold">
+                    <summary className="fold__summary">
+                      <span className="text-sm text-muted">Salir</span>
+                    </summary>
+                    <form action={leaveGroup} className="pt-2">
+                      <input type="hidden" name="group_id" value={g.id} />
+                      <SubmitButton variant="btn-ghost" className="btn-sm" pendingText="…">Abandonar</SubmitButton>
+                    </form>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -318,7 +367,8 @@ export default async function PlayerPage({
             </form>
           </Panel>
 
-          <Panel title="Busco mesa" icon="three-friends">
+          <Panel title="Más de tu mesa" icon="three-friends">
+            <p className="label mb-2">Busco mesa</p>
             <details className="fold">
               <summary className="fold__summary">
                 <span className="text-sm text-muted">Publica un cartel si buscas mesa.</span>
@@ -394,20 +444,13 @@ export default async function PlayerPage({
             </form>
               </div>
             </details>
-          </Panel>
-
-          <Panel title="Mi perfil" icon="hood" helpKey="cuenta_perfil">
-            <p className="mb-3 text-sm text-muted">
-              Gestiona tu avatar, bio y preferencias en{" "}
-              <Link href="/cuenta" className="text-gold">
-                Mi cuenta
-              </Link>
-              .
-            </p>
-          </Panel>
 
           {profile.role === "jugador" && (
-            <Panel title="Mesa de Director" icon="scroll-unfurled">
+            <details className="fold mt-4">
+              <summary className="fold__summary">
+                <span className="font-heading text-gold">Mesa de Director</span>
+              </summary>
+              <div className="pt-3">
               <p className="subtitle-flavor mb-4">
                 Si vas a fundar una Compañía, validar Héroes e inscribirla en una Liga, solicita aquí el rango de Director. El Gran Maestre revisará tu petición.
               </p>
@@ -443,63 +486,34 @@ export default async function PlayerPage({
               {profile.role === "jugador" && latestRequest?.status === "pendiente" && (
                 <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, la consola abrirá la Mesa del Director.</p>
               )}
-            </Panel>
+              </div>
+            </details>
           )}
 
           {(profile.role === "director" || profile.role === "admin") && (
-            <Panel title="Mesa de Director" icon="scroll-unfurled">
+            <div className="mt-4">
               <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías desde tu mesa.</p>
               <Link href="/director" className="btn btn-mana inline-flex">
                 <Icon name="crossed-swords" /> Ir a la Mesa del Director
               </Link>
-            </Panel>
+            </div>
           )}
+          </Panel>
+
+          <Panel title="Mi perfil" icon="hood" helpKey="cuenta_perfil">
+            <p className="mb-3 text-sm text-muted">
+              Gestiona tu avatar, bio y preferencias en{" "}
+              <Link href="/cuenta" className="text-gold">
+                Mi cuenta
+              </Link>
+              .
+            </p>
+            <Link href="/cuenta" className="btn btn-ghost btn-sm">
+              Abrir cuenta
+            </Link>
+          </Panel>
         </div>
       </div>
-
-      <QuestPath
-        steps={[
-          {
-            title: "Únete a una compañía",
-            hint: groups.length
-              ? `Ya formas parte de ${groups[0].name}.`
-              : inviteCode
-                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
-                : "Introduce el código que te da tu Director.",
-            icon: "swords-emblem",
-            done: groups.length > 0,
-            href: "#unirse",
-            cta: "Unirse",
-
-          },
-          {
-            title: "Forja tu héroe",
-            hint: heroes.length ? "Tu héroe ya está en la hoja." : "Elige sistema, clase y atributos paso a paso.",
-            icon: "anvil-impact",
-            done: heroes.length > 0,
-            href: "/jugador/heroes/nuevo",
-            cta: "Forjar héroe",
-          },
-          {
-            title: "Validación del Director",
-            hint: heroes.some((x) => x.validated)
-              ? "Tu Director ha revisado la ficha."
-              : "Tu Director revisa la ficha antes de jugar. No tienes que hacer nada más.",
-            icon: "wax-seal",
-            done: heroes.some((x) => x.validated),
-          },
-          {
-            title: "Entra en una liga",
-            hint: leagueMaxByGroup.length
-              ? "Tu compañía ya compite en una liga."
-              : "Tu Director inscribe a la compañía. Mientras, echa un ojo a las ligas abiertas.",
-            icon: "treasure-map",
-            done: leagueMaxByGroup.length > 0,
-            href: "/ligas",
-            cta: "Ver ligas",
-          },
-        ]}
-      />
 
     </PageShell>
   );

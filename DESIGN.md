@@ -275,10 +275,12 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 
 ### Buttons
 - **Shape:** cuadrados, borde 2px negro, bisel inset.
-- **Primary (`.btn`):** piedra texturizada, texto oro Cinzel (~22px).
+- **Primary (`.btn`):** piedra texturizada, texto oro Cinzel (~22px). Ejecuta una acción.
 - **Hover / Focus:** texto `gold-bright`, borde filete `#a8843f`.
 - **Active:** bisel invertido + `translate(1px,1px)`.
 - **Blood / Mana / Ghost / Sm:** variantes semánticas; ghost = socket hundido (también ShareButtons).
+- **Jerarquía:** `.btn` ejecuta; `quiet-tab` navega entre vistas; `quiet-link` es destino secundario (exportar, volver, ver más).
+- **Sangre:** solo peligro o convocatoria urgente del Consejo; las acciones de forja e inscripción del hub van en oro/piedra.
 
 ### Chips / Badges
 - **Style:** socket hundido, texto de color semántico (gold/blood/mana/venom/ghost), sin píldora redondeada.
@@ -325,7 +327,7 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - Casilla hueca 3:4 (borde discontinuo, yunque) al final de la rejilla de héroes: crear es «una casilla más del inventario», no un panel aparte.
 
 ### Page index
-- `.page-index`: barra fija de anclas (`btn btn-ghost btn-sm`) para pantallas de gestión largas (edición de liga). Cada sección enlazada lleva `id`.
+- La edición de liga usa `SectionTabs` (Edicto, Packs, Aventuras, Zona de peligro). El hash `#edicto` / `#packs` / `#aventuras` / `#peligro` abre esa pestaña.
 
 ### Prioridad de contenido
 - Cada pantalla abre con **lo que su nombre promete** («Mis héroes» empieza por los héroes; el Salón abre una liga con datos). Paneles vacíos secundarios (retirados, caídos) no se renderizan.
@@ -349,7 +351,10 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **Do** renderizar textos largos con `RichText` (markdown ligero), no HTML libre.
 - **Do** usar ShareButtons + `lib/share-copy` en superficies públicas compartibles.
 - **Do** mantener targets táctiles ≥44px y texto de UI ≥13px (body ≥16px) en móvil. El suelo de 13px está en el tema (`--text-xs: 0.8125rem`); las etiquetas del HUD y la esquina de cuenta también lo respetan.
-- **Do** usar `PageHeading level={2}` en subpáginas cuyo layout ya pinta el `h1` (hub de liga): un solo `h1` por página.
+- **Do** usar un solo `h1` visible por página (en el hub de liga lo pinta el layout con el nombre).
+- **Do** usar `PageHeading level={2}` en subpáginas cuyo layout ya pinta el `h1` (hub de liga).
+- **Do** en listados: un `h2` de sección y el título del ítem como enlace, no un heading por fila.
+- **Do** reutilizar `QuietTabs`, `FilterBar`, `ActivityFeedList` y `DecisionRow` donde el markup ya se repetía.
 
 ### Don't:
 - **Don't** introducir cards planas, soft gradients, glow, pills redondeadas ni tipografías Inter/Roboto/system.
@@ -358,3 +363,4 @@ Esquinas **cuadradas** (`border-radius: 0`). Forma por material: `border-image` 
 - **Don't** copiar assets o arte de Diablo/Baldur's Gate (principios sí; IP no).
 - **Don't** inventar acentos de color fuera de la semántica documentada.
 - **Don't** usar selects/estrellas genéricos para valoración ni cards chrome para filas de catálogo.
+- **Don't** repetir en el HUD las pestañas del hub de liga: el HUD es destino global; `LeagueTabs` es la sección.

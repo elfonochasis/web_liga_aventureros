@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import type { Group, RecruitmentKind, RecruitmentModality, RecruitmentPost } from "@/lib/types";
 import { Empty, Flash, PageHeading, PageShell, Panel } from "@/components/ui";
+import { QuietTabs } from "@/components/QuietTabs";
+import { FilterBar } from "@/components/FilterBar";
 import { ShareMenu } from "@/components/ShareMenu";
 import { SubmitButton } from "@/components/SubmitButton";
 import { absoluteUrl } from "@/lib/site";
@@ -78,24 +80,13 @@ export default async function MesasPage({
   const { profile } = await getViewer();
 
   const tabNav = (
-    <nav className="quiet-tabs" aria-label="Mesas">
-      <Link
-        href="/mesas?tab=directorio"
-        scroll={false}
-        className={`quiet-tab ${tab === "directorio" ? "is-active" : ""}`}
-        aria-current={tab === "directorio" ? "page" : undefined}
-      >
-        Directorio
-      </Link>
-      <Link
-        href="/mesas?tab=recluta"
-        scroll={false}
-        className={`quiet-tab ${tab === "recluta" ? "is-active" : ""}`}
-        aria-current={tab === "recluta" ? "page" : undefined}
-      >
-        Tablón de reclutamiento
-      </Link>
-    </nav>
+    <QuietTabs
+      label="Mesas"
+      items={[
+        { href: "/mesas?tab=directorio", label: "Directorio", current: tab === "directorio", scroll: false },
+        { href: "/mesas?tab=recluta", label: "Tablón de reclutamiento", current: tab === "recluta", scroll: false },
+      ]}
+    />
   );
 
   if (tab === "directorio") {
@@ -123,8 +114,8 @@ export default async function MesasPage({
           {tabNav}
         </PageHeading>
 
-        <form className="mb-8 grid gap-3 sm:grid-cols-[1fr_12rem_10rem_auto]" action="/mesas" method="get">
-          <input type="hidden" name="tab" value="directorio" />
+        <FilterBar action="/mesas" className="sm:grid-cols-[1fr_12rem_10rem_auto]" hidden={<input type="hidden" name="tab" value="directorio" />}>
+
           <label className="field">
             <span>Buscar por nombre</span>
             <input className="input" name="q" defaultValue={sp.q ?? ""} />
@@ -147,31 +138,28 @@ export default async function MesasPage({
               <option value="1">Solo online</option>
             </select>
           </label>
-          <button type="submit" className="btn self-end">
-            Filtrar
-          </button>
-        </form>
+        </FilterBar>
 
         <Panel>
+          <h2 className="sr-only">Directorio de compañías</h2>
           {groups.length === 0 && <Empty>No hay compañías que coincidan.</Empty>}
           <ul className="rows">
             {groups.map((g) => (
-              <li key={g.id} className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <Link href={groupPublicPath(g.slug)} className="font-heading text-lg">
-                    {g.name}
-                  </Link>
-                  {g.is_online && <span className="badge badge-mana ml-2">Online</span>}
-                  {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
-                  <p className="text-sm text-muted">
-                    {placeLabelGroup(g)}
-                    {" · "}
-                    {g.profiles?.display_name ?? "—"}
-                  </p>
-                </div>
-                <Link href={groupPublicPath(g.slug)} className="btn btn-ghost btn-sm">
-                  Ver ficha
+              <li key={g.id} className="min-w-0">
+                {/* El nombre es el único acceso: .rows agranda el primer enlace de la fila. */}
+                <Link
+                  href={groupPublicPath(g.slug)}
+                  className="inline-flex min-h-11 items-center font-heading text-lg"
+                >
+                  {g.name}
                 </Link>
+                {g.is_online && <span className="badge badge-mana ml-2">Online</span>}
+                {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
+                <p className="text-sm text-muted">
+                  {placeLabelGroup(g)}
+                  {" · "}
+                  {g.profiles?.display_name ?? "—"}
+                </p>
               </li>
             ))}
           </ul>
@@ -259,8 +247,8 @@ export default async function MesasPage({
         )}
       </p>
 
-      <form className="mb-8 grid gap-3 sm:grid-cols-[1fr_1fr_12rem_auto]" action="/mesas" method="get">
-        <input type="hidden" name="tab" value="recluta" />
+      <FilterBar action="/mesas" className="sm:grid-cols-[1fr_1fr_12rem_auto]" hidden={<input type="hidden" name="tab" value="recluta" />}>
+
         <label className="field">
           <span>Tipo</span>
           <select className="input" name="kind" defaultValue={kind ?? ""}>
@@ -289,12 +277,10 @@ export default async function MesasPage({
             ))}
           </select>
         </label>
-        <button type="submit" className="btn self-end">
-          Filtrar
-        </button>
-      </form>
+      </FilterBar>
 
       <Panel>
+        <h2 className="sr-only">Carteles de reclutamiento</h2>
         {posts.length === 0 && (
           <Empty>
             No hay carteles que coincidan con estos filtros. Prueba «Todas» en tipo y modalidad, o vuelve en unos días.
@@ -321,7 +307,7 @@ export default async function MesasPage({
                 className={`border-b border-gold/20 pb-8 last:border-0 last:pb-0 ${highlight ? "border-2 border-gold px-3 pt-3" : ""}`}
               >
                 <p className="label mb-1">{kindLabel[post.kind]}</p>
-                <h2 className="font-heading text-xl text-gold-bright">{post.title}</h2>
+                <p className="font-heading text-xl text-gold-bright">{post.title}</p>
                 <p className="mt-1 text-sm text-muted">
                   {modalityLabel[post.modality]}
                   {placeLabelPost(post) ? ` · ${placeLabelPost(post)}` : ""}

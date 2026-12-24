@@ -106,17 +106,17 @@ export default async function LeagueLayout({
                   cardId={league.id}
                 />
                 {!profile && open && (
-                  <Link href="/registro" className="btn btn-blood btn-sm">
+                  <Link href="/registro" className="btn btn-sm">
                     <Icon name="quill-ink" /> Apúntate a la Liga
                   </Link>
                 )}
                 {enrollHref && (
-                  <Link href={enrollHref} className="btn btn-blood btn-sm">
+                  <Link href={enrollHref} className="btn btn-sm">
                     <Icon name="knight-banner" /> Inscribir mi compañía
                   </Link>
                 )}
                 {profile && (
-                  <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className={`btn btn-sm ${open && !enrollHref ? "btn-blood" : ""}`}>
+                  <Link href={`/jugador/heroes/nuevo?liga=${league.slug}`} className="btn btn-sm">
                     <Icon name="anvil-impact" /> Forjar para esta liga
                   </Link>
                 )}

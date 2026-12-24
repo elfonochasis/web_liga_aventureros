@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cachedPublic, publicClient } from "@/lib/public-cache";
 import type { FallenHero, GroupStats, HeroStats, League } from "@/lib/types";
 import { Empty, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
+import { QuietTabs } from "@/components/QuietTabs";
 import { Icon, IconSlot, type GameIconName } from "@/components/Icon";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { fmtDate, fmtNum } from "@/lib/format";
@@ -94,24 +95,13 @@ export default async function FamaPage({
   const tab = parseTab(sp.tab);
 
   const tabNav = (
-    <nav className="quiet-tabs" aria-label="Salón de la Fama">
-      <Link
-        href="/fama?tab=clasificacion"
-        scroll={false}
-        className={`quiet-tab ${tab === "clasificacion" ? "is-active" : ""}`}
-        aria-current={tab === "clasificacion" ? "page" : undefined}
-      >
-        Clasificación
-      </Link>
-      <Link
-        href="/fama?tab=cementerio"
-        scroll={false}
-        className={`quiet-tab ${tab === "cementerio" ? "is-active" : ""}`}
-        aria-current={tab === "cementerio" ? "page" : undefined}
-      >
-        Cementerio
-      </Link>
-    </nav>
+    <QuietTabs
+      label="Salón de la Fama"
+      items={[
+        { href: "/fama?tab=clasificacion", label: "Clasificación", current: tab === "clasificacion", scroll: false },
+        { href: "/fama?tab=cementerio", label: "Cementerio", current: tab === "cementerio", scroll: false },
+      ]}
+    />
   );
 
   if (tab === "cementerio") {
@@ -147,6 +137,7 @@ export default async function FamaPage({
             </label>
           </form>
 
+          <h2 className="sr-only">Héroes caídos</h2>
           {fallen.length === 0 && (
             <Empty>{search ? "Ningún héroe coincide con esa búsqueda." : "El camposanto está vacío. Por ahora."}</Empty>
           )}
@@ -157,7 +148,7 @@ export default async function FamaPage({
                 <article className="tomb">
                   <Icon name="grim-reaper" size={32} className="mx-auto mb-1 text-[#a9a499]" />
                   <p className="tomb-rip">R.I.P.</p>
-                  <h2 className="tomb-name">{f.name}</h2>
+                  <p className="tomb-name">{f.name}</p>
                   <p className="text-sm text-[#bdb8ac]">
                     {[f.ancestry, f.class].filter(Boolean).join(" ")} · nivel {f.level}
                   </p>
@@ -224,18 +215,15 @@ export default async function FamaPage({
       >
         {tabNav}
         {leagues.length > 1 && (
-          <nav className="quiet-tabs mt-3" aria-label="Liga">
-            {leagues.map((l) => (
-              <Link
-                key={l.id}
-                href={`/fama?tab=clasificacion&liga=${l.slug}`}
-                className={`quiet-tab ${l.id === league.id ? "is-active" : ""}`}
-                aria-current={l.id === league.id ? "page" : undefined}
-              >
-                {l.name}
-              </Link>
-            ))}
-          </nav>
+          <QuietTabs
+            className="mt-3"
+            label="Liga"
+            items={leagues.map((l) => ({
+              href: `/fama?tab=clasificacion&liga=${l.slug}`,
+              label: l.name,
+              current: l.id === league.id,
+            }))}
+          />
         )}
       </PageHeading>
 

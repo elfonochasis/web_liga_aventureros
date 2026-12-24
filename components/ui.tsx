@@ -203,7 +203,13 @@ export function LevelUpReadyBadge() {
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="subtitle-flavor py-6 text-center">{children}</p>;
+/** Estado vacío anunciado a lectores de pantalla; `action` es el siguiente paso opcional. */
+export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="py-6 text-center" role="status">
+      <p className="subtitle-flavor">{children}</p>
+      {action ? <div className="mt-3 flex justify-center">{action}</div> : null}
+    </div>
+  );
 }
 

@@ -48,6 +48,7 @@ export default async function ChroniclesPage() {
 
       {chronicles.length === 0 && <Empty>Los cronistas aún no han publicado nada.</Empty>}
 
+      {chronicles.length > 0 && <h2 className="sr-only">Crónicas publicadas</h2>}
       <div className="flex flex-col gap-5">
         {chronicles.map((c, i) => (
           <Link
@@ -82,7 +83,7 @@ export default async function ChroniclesPage() {
                       <SystemSeal system={c.leagues.game_system} size="sm" short />
                     </div>
                   )}
-                  <h2 className="!mt-2 !text-2xl md:!text-3xl">{c.title}</h2>
+                  <h3 className="!mt-2 !text-2xl md:!text-3xl">{c.title}</h3>
                   {c.excerpt && <p className="mt-3 text-[#2b1d0e]/90">{c.excerpt}</p>}
                   <p className="gothic mt-5 text-lg text-[#6e140c]">
                     <Icon name="quill-ink" className="mr-2 inline-block" />

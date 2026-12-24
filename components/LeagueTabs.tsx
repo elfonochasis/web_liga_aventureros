@@ -3,7 +3,7 @@ import { Icon, type GameIconName } from "@/components/Icon";
 
 export type LeagueTab = { id: string; label: string; icon: GameIconName; short?: string };
 
-/** Barra de pestañas del hub de liga: sticky y con scroll horizontal. */
+/** Barra de pestañas del hub de liga: sticky; en móvil Tienda/Forjar van fuera del scroll. */
 export function LeagueTabs({
   slug,
   tabs,
@@ -13,7 +13,7 @@ export function LeagueTabs({
   slug: string;
   tabs: LeagueTab[];
   current: string;
-  /** Enlaces extra (tienda, forja) al final. */
+  /** Enlaces extra (tienda, forja). En móvil no entran en la fila con scroll. */
   extra?: { href: string; label: string; icon: GameIconName }[];
 }) {
   return (
@@ -35,13 +35,17 @@ export function LeagueTabs({
             </Link>
           );
         })}
-        {extra?.map((e) => (
-          <Link key={e.href} href={e.href} className="league-tab league-tab-extra">
-            <Icon name={e.icon} size={16} />
-            <span className="league-tab-label">{e.label}</span>
-          </Link>
-        ))}
       </div>
+      {extra && extra.length > 0 && (
+        <div className="league-tabs-actions">
+          {extra.map((e) => (
+            <Link key={e.href} href={e.href} className="league-tab league-tab-extra">
+              <Icon name={e.icon} size={16} />
+              <span className="league-tab-label">{e.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </nav>
   );
 }

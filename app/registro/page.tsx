@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { safePath } from "@/lib/format";
 import { signUp } from "@/app/auth/actions";
-import { Flash, Panel } from "@/components/ui";
+import { Flash, PageShell, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Crest } from "@/components/Crest";
 
@@ -20,7 +20,7 @@ export default async function RegisterPage({
   const next = safePath(sp.next, "/jugador");
   const invited = next.startsWith("/jugador?codigo=");
   return (
-    <div className="mx-auto max-w-md px-4 py-8">
+    <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
         <Crest size={56} />
         <h1 className="title-tool mt-3 text-3xl">Firma en el Libro de la Liga</h1>
@@ -62,6 +62,6 @@ export default async function RegisterPage({
           ¿Ya estás registrado? <Link href={next === "/jugador" ? "/login" : `/login?next=${encodeURIComponent(next)}`}>Entrar</Link>
         </p>
       </Panel>
-    </div>
+    </PageShell>
   );
 }

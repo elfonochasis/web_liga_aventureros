@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Icon, type GameIconName } from "./Icon";
+import { QuietTabs } from "./QuietTabs";
 
 const links: { href: string; label: string; icon: GameIconName; badgeKey?: "directorRequests" }[] = [
   { href: "/admin", label: "Salón del Consejo", icon: "castle" },
@@ -21,24 +21,23 @@ export async function AdminNav({ current }: { current: string }) {
   const directorRequests = count ?? 0;
 
   return (
-    <nav className="admin-nav" aria-label="Consejo">
-      <div className="quiet-tabs">
-        {links.map((l) => {
+    <div className="admin-nav">
+      <QuietTabs
+        label="Consejo"
+        items={links.map((l) => {
           const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
-          const on = current === l.href;
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`quiet-tab ${on ? "is-active" : ""}`}
-              aria-current={on ? "page" : undefined}
-            >
-              <Icon name={l.icon} /> {l.label}
-              {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
-            </Link>
-          );
+          return {
+            href: l.href,
+            current: current === l.href,
+            label: (
+              <>
+                <Icon name={l.icon} /> {l.label}
+                {n > 0 && <span className="badge badge-mana ml-1">{n}</span>}
+              </>
+            ),
+          };
         })}
-      </div>
-    </nav>
+      />
+    </div>
   );
 }

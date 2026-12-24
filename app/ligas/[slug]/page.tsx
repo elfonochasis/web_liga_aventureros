@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { IconSlot, type GameIconName } from "@/components/Icon";
+import { IconSlot } from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLeagueBySlug, getLeagueTabData } from "@/lib/league-data";
 import type { Adventure, EntryStatus, GroupStats, HeroStats, League, MissionReport } from "@/lib/types";
-import { Empty, EntryStatusBadge, Panel, Skulls } from "@/components/ui";
+import { Empty, EntryStatusBadge, PageShell, Panel, Skulls } from "@/components/ui";
 import { GroupRankTable, HeroRankTable } from "@/components/RankTables";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { LeagueTabs } from "@/components/LeagueTabs";
+import { LEAGUE_TABS, leagueTabExtras, resolveLeagueTab } from "@/lib/nav/league-tabs";
 import { WorldMapLazy as WorldMap } from "@/components/WorldMapLazy";
 import { socialMetadata } from "@/lib/og-meta";
 import { getViewer } from "@/lib/auth";
@@ -19,17 +20,6 @@ type Params = { slug: string };
 type Search = { tab?: string };
 
 /** Resumen incluye pregón, reglas y pautas de forja (evita scroll horizontal en tabs). */
-const tabs: { id: string; label: string; short: string; icon: GameIconName }[] = [
-  { id: "resumen", label: "Resumen", short: "Resumen", icon: "castle" },
-  { id: "aventuras", label: "Aventuras", short: "Aventuras", icon: "treasure-map" },
-  { id: "clasificacion", label: "Clasificación", short: "Clasif.", icon: "podium" },
-  { id: "gestas", label: "Gestas", short: "Gestas", icon: "sword-brandish" },
-];
-
-function resolveTab(raw: string | undefined): string {
-  if (!raw || raw === "reglas" || raw === "heroes") return "resumen";
-  return tabs.some((t) => t.id === raw) ? raw : "resumen";
-}
 
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -55,7 +45,7 @@ export default async function LeaguePage({
   const { tab } = await searchParams;
   const [league, { profile, supabase }] = await Promise.all([getLeagueBySlug(slug), getViewer()]);
   if (!league) notFound();
-  const current = resolveTab(tab);
+  const current = resolveLeagueTab(tab);
 
   // Datos públicos de la pestaña activa: caché compartida (sin ir a la base de datos en cada visita).
   const tabData = await getLeagueTabData(league.id, current);
@@ -85,19 +75,17 @@ export default async function LeaguePage({
   }
 
   return (
-    <div className="page-shell mx-auto max-w-6xl px-4 py-6">
+    <PageShell width="list">
       <LeagueTabs
         slug={league.slug}
-        tabs={tabs}
+        tabs={LEAGUE_TABS}
         current={current}
-        extra={[
-          ...(league.shop_enabled
-            ? [{ href: `/ligas/${league.slug}/tienda`, label: "Tienda", icon: "open-treasure-chest" as const }]
-            : []),
-        ]}
+        extra={leagueTabExtras(league.slug, !!league.shop_enabled, !!profile)}
       />
 
       {current === "resumen" && (
+        <>
+        <h2 className="sr-only">Resumen de la liga</h2>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-4 lg:col-span-2">
             <article className="parchment">
@@ -174,7 +162,7 @@ export default async function LeaguePage({
                   <dd>{enrolled.filter((e) => e.status === "aprobada").length}</dd>
                 </div>
               </dl>
-              <h4 className="label mb-2 mt-5">Puntuación</h4>
+              <h3 className="label mb-2 mt-5">Puntuación</h3>
               <dl className="text-sm">
                 <div className="stat-line">
                   <dt>Por enemigo</dt>
@@ -226,10 +214,12 @@ export default async function LeaguePage({
             </Panel>
           </div>
         </div>
+        </>
       )}
 
       {current === "aventuras" && (
         <div className="flex flex-col gap-8">
+          <h2 className="sr-only">Aventuras</h2>
           {adventures.some((a) => a.map_x != null && a.map_y != null) && (
             <Panel title="Mapa de la Marca">
               <WorldMap
@@ -293,6 +283,8 @@ export default async function LeaguePage({
       )}
 
       {current === "clasificacion" && (
+        <>
+        <h2 className="sr-only">Clasificación</h2>
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Compañías" icon="swords-emblem">
             <GroupRankTable rows={groupStats} />
@@ -301,10 +293,12 @@ export default async function LeaguePage({
             <HeroRankTable rows={heroStats} />
           </Panel>
         </div>
+        </>
       )}
 
       {current === "gestas" && (
         <div className="flex flex-col gap-6">
+          <h2 className="sr-only">Gestas de la liga</h2>
           {deeds.length === 0 && <Empty>Aún no se han validado gestas en esta liga.</Empty>}
           {deeds.map((d) => (
             <Panel key={d.id}>
@@ -331,6 +325,6 @@ export default async function LeaguePage({
           ))}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

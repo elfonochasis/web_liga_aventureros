@@ -3,7 +3,7 @@
 /**
  * Un solo botón «Compartir» con desplegable: nativo, redes, copiar e imagen OG.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type ShareCardType = "hero" | "group" | "league" | "gesta" | "cronica" | "recruit";
 
@@ -27,7 +27,9 @@ export function ShareMenu({
   const [canNative, setCanNative] = useState(false);
   const [placeRight, setPlaceRight] = useState(false);
   const [placeUp, setPlaceUp] = useState(false);
+  const [menuMaxHeight, setMenuMaxHeight] = useState<number | undefined>();
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const body = (text || title).trim();
   const short = (textX || body).trim();
   const encodedUrl = encodeURIComponent(url);
@@ -42,18 +44,48 @@ export function ShareMenu({
     setCanNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const el = root.current;
-    if (el) {
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlaceUp(false);
+      setMenuMaxHeight(undefined);
+      return;
+    }
+    const placeMenu = () => {
+      const el = root.current;
+      const menu = panel.current;
+      if (!el || !menu) return;
       const rect = el.getBoundingClientRect();
       // En móvil/centro: abre hacia el lado con más espacio para no salir del viewport.
       setPlaceRight(rect.left > window.innerWidth / 2);
       const hud = document.querySelector(".hud");
-      const floor = hud ? hud.getBoundingClientRect().top : window.innerHeight;
-      // Cerca del HUD inferior: abre hacia arriba para no tapar acciones.
-      setPlaceUp(floor - rect.bottom < 280);
-    }
+      const floor = hud
+        ? Math.min(window.innerHeight, hud.getBoundingClientRect().top)
+        : window.innerHeight;
+      const gap = 8;
+      // Medir la altura real: el umbral fijo de 280px recortaba el primer ítem al abrir hacia arriba.
+      const prevMax = menu.style.maxHeight;
+      menu.style.maxHeight = "none";
+      const needed = menu.scrollHeight;
+      menu.style.maxHeight = prevMax;
+      const spaceBelow = Math.max(0, floor - rect.bottom - gap);
+      const spaceAbove = Math.max(0, rect.top - gap);
+      const openUp =
+        spaceBelow < needed && (spaceAbove >= needed || spaceAbove > spaceBelow);
+      const available = openUp ? spaceAbove : spaceBelow;
+      setPlaceUp(openUp);
+      setMenuMaxHeight(available < needed ? available : undefined);
+    };
+    placeMenu();
+    window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, true);
+    return () => {
+      window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const onDoc = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
@@ -115,9 +147,11 @@ export function ShareMenu({
       {open && (
         <div
           id="share-menu-panel"
+          ref={panel}
           className={`share-menu__panel absolute z-[70] min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000] ${
             placeRight ? "right-0 left-auto" : "left-0 right-auto"
           } ${placeUp ? "bottom-full mb-2" : "mt-2"}`}
+          style={menuMaxHeight != null ? { maxHeight: menuMaxHeight } : undefined}
           role="menu"
         >
           {canNative && (

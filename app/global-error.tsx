@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import "./globals.css";
+
 /** Fallback de error a nivel raíz (sustituye el layout completo). */
 export default function GlobalError({
   reset,

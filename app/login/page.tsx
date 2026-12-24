@@ -3,7 +3,7 @@ import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
 import { Crest } from "@/components/Crest";
 import { SubmitButton } from "@/components/SubmitButton";
-import { Flash, Panel } from "@/components/ui";
+import { Flash, PageShell, Panel } from "@/components/ui";
 import { safePath } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const next = safePath(sp.next, "/jugador");
   return (
-    <div className="mx-auto max-w-md px-4 py-8">
+    <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
         <Crest size={56} />
         <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
@@ -39,6 +39,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           ¿Primera vez aquí? <Link href={next === "/jugador" ? "/registro" : `/registro?next=${encodeURIComponent(next)}`}>Crea tu cuenta de aventurero</Link>
         </p>
       </Panel>
-    </div>
+    </PageShell>
   );
 }

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { Flash, PageHeading, PageShell, Panel } from "@/components/ui";
+import { QuietTabs } from "@/components/QuietTabs";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero, HeroInventoryItem, League, LeagueShopListing } from "@/lib/types";
 import { findItem, resolveGameSystem } from "@/lib/rules";
@@ -87,17 +88,15 @@ export default async function LeagueShopPage({
 
       {heroes.length > 0 && (
         /* Un héroe se elige por enlace: el select anterior no navegaba. */
-        <nav className="quiet-tabs mb-4" aria-label="Héroe comprador">
-          {heroes.map((h) => (
-            <Link
-              key={h.id}
-              href={`/ligas/${slug}/tienda?hero=${h.id}`}
-              className={`quiet-tab ${h.id === heroId ? "is-active" : ""}`}
-            >
-              {h.name} · {h.gold} mo
-            </Link>
-          ))}
-        </nav>
+        <QuietTabs
+          className="mb-4"
+          label="Héroe comprador"
+          items={heroes.map((h) => ({
+            href: `/ligas/${slug}/tienda?hero=${h.id}`,
+            label: `${h.name} · ${h.gold} mo`,
+            current: h.id === heroId,
+          }))}
+        />
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">

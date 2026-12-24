@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { Flash, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
+import { Empty, Flash, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
+import { QuietTabs } from "@/components/QuietTabs";
 import { SubmitButton } from "@/components/SubmitButton";
 import { updateProfile } from "@/app/jugador/actions";
 import { changePassword, requestAccountDeletion } from "@/app/cuenta/security-actions";
@@ -104,21 +105,15 @@ export default async function CuentaPage({
       />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <nav className="quiet-tabs mb-6" aria-label="Atajos de cuenta">
-        <Link href="/cuenta/notificaciones" className="quiet-tab">
-          Notificaciones{unreadCount > 0 ? ` (${unreadCount})` : ""}
-        </Link>
-        <Link href="/jugador" className="quiet-tab">
-          Mis héroes
-        </Link>
-        <Link href="/tutorial" className="quiet-tab">
-          Tutorial
-        </Link>
-      </nav>
-
-      <Panel title="Avisos del navegador" icon="scroll-quill" className="mb-4">
-        <PushOptIn vapidPublicKey={getVapidPublicKey()} />
-      </Panel>
+      <QuietTabs
+        className="mb-6"
+        label="Atajos de cuenta"
+        items={[
+          { href: "/cuenta/notificaciones", label: `Notificaciones${unreadCount > 0 ? ` (${unreadCount})` : ""}` },
+          { href: "/jugador", label: "Mis héroes" },
+          { href: "/tutorial", label: "Tutorial" },
+        ]}
+      />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
         <Panel title="Perfil" icon="hood" helpKey="cuenta_perfil" id="perfil">
@@ -150,7 +145,7 @@ export default async function CuentaPage({
 
         <div className="flex flex-col gap-8">
           <Panel title="Héroes" icon="visored-helm" helpKey="cuenta_heroes">
-            {heroRows.length === 0 && <p className="text-sm text-muted">Aún no has forjado ningún héroe.</p>}
+            {heroRows.length === 0 && <Empty>Aún no has forjado ningún héroe.</Empty>}
             <ul className="flex flex-col gap-2">
               {heroRows.map((h) => (
                 <li key={h.id}>
@@ -174,7 +169,7 @@ export default async function CuentaPage({
           </Panel>
 
           <Panel title="Compañías" icon="swords-emblem" id="companias" helpKey="cuenta_companias">
-            {groups.length === 0 && <p className="text-sm text-muted">No perteneces a ninguna compañía.</p>}
+            {groups.length === 0 && <Empty>No perteneces a ninguna compañía.</Empty>}
             <ul className="flex flex-col gap-2">
               {groups.map((g) => (
                 <li key={g.id}>
@@ -188,7 +183,7 @@ export default async function CuentaPage({
           </Panel>
 
           <Panel title="Ligas inscritas" icon="knight-banner" id="ligas" helpKey="cuenta_ligas">
-            {leagues.length === 0 && <p className="text-sm text-muted">Ninguna liga aprobada todavía.</p>}
+            {leagues.length === 0 && <Empty>Ninguna liga aprobada todavía.</Empty>}
             <ul className="flex flex-col gap-2">
               {leagues.map((L) => (
                 <li key={`${L.id}-${L.group_name}`} className="flex flex-wrap justify-between gap-2">
@@ -204,6 +199,10 @@ export default async function CuentaPage({
           </Panel>
         </div>
       </div>
+
+      <Panel title="Avisos del navegador" icon="scroll-quill" className="mt-4 mb-4">
+        <PushOptIn vapidPublicKey={getVapidPublicKey()} />
+      </Panel>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <Panel title="Cambiar contraseña" icon="key" id="password">

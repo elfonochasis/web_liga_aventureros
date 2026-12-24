@@ -911,7 +911,7 @@ export function HeroWizard({
                   Esta Liga asigna un pack fijo de equipo: elige uno de la lista (no hay tienda libre en la forja).
                 </p>
                 {!availablePacks.length ? (
-                  <p className="dialog-box err text-sm">No hay packs activos para tu clase. Avisa al Consejo.</p>
+                  <p className="dialog-box err text-sm" role="alert">No hay packs activos para tu clase. Avisa al Consejo.</p>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {availablePacks.map((p) => (
@@ -1188,16 +1188,16 @@ export function HeroWizard({
           </article>
         )}
 
-        <div className="flex flex-wrap justify-between gap-3">
-          <button type="button" className="btn btn-ghost" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+        <div className="mt-4 flex flex-wrap justify-between gap-3">
+          <button type="button" className="btn btn-ghost min-h-11" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
             Atrás
           </button>
           {step < STEPS.length - 1 ? (
-            <button type="button" className="btn" onClick={goNext}>
+            <button type="button" className="btn min-h-11" onClick={goNext}>
               Siguiente
             </button>
           ) : (
-            <button type="button" className="btn btn-mana" disabled={pending} onClick={submit}>
+            <button type="button" className="btn btn-mana min-h-11" disabled={pending} onClick={submit}>
               {pending ? "Forjando…" : "Forjar héroe"}
             </button>
           )}

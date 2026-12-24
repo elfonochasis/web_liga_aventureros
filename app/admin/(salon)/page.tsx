@@ -5,8 +5,9 @@ import type { Adventure, AdventureAssignment, Group, MissionReport } from "@/lib
 import { Empty, Flash, PageHeading, PageShell, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
+import { DecisionRow } from "@/components/DecisionRow";
 import { IconSlot, type GameIconName } from "@/components/Icon";
-import { decideDirectorRequest, decideEntry, deleteGroup } from "./actions";
+import { decideDirectorRequest, decideEntry, deleteGroup } from "../actions";
 import { decideAccountDeletion } from "@/app/cuenta/security-actions";
 import { directorLabel, fmtDate, fmtNum } from "@/lib/format";
 import { loadPendingDirectorRequests } from "@/lib/director-requests";
@@ -98,77 +99,34 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <AdminNav current="/admin" />
       <Flash ok={sp.ok} err={sp.err ?? pendingDirs.error ?? undefined} />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-4">
-        {tiles.map((t) => {
-          const href =
-            t.label === "Ligas"
-              ? "/admin/ligas"
-              : t.label === "Solic. Director"
-                ? "/admin/usuarios"
-                : t.label === "Informes borrador"
-                  ? "/admin/informes"
-                  : t.label === "Usuarios"
-                    ? "/admin/usuarios"
-                    : null;
-          const inner = (
-            <>
-              <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />
-              <span className="points text-2xl">{fmtNum(t.value)}</span>
-              <span className="label">{t.label}</span>
-            </>
-          );
-          return href ? (
-            <Link key={t.label} href={href} className="panel flex flex-col items-center gap-2 !p-4 text-center hover:no-underline">
-              {inner}
-            </Link>
-          ) : (
-            <div key={t.label} className="panel flex flex-col items-center gap-2 !p-4 text-center">
-              {inner}
-            </div>
-          );
-        })}
-      </div>
-
-      <Panel title="Acciones del Consejo" icon="crown" className="mb-10">
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/ligas#nueva" className="btn btn-blood btn-sm">
-            Convocar liga
-          </Link>
-          <Link href="/admin/cronicas#nueva" className="btn btn-sm">
-            Nueva crónica
-          </Link>
-          <Link href="/admin/reglas" className="btn btn-ghost btn-sm">
-            Catálogos de reglas
-          </Link>
-        </div>
-      </Panel>
-
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="mb-10 grid gap-10 lg:grid-cols-2">
         <Panel title="Solicitudes de Director" icon="scroll-unfurled">
           {pendingDirs.requests.length === 0 && <Empty>No hay solicitudes pendientes.</Empty>}
           <ul className="flex flex-col gap-4">
             {pendingDirs.requests.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
-                <div className="min-w-0">
-                  <p className="font-heading">{r.display_name}</p>
-                  <p className="text-sm text-muted">{fmtDate(r.created_at)}</p>
-                  {r.motivation && <p className="mt-1 text-sm text-bone">«{r.motivation}»</p>}
-                </div>
-                <div className="flex gap-2">
-                  <form action={decideDirectorRequest}>
-                    <input type="hidden" name="request_id" value={r.id} />
-                    <input type="hidden" name="back" value="/admin" />
-                    <input type="hidden" name="decision" value="aprobada" />
-                    <SubmitButton className="btn-sm" variant="btn-mana">Aprobar</SubmitButton>
-                  </form>
-                  <form action={decideDirectorRequest}>
-                    <input type="hidden" name="request_id" value={r.id} />
-                    <input type="hidden" name="back" value="/admin" />
-                    <input type="hidden" name="decision" value="rechazada" />
-                    <SubmitButton variant="btn-ghost" className="btn-sm">Rechazar</SubmitButton>
-                  </form>
-                </div>
-              </li>
+              <DecisionRow
+                key={r.id}
+                actions={
+                  <>
+                    <form action={decideDirectorRequest}>
+                      <input type="hidden" name="request_id" value={r.id} />
+                      <input type="hidden" name="back" value="/admin" />
+                      <input type="hidden" name="decision" value="aprobada" />
+                      <SubmitButton className="btn-sm" variant="btn-mana">Aprobar</SubmitButton>
+                    </form>
+                    <form action={decideDirectorRequest}>
+                      <input type="hidden" name="request_id" value={r.id} />
+                      <input type="hidden" name="back" value="/admin" />
+                      <input type="hidden" name="decision" value="rechazada" />
+                      <SubmitButton variant="btn-ghost" className="btn-sm">Rechazar</SubmitButton>
+                    </form>
+                  </>
+                }
+              >
+                <p className="font-heading">{r.display_name}</p>
+                <p className="text-sm text-muted">{fmtDate(r.created_at)}</p>
+                {r.motivation && <p className="mt-1 text-sm text-bone">«{r.motivation}»</p>}
+              </DecisionRow>
             ))}
           </ul>
           <div className="mt-4 text-right">
@@ -180,26 +138,28 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {pendingEntries.length === 0 && <Empty>No hay solicitudes pendientes.</Empty>}
           <ul className="flex flex-col gap-4">
             {pendingEntries.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
-                <div>
-                  {e.groups?.slug ? (
-                    <Link href={groupPublicPath(e.groups.slug)} className="font-heading">{e.groups.name}</Link>
-                  ) : (
-                    <span className="font-heading">{e.groups?.name}</span>
-                  )}
-                  <p className="text-sm text-muted">→ {e.leagues?.name} · {fmtDate(e.requested_at)}</p>
-                </div>
-                <div className="flex gap-2">
-                  <form action={decideEntry}>
-                    <input type="hidden" name="entry_id" value={e.id} />
-                    <SubmitButton className="btn-sm" name="decision" value="aprobada">Admitir</SubmitButton>
-                  </form>
-                  <form action={decideEntry}>
-                    <input type="hidden" name="entry_id" value={e.id} />
-                    <SubmitButton variant="btn-ghost" className="btn-sm" name="decision" value="rechazada">Rechazar</SubmitButton>
-                  </form>
-                </div>
-              </li>
+              <DecisionRow
+                key={e.id}
+                actions={
+                  <>
+                    <form action={decideEntry}>
+                      <input type="hidden" name="entry_id" value={e.id} />
+                      <SubmitButton className="btn-sm" name="decision" value="aprobada">Admitir</SubmitButton>
+                    </form>
+                    <form action={decideEntry}>
+                      <input type="hidden" name="entry_id" value={e.id} />
+                      <SubmitButton variant="btn-ghost" className="btn-sm" name="decision" value="rechazada">Rechazar</SubmitButton>
+                    </form>
+                  </>
+                }
+              >
+                {e.groups?.slug ? (
+                  <Link href={groupPublicPath(e.groups.slug)} className="font-heading">{e.groups.name}</Link>
+                ) : (
+                  <span className="font-heading">{e.groups?.name}</span>
+                )}
+                <p className="text-sm text-muted">→ {e.leagues?.name} · {fmtDate(e.requested_at)}</p>
+              </DecisionRow>
             ))}
           </ul>
         </Panel>
@@ -264,7 +224,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 ? (new Date(until).getTime() - Date.now()) / (1000 * 60 * 60 * 24) <= 7
                 : false;
               return (
-                <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-light pb-3 last:border-0">
+                <li key={m.id} className="flex flex-col gap-3 border-b border-stone-light pb-3 last:border-0 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="font-heading">{m.adventures?.title ?? "Misión"}</p>
                     <p className={`text-sm ${urgent ? "text-blood-bright" : "text-muted"}`}>
@@ -325,6 +285,52 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </ul>
         </Panel>
       </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-4">
+        {tiles.map((t) => {
+          const href =
+            t.label === "Ligas"
+              ? "/admin/ligas"
+              : t.label === "Solic. Director"
+                ? "/admin/usuarios"
+                : t.label === "Informes borrador"
+                  ? "/admin/informes"
+                  : t.label === "Usuarios"
+                    ? "/admin/usuarios"
+                    : null;
+          const inner = (
+            <>
+              <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />
+              <span className="points text-2xl">{fmtNum(t.value)}</span>
+              <span className="label">{t.label}</span>
+            </>
+          );
+          return href ? (
+            <Link key={t.label} href={href} className="panel flex flex-col items-center gap-2 !p-4 text-center hover:no-underline">
+              {inner}
+            </Link>
+          ) : (
+            <div key={t.label} className="panel flex flex-col items-center gap-2 !p-4 text-center">
+              {inner}
+            </div>
+          );
+        })}
+      </div>
+
+      <Panel title="Acciones del Consejo" icon="crown" className="mb-10">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/ligas#nueva" className="btn btn-blood btn-sm">
+            Convocar liga
+          </Link>
+          <Link href="/admin/cronicas#nueva" className="btn btn-sm">
+            Nueva crónica
+          </Link>
+          <Link href="/admin/reglas" className="btn btn-ghost btn-sm">
+            Catálogos de reglas
+          </Link>
+        </div>
+      </Panel>
+
     </PageShell>
   );
 }

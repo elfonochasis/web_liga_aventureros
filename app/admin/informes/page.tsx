@@ -5,6 +5,7 @@ import type { MissionReport, ReportStatus } from "@/lib/types";
 import { Empty, Flash, PageHeading, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AdminNav } from "@/components/AdminNav";
+import { QuietTabs } from "@/components/QuietTabs";
 import { setReportStatus } from "../actions";
 import { fmtDate, reportStatusLabel } from "@/lib/format";
 
@@ -36,12 +37,18 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
       <AdminNav current="/admin/informes" />
       <Flash ok={sp.ok} err={sp.err} />
 
-      <nav className="status-filters quiet-tabs" aria-label="Filtrar informes por estado">
-        <Link href="/admin/informes" className={`quiet-tab ${!estado ? "is-active" : ""}`} aria-current={!estado ? "page" : undefined}>Todos</Link>
-        {(Object.keys(reportStatusLabel) as ReportStatus[]).map((s) => (
-          <Link key={s} href={`/admin/informes?estado=${s}`} className={`quiet-tab ${estado === s ? "is-active" : ""}`} aria-current={estado === s ? "page" : undefined}>{reportStatusLabel[s]}</Link>
-        ))}
-      </nav>
+      <QuietTabs
+        className="status-filters"
+        label="Filtrar informes por estado"
+        items={[
+          { href: "/admin/informes", label: "Todos", current: !estado },
+          ...(Object.keys(reportStatusLabel) as ReportStatus[]).map((s) => ({
+            href: `/admin/informes?estado=${s}`,
+            label: reportStatusLabel[s],
+            current: estado === s,
+          })),
+        ]}
+      />
 
       <Panel>
         {reports.length === 0 && <Empty>No hay informes con ese estado.</Empty>}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { AdminNav } from "@/components/AdminNav";
+import { QuietTabs } from "@/components/QuietTabs";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { createClient } from "@/lib/supabase/server";
@@ -142,43 +143,30 @@ export default async function AdminReglasPage({
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
-      <nav className="quiet-tabs mb-2" aria-label="Catálogo">
-        {[
+      <QuietTabs
+        className="mb-2"
+        label="Catálogo"
+        items={[
           ["items", "Objetos"],
           ["spells", "Conjuros"],
           ["classes", "Clases"],
           ["species", "Especies"],
           ["features", "Rasgos"],
-        ].map(([id, label]) => (
-          <Link
-            key={id}
-            href={`/admin/reglas?tab=${id}${system ? `&system=${system}` : ""}`}
-            className={`quiet-tab ${tab === id ? "is-active" : ""}`}
-            aria-current={tab === id ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <nav className="quiet-tabs mb-4" aria-label="Sistema">
-        <Link href={`/admin/reglas?tab=${tab}`} className={`quiet-tab ${!system ? "is-active" : ""}`} aria-current={!system ? "page" : undefined}>
-          Todos
-        </Link>
-        <Link
-          href={`/admin/reglas?tab=${tab}&system=aventuras`}
-          className={`quiet-tab ${system === "aventuras" ? "is-active" : ""}`}
-          aria-current={system === "aventuras" ? "page" : undefined}
-        >
-          Aventuras
-        </Link>
-        <Link
-          href={`/admin/reglas?tab=${tab}&system=cronicas`}
-          className={`quiet-tab ${system === "cronicas" ? "is-active" : ""}`}
-          aria-current={system === "cronicas" ? "page" : undefined}
-        >
-          Crónicas
-        </Link>
-      </nav>
+        ].map(([id, label]) => ({
+          href: `/admin/reglas?tab=${id}${system ? `&system=${system}` : ""}`,
+          label,
+          current: tab === id,
+        }))}
+      />
+      <QuietTabs
+        className="mb-4"
+        label="Sistema"
+        items={[
+          { href: `/admin/reglas?tab=${tab}`, label: "Todos", current: !system },
+          { href: `/admin/reglas?tab=${tab}&system=aventuras`, label: "Aventuras", current: system === "aventuras" },
+          { href: `/admin/reglas?tab=${tab}&system=cronicas`, label: "Crónicas", current: system === "cronicas" },
+        ]}
+      />
 
       <form className="mb-4">
         <input type="hidden" name="tab" value={tab} />
