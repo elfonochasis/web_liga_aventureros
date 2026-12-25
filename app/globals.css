@@ -999,11 +999,17 @@
   .catalog-row { border-bottom: 2px solid #000; box-shadow: 0 1px 0 #2a241d; padding: .55rem 0; }
 
   /* Tarjetas expandibles de catálogo (ítems / conjuros / listados). */
+  /* Las acciones van al lado del desplegable, no dentro: tocar «Equipar» no abre la tarjeta. */
   .rule-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 .85rem;
     border-bottom: 2px solid #000;
     box-shadow: 0 1px 0 #2a241d;
     padding: .4rem 0;
   }
+  .rule-card__fold { flex: 1 1 14rem; min-width: 0; }
   .rule-card__summary {
     display: flex;
     flex-wrap: wrap;
@@ -1036,6 +1042,7 @@
   .rule-card__actions {
     display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
     min-height: 2.5rem;
+    padding-top: .4rem;
     flex: 0 1 auto;
     max-width: 100%;
   }
@@ -1049,16 +1056,14 @@
   .rule-card__dl-row { display: flex; flex-wrap: wrap; gap: .35rem .75rem; font-size: .875rem; }
   .rule-card__dl-row dt { color: var(--color-ash, #9a917f); min-width: 5.5rem; }
   .rule-card__dl-row dd { color: var(--color-bone, #e4dcc8); margin: 0; }
-  /* Tarjetas de rasgo: cuerpo siempre legible (estilo ficha Foundry). */
-  .rule-card--feature .rule-card__body {
-    border-left: 3px solid var(--color-gold-dark, #6b5328);
-  }
   .rule-card__glyph { flex-shrink: 0; }
   .rule-card__icon {
     width: 3rem; height: 3rem; object-fit: contain; flex-shrink: 0;
     image-rendering: auto;
   }
   .rule-card__icon.is-pixel { image-rendering: pixelated; }
+  /* Franja de tipo a la izquierda: con sangría para que el contenido no la tape. */
+  .rule-card--weapon, .rule-card--armor, .rule-card--spell, .rule-card--magic { padding-left: .7rem; }
   .rule-card--weapon { box-shadow: inset 3px 0 0 #8a3b2a, 0 1px 0 #2a241d; }
   .rule-card--armor { box-shadow: inset 3px 0 0 #6b7a4a, 0 1px 0 #2a241d; }
   .rule-card--spell { box-shadow: inset 3px 0 0 #4a5a8a, 0 1px 0 #2a241d; }
@@ -1715,7 +1720,7 @@
     position: absolute;
     right: 0.15rem;
     bottom: 0.1rem;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     line-height: 1;
     color: var(--color-gold);
     text-shadow: 1px 1px 0 #000;
@@ -1847,4 +1852,205 @@
     gap: 0.4rem;
   }
   .submit-swap > [aria-hidden="true"] { visibility: hidden; }
+}
+
+/* Rasgos en rejilla: cabecera de una línea; la tarjeta abierta ocupa la fila entera. */
+@layer components {
+  .trait-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.4rem;
+  }
+  .trait {
+    background: rgb(0 0 0 / 0.3);
+    box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229;
+  }
+  .trait-grid > li:has(> details[open]) { grid-column: 1 / -1; }
+  .trait__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+    list-style: none;
+  }
+  summary.trait__head { cursor: pointer; }
+  summary.trait__head::-webkit-details-marker { display: none; }
+  /* Chevron solo donde hay algo que desplegar. */
+  summary.trait__head::after {
+    content: "";
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid var(--color-gold-dark);
+    border-bottom: 2px solid var(--color-gold-dark);
+    transform: rotate(45deg) translateY(-2px);
+  }
+  details.trait[open] > summary.trait__head::after { transform: rotate(-135deg) translateY(-2px); }
+  @media (hover: hover) {
+    summary.trait__head:hover .trait__name { color: var(--color-gold-bright); }
+    summary.trait__head:hover::after { border-color: var(--color-gold); }
+  }
+  .trait .rule-card__glyph { border-width: 3px; }
+  .trait .rule-card__icon { width: 2rem; height: 2rem; }
+  .trait__name {
+    min-width: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    color: var(--color-gold);
+  }
+  .trait__lvl { min-height: 1.6rem; padding: 0.1rem 0.4rem; flex-shrink: 0; }
+  .trait__body {
+    margin: 0;
+    padding: 0.2rem 0.75rem 0.75rem 3.35rem;
+    font-size: 0.9375rem;
+    color: var(--color-bone);
+    white-space: pre-wrap;
+  }
+  @media (max-width: 30rem) { .trait__body { padding-left: 0.75rem; } }
+}
+
+/* Vista clásica: pestañas junto al muñeco, bandeja del catálogo y barra de edición del equipo. */
+@layer components {
+  .hero-desk__tabs { padding: 0.5rem 0.9rem 0.9rem; min-width: 0; }
+  /* Pestañas anidadas: no se pegan (eso es de las pestañas de la ficha). */
+  .hero-desk__tabs > .section-tabs {
+    position: static;
+    top: auto;
+    z-index: auto;
+    margin-bottom: 0.85rem;
+  }
+
+  .gear-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: rgb(0 0 0 / 0.35);
+    box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #3a3229;
+    color: var(--color-gold);
+  }
+  .gear-lock p { flex: 1 1 14rem; margin: 0; color: var(--color-muted-strong); }
+
+  .catalog-tray {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #3a3229;
+  }
+  .catalog-tray__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+  .catalog-tray__head p { margin: 0; }
+  .catalog-tray__kinds { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .catalog-tray__kind {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #3a3229;
+    background: #0b0908;
+    color: var(--color-muted-strong);
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .catalog-tray__kind.is-active { border-color: var(--color-gold); color: var(--color-gold-bright); }
+  @media (hover: hover) { .catalog-tray__kind:hover { color: var(--color-gold-bright); } }
+  .catalog-tray__list {
+    display: flex;
+    flex-direction: column;
+    max-height: 22rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .catalog-tray__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid rgb(58 50 41 / 0.6);
+  }
+  .catalog-tray__grab {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    cursor: grab;
+    /* En táctil el gesto arrastra el objeto, no desplaza la lista. */
+    touch-action: none;
+    user-select: none;
+  }
+  .catalog-tray__grab:active { cursor: grabbing; }
+  .catalog-tray__grab .rule-card__glyph { border-width: 3px; }
+  .catalog-tray__grab .rule-card__icon { width: 2rem; height: 2rem; }
+  .catalog-tray__name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-bone);
+    font-size: 0.9375rem;
+  }
+  .catalog-tray__meta { display: block; color: var(--color-muted-strong); font-size: 0.8125rem; }
+  .catalog-tray__add { flex-shrink: 0; min-width: 2.75rem; justify-content: center; font-size: 1.1rem; }
+
+  .catalog-add-list__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    border-bottom: 1px solid rgb(58 50 41 / 0.6);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  .catalog-add-list__plus { margin-left: auto; color: var(--color-gold); font-family: var(--font-heading); font-size: 1.1rem; }
+  @media (hover: hover) { .catalog-add-list__item:hover .text-bone { color: var(--color-gold-bright); } }
+}
+
+/* Tarjetas de elección del asistente (especie, clase): estado elegido claro y sin desplazar el texto. */
+@layer components {
+  .wizard-choice {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid #3a3229;
+    background: rgb(0 0 0 / 0.25);
+    text-align: left;
+    cursor: pointer;
+  }
+  .wizard-choice.is-active {
+    border-color: var(--color-gold);
+    background: rgb(0 0 0 / 0.5);
+    box-shadow: inset 3px 0 0 var(--color-gold);
+  }
+  .wizard-choice:disabled { cursor: not-allowed; opacity: 0.75; }
+  @media (hover: hover) { .wizard-choice:not(:disabled):not(.is-active):hover { border-color: var(--color-gold-dark); } }
+}
+
+/* Clásico en escritorio: el muñeco acompaña al bajar por la mochila y el catálogo, para poder soltar en él. */
+@media (min-width: 721px) and (min-height: 700px) {
+  .hero-desk__char {
+    position: sticky;
+    top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 0.75rem + var(--section-stick-h, 0px));
+    z-index: 5;
+  }
+}
+
+@layer components {
+  .catalog-tray__row.is-blocked .catalog-tray__name { color: var(--color-muted); }
+  .catalog-tray__row.is-blocked .catalog-tray__grab { cursor: default; touch-action: auto; }
+  .catalog-tray__row.is-blocked .rule-card__glyph { opacity: 0.55; }
+  .catalog-tray__why { display: block; color: #e7b2a4; font-size: 0.8125rem; }
 }

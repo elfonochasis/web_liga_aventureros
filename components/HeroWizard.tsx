@@ -9,6 +9,7 @@ import {
   parseDiceExpr,
   roll3d6RerollLow,
   roll4d6DropLowest,
+  systemLabel,
   type CatalogItem,
   type ClassDef,
   type GameSystemId,
@@ -16,7 +17,8 @@ import {
 } from "@/lib/rules";
 import { parseFeatureLine } from "@/lib/rules/feature-text";
 import { createHeroFull } from "@/app/jugador/actions";
-import { FeatureRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
+import { ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
+import { TraitGrid } from "@/components/TraitGrid";
 import { SystemSeal } from "@/components/SystemSeal";
 import { ImageStudio } from "@/components/ImageStudio";
 import { buildStartingHeroStats } from "@/lib/leagues/starting-build";
@@ -88,28 +90,30 @@ function emptyAttrs(): Attrs {
 }
 
 /** Lista de rasgos / habilidades en el asistente (tarjetas tipo Foundry). */
-function TraitList({ title, items, source }: { title: string; items: string[]; source?: "class" | "species" }) {
-  if (!items.length) return null;
+function TraitList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="mt-2">
-      <p className="label mb-1">{title}</p>
-      <ul className="flex flex-col gap-1">
-        {items.map((t) => {
-          const parsed = parseFeatureLine(t);
-          return (
-            <li key={t}>
-              <FeatureRuleCard
-                title={parsed.name || t}
-                description={parsed.description || t}
-                source={source}
-                defaultOpen={false}
-              />
-            </li>
-          );
-        })}
-      </ul>
+    <div className="mt-3">
+      <TraitGrid
+        groups={[
+          {
+            label: title,
+            items: items.map((t) => {
+              const parsed = parseFeatureLine(t);
+              return { id: t, title: parsed.name || t, description: parsed.description || t };
+            }),
+          },
+        ]}
+      />
     </div>
   );
+}
+
+/** Atributos que le faltan al héroe para la clase («INT 13»), para explicar por qué no está disponible. */
+function missingMins(attrs: Attrs, cls: ClassDef): string {
+  return (Object.entries(cls.minAttrs ?? {}) as [AttrKey, number | undefined][])
+    .filter(([k, min]) => min != null && attrs[k] < min)
+    .map(([k, min]) => `${ATTRS.find((a) => a.key === k)?.label ?? k.toUpperCase()} ${min}`)
+    .join(", ");
 }
 
 /** Vista previa corta de un rasgo (sin el pipe «Título | …»). */
@@ -534,9 +538,7 @@ export function HeroWizard({
     <>
       <h3 className="panel-title !mx-0 !mt-0">Borrador</h3>
       <p className="font-heading text-xl text-gold-bright">{name || "Sin nombre"}</p>
-      <div className={compact ? "mt-2 max-w-[12rem]" : "mt-3"}>
-        <SystemSeal system={system} size={compact ? "sm" : "md"} />
-      </div>
+      <p className="mt-1 text-sm text-gold">{systemLabel(system)}</p>
       <p className="mt-2 text-sm text-muted-strong">
         {[classDef?.name, ancestry, `nv ${forgeLevel}`].filter(Boolean).join(" · ") || "Elige reglamento y clase"}
       </p>
@@ -731,7 +733,7 @@ export function HeroWizard({
                       key={s.id}
                       type="button"
                       aria-pressed={ancestry === s.name}
-                      className={`border border-stone-light p-3 text-left ${ancestry === s.name ? "border-gold bg-black/40" : ""}`}
+                      className={`wizard-choice ${ancestry === s.name ? "is-active" : ""}`}
                       onClick={() => setAncestry(s.name)}
                     >
                       <p className="font-heading text-gold">{s.name}</p>
@@ -757,8 +759,8 @@ export function HeroWizard({
                   <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
                     <p className="font-heading text-gold-bright">Rasgos de {speciesDef.name}</p>
                     {speciesDef.notes && <p className="mt-1 text-sm text-bone">{speciesDef.notes}</p>}
-                    <TraitList title="Rasgos" items={speciesDef.traits ?? []} source="species" />
-                    <TraitList title="Bonificadores de habilidad" items={speciesDef.skillNotes ?? []} source="species" />
+                    <TraitList title="Rasgos" items={speciesDef.traits ?? []} />
+                    <TraitList title="Bonificadores de habilidad" items={speciesDef.skillNotes ?? []} />
                     {speciesDef.languages?.length ? (
                       <p className="mt-2 text-sm text-muted">
                         Idiomas: {speciesDef.languages.join(", ")}
@@ -779,51 +781,62 @@ export function HeroWizard({
 
             <div>
               <p className="label mb-2">Clase</p>
-              <div className="grid max-h-80 gap-2 overflow-auto sm:grid-cols-2">
-                {classes.map((c) => {
-                  const ok = meetsMins(attrs, c);
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      disabled={!ok}
-                      aria-pressed={klass === c.id}
-                      className={`border border-stone-light p-3 text-left disabled:opacity-40 ${klass === c.id ? "border-gold bg-black/40" : ""}`}
-                      onClick={() => {
-                        setKlass(c.id);
-                        setSpellIds([]);
-                        setGold(0);
-                        setPackId("");
-                        setCart([]);
-                        if (system === "aventuras" && c.raceAsClass) setAncestry(c.name);
-                      }}
-                    >
-                      <p className="font-heading text-gold">
-                        {c.name}
-                        {c.raceAsClass ? " (raza-clase)" : ""}
-                      </p>
-                      <p className="text-xs text-muted">
-                        DG d{c.hitDie}
-                        {c.primaries?.length ? ` · Primarias: ${c.primaries.join(", ").toUpperCase()}` : ""}
-                        {c.minAttrs
-                          ? ` · Req: ${Object.entries(c.minAttrs)
-                              .map(([k, v]) => `${k.toUpperCase()} ${v}`)
-                              .join(", ")}`
-                          : ""}
-                      </p>
-                      {c.features?.[0] && (
-                        <p className="mt-1 line-clamp-2 text-xs text-muted-strong">{featurePreview(c.features[0])}</p>
-                      )}
-                      {!ok && <p className="mt-1 text-xs t-red">No cumples requisitos</p>}
-                    </button>
-                  );
-                })}
-              </div>
+              {(() => {
+                const card = (c: ClassDef, ok: boolean) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={!ok}
+                    aria-pressed={klass === c.id}
+                    className={`wizard-choice ${klass === c.id ? "is-active" : ""}`}
+                    onClick={() => {
+                      setKlass(c.id);
+                      setSpellIds([]);
+                      setGold(0);
+                      setPackId("");
+                      setCart([]);
+                      if (system === "aventuras" && c.raceAsClass) setAncestry(c.name);
+                    }}
+                  >
+                    <p className="font-heading text-gold">
+                      {c.name}
+                      {c.raceAsClass ? " (raza-clase)" : ""}
+                    </p>
+                    <p className="text-sm text-muted-strong">
+                      DG d{c.hitDie}
+                      {c.primaries?.length
+                        ? ` · Primarias: ${c.primaries.map((k) => ATTRS.find((x) => x.key === k)?.label ?? k.toUpperCase()).join(", ")}`
+                        : ""}
+                    </p>
+                    {ok && c.features?.[0] && (
+                      <p className="mt-1 line-clamp-2 text-sm text-muted">{featurePreview(c.features[0])}</p>
+                    )}
+                    {!ok && <p className="mt-1 text-sm t-red">Necesita {missingMins(attrs, c)}</p>}
+                  </button>
+                );
+                const open = classes.filter((c) => meetsMins(attrs, c));
+                const closed = classes.filter((c) => !meetsMins(attrs, c));
+                return (
+                  <>
+                    <div className="grid gap-2 sm:grid-cols-2">{open.map((c) => card(c, true))}</div>
+                    {closed.length > 0 && (
+                      <details className="fold mt-3">
+                        <summary className="fold__summary">
+                          <span className="text-muted-strong">
+                            No disponibles con tus atributos <span className="tabular-nums">· {closed.length}</span>
+                          </span>
+                        </summary>
+                        <div className="grid gap-2 pt-3 sm:grid-cols-2">{closed.map((c) => card(c, false))}</div>
+                      </details>
+                    )}
+                  </>
+                );
+              })()}
               {classDef && (
                 <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
                   <p className="font-heading text-gold-bright">Habilidades de {classDef.name}</p>
                   {classDef.notes && <p className="mt-1 text-sm text-bone">{classDef.notes}</p>}
-                  <TraitList title="Rasgos y poderes" items={classDef.features ?? []} source="class" />
+                  <TraitList title="Rasgos y poderes" items={classDef.features ?? []} />
                   {classDef.weapons?.length ? (
                     <p className="mt-2 text-sm text-muted">Armas: {classDef.weapons.join("; ")}</p>
                   ) : null}
@@ -1063,7 +1076,7 @@ export function HeroWizard({
             ) : (
               <>
                 <p className="text-bone">
-                  Grimoire hasta nv {forgeLevel} ({classSpells.length} coincidencias).
+                  Grimorio hasta nv {forgeLevel} ({classSpells.length} coincidencias).
                 </p>
                 <label className="field">
                   <span>Buscar</span>
