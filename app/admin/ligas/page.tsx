@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { loadLeagueRuleOptions } from "@/lib/rules/db";
 import type { League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, PageHeading, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Ligas · Administración" };
 export default async function AdminLeaguesPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const { supabase } = await requireRole(["admin"], "/admin/ligas");
-  const [{ data }, { data: presetRows }] = await Promise.all([
+  const [{ data }, { data: presetRows }, ruleOptions] = await Promise.all([
     supabase.from("leagues").select("*, adventures(count), league_entries(count)").order("created_at", { ascending: false }),
     supabase
       .from("league_presets")
@@ -22,6 +23,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
       .eq("active", true)
       .order("sort_index")
       .order("name"),
+    loadLeagueRuleOptions(),
   ]);
   const leagues = (data ?? []) as (League & { adventures: { count: number }[]; league_entries: { count: number }[] })[];
   const presets = (presetRows ?? []) as LeaguePresetRow[];
@@ -68,7 +70,7 @@ export default async function AdminLeaguesPage({ searchParams }: { searchParams:
 
       <Panel title="Convocar una nueva liga" icon="scroll-unfurled" id="nueva">
         <form action={createLeague} className="flex flex-col gap-6">
-          <LeagueCreateWithPresets presets={presets} />
+          <LeagueCreateWithPresets presets={presets} ruleOptions={ruleOptions} />
           <div className="text-right"><SubmitButton variant="btn-blood" pendingText="Redactando el edicto…">Convocar liga</SubmitButton></div>
         </form>
       </Panel>

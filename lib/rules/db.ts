@@ -239,3 +239,19 @@ export async function loadWizardCatalogs(): Promise<Record<GameSystemId, SystemB
   const [aventuras, cronicas] = await Promise.all([getBundleAsync("aventuras"), getBundleAsync("cronicas")]);
   return { aventuras, cronicas };
 }
+
+export type LeagueRuleOptions = Record<
+  GameSystemId,
+  { classes: { id: string; label: string }[]; species: { id: string; label: string }[]; alignments: string[] }
+>;
+
+/** Opciones de clase/especie/alineamiento para el formulario de liga, desde la BD (solo lo que el formulario lee). */
+export async function loadLeagueRuleOptions(): Promise<LeagueRuleOptions> {
+  const all = await loadWizardCatalogs();
+  const slim = (b: SystemBundle) => ({
+    classes: b.classes.map((c) => ({ id: c.id, label: c.name })),
+    species: b.species.map((x) => ({ id: x.id, label: x.name })),
+    alignments: b.alignments,
+  });
+  return { aventuras: slim(all.aventuras), cronicas: slim(all.cronicas) };
+}

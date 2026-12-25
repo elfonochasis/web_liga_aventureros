@@ -260,6 +260,8 @@ export function RichEditor({
     const base: Extensions = [
       StarterKit.configure({
         heading: compact ? false : { levels: [2, 3] },
+        // StarterKit v3 ya trae Link: se desactiva para usar la configuración propia de abajo.
+        link: false,
       }),
       Link.configure({
         openOnClick: false,
@@ -281,6 +283,10 @@ export function RichEditor({
     editorProps: {
       attributes: {
         class: `rich-editor__surface${compact ? " rich-editor__surface--compact" : ""}`,
+        // El <label> que envuelve no nombra un div editable: se le da nombre accesible propio.
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": placeholder,
       },
     },
     onUpdate: ({ editor: ed }) => {

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { HeroAttrSockets } from "@/components/HeroAttrSockets";
 import { RichText } from "@/components/RichText";
 import { heroFieldVisibility } from "@/lib/heroes/fields";
 import type { Hero } from "@/lib/types";
@@ -40,7 +39,6 @@ export function HeroSheetReadout({
         <Line label="Oro">{hero.gold} mo</Line>
         <Line label="PX">{hero.xp}</Line>
       </dl>
-      <HeroAttrSockets hero={hero} />
       {hero.appearance?.trim() ? (
         <div>
           <h3 className="label mb-2">Apariencia</h3>

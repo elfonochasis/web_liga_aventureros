@@ -34,7 +34,7 @@ export default async function LeagueShopPage({
   if (!L.shop_enabled) {
     return (
       <PageShell width="read">
-        <PageHeading level={2} title="Tienda cerrada" subtitle={L.name} icon="open-treasure-chest" />
+        <PageHeading level={1} title="Tienda cerrada" subtitle={L.name} icon="open-treasure-chest" />
         <p className="text-muted">El Consejo aún no ha abierto el mercado de esta liga.</p>
         <Link href={`/ligas/${slug}`} className="btn btn-ghost mt-4">
           ← Liga
@@ -69,7 +69,7 @@ export default async function LeagueShopPage({
   return (
     <PageShell width="list">
       <PageHeading
-        level={2}
+        level={1}
         title="Mercado de la liga"
         subtitle={`Compra y vende equipo con héroes no validados. Compra ~${Math.round(L.shop_buy_rate * 100)}% · venta ~${Math.round(L.shop_sell_rate * 100)}% (± variación).`}
         icon="open-treasure-chest"

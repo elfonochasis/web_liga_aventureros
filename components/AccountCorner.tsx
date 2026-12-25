@@ -58,7 +58,7 @@ export function AccountCorner({
     ) : null;
 
   return (
-    <div className="account-corner" aria-label="Cuenta y ayuda">
+    <nav className="account-corner" aria-label="Cuenta y ayuda">
       <Link href="/tutorial" className="hud-btn account-corner__tutorial" title="Tutorial" aria-label="Tutorial">
         <Icon name="spell-book" size={16} />
         <span className="hud-btn-label">Tutorial</span>
@@ -76,6 +76,6 @@ export function AccountCorner({
           />
         </>
       ) : null /* Visitante: «Entrar» y «Unirse» ya están en la consola inferior. */}
-    </div>
+    </nav>
   );
 }

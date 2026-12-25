@@ -6,12 +6,12 @@ import { requireRole } from "@/lib/auth";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import { Flash, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
 import { HeroAttrSockets } from "@/components/HeroAttrSockets";
 import { HeroSheetEditor } from "@/components/HeroSheetEditor";
 import { HeroSheetMode, HeroSheetToggle, HeroSheetViews } from "@/components/HeroSheetMode";
-import { SystemSeal } from "@/components/SystemSeal";
-import { resolveGameSystem } from "@/lib/rules";
+import { resolveGameSystem, systemShortLabel } from "@/lib/rules";
 import { getBundleAsync } from "@/lib/rules/db";
 import { shownArmorClass } from "@/lib/heroes/load";
 import { deleteHero, retireHero, setEpitaph, unretireHero } from "../../actions";
@@ -152,7 +152,7 @@ export default async function EditHeroPage({
           {!hero.validated && hero.status !== "caido" && (
             <form action={deleteHero}>
               <input type="hidden" name="hero_id" value={hero.id} />
-              <SubmitButton variant="btn-blood">Borrar héroe</SubmitButton>
+              <ConfirmSubmitButton variant="btn-blood" message={`¿Borrar a ${hero.name}? Se perderán su ficha, equipo y conjuros. No se puede deshacer.`}>Borrar héroe</ConfirmSubmitButton>
             </form>
           )}
         </div>
@@ -184,14 +184,13 @@ export default async function EditHeroPage({
         </div>
         <div className="hero-sheet-head__row">
           <p className="hero-sheet-head__id">
-            {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nivel {hero.level}
+            {systemShortLabel(hero.game_system)} · {heroIdentityLine({ game_system: hero.game_system, class: hero.class, ancestry: hero.ancestry })} · nivel {hero.level}
             {" · "}
             {fmtNum(hero.gold)} mo · {fmtNum(hero.xp)} PX
           </p>
           <div className="hero-sheet-status flex flex-wrap items-center gap-2">
             <HeroStatusBadge status={hero.status} />
             <ValidatedBadge validated={hero.validated} />
-            <SystemSeal system={hero.game_system} size="sm" short />
           </div>
           <div className="hero-sheet-head__actions">
             <Link href={heroPublicPath(hero.slug)} className="quiet-link">
@@ -221,14 +220,11 @@ export default async function EditHeroPage({
         classic={sheetBody}
         simple={
           <div className="grid gap-6 md:grid-cols-[180px_1fr]">
-            <aside className="hero-sheet-aside mx-auto flex w-full max-w-[180px] flex-col gap-3 md:max-w-none">
+            <aside className="hero-sheet-aside mx-auto flex w-full max-w-[136px] flex-col gap-3 md:max-w-none">
               <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
               <div className={`hp-bar ${hero.status === "caido" ? "hp-dead" : "hp-ok"}`}>
                 <span style={{ width: `${hero.status === "caido" ? 100 : hpPct}%` }} />
               </div>
-              <p className="text-center text-sm text-bone">
-                {hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}
-              </p>
             </aside>
             {sheetBody}
           </div>

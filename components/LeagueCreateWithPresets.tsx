@@ -7,6 +7,7 @@ import {
   LeagueFormHiddenDefaults,
 } from "@/components/LeagueForm";
 import type { League } from "@/lib/types";
+import type { LeagueRuleOptions } from "@/lib/rules/db";
 
 export type LeaguePresetRow = {
   id: string;
@@ -21,7 +22,13 @@ type CreateMode = "basic" | "advanced";
 /**
  * Selector de preset + formulario básico o avanzado para convocar ligas.
  */
-export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[] }) {
+export function LeagueCreateWithPresets({
+  presets,
+  ruleOptions,
+}: {
+  presets: LeaguePresetRow[];
+  ruleOptions: LeagueRuleOptions;
+}) {
   const [presetId, setPresetId] = useState("");
   const [mode, setMode] = useState<CreateMode>("basic");
 
@@ -85,7 +92,7 @@ export function LeagueCreateWithPresets({ presets }: { presets: LeaguePresetRow[
           <LeagueFormHiddenDefaults league={league} />
         </div>
       ) : (
-        <LeagueFormFields key={formKey} league={league} />
+        <LeagueFormFields key={formKey} league={league} ruleOptions={ruleOptions} />
       )}
     </div>
   );

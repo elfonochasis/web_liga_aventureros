@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { loadLeagueRuleOptions } from "@/lib/rules/db";
 import { AdminNav } from "@/components/AdminNav";
 import { QuietTabs } from "@/components/QuietTabs";
 import { Flash, Empty, PageHeading, Panel } from "@/components/ui";
@@ -40,12 +41,15 @@ export default async function AdminLeaguePresetsPage({
   const system = sp.system === "cronicas" ? "cronicas" : "aventuras";
   const back = `/admin/presets/ligas?system=${system}`;
 
-  const { data: presets } = await supabase
-    .from("league_presets")
-    .select("id, name, description, game_system, payload, is_system, active, sort_index")
-    .order("game_system")
-    .order("sort_index")
-    .order("name");
+  const [{ data: presets }, ruleOptions] = await Promise.all([
+    supabase
+      .from("league_presets")
+      .select("id, name, description, game_system, payload, is_system, active, sort_index")
+      .order("game_system")
+      .order("sort_index")
+      .order("name"),
+    loadLeagueRuleOptions(),
+  ]);
 
   const rows = (presets ?? []) as PresetRow[];
 
@@ -107,7 +111,7 @@ export default async function AdminLeaguePresetsPage({
                       <span>Activa en el selector de convocatoria</span>
                     </label>
                   </div>
-                  <LeagueFormFields mode="preset" league={presetLeague(p)} />
+                  <LeagueFormFields mode="preset" league={presetLeague(p)} ruleOptions={ruleOptions} />
                   <div className="text-right">
                     <SubmitButton>Guardar plantilla</SubmitButton>
                   </div>
@@ -155,6 +159,7 @@ export default async function AdminLeaguePresetsPage({
             </label>
           </div>
           <LeagueFormFields
+            ruleOptions={ruleOptions}
             mode="preset"
             league={{ game_system: system, format: "temporada", equipment_mode: "free", starting_level: 1, max_level: 10 }}
           />

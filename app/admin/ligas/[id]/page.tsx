@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
+import { loadLeagueRuleOptions } from "@/lib/rules/db";
 import type {
   Adventure,
   AdventureAssignment,
@@ -11,6 +12,7 @@ import type {
 } from "@/lib/types";
 import { Flash, Panel, Skulls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { SectionTabs } from "@/components/SectionTabs";
 import { LeagueFormFields } from "@/components/LeagueForm";
@@ -117,6 +119,7 @@ export default async function AdminLeaguePage({
     { data: variantRows },
     { data: enrolledGroups },
     { data: packPresetRows },
+    ruleOptions,
   ] = await Promise.all([
     supabase.from("adventures").select("*").eq("league_id", id).order("order_index"),
     supabase.from("adventure_assignments").select("*, groups(name)").eq("league_id", id).order("assigned_at", { ascending: false }),
@@ -136,6 +139,7 @@ export default async function AdminLeaguePage({
       .eq("game_system", system)
       .order("sort_index")
       .order("name"),
+    loadLeagueRuleOptions(),
   ]);
   const adventures = (adv ?? []) as Adventure[];
   const assignments = (assigns ?? []) as (AdventureAssignment & { groups: { name: string } | null })[];
@@ -224,7 +228,7 @@ export default async function AdminLeaguePage({
           </summary>
         <form action={updateLeague} className="mt-4 flex flex-col gap-6">
           <input type="hidden" name="league_id" value={league.id} />
-          <LeagueFormFields league={league} />
+          <LeagueFormFields league={league} ruleOptions={ruleOptions} />
           <div className="text-right"><SubmitButton>Guardar liga</SubmitButton></div>
         </form>
         <form action={saveLeagueAsPreset} className="mt-4 flex flex-wrap items-end gap-2 border-t border-gold-dark/40 pt-4">
@@ -445,7 +449,7 @@ export default async function AdminLeaguePage({
                         <form action={deleteAdventureVariant}>
                           <input type="hidden" name="league_id" value={league.id} />
                           <input type="hidden" name="variant_id" value={v.id} />
-                          <SubmitButton variant="btn-blood" className="btn-sm">Eliminar</SubmitButton>
+                          <ConfirmSubmitButton variant="btn-blood" className="btn-sm" message="¿Eliminar esta variante de aventura? No se puede deshacer.">Eliminar</ConfirmSubmitButton>
                         </form>
                       </div>
                     </details>
