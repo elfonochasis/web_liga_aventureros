@@ -4,7 +4,7 @@
  * Ficha del jugador: siempre entra en vista; Editar → Guardar; Enviar a validar al DJ.
  * En Clásico la mesa de equipo va primero; el resumen de Simple no se repite.
  */
-import { useState } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Panel } from "@/components/ui";
@@ -19,7 +19,7 @@ import { SectionTabs } from "@/components/SectionTabs";
 import { requestHeroValidation, updateHero } from "@/app/jugador/actions";
 import type { Hero, HeroInventoryItem, HeroSpellRow } from "@/lib/types";
 import type { CatalogItem, Spell, SystemBundle } from "@/lib/rules";
-import { preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
+import { matchKey, preferImportedRows, spellMatchKey } from "@/lib/rules/foundry/names";
 
 export function HeroSheetEditor({
   hero,
@@ -28,6 +28,7 @@ export function HeroSheetEditor({
   spells,
   bundle,
   ac,
+  traits,
 }: {
   hero: Hero;
   groups: { id: string; name: string }[];
@@ -35,6 +36,8 @@ export function HeroSheetEditor({
   spells: HeroSpellRow[];
   bundle?: SystemBundle;
   ac?: number | null;
+  /** Rejilla de rasgos (servidor): pestaña propia en Simple y en Clásico. */
+  traits?: ReactNode;
 }) {
   const catalogItems: CatalogItem[] | undefined = bundle
     ? preferImportedRows([
@@ -48,6 +51,26 @@ export function HeroSheetEditor({
     ? preferImportedRows(bundle.catalogs.spells, spellMatchKey)
     : undefined;
   const [editing, setEditing] = useState(false);
+  // El equipo se desbloquea desde su propio panel, sin pasar por la pestaña Hoja.
+  const [gearEditing, setGearEditingState] = useState(false);
+  // Cada acción recarga la ficha: «Editando el equipo» se recuerda en la pestaña para seguir añadiendo.
+  const gearKey = `liga_gear_edit_${hero.id}`;
+  useLayoutEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(gearKey) === "1") setGearEditingState(true);
+    } catch {
+      /* Sin sessionStorage (modo privado estricto) se empieza bloqueado. */
+    }
+  }, [gearKey]);
+  const setGearEditing = (next: boolean) => {
+    setGearEditingState(next);
+    try {
+      if (next) window.sessionStorage.setItem(gearKey, "1");
+      else window.sessionStorage.removeItem(gearKey);
+    } catch {
+      /* idem */
+    }
+  };
   const pendingValidation = !hero.validated;
 
   const groupName = groups.find((g) => g.id === hero.group_id)?.name;
@@ -57,9 +80,12 @@ export function HeroSheetEditor({
       hero={hero}
       inventory={inventory}
       spells={spells}
-      locked={!editing}
+      locked={!editing && !gearEditing}
       catalogItems={catalogItems}
       catalogSpells={catalogSpells}
+      traits={traits}
+      classDef={bundle?.classes.find((c) => c.id === hero.class || matchKey(c.name) === matchKey(hero.class))}
+      editControl={editing ? undefined : { editing: gearEditing, set: setGearEditing }}
     />
   );
   const sheet = (
@@ -140,6 +166,7 @@ export function HeroSheetEditor({
           below={vitals}
           tabs={[
             { id: "hoja", label: "Hoja", content: sheet },
+            ...(traits ? [{ id: "rasgos", label: "Rasgos", content: <Panel title="Rasgos" icon="sparkles">{traits}</Panel> }] : []),
             { id: "combate", label: "Combate", content: combat },
             { id: "equipo", label: "Equipo", content: gear },
           ]}

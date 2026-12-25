@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel } from "@/components/ui";
-import { FeatureRuleCard } from "@/components/RuleCard";
+import { TraitGrid } from "@/components/TraitGrid";
+import { parseFeatureLine } from "@/lib/rules/feature-text";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { Hero } from "@/lib/types";
 import { attrModFor, canLevelUp, findHeroClass, resolveGameSystem, xpToNextLevel } from "@/lib/rules";
@@ -89,14 +90,17 @@ export default async function HeroLevelUpPage({
         </dl>
         {gainedFeatures.length ? (
           <div className="mb-4">
-            <p className="label mb-2">Rasgos al alcanzar nivel {nextLevel}</p>
-            <ul className="flex flex-col gap-1">
-              {gainedFeatures.map((f) => (
-                <li key={f}>
-                  <FeatureRuleCard title={f} description={f} source="class" level={nextLevel} />
-                </li>
-              ))}
-            </ul>
+            <TraitGrid
+              groups={[
+                {
+                  label: `Rasgos al alcanzar nivel ${nextLevel}`,
+                  items: gainedFeatures.map((f) => {
+                    const parsed = parseFeatureLine(f);
+                    return { id: f, title: parsed.name || f, description: parsed.description || f };
+                  }),
+                },
+              ]}
+            />
           </div>
         ) : (
           <p className="mb-4 text-sm text-muted">Este nivel no añade rasgos nuevos de catálogo (solo PG).</p>
