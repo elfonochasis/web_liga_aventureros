@@ -77,6 +77,10 @@ function parseJsonArray<T>(raw: string | null): T[] {
 }
 
 /** Creación completa desde el asistente (ficha + inventario + conjuros). */
+
+/** Tras tocar equipo o conjuros, volver a la pestaña Equipo y no al principio de la ficha. */
+const atGear = (url: string) => `${url}#equipo`;
+
 export async function createHeroFull(fd: FormData) {
   const { supabase, user } = await requireRole("any", HOME);
   const fields = heroFields(fd);
@@ -378,12 +382,12 @@ export async function addInventoryItem(fd: FormData) {
   try {
     await assertHeroEditableByOwner(supabase, heroId, user.id);
   } catch (e) {
-    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+    redirect(atGear(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG))));
   }
   const catalogId = str(fd, "catalog_id");
   // Los aventureros solo añaden del catálogo; lo personalizado lo crea el Consejo.
   if (!catalogId) {
-    redirect(withMsg(back, "err", "Elige un objeto del catálogo oficial."));
+    redirect(atGear(withMsg(back, "err", "Elige un objeto del catálogo oficial.")));
   }
   const { data: hero } = await supabase
     .from("heroes")
@@ -394,9 +398,9 @@ export async function addInventoryItem(fd: FormData) {
   const { hydrateRules } = await import("@/lib/rules/db");
   await hydrateRules();
   const item = findItem(hero?.game_system, catalogId);
-  if (!item) redirect(withMsg(back, "err", "Ese objeto no está en el catálogo."));
+  if (!item) redirect(atGear(withMsg(back, "err", "Ese objeto no está en el catálogo.")));
   if (item.kind === "custom") {
-    redirect(withMsg(back, "err", "Los objetos personalizados solo los añade el Consejo."));
+    redirect(atGear(withMsg(back, "err", "Los objetos personalizados solo los añade el Consejo.")));
   }
   if (hero) {
     const cls = findHeroClass(hero.game_system, hero.class);
@@ -408,7 +412,7 @@ export async function addInventoryItem(fd: FormData) {
       wis: hero.attr_wis,
       cha: hero.attr_cha,
     });
-    if (!use.ok) redirect(withMsg(back, "err", use.reason));
+    if (!use.ok) redirect(atGear(withMsg(back, "err", use.reason)));
     const qty = Math.max(1, Math.round(num(fd, "qty", 1)));
     const { data: carried } = await supabase.from("hero_inventory").select("*").eq("hero_id", heroId);
     const { allItems } = await import("@/lib/rules");
@@ -422,15 +426,17 @@ export async function addInventoryItem(fd: FormData) {
       { id: "new", hero_id: heroId, catalog_id: catalogId, name: item.name, kind: item.kind, qty, equipped: false, notes: null, stats: {} },
     ];
     const blocked = loadBlocksCarry(heroLoad(hero, nextInv, catalogOf));
-    if (blocked) redirect(withMsg(back, "err", blocked));
+    if (blocked) redirect(atGear(withMsg(back, "err", blocked)));
   }
-  const { error } = await supabase.from("hero_inventory").insert({
+  const wantedSlot = str(fd, "equip_slot");
+  const { data: inserted, error } = await supabase.from("hero_inventory").insert({
     hero_id: heroId,
     catalog_id: catalogId,
     name: item.name,
     kind: item.kind,
     qty: Math.max(1, Math.round(num(fd, "qty", 1))),
-    equipped: !!fd.get("equipped"),
+    // Con hueco elegido se equipa abajo con las mismas reglas que al arrastrar desde la mochila.
+    equipped: wantedSlot ? false : !!fd.get("equipped"),
     notes: str(fd, "notes"),
     stats: {
       damage: item.damage ?? null,
@@ -440,11 +446,41 @@ export async function addInventoryItem(fd: FormData) {
       acAme: item.acAme ?? null,
       costGold: item.costGold ?? null,
     },
-  });
-  if (error) redirect(withMsg(back, "err", humanError(error.message)));
+  }).select("id").single();
+  if (error) redirect(atGear(withMsg(back, "err", humanError(error.message))));
+  let okMsg = "Objeto añadido al inventario.";
+  if (wantedSlot && inserted) {
+    const { planEquipChange } = await import("@/lib/heroes/equip-slots");
+    const { allItems } = await import("@/lib/rules");
+    const { matchKey } = await import("@/lib/rules/foundry/names");
+    const { data: rows } = await supabase.from("hero_inventory").select("*").eq("hero_id", heroId);
+    const catalogOf = (row: { catalog_id: string | null; name: string }) =>
+      (row.catalog_id ? findItem(hero?.game_system, row.catalog_id) : undefined) ??
+      allItems(hero?.game_system).find((c) => matchKey(c.name) === matchKey(row.name));
+    const plan = planEquipChange(
+      (rows ?? []) as import("@/lib/types").HeroInventoryItem[],
+      catalogOf,
+      inserted.id as string,
+      true,
+      wantedSlot,
+    );
+    if (plan.ok) {
+      for (const patch of plan.patches) {
+        await supabase
+          .from("hero_inventory")
+          .update({ equipped: patch.equipped, equip_slot: patch.equip_slot })
+          .eq("id", patch.id)
+          .eq("hero_id", heroId);
+      }
+      okMsg = `${item.name} equipado.`;
+    } else {
+      // El objeto ya está en la mochila: no se pierde, solo no se pudo vestir.
+      okMsg = `${item.name} va a la mochila: ${plan.reason}`;
+    }
+  }
   await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
-  redirect(withMsg(back, "ok", "Objeto añadido al inventario."));
+  redirect(atGear(withMsg(back, "ok", okMsg)));
 }
 
 export async function toggleInventoryEquipped(fd: FormData) {
@@ -454,7 +490,7 @@ export async function toggleInventoryEquipped(fd: FormData) {
   try {
     await assertHeroEditableByOwner(supabase, heroId, user.id);
   } catch (e) {
-    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+    redirect(atGear(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG))));
   }
   const itemId = str(fd, "item_id")!;
   const equipped = str(fd, "equipped") === "1";
@@ -467,7 +503,7 @@ export async function toggleInventoryEquipped(fd: FormData) {
   const { data: inventory } = await supabase.from("hero_inventory").select("*").eq("hero_id", heroId);
   const rows = (inventory ?? []) as import("@/lib/types").HeroInventoryItem[];
   const current = rows.find((row) => row.id === itemId);
-  if (!current) redirect(withMsg(back, "err", "Ese objeto no está en el inventario."));
+  if (!current) redirect(atGear(withMsg(back, "err", "Ese objeto no está en el inventario.")));
   const { findItem, canUseItem, findHeroClass, allItems } = await import("@/lib/rules");
   const { hydrateRules } = await import("@/lib/rules/db");
   const { matchKey } = await import("@/lib/rules/foundry/names");
@@ -489,25 +525,25 @@ export async function toggleInventoryEquipped(fd: FormData) {
         wis: hero.attr_wis,
         cha: hero.attr_cha,
       });
-      if (!use.ok) redirect(withMsg(back, "err", use.reason));
+      if (!use.ok) redirect(atGear(withMsg(back, "err", use.reason)));
     }
     // El objeto ya está en el inventario: equipar no suma VE, pero no se viste sobrecargado.
     const blocked = loadBlocksCarry(heroLoad(hero, rows, catalogOf));
-    if (blocked) redirect(withMsg(back, "err", blocked));
+    if (blocked) redirect(atGear(withMsg(back, "err", blocked)));
   }
   const plan = planEquipChange(rows, catalogOf, itemId, equipped, wanted);
-  if (!plan.ok) redirect(withMsg(back, "err", plan.reason));
+  if (!plan.ok) redirect(atGear(withMsg(back, "err", plan.reason)));
   for (const patch of plan.patches) {
     const { error: eqErr } = await supabase
       .from("hero_inventory")
       .update({ equipped: patch.equipped, equip_slot: patch.equip_slot })
       .eq("id", patch.id)
       .eq("hero_id", heroId);
-    if (eqErr) redirect(withMsg(back, "err", humanError(eqErr.message)));
+    if (eqErr) redirect(atGear(withMsg(back, "err", humanError(eqErr.message))));
   }
   await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
-  redirect(withMsg(back, "ok", equipped ? "Equipado." : "Guardado en la mochila."));
+  redirect(atGear(withMsg(back, "ok", equipped ? "Equipado." : "Guardado en la mochila.")));
 }
 
 export async function removeInventoryItem(fd: FormData) {
@@ -517,12 +553,12 @@ export async function removeInventoryItem(fd: FormData) {
   try {
     await assertHeroEditableByOwner(supabase, heroId, user.id);
   } catch (e) {
-    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+    redirect(atGear(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG))));
   }
   await supabase.from("hero_inventory").delete().eq("id", str(fd, "item_id")!).eq("hero_id", heroId);
   await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
-  redirect(withMsg(back, "ok", "Objeto retirado."));
+  redirect(atGear(withMsg(back, "ok", "Objeto retirado.")));
 }
 
 export async function toggleHeroSpell(fd: FormData) {
@@ -533,7 +569,7 @@ export async function toggleHeroSpell(fd: FormData) {
   try {
     await assertHeroEditableByOwner(supabase, heroId, user.id);
   } catch (e) {
-    redirect(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG)));
+    redirect(atGear(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG))));
   }
   const known = str(fd, "known") === "1";
   if (known) {
@@ -541,13 +577,13 @@ export async function toggleHeroSpell(fd: FormData) {
       { hero_id: heroId, catalog_id: catalogId, prepared: str(fd, "prepared") === "1" },
       { onConflict: "hero_id,catalog_id" },
     );
-    if (error) redirect(withMsg(back, "err", humanError(error.message)));
+    if (error) redirect(atGear(withMsg(back, "err", humanError(error.message))));
   } else {
     await supabase.from("hero_spells").delete().eq("hero_id", heroId).eq("catalog_id", catalogId);
   }
   await invalidateHeroValidation(supabase, heroId);
   revalidatePath(back);
-  redirect(withMsg(back, "ok", "Libro de conjuros actualizado."));
+  redirect(atGear(withMsg(back, "ok", "Libro de conjuros actualizado.")));
 }
 
 export async function setEpitaph(fd: FormData) {

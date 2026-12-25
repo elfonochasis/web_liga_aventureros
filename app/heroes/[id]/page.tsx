@@ -213,7 +213,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                             </article>
                           )}
                           <Panel title="Rasgos">
-                            <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+                            <HeroAbilitiesPanel hero={hero} catalog={bundle.features} />
                           </Panel>
                         </div>
                       </div>
@@ -279,7 +279,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                               </article>
                             )}
                             <Panel title="Rasgos">
-                              <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
+                              <HeroAbilitiesPanel hero={hero} catalog={bundle.features} />
                             </Panel>
                           </div>
                         </div>

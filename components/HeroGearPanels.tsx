@@ -1,6 +1,8 @@
 "use client";
 
-import { allItems, findItem, findSpell, getCatalogs, resolveGameSystem } from "@/lib/rules";
+import type { ReactNode } from "react";
+import { allItems, canUseItem, findItem, findSpell, getCatalogs, resolveGameSystem, type ClassDef } from "@/lib/rules";
+import { Icon } from "@/components/Icon";
 import { HeroClassicSheet } from "@/components/HeroClassicSheet";
 import { HeroLoadLine } from "@/components/HeroLoadLine";
 import { useHeroSheetView } from "@/components/HeroSheetMode";
@@ -90,6 +92,9 @@ export function HeroGearPanels({
   locked = false,
   catalogItems,
   catalogSpells,
+  traits,
+  editControl,
+  classDef,
 }: {
   hero: Hero;
   inventory: HeroInventoryItem[];
@@ -97,6 +102,12 @@ export function HeroGearPanels({
   locked?: boolean;
   catalogItems?: CatalogItem[];
   catalogSpells?: Spell[];
+  /** Rejilla de rasgos: en Clásico va en su pestaña junto a Mochila y Conjuros. */
+  traits?: ReactNode;
+  /** Desbloqueo propio del equipo (sin él, el bloqueo lo decide la pestaña Hoja). */
+  editControl?: { editing: boolean; set: (editing: boolean) => void };
+  /** Clase del héroe (catálogo de la BD) para marcar en la bandeja lo que no puede usar. */
+  classDef?: ClassDef;
 }) {
   const system = resolveGameSystem(hero.game_system);
   const catalogs = getCatalogs(system);
@@ -110,10 +121,44 @@ export function HeroGearPanels({
     (it.catalog_id ? catalogItems?.find((c) => c.id === it.catalog_id) ?? findItem(system, it.catalog_id) : undefined) ??
     (catalogItems ?? allItems(system)).find((c) => matchKey(c.name) === matchKey(it.name));
 
+  const lockBar = editControl ? (
+    <div className="gear-lock">
+      <Icon name={editControl.editing ? "quill-ink" : "checked-shield"} size={16} />
+      <p className="text-sm">
+        {editControl.editing
+          ? "Editando el equipo."
+          : hero.validated
+            ? "Equipo en consulta. Si cambias algo, la hoja vuelve a quedar pendiente de validación."
+            : "Equipo en consulta."}
+      </p>
+      <button type="button" className="btn btn-sm" onClick={() => editControl.set(!editControl.editing)}>
+        {editControl.editing ? "Hecho" : "Editar equipo"}
+      </button>
+    </div>
+  ) : null;
+
   if (view === "classic") {
     return (
       <>
+      {lockBar}
       <HeroClassicSheet
+        traits={traits}
+        catalogItems={locked ? undefined : items}
+        canUse={
+          classDef
+            ? (item) => {
+                const use = canUseItem(item, classDef, {
+                  str: hero.attr_str,
+                  dex: hero.attr_dex,
+                  con: hero.attr_con,
+                  int: hero.attr_int,
+                  wis: hero.attr_wis,
+                  cha: hero.attr_cha,
+                });
+                return use.ok ? null : use.reason;
+              }
+            : undefined
+        }
         hero={hero}
         inventory={inventory}
         spells={spells}
@@ -147,21 +192,19 @@ export function HeroGearPanels({
         }
         spellFooter={
           locked ? (
-            <p className="mt-3 text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté en consulta.</p>
+            null
           ) : (
             <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
           )
         }
       />
-      {!locked ? (
-        <CatalogAddSearch heroId={hero.id} items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind }))} />
-      ) : null}
     </>
     );
   }
 
   return (
     <>
+      {lockBar}
       <Panel title="Inventario" icon="open-treasure-chest">
         <HeroLoadLine hero={hero} inventory={inventory} catalogOf={catalogOf} />
         {inventory.length === 0 && <p className="mb-3 text-muted-strong">Mochila vacía.</p>}
@@ -177,16 +220,14 @@ export function HeroGearPanels({
             <InventoryList hero={hero} items={pack} locked={locked} system={system} catalogItems={catalogItems} />
           </>
         )}
-        {locked ? (
-          <p className="text-sm text-muted-strong">Inventario bloqueado mientras la hoja esté en consulta.</p>
-        ) : (
+        {locked ? null : (
           <CatalogAddSearch
             heroId={hero.id}
             items={items.map((i) => ({ id: i.id, name: i.name, kind: i.kind }))}
           />
         )}
         <p className="mt-2 text-sm text-muted-strong">
-          Solo objetos del catálogo oficial. Los personalizados los crea el Gran Maestre en Administración → Reglas.
+          Solo objetos del catálogo oficial. Si echas alguno en falta, pídeselo a tu Director.
         </p>
       </Panel>
 
@@ -250,11 +291,7 @@ export function HeroGearPanels({
             })}
           </ul>
         )}
-        {locked ? (
-          <p className="text-sm text-muted-strong">Grimorio bloqueado mientras la hoja esté en consulta.</p>
-        ) : (
-          <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />
-        )}
+        {locked ? null : <GrimoirePicker heroId={hero.id} spells={allSpells} knownIds={[...known]} />}
       </Panel>
     </>
   );

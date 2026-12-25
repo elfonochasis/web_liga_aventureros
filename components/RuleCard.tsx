@@ -51,7 +51,7 @@ function MetaChips({ chips }: { chips: ItemMetaChip[] }) {
 }
 
 /** Icono Foundry (SVG) o el set pixelizado de respaldo. */
-function RuleGlyph({
+export function RuleGlyph({
   imageUrl,
   gameIcon,
   kind,
@@ -115,37 +115,39 @@ export function ItemRuleCard({
   const details = itemDetailLines(item);
   const body = item.notes?.trim();
   return (
-    <details className={`rule-card ${kindClass(item.kind)} ${className}`} open={defaultOpen}>
-      <summary className="rule-card__summary">
-        <span className="rule-card__main">
-          <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
-            <RuleGlyph imageUrl={item.imageUrl} gameIcon={item.gameIcon} kind={item.kind} name={item.name} tags={item.tags} />
-            {item.name}
+    <div className={`rule-card ${kindClass(item.kind)} ${className}`}>
+      <details className="rule-card__fold" open={defaultOpen}>
+        <summary className="rule-card__summary">
+          <span className="rule-card__main">
+            <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
+              <RuleGlyph imageUrl={item.imageUrl} gameIcon={item.gameIcon} kind={item.kind} name={item.name} tags={item.tags} />
+              {item.name}
+            </span>
+            <MetaChips chips={chips} />
           </span>
-          <MetaChips chips={chips} />
-        </span>
-        {actions && <span className="rule-card__actions">{actions}</span>}
-      </summary>
-      <div className="rule-card__body">
-        {body ? (
-          <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>
-        ) : (
-          <p className="text-sm text-muted">Sin descripción en el catálogo.</p>
-        )}
-        {details.length > 0 && (
-          <dl className="rule-card__dl">
-            {details.map((d) => (
-              <div key={d.label} className="rule-card__dl-row">
-                <dt>{d.label}</dt>
-                <dd className="tabular-nums">
-                  <strong>{d.value}</strong>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </details>
+        </summary>
+        <div className="rule-card__body">
+          {body ? (
+            <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>
+          ) : (
+            <p className="text-sm text-muted">Sin descripción en el catálogo.</p>
+          )}
+          {details.length > 0 && (
+            <dl className="rule-card__dl">
+              {details.map((d) => (
+                <div key={d.label} className="rule-card__dl-row">
+                  <dt>{d.label}</dt>
+                  <dd className="tabular-nums">
+                    <strong>{d.value}</strong>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </details>
+      {actions && <div className="rule-card__actions">{actions}</div>}
+    </div>
   );
 }
 
@@ -159,99 +161,47 @@ export function SpellRuleCard({
   const details = spellDetailLines(spell);
   const body = spell.description?.trim();
   return (
-    <details className={`rule-card rule-card--spell ${className}`} open={defaultOpen}>
-      <summary className="rule-card__summary">
-        <span className="rule-card__main">
-          <span className="font-heading rule-card__title text-mana inline-flex items-center gap-2">
-            <RuleGlyph imageUrl={spell.imageUrl} gameIcon={spell.gameIcon} spell name={spell.name} />
-            {spell.name}
+    <div className={`rule-card rule-card--spell ${className}`}>
+      <details className="rule-card__fold" open={defaultOpen}>
+        <summary className="rule-card__summary">
+          <span className="rule-card__main">
+            <span className="font-heading rule-card__title text-mana inline-flex items-center gap-2">
+              <RuleGlyph imageUrl={spell.imageUrl} gameIcon={spell.gameIcon} spell name={spell.name} />
+              {spell.name}
+            </span>
+            <span className="rule-card__chips">
+              <span className="badge badge-mana">Nv. {spell.level}</span>
+              {spell.lists?.slice(0, 2).map((l) => (
+                <span key={l} className="badge badge-ghost">
+                  {l}
+                </span>
+              ))}
+              {spell.range && <strong className="rule-card__chip-strong">{spell.range}</strong>}
+              {spell.castingTime && (
+                <strong className="rule-card__chip-strong">{spell.castingTime}</strong>
+              )}
+            </span>
           </span>
-          <span className="rule-card__chips">
-            <span className="badge badge-mana">Nv. {spell.level}</span>
-            {spell.lists?.slice(0, 2).map((l) => (
-              <span key={l} className="badge badge-ghost">
-                {l}
-              </span>
-            ))}
-            {spell.range && <strong className="rule-card__chip-strong">{spell.range}</strong>}
-            {spell.castingTime && (
-              <strong className="rule-card__chip-strong">{spell.castingTime}</strong>
-            )}
-          </span>
-        </span>
-        {actions && <span className="rule-card__actions">{actions}</span>}
-      </summary>
-      <div className="rule-card__body">
-        {body && <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>}
-        {details.length > 0 && (
-          <dl className="rule-card__dl">
-            {details.map((d) => (
-              <div key={d.label} className="rule-card__dl-row">
-                <dt>{d.label}</dt>
-                <dd>
-                  <strong>{d.value}</strong>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </details>
+        </summary>
+        <div className="rule-card__body">
+          {body && <p className="text-sm text-bone whitespace-pre-wrap">{body}</p>}
+          {details.length > 0 && (
+            <dl className="rule-card__dl">
+              {details.map((d) => (
+                <div key={d.label} className="rule-card__dl-row">
+                  <dt>{d.label}</dt>
+                  <dd>
+                    <strong>{d.value}</strong>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </details>
+      {actions && <div className="rule-card__actions">{actions}</div>}
+    </div>
   );
-}
-
-/** Tarjeta de rasgo / habilidad (clase o especie), estilo hoja Foundry. */
-export function FeatureRuleCard({
-  title,
-  description,
-  source,
-  level,
-  gameIcon,
-  imageUrl,
-  actions,
-  defaultOpen = false,
-  className = "",
-}: RuleCardBase & {
-  title: string;
-  description: string;
-  source?: "class" | "species" | "general";
-  level?: number;
-  gameIcon?: string;
-  imageUrl?: string;
-}) {
-  const body = description.trim();
-  const head = title.trim();
-  const same = foldText(body) === foldText(head);
-  const sourceLabel =
-    source === "species" ? "Especie" : source === "class" ? "Clase" : source === "general" ? "General" : null;
-  return (
-    <details className={`rule-card rule-card--feature ${className}`} open={defaultOpen}>
-      <summary className="rule-card__summary">
-        <span className="rule-card__main">
-          <span className="font-heading rule-card__title text-gold-bright inline-flex items-center gap-2">
-            <RuleGlyph imageUrl={imageUrl} gameIcon={gameIcon ?? "sparkles"} name={title} />
-            {head}
-          </span>
-          <span className="rule-card__chips">
-            {sourceLabel && <span className="badge badge-ghost">{sourceLabel}</span>}
-            {level != null && level > 1 && <span className="badge badge-gold">Nv. {level}</span>}
-          </span>
-        </span>
-        {actions && <span className="rule-card__actions">{actions}</span>}
-      </summary>
-      <div className="rule-card__body">
-        {same ? (
-          <p className="text-sm text-muted">Sin detalle adicional; edita el rasgo en Administración → Reglas para añadir descripción larga.</p>
-        ) : (
-          <p className="text-sm text-bone whitespace-pre-wrap">{body || "Sin descripción."}</p>
-        )}
-      </div>
-    </details>
-  );
-}
-
-function foldText(s: string): string {
-  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
 /** Tarjeta genérica (admin listados, tienda sin catálogo completo). */
@@ -277,41 +227,43 @@ export function GenericRuleCard({
 }) {
   const hasBody = !!(description?.trim());
   return (
-    <details className={`rule-card ${kindClass(kind)} ${className}`} open={defaultOpen}>
-      <summary className="rule-card__summary">
-        <span className="rule-card__main">
-          {href ? (
-            <Link
-              href={href}
-              className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {imageUrl ? <RuleGlyph imageUrl={imageUrl} name={title} kind={kind} /> : null}
-              {title}
-            </Link>
-          ) : (
-            <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
-              {imageUrl ? <RuleGlyph imageUrl={imageUrl} name={title} kind={kind} /> : null}
-              {title}
+    <div className={`rule-card ${kindClass(kind)} ${className}`}>
+      <details className="rule-card__fold" open={defaultOpen}>
+        <summary className="rule-card__summary">
+          <span className="rule-card__main">
+            {href ? (
+              <Link
+                href={href}
+                className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {imageUrl ? <RuleGlyph imageUrl={imageUrl} name={title} kind={kind} /> : null}
+                {title}
+              </Link>
+            ) : (
+              <span className={`font-heading rule-card__title ${titleClassName} inline-flex items-center gap-2`}>
+                {imageUrl ? <RuleGlyph imageUrl={imageUrl} name={title} kind={kind} /> : null}
+                {title}
+              </span>
+            )}
+            <span className="rule-card__chips">
+              {kind && <span className="badge badge-gold">{inventoryKindText(kind)}</span>}
+              {meta &&
+                meta.split(" · ").map((part) => (
+                  <strong key={part} className="rule-card__chip-strong tabular-nums">
+                    {part}
+                  </strong>
+                ))}
             </span>
-          )}
-          <span className="rule-card__chips">
-            {kind && <span className="badge badge-gold">{inventoryKindText(kind)}</span>}
-            {meta &&
-              meta.split(" · ").map((part) => (
-                <strong key={part} className="rule-card__chip-strong tabular-nums">
-                  {part}
-                </strong>
-              ))}
           </span>
-        </span>
-        {actions && <span className="rule-card__actions">{actions}</span>}
-      </summary>
-      {hasBody && (
-        <div className="rule-card__body">
-          <p className="text-sm text-bone whitespace-pre-wrap">{description}</p>
-        </div>
-      )}
-    </details>
+        </summary>
+        {hasBody && (
+          <div className="rule-card__body">
+            <p className="text-sm text-bone whitespace-pre-wrap">{description}</p>
+          </div>
+        )}
+      </details>
+      {actions && <div className="rule-card__actions">{actions}</div>}
+    </div>
   );
 }

@@ -41,7 +41,7 @@ export function GrimoirePicker({
 
   return (
     <details>
-      <summary className="cursor-pointer text-gold">Añadir del grimoire completo ({spells.length})</summary>
+      <summary className="cursor-pointer text-gold">Añadir del grimorio completo ({spells.length})</summary>
       <div className="mt-3 flex flex-col gap-3">
         <label className="field">
           <span>Buscar</span>

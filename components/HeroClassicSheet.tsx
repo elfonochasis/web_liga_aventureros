@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * Hoja clásica: ventana de personaje, mochila en casillas y libro de conjuros.
- * En edición se arrastra a un hueco con ratón o táctil; Equipar y Guardar viven en el detalle.
+ * Hoja clásica: muñeco a la izquierda y, al lado, pestañas Mochila · Rasgos · Conjuros.
+ * En edición se arrastra a un hueco con ratón o táctil (también desde el catálogo);
+ * Equipar y Guardar viven en el detalle del objeto.
  */
 import { useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { CatalogTray, CATALOG_DRAG_MIME } from "@/components/CatalogTray";
+import { SectionTabs } from "@/components/SectionTabs";
 import { IconSlot, type GameIconName } from "@/components/Icon";
 import { GenericRuleCard, ItemRuleCard, SpellRuleCard } from "@/components/RuleCard";
 import { HeroLoadLine } from "@/components/HeroLoadLine";
 import { Panel, Portrait } from "@/components/ui";
-import { toggleInventoryEquipped } from "@/app/jugador/actions";
+import { addInventoryItem, toggleInventoryEquipped } from "@/app/jugador/actions";
 import {
   assignEquipSlots,
   EQUIP_SLOT_LABEL,
@@ -43,6 +46,24 @@ function itemIcon(row: SlottedItem): GameIconName {
     name: row.catalog?.name ?? row.item.name,
     tags: row.catalog?.tags,
   });
+}
+
+/** Un objeto del catálogo visto como fila de inventario, para validar huecos antes de añadirlo. */
+function asSlotted(catalog: CatalogItem): SlottedItem {
+  return {
+    item: {
+      id: `catalog:${catalog.id}`,
+      hero_id: "",
+      catalog_id: catalog.id,
+      name: catalog.name,
+      kind: catalog.kind,
+      qty: 1,
+      equipped: false,
+      notes: null,
+      stats: {},
+    } as HeroInventoryItem,
+    catalog,
+  };
 }
 
 function itemName(row: SlottedItem): string {
@@ -100,7 +121,7 @@ function SlotCell({
           {glyph}
         </button>
       ) : (
-        <span className="hero-slot__empty" aria-label={label} title={label}>
+        <span className="hero-slot__empty" role="img" aria-label={`${label} (vacío)`} title={label}>
           {glyph}
         </span>
       )}
@@ -176,6 +197,9 @@ export function HeroClassicSheet({
   itemActions,
   spellActions,
   spellFooter,
+  traits,
+  catalogItems,
+  canUse,
   focus = "all",
 }: {
   hero: Hero;
@@ -186,19 +210,28 @@ export function HeroClassicSheet({
   itemActions?: (item: HeroInventoryItem) => ReactNode;
   spellActions?: (row: HeroSpellRow) => ReactNode;
   spellFooter?: ReactNode;
-  /** all: mesa completa. personaje: muñeco. mochila: casillas y libro. */
+  /** Rejilla de rasgos para su pestaña (si no llega, la pestaña no aparece). */
+  traits?: ReactNode;
+  /** Catálogo para la bandeja de arrastre (solo en edición). */
+  catalogItems?: CatalogItem[];
+  canUse?: (item: CatalogItem) => string | null;
+  /** all: mesa completa. personaje: muñeco. mochila: pestañas sin muñeco. */
   focus?: "all" | "personaje" | "mochila";
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [openSpell, setOpenSpell] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [dragCatalog, setDragCatalog] = useState<CatalogItem | null>(null);
   const [dropError, setDropError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const itemRef = useRef<HTMLInputElement>(null);
   const equippedRef = useRef<HTMLInputElement>(null);
   const slotRef = useRef<HTMLInputElement>(null);
+  const addFormRef = useRef<HTMLFormElement>(null);
+  const addIdRef = useRef<HTMLInputElement>(null);
+  const addSlotRef = useRef<HTMLInputElement>(null);
   const skipClick = useRef(false);
-  const pointer = useRef<{ id: string; x: number; y: number } | null>(null);
+  const pointer = useRef<{ id: string; x: number; y: number; catalog?: CatalogItem } | null>(null);
   const editable = !!itemActions;
   const layout = assignEquipSlots(inventory, catalogOf);
   const pack = inventory.filter((item) => !item.equipped).map((item) => ({ item, catalog: catalogOf(item) }));
@@ -213,7 +246,12 @@ export function HeroClassicSheet({
   const openRow = openId ? inventory.find((item) => item.id === openId) : undefined;
   const toggle = (id: string) => setOpenId((cur) => (cur === id ? null : id));
   const dragRow = dragId ? inventory.find((item) => item.id === dragId) : undefined;
-  const dragSlots = dragRow ? legalSlotsFor({ item: dragRow, catalog: catalogOf(dragRow) }) : [];
+  const dragSlots = dragRow
+    ? legalSlotsFor({ item: dragRow, catalog: catalogOf(dragRow) })
+    : dragCatalog
+      ? legalSlotsFor(asSlotted(dragCatalog))
+      : [];
+  const dragging = !!dragId || !!dragCatalog;
   const bagCells = Math.max(PACK_CELLS, pack.length);
   const hpPct = hero.hp_max > 0 ? Math.min(100, Math.round((hero.hp / hero.hp_max) * 100)) : 0;
   const fallen = hero.status === "caido";
@@ -226,6 +264,42 @@ export function HeroClassicSheet({
     formRef.current.requestSubmit();
   };
 
+  const submitAdd = (catalogId: string, slot?: EquipSlotId) => {
+    if (!addFormRef.current || !addIdRef.current || !addSlotRef.current) return;
+    addIdRef.current.value = catalogId;
+    addSlotRef.current.value = slot ?? "";
+    addFormRef.current.requestSubmit();
+  };
+
+  const placeCatalog = (item: CatalogItem, slot?: EquipSlotId) => {
+    if (slot) {
+      const reason = slotRejectReason(asSlotted(item), slot);
+      if (reason) {
+        setDropError(reason);
+        return;
+      }
+    }
+    submitAdd(item.id, slot);
+  };
+
+  const startCatalogDrag = (item: CatalogItem) => (event: DragEvent) => {
+    event.dataTransfer.setData(CATALOG_DRAG_MIME, item.id);
+    event.dataTransfer.effectAllowed = "copy";
+    setDragCatalog(item);
+    setDropError(null);
+  };
+
+  const startCatalogPointer = (item: CatalogItem) => (event: ReactPointerEvent) => {
+    if (event.pointerType === "mouse") return;
+    pointer.current = { id: item.id, x: event.clientX, y: event.clientY, catalog: item };
+    skipClick.current = false;
+  };
+
+  const catalogFromDrop = (event: DragEvent) => {
+    const id = event.dataTransfer.getData(CATALOG_DRAG_MIME);
+    return id ? (catalogItems?.find((c) => c.id === id) ?? dragCatalog) : null;
+  };
+
   const startDrag = (itemId: string) => (event: DragEvent) => {
     event.dataTransfer.setData("text/plain", itemId);
     event.dataTransfer.effectAllowed = "move";
@@ -235,6 +309,13 @@ export function HeroClassicSheet({
 
   const dropOnSlot = (slot: EquipSlotId) => (event: DragEvent) => {
     event.preventDefault();
+    const fromCatalog = catalogFromDrop(event);
+    setDragCatalog(null);
+    if (fromCatalog) {
+      setDragId(null);
+      placeCatalog(fromCatalog, slot);
+      return;
+    }
     const itemId = event.dataTransfer.getData("text/plain") || dragId;
     setDragId(null);
     const item = inventory.find((row) => row.id === itemId);
@@ -249,6 +330,13 @@ export function HeroClassicSheet({
 
   const dropOnPack = (event: DragEvent) => {
     event.preventDefault();
+    const fromCatalog = catalogFromDrop(event);
+    setDragCatalog(null);
+    if (fromCatalog) {
+      setDragId(null);
+      placeCatalog(fromCatalog);
+      return;
+    }
     const itemId = event.dataTransfer.getData("text/plain") || dragId;
     setDragId(null);
     const item = inventory.find((row) => row.id === itemId);
@@ -287,7 +375,12 @@ export function HeroClassicSheet({
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) return;
     event.preventDefault();
     skipClick.current = true;
-    if (dragId !== start.id) {
+    if (start.catalog) {
+      if (dragCatalog?.id !== start.id) {
+        setDragCatalog(start.catalog);
+        setDropError(null);
+      }
+    } else if (dragId !== start.id) {
       setDragId(start.id);
       setDropError(null);
     }
@@ -298,12 +391,19 @@ export function HeroClassicSheet({
     pointer.current = null;
     if (!start || !skipClick.current) {
       setDragId(null);
+      setDragCatalog(null);
       return;
     }
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const slot = hit?.closest("[data-drop-slot]")?.getAttribute("data-drop-slot") as EquipSlotId | null;
     const packHit = !!hit?.closest("[data-drop-pack]");
     setDragId(null);
+    setDragCatalog(null);
+    if (start.catalog) {
+      if (slot) placeCatalog(start.catalog, slot);
+      else if (packHit) placeCatalog(start.catalog);
+      return;
+    }
     if (slot) placeItem(start.id, slot);
     else if (packHit) placeItem(start.id);
   };
@@ -319,7 +419,7 @@ export function HeroClassicSheet({
   const slotDrop = (id: EquipSlotId, row: SlottedItem | undefined, twoHand: boolean) =>
     editable
       ? {
-          legal: !!dragId && dragSlots.includes(id),
+          legal: dragging && dragSlots.includes(id),
           onDragOver: (event: DragEvent) => {
             event.preventDefault();
           },
@@ -328,124 +428,114 @@ export function HeroClassicSheet({
         }
       : undefined;
 
-  return (
-    <div
-      className="hero-classic"
-      onPointerMove={editable ? movePointer : undefined}
-      onPointerUp={editable ? endPointer : undefined}
-      onPointerCancel={editable ? endPointer : undefined}
-    >
-      {editable ? (
-        <form ref={formRef} action={toggleInventoryEquipped} hidden>
-          <input type="hidden" name="hero_id" value={hero.id} />
-          <input ref={itemRef} type="hidden" name="item_id" defaultValue="" />
-          <input ref={equippedRef} type="hidden" name="equipped" defaultValue="1" />
-          <input ref={slotRef} type="hidden" name="equip_slot" defaultValue="" />
-        </form>
+  const doll = (
+    <Panel title="Personaje" icon="visored-helm" className="hero-desk__char">
+      <div className="hero-doll" onDragEnd={() => setDragId(null)}>
+        {EQUIP_SLOTS.map((id) => {
+          const row = layout.slots[id];
+          // Un arma a dos manos ocupa ambas manos: la zurda solo repite el icono.
+          const twoHand = !!(id === "off" && row && layout.slots.main?.item.id === row.item.id);
+          return (
+            <SlotCell
+              key={id}
+              id={id}
+              row={row}
+              open={!!row && openId === row.item.id}
+              onOpen={row ? () => toggle(row.item.id) : undefined}
+              onOpenClick={row ? openUnlessDragged(row.item.id) : undefined}
+              onPointerDown={row && !twoHand && editable ? startPointer(row.item.id) : undefined}
+              drop={slotDrop(id, row, twoHand)}
+            />
+          );
+        })}
+        <div className="hero-doll__figure">
+          <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
+          <div className={`hp-bar ${fallen ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok"}`}>
+            <span style={{ width: fallen ? "100%" : `${hpPct}%` }} />
+          </div>
+        </div>
+      </div>
+      {/* PG, CA y atributos viven en la tira pegada; aquí solo el oro, que esa tira no muestra. */}
+      <p className="hero-desk__vitals tabular-nums">{hero.gold} mo</p>
+      <HeroLoadLine hero={hero} inventory={inventory} catalogOf={catalogOf} />
+      {dropError ? (
+        <p className="hero-drop-error text-sm" role="status">
+          {dropError}
+        </p>
       ) : null}
-
-      <div className={focus === "all" ? "hero-desk" : "hero-desk hero-desk--solo"}>
-        {focus !== "mochila" ? (
-        <Panel title="Personaje" icon="visored-helm" className="hero-desk__char">
-          <div className="hero-doll" onDragEnd={() => setDragId(null)}>
-            {EQUIP_SLOTS.map((id) => {
-              const row = layout.slots[id];
-              // Un arma a dos manos ocupa ambas manos: la zurda solo repite el icono.
-              const twoHand = !!(id === "off" && row && layout.slots.main?.item.id === row.item.id);
-              return (
-                <SlotCell
-                  key={id}
-                  id={id}
-                  row={row}
-                  open={!!row && openId === row.item.id}
-                  onOpen={row ? () => toggle(row.item.id) : undefined}
-                  onOpenClick={row ? openUnlessDragged(row.item.id) : undefined}
-                  onPointerDown={row && !twoHand && editable ? startPointer(row.item.id) : undefined}
-                  drop={slotDrop(id, row, twoHand)}
-                />
-              );
-            })}
-            <div className="hero-doll__figure">
-              <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
-              <div className={`hp-bar ${fallen ? "hp-dead" : hero.status === "retirado" ? "hp-retired" : "hp-ok"}`}>
-                <span style={{ width: fallen ? "100%" : `${hpPct}%` }} />
-              </div>
-            </div>
+      {layout.extra.length > 0 && (
+        <>
+          <h3 className="label mb-2 mt-3">También equipado</h3>
+          <div className="hero-pack">
+            {layout.extra.map((row) => (
+              <PackCell
+                key={row.item.id}
+                row={row}
+                open={openId === row.item.id}
+                onOpen={() => toggle(row.item.id)}
+                onOpenClick={openUnlessDragged(row.item.id)}
+                onPointerDown={editable ? startPointer(row.item.id) : undefined}
+                onDragStart={editable ? startDrag(row.item.id) : undefined}
+              />
+            ))}
           </div>
-          {/* PG, CA y atributos viven en la tira pegada; aquí solo el oro, que esa tira no muestra. */}
-          <p className="hero-desk__vitals tabular-nums">{hero.gold} mo</p>
-          <HeroLoadLine hero={hero} inventory={inventory} catalogOf={catalogOf} />
-          {editable ? <p className="text-sm text-muted-strong">Arrastra un objeto a un hueco, o ábrelo para Equipar.</p> : null}
-          {dropError ? (
-            <p className="hero-drop-error text-sm" role="status">
-              {dropError}
-            </p>
-          ) : null}
-          {layout.extra.length > 0 && (
-            <>
-              <h3 className="label mb-2 mt-3">También equipado</h3>
-              <div className="hero-pack">
-                {layout.extra.map((row) => (
-                  <PackCell
-                    key={row.item.id}
-                    row={row}
-                    open={openId === row.item.id}
-                    onOpen={() => toggle(row.item.id)}
-                    onOpenClick={openUnlessDragged(row.item.id)}
-                      onPointerDown={editable ? startPointer(row.item.id) : undefined}
-                    onDragStart={editable ? startDrag(row.item.id) : undefined}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </Panel>
-        ) : null}
+        </>
+      )}
+    </Panel>
+  );
 
-        {focus !== "personaje" ? (
-        <Panel title="Mochila" icon="backpack" className="hero-desk__bag">
-          <div
-            className={`hero-pack-drop${dragId ? " is-target" : ""}`}
-            data-drop-pack={editable ? "" : undefined}
-            onDragOver={editable ? (event) => event.preventDefault() : undefined}
-            onDrop={editable ? dropOnPack : undefined}
-          >
-            <div className="hero-pack">
-              {pack.map((row) => (
-                <PackCell
-                  key={row.item.id}
-                  row={row}
-                  open={openId === row.item.id}
-                  onOpen={() => toggle(row.item.id)}
-                  onOpenClick={openUnlessDragged(row.item.id)}
-                  onPointerDown={editable ? startPointer(row.item.id) : undefined}
-                  onDragStart={editable ? startDrag(row.item.id) : undefined}
-                />
-              ))}
-              {Array.from({ length: Math.max(0, bagCells - pack.length) }, (_, i) => (
-                <div key={`empty-${i}`} className="hero-slot hero-slot--vacant" aria-hidden />
-              ))}
-            </div>
-            {pack.length === 0 ? <p className="hero-pack__empty text-sm text-muted-strong">Nada en la mochila.</p> : null}
-          </div>
-        </Panel>
+  const bag = (
+    <div className="flex flex-col gap-4">
+      <div
+        className={`hero-pack-drop${dragging ? " is-target" : ""}`}
+        data-drop-pack={editable ? "" : undefined}
+        onDragOver={editable ? (event) => event.preventDefault() : undefined}
+        onDrop={editable ? dropOnPack : undefined}
+      >
+        <div className="hero-pack">
+          {pack.map((row) => (
+            <PackCell
+              key={row.item.id}
+              row={row}
+              open={openId === row.item.id}
+              onOpen={() => toggle(row.item.id)}
+              onOpenClick={openUnlessDragged(row.item.id)}
+              onPointerDown={editable ? startPointer(row.item.id) : undefined}
+              onDragStart={editable ? startDrag(row.item.id) : undefined}
+            />
+          ))}
+          {Array.from({ length: Math.max(0, bagCells - pack.length) }, (_, i) => (
+            <div key={`empty-${i}`} className="hero-slot hero-slot--vacant" aria-hidden />
+          ))}
+        </div>
+        {pack.length === 0 ? (
+          <p className="hero-pack__empty text-sm text-muted-strong">
+            {editable ? "Mochila vacía: arrastra aquí desde el catálogo." : "Nada en la mochila."}
+          </p>
         ) : null}
       </div>
+      {editable && catalogItems?.length ? (
+        <CatalogTray
+          items={catalogItems}
+          onAdd={(item) => placeCatalog(item)}
+          canUse={canUse}
+          onDragStart={startCatalogDrag}
+          onPointerDown={startCatalogPointer}
+          onTapBlocked={() => {
+            const blocked = skipClick.current;
+            skipClick.current = false;
+            return blocked;
+          }}
+        />
+      ) : null}
+    </div>
+  );
 
-      {/* El nombre sale en el popout del hueco; la barra inferior solo abre el detalle. */}
-      <div className="hero-inspect-slot" aria-live="polite">
-        {openRow ? (
-          <ItemDetail
-            row={{ item: openRow, catalog: catalogOf(openRow) }}
-            equipped={openRow.equipped}
-            actions={itemActions?.(openRow)}
-          />
-        ) : null}
-      </div>
-
-      {focus !== "personaje" ? (
-      <Panel title="Libro de conjuros" icon="spell-book">
-        {spells.length === 0 && <p className="text-sm text-muted-strong">Sin conjuros anotados.</p>}
+  const spellbook = (
+    <div className="flex flex-col gap-3">
+      {spells.length === 0 ? (
+        <p className="text-sm text-muted-strong">Sin conjuros anotados.</p>
+      ) : (
         <div className="hero-spellbook">
           {levels.map((level) => (
             <section key={level} className="hero-spellbook__page">
@@ -488,9 +578,59 @@ export function HeroClassicSheet({
             </section>
           ))}
         </div>
-        {spellFooter}
-      </Panel>
+      )}
+      {spellFooter}
+    </div>
+  );
+
+  const tabs = [
+    { id: "mochila", label: `Mochila · ${pack.length}`, content: bag },
+    ...(traits ? [{ id: "rasgos", label: "Rasgos", content: traits }] : []),
+    { id: "conjuros", label: `Conjuros · ${spells.length}`, content: spellbook },
+  ];
+
+  return (
+    <div
+      className="hero-classic"
+      onPointerMove={editable ? movePointer : undefined}
+      onPointerUp={editable ? endPointer : undefined}
+      onPointerCancel={editable ? endPointer : undefined}
+    >
+      {editable ? (
+        <>
+          <form ref={formRef} action={toggleInventoryEquipped} hidden>
+            <input type="hidden" name="hero_id" value={hero.id} />
+            <input ref={itemRef} type="hidden" name="item_id" defaultValue="" />
+            <input ref={equippedRef} type="hidden" name="equipped" defaultValue="1" />
+            <input ref={slotRef} type="hidden" name="equip_slot" defaultValue="" />
+          </form>
+          <form ref={addFormRef} action={addInventoryItem} hidden>
+            <input type="hidden" name="hero_id" value={hero.id} />
+            <input ref={addIdRef} type="hidden" name="catalog_id" defaultValue="" />
+            <input ref={addSlotRef} type="hidden" name="equip_slot" defaultValue="" />
+          </form>
+        </>
       ) : null}
+
+      <div className={focus === "all" ? "hero-desk" : "hero-desk hero-desk--solo"}>
+        {focus !== "mochila" ? doll : null}
+        {focus !== "personaje" ? (
+          <div className="panel hero-desk__tabs">
+            <SectionTabs syncHash={false} label="Mochila, rasgos y conjuros" tabs={tabs} />
+          </div>
+        ) : null}
+      </div>
+
+      {/* El nombre sale en el popout del hueco; aquí se abre el detalle con sus acciones. */}
+      <div className="hero-inspect-slot" aria-live="polite">
+        {openRow ? (
+          <ItemDetail
+            row={{ item: openRow, catalog: catalogOf(openRow) }}
+            equipped={openRow.equipped}
+            actions={itemActions?.(openRow)}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }
