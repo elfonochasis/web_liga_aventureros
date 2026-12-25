@@ -31,7 +31,10 @@ export function SubmitButton({
       aria-busy={pending || undefined}
       className={`btn ${variant} ${className}`}
     >
-      {pending ? pendingText : children}
+      <span className="submit-swap">
+        <span aria-hidden={pending || undefined}>{children}</span>
+        <span aria-hidden={!pending || undefined}>{pendingText}</span>
+      </span>
     </button>
   );
 }

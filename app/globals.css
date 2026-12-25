@@ -64,6 +64,9 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Barra de scroll y cursor de texto en la paleta, no los grises del sistema. */
+    scrollbar-color: #6b5328 #0b0908;
+    caret-color: var(--color-gold-bright);
     scroll-padding-top: calc(var(--account-corner-h, 52px) + env(safe-area-inset-top, 0px) + 8px);
     scroll-padding-bottom: calc(var(--hud-h) + env(safe-area-inset-bottom, 0px) + 16px);
   }
@@ -112,6 +115,8 @@
     outline: 2px solid #a8843f;
     outline-offset: 2px;
   }
+  /* Anillo de foco único, en oro de la paleta (antes: el azul del navegador o solo un cambio de borde igual al hover). */
+  :focus-visible { outline: 2px solid var(--color-gold-bright); outline-offset: 2px; }
   img { image-rendering: pixelated; max-width: 100%; }
   /* Las columnas de rejilla no deben ensancharse por su contenido (tablas, palabras largas) */
   .grid > * { min-width: 0; }
@@ -150,6 +155,8 @@
     overflow-wrap: anywhere;
   }
   h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+  /* Sin palabras huérfanas al final de los párrafos. */
+  p { text-wrap: pretty; }
   .gothic { font-family: var(--font-gothic); font-weight: 600; letter-spacing: 0.01em; }
   .subtitle-flavor { color: var(--color-muted-strong); }
   .label, .field > span {
@@ -265,10 +272,12 @@
     user-select: none;
     cursor: pointer;
   }
-  .btn:hover { color: var(--color-gold-bright); border-color: #a8843f; }
-  .btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; outline: none; }
+  /* Hover solo con ratón: en táctil no se queda «encendido» tras el toque. */
+  @media (hover: hover) { .btn:hover { color: var(--color-gold-bright); border-color: #a8843f; } }
+  .btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; }
   .btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; transform: translate(1px, 1px); }
-  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn[aria-busy="true"] { cursor: progress; }
   .btn-blood { background-color: #6a120c; color: #f4d6c8; box-shadow: inset 2px 2px 0 #b03a2c, inset -2px -2px 0 #2a0402; }
   .btn-blood:active { box-shadow: inset 2px 2px 0 #2a0402, inset -2px -2px 0 #b03a2c; }
   .btn-mana { background-color: #14306e; color: #d8e2ff; box-shadow: inset 2px 2px 0 #4a6cc0, inset -2px -2px 0 #050d24; }
@@ -443,7 +452,7 @@
     background: #0b0908; border: 2px solid #000; box-shadow: inset -2px -2px 0 #3a3229;
   }
   .check:checked { background: var(--color-blood-bright); box-shadow: inset 2px 2px 0 #ff8a78, inset -2px -2px 0 #5a0a06; }
-  .check:focus-visible { border-color: #a8843f; outline: none; }
+  .check:focus-visible { border-color: #a8843f; }
 
   /* ---------------------------------------------------------- etiquetas de estado (texto de color, sin píldoras) */
   .badge {
@@ -621,7 +630,7 @@
     white-space: nowrap;
   }
   .hud-btn svg { flex-shrink: 0; }
-  .hud-btn:hover, .hud-btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; outline: none; }
+  .hud-btn:hover, .hud-btn:focus-visible { color: var(--color-gold-bright); border-color: #a8843f; }
   .hud-btn:active { box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
   .hud-btn.is-active { color: #fff; border-color: #a8843f; box-shadow: inset 2px 2px 0 #0d0b09, inset -2px -2px 0 #7a6e5c; }
   .hud-btn svg { color: var(--color-gold-dark); }
@@ -742,7 +751,7 @@
     background: transparent; border: 1px solid transparent;
   }
   .user-menu__link:hover, .user-menu__link:focus-visible {
-    border-color: #a8843f; color: var(--color-gold-bright); outline: none;
+    border-color: #a8843f; color: var(--color-gold-bright);
   }
   /* Ancla el flyout al botón «Más», no al grupo entero de botones. */
   .hud-more { position: relative; flex: 0 1 auto; min-width: 0; }
@@ -792,7 +801,7 @@
   .section-help__btn::after { content: ""; position: absolute; inset: -0.5rem; }
   .section-help__btn:hover, .section-help__btn:focus-visible,
   .section-help__btn[aria-expanded="true"] {
-    color: var(--color-gold-bright); border-color: #a8843f; outline: none;
+    color: var(--color-gold-bright); border-color: #a8843f;
   }
   .section-help__pop {
     position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
@@ -1471,6 +1480,27 @@
     padding-block: 0.3rem;
   }
 
+  /* En táctil, los títulos enlazados de filas y fichas ganan área de toque (≥44px)
+     con un pseudo-elemento: la fila no cambia de alto. */
+  @media (pointer: coarse) {
+    main li a:not(.btn),
+    main td a:not(.btn),
+    main dd a:not(.btn) {
+      position: relative;
+    }
+    main li a:not(.btn)::after,
+    main td a:not(.btn)::after,
+    main dd a:not(.btn)::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem -0.25rem;
+    }
+    /* Desplegables sueltos (p. ej. «Material para Director»): el resumen entero es el objetivo. */
+    main summary { padding-block: 0.7rem; }
+    /* El menú principal ya mide 44px por enlace: ampliarlo solaparía el vecino. */
+    main .main-menu li a::after { content: none; }
+  }
+
   .quest-path--compact .quest-step--done,
   .quest-path--compact .quest-step--todo { display: none; }
   .quest-path--compact .quest-path__steps--compact { grid-template-columns: 1fr; }
@@ -1587,12 +1617,12 @@
   }
   .hero-attrs__label {
     font-family: var(--font-heading);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.04em;
     color: var(--color-gold);
   }
   .hero-attrs__cell strong { font-size: 1.15rem; color: var(--color-bone); line-height: 1; }
-  .hero-attrs__mod { font-size: 0.75rem; color: var(--color-muted, #9a917f); }
+  .hero-attrs__mod { font-size: 0.8125rem; color: var(--color-muted, #9a917f); }
 
   .hero-classic {
     display: flex;
@@ -1805,3 +1835,16 @@
 
 
 
+
+/* Botón de envío: la etiqueta de espera ocupa la misma celda que la normal, así el botón no cambia de ancho. */
+@layer components {
+  .submit-swap { display: inline-grid; }
+  .submit-swap > * {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .submit-swap > [aria-hidden="true"] { visibility: hidden; }
+}

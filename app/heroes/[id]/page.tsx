@@ -6,7 +6,7 @@ import type { Hero, HeroInventoryItem, HeroSpellRow, ReportResult } from "@/lib/
 import { Empty, HeroStatusBadge, Panel, Portrait, ValidatedBadge } from "@/components/ui";
 import { RichText } from "@/components/RichText";
 import { SystemSeal } from "@/components/SystemSeal";
-import { resolveGameSystem } from "@/lib/rules";
+import { resolveGameSystem, systemLabel } from "@/lib/rules";
 import { getBundleAsync, hydrateRules } from "@/lib/rules/db";
 import { shownArmorClass } from "@/lib/heroes/load";
 import { fmtDate, fmtNum, heroStatusLabel } from "@/lib/format";
@@ -17,7 +17,7 @@ import { absoluteUrl } from "@/lib/site";
 import { socialMetadata } from "@/lib/og-meta";
 import { shareHero } from "@/lib/share-copy";
 import { HeroAbilitiesPanel } from "@/components/HeroAbilitiesPanel";
-import { HeroAttrSockets, HeroSheetVitalsStrip } from "@/components/HeroAttrSockets";
+import { HeroSheetVitalsStrip } from "@/components/HeroAttrSockets";
 import { HeroPublicGear } from "@/components/HeroPublicGear";
 import { HeroSheetMode, HeroSheetToggle, HeroSheetViews } from "@/components/HeroSheetMode";
 import { SectionTabs } from "@/components/SectionTabs";
@@ -228,10 +228,9 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                   simple={
                     <>
                       <div className="grid gap-6 md:grid-cols-[180px_1fr]">
-                        <aside className="hero-sheet-aside mx-auto w-full max-w-[180px] md:max-w-none">
+                        <aside className="hero-sheet-aside mx-auto w-full max-w-[136px] md:max-w-none">
                           <Portrait name={hero.name} url={hero.portrait_url} fallen={fallen} />
                           <div className={`hp-bar ${hp}`}><span style={{ width: fallen ? "100%" : `${hpPct}%` }} /></div>
-                          <p className="mt-1 text-center text-sm text-bone">{hero.hp}/{hero.hp_max} PG · CA {derivedAc ?? hero.ac ?? "—"}</p>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <HeroStatusBadge status={hero.status} />
                             <ValidatedBadge validated={hero.validated} />
@@ -242,7 +241,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                         <div className="flex min-w-0 flex-col gap-6">
                           <Panel title="Registro" className="hero-sheet-registro">
                             <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-                              <Stat label="Sistema"><SystemSeal system={hero.game_system} short /></Stat>
+                              <Stat label="Sistema">{systemLabel(hero.game_system)}</Stat>
                               {vis.showAncestry && <Stat label={vis.ancestryLabel}>{hero.ancestry ?? "—"}</Stat>}
                               <Stat label={vis.classLabel}>{hero.class ?? "—"}</Stat>
                               <Stat label="Nivel">{hero.level}</Stat>
@@ -255,9 +254,6 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                               <Stat label="Jugador">{hero.owner?.display_name ?? "—"}</Stat>
                               <Stat label="En la Liga desde">{fmtDate(hero.created_at, { month: "short", year: "numeric" })}</Stat>
                             </dl>
-                            <div className="mt-4">
-                              <HeroAttrSockets hero={hero} />
-                            </div>
                             <h3 className="label mb-2 mt-6">Hazañas</h3>
                             <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
                               <Stat label="Misiones">{results.length}</Stat>

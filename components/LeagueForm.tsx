@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { League } from "@/lib/types";
 import { leagueStatusLabel } from "@/lib/format";
 import { getBundle, getClasses, getSpecies, resolveGameSystem, type GameSystemId } from "@/lib/rules";
+import type { LeagueRuleOptions } from "@/lib/rules/db";
 import { CatalogMultiPicker } from "@/components/CatalogMultiPicker";
 import { RichEditor } from "@/components/RichEditor";
 
@@ -130,8 +131,11 @@ export function LeagueFormBasicFields({ league }: { league?: Partial<League> }) 
 export function LeagueFormFields({
   league,
   mode = "full",
+  ruleOptions,
 }: {
   league?: Partial<League>;
+  /** Catálogo de la BD (lo pasa la página). Sin él, el navegador usaría la copia estática y no cuadraría con el servidor. */
+  ruleOptions?: LeagueRuleOptions;
   /** preset: omite nombre/slug/lema/banner (van en la fila del preset). */
   mode?: "full" | "preset";
 }) {
@@ -139,16 +143,16 @@ export function LeagueFormFields({
   const [system, setSystem] = useState<GameSystemId>(initialSystem);
 
   const classOptions = useMemo(
-    () => getClasses(system).map((c) => ({ id: c.id, label: c.name })),
-    [system],
+    () => ruleOptions?.[system].classes ?? getClasses(system).map((c) => ({ id: c.id, label: c.name })),
+    [system, ruleOptions],
   );
   const speciesOptions = useMemo(
-    () => getSpecies(system).map((s) => ({ id: s.id, label: s.name })),
-    [system],
+    () => ruleOptions?.[system].species ?? getSpecies(system).map((s) => ({ id: s.id, label: s.name })),
+    [system, ruleOptions],
   );
   const alignmentOptions = useMemo(
-    () => getBundle(system).alignments.map((a) => ({ id: a, label: a })),
-    [system],
+    () => (ruleOptions?.[system].alignments ?? getBundle(system).alignments).map((a) => ({ id: a, label: a })),
+    [system, ruleOptions],
   );
 
   const selectedMethods = league?.attr_methods?.length ? league.attr_methods : ["3d6", "4d6"];

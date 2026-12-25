@@ -43,7 +43,7 @@ export default async function AdventureResultsPage({ params }: { params: Promise
   return (
     <PageShell width="read">
       <PageHeading
-        level={2}
+        level={1}
         icon="podium"
         title={totals?.title ?? String(advMeta.title)}
         subtitle={`${league.name} · resultados generales (sin relato ni briefing)`}

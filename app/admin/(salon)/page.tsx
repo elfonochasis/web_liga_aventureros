@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth";
 import type { Adventure, AdventureAssignment, Group, MissionReport } from "@/lib/types";
 import { Empty, Flash, PageHeading, PageShell, Panel, ReportStatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { AdminNav } from "@/components/AdminNav";
 import { DecisionRow } from "@/components/DecisionRow";
 import { IconSlot, type GameIconName } from "@/components/Icon";
@@ -255,7 +256,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <Link href={`/director/grupos/${g.id}`} className="btn btn-ghost btn-sm">Gestionar</Link>
                   <form action={deleteGroup}>
                     <input type="hidden" name="group_id" value={g.id} />
-                    <SubmitButton variant="btn-blood" className="btn-sm">Disolver</SubmitButton>
+                    <ConfirmSubmitButton variant="btn-blood" className="btn-sm" message={`¿Disolver «${g.name}»? Sus miembros quedarán sin compañía. No se puede deshacer.`}>Disolver</ConfirmSubmitButton>
                   </form>
                 </div>
               </li>

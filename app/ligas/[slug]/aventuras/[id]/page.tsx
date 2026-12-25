@@ -44,7 +44,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
   return (
     <PageShell width="read">
       <PageHeading
-        level={2}
+        level={1}
         icon="treasure-map"
         title={String(adv.title)}
         subtitle={`${league.name} · paquete de mesa para Directores y Consejo`}

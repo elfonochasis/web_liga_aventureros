@@ -306,6 +306,8 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
         type="file"
         accept="image/*"
         className="sr-only"
+        aria-label="Elegir imagen"
+        tabIndex={-1}
         onChange={(e) => onFile(e.target.files?.[0] ?? null)}
       />
       <div className="flex flex-wrap gap-2">
