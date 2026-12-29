@@ -1,4 +1,5 @@
-"use server";
+// Solo servidor: la llaman acciones que ya han identificado al usuario. No es una acción pública.
+import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { optimizeUploadToWebp, type MediaKind } from "@/lib/media/process";

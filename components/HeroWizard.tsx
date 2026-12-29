@@ -889,7 +889,7 @@ export function HeroWizard({
                     </option>
                   ))}
                 </select>
-                <small>Si todavía no te has unido con el código de invitación, deja Errante y asígnalo cuando estés en la Compañía.</small>
+                <small>Tu Director solo ve, y puede validar, los héroes de su Compañía. Si aún no tienes código, deja Errante y asígnalo después.</small>
               </label>
               <label className="field md:col-span-2">
                 <span>Apariencia</span>

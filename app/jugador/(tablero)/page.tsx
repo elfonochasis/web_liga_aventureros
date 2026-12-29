@@ -155,12 +155,12 @@ export default async function PlayerPage({
             hint: groups.length
               ? `Ya formas parte de ${groups[0].name}.`
               : inviteCode
-                ? "Tu invitación ya está puesta: solo tienes que pulsar «Unirse»."
+                ? "Tu código de invitación ya está puesto en «Mis compañías»: confírmalo con «Unirse»."
                 : "Introduce el código que te da tu Director.",
             icon: "swords-emblem",
             done: groups.length > 0,
             href: "#unirse",
-            cta: "Unirse",
+            cta: inviteCode ? "Ir a mi invitación" : "Introducir código",
 
           },
           {

@@ -46,13 +46,15 @@ async function preserveActive(
 export async function importRulesFromJson(fd: FormData) {
   const { supabase } = await admin();
   const system = str(fd, "game_system") as GameSystemId | null;
+  // redirect() lanza una excepción: va fuera del try para que el catch no convierta el éxito en error.
+  let n: number;
   try {
-    const n = await syncRulesToDb(supabase, system === "aventuras" || system === "cronicas" ? system : undefined);
-    revalidatePath(ADMIN);
-    redirect(withMsg(ADMIN, "ok", `Importados/actualizados ${n} registros de reglas.`));
+    n = await syncRulesToDb(supabase, system === "aventuras" || system === "cronicas" ? system : undefined);
   } catch (e) {
     redirect(withMsg(ADMIN, "err", humanError(e instanceof Error ? e.message : "Error al importar")));
   }
+  revalidatePath(ADMIN);
+  redirect(withMsg(ADMIN, "ok", `Importados/actualizados ${n} registros de reglas.`));
 }
 
 function csvIds(raw: string | null): string[] {
