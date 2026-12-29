@@ -115,13 +115,15 @@ export async function decideAccountDeletion(fd: FormData) {
     );
   }
 
+  // redirect() lanza una excepción: el error de Auth se guarda y se redirige fuera del try.
+  let authError: string | null = null;
   try {
-    const admin = createAdminClient();
-    const { error: delErr } = await admin.auth.admin.deleteUser(req.user_id);
-    if (delErr) redirect(withMsg(ADMIN, "err", humanError(delErr.message)));
+    const { error: delErr } = await createAdminClient().auth.admin.deleteUser(req.user_id);
+    if (delErr) authError = delErr.message;
   } catch (e) {
-    redirect(withMsg(ADMIN, "err", humanError(e instanceof Error ? e.message : "No se pudo borrar en Auth.")));
+    authError = e instanceof Error ? e.message : "No se pudo borrar en Auth.";
   }
+  if (authError) redirect(withMsg(ADMIN, "err", humanError(authError)));
 
   await supabase
     .from("account_deletion_requests")

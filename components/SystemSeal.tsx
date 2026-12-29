@@ -69,7 +69,8 @@ export function SystemSeal({
                 : "160px"
         }
       />
-      <span className={visibleLabel ? "system-seal__label" : "sr-only"}>{visibleLabel ? label : systemLabel(id)}</span>
+      {/* Sin etiqueta visible, el alt del logo ya da el nombre: un texto oculto lo repetiría. */}
+      {visibleLabel ? <span className="system-seal__label">{label}</span> : null}
     </span>
   );
 }

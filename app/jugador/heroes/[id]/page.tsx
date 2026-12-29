@@ -97,7 +97,15 @@ export default async function EditHeroPage({
           </form>
         </Panel>
       ) : editable ? (
-        <HeroSheetEditor hero={hero} groups={groups} inventory={inventory} spells={spells} bundle={bundle} ac={derivedAc} />
+        <HeroSheetEditor
+          hero={hero}
+          groups={groups}
+          inventory={inventory}
+          spells={spells}
+          bundle={bundle}
+          ac={derivedAc}
+          traits={<HeroAbilitiesPanel hero={hero} catalog={bundle.features} />}
+        />
       ) : null}
 
       {(editable || hero.status === "caido") && (
@@ -113,17 +121,6 @@ export default async function EditHeroPage({
               hiddenFields={{ hero_id: hero.id }}
               label="Retrato del héroe"
             />
-          </div>
-        </details>
-      )}
-
-      {editable && hero.status !== "caido" && (
-        <details className="fold">
-          <summary className="fold__summary">
-            <span className="font-heading text-gold">Rasgos</span>
-          </summary>
-          <div className="pt-3">
-            <HeroAbilitiesPanel hero={hero} title="" catalog={bundle.features} />
           </div>
         </details>
       )}

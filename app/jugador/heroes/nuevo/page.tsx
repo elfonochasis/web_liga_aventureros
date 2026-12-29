@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { Flash, PageHeading, Panel } from "@/components/ui";
 import { HeroWizard, type LeagueForgeContext } from "@/components/HeroWizard";
@@ -23,6 +24,28 @@ export default async function NuevoHeroePage({
   const groups = (memberships ?? [])
     .map((m) => m.groups as unknown as { id: string; name: string } | null)
     .filter(Boolean) as { id: string; name: string }[];
+
+  // Sin ?liga: si la compañía juega una liga activa, se forja para ella desde el principio
+  // (si no, una liga que solo admite héroes propios lo rechazaría al pulsar «Forjar»).
+  let leagueChoices: { slug: string; name: string }[] = [];
+  if (!sp.liga && groups.length) {
+    const { data: entries } = await supabase
+      .from("league_entries")
+      .select("leagues!inner(slug, name, status)")
+      .in(
+        "group_id",
+        groups.map((g) => g.id),
+      )
+      .eq("status", "aprobada")
+      .in("leagues.status", ["inscripcion", "en_curso"]);
+    const seen = new Map<string, string>();
+    for (const e of entries ?? []) {
+      const L = e.leagues as unknown as { slug: string; name: string } | null;
+      if (L) seen.set(L.slug, L.name);
+    }
+    leagueChoices = [...seen].map(([slug, name]) => ({ slug, name }));
+    if (leagueChoices.length === 1) redirect(`/jugador/heroes/nuevo?liga=${encodeURIComponent(leagueChoices[0].slug)}`);
+  }
 
   let leagueCtx: LeagueForgeContext | null = null;
   let packs: LeagueEquipmentPack[] = [];
@@ -126,6 +149,18 @@ export default async function NuevoHeroePage({
           No encontramos la Liga «{sp.liga}». Puedes forjar igual; revisa el enlace con tu Director o elige liga desde la ficha de la Liga.
         </p>
       )}
+      {leagueChoices.length > 1 && (
+        <div className="dialog-box mb-4">
+          <p className="text-sm">Tu compañía juega varias ligas. Forja para una de ellas y el héroe cumplirá sus reglas desde el principio:</p>
+          <p className="mt-2 flex flex-wrap gap-2">
+            {leagueChoices.map((l) => (
+              <Link key={l.slug} href={`/jugador/heroes/nuevo?liga=${encodeURIComponent(l.slug)}`} className="btn btn-sm">
+                {l.name}
+              </Link>
+            ))}
+          </p>
+        </div>
+      )}
       <Panel title="Asistente de creación" icon="quill-ink">
         <HeroWizard
           groups={groups}
@@ -134,7 +169,7 @@ export default async function NuevoHeroePage({
           league={leagueCtx}
           packs={packs}
           kitPresets={leagueCtx?.equipment_mode === "packs" ? [] : kitPresets}
-          preferredGroupId={preferredGroupId}
+          preferredGroupId={preferredGroupId || (groups.length === 1 ? groups[0].id : "")}
         />
       </Panel>
     </div>

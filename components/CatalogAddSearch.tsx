@@ -1,68 +1,55 @@
 "use client";
 
 /**
- * Alta de inventario con búsqueda, en lugar del select masivo del catálogo.
+ * Alta de inventario con búsqueda: cada resultado añade el objeto con un toque.
  */
 import { useMemo, useState } from "react";
 import { addInventoryItem } from "@/app/jugador/actions";
-import { SubmitButton } from "@/components/SubmitButton";
 import { inventoryKindText } from "@/lib/format";
 
 export type CatalogAddOption = { id: string; name: string; kind: string };
 
-export function CatalogAddSearch({
-  heroId,
-  items,
-}: {
-  heroId: string;
-  items: CatalogAddOption[];
-}) {
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+export function CatalogAddSearch({ heroId, items }: { heroId: string; items: CatalogAddOption[] }) {
   const [q, setQ] = useState("");
-  const [picked, setPicked] = useState("");
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = fold(q.trim());
     if (!needle) return [];
-    return items
-      .filter((i) => i.name.toLowerCase().includes(needle) || i.kind.includes(needle))
-      .slice(0, 40);
+    return items.filter((i) => i.kind !== "custom" && fold(i.name).includes(needle)).slice(0, 40);
   }, [items, q]);
-  const chosen = items.find((i) => i.id === picked);
 
   return (
     <form action={addInventoryItem} className="flex flex-col gap-3">
       <input type="hidden" name="hero_id" value={heroId} />
-      <input type="hidden" name="catalog_id" value={picked} />
       <label className="field">
-        <span>Buscar en el catálogo</span>
+        <span>Añadir del catálogo</span>
         <input
           className="input"
+          type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Daga, cuero, antorcha…"
           autoComplete="off"
         />
       </label>
-      <ul className="catalog-add-list max-h-48 overflow-auto">
-        {filtered.map((i) => (
-          <li key={i.id}>
-            <button
-              type="button"
-              className={`btn btn-sm w-full ${picked === i.id ? "btn-blood" : "btn-ghost"}`}
-              onClick={() => setPicked(i.id)}
-            >
-              {i.name} · {inventoryKindText(i.kind)}
-            </button>
-          </li>
-        ))}
-        {q.trim() && filtered.length === 0 && <li className="text-sm text-muted">Nada coincide.</li>}
-        {!q.trim() && <li className="text-sm text-muted">Escribe para buscar en el catálogo.</li>}
-      </ul>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted">{chosen ? `Elegido: ${chosen.name}` : "Elige un objeto de la lista."}</p>
-        <SubmitButton className="btn-sm" disabled={!picked}>
-          Añadir
-        </SubmitButton>
-      </div>
+      {q.trim() ? (
+        <ul className="catalog-add-list max-h-64 overflow-auto">
+          {filtered.map((i) => (
+            <li key={i.id}>
+              {/* El botón de envío lleva el id: un toque y el objeto va a la mochila. */}
+              <button type="submit" name="catalog_id" value={i.id} className="catalog-add-list__item">
+                <span className="text-bone">{i.name}</span>
+                <span className="text-sm text-muted-strong">{inventoryKindText(i.kind)}</span>
+                <span className="catalog-add-list__plus" aria-hidden>
+                  +
+                </span>
+              </button>
+            </li>
+          ))}
+          {filtered.length === 0 && <li className="text-sm text-muted-strong">Nada coincide.</li>}
+        </ul>
+      ) : null}
     </form>
   );
 }

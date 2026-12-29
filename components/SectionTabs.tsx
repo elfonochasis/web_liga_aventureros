@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export type SectionTab = {
   id: string;
@@ -16,15 +16,34 @@ export function SectionTabs({
   tabs,
   label = "Secciones",
   below,
+  syncHash = true,
+  className = "",
 }: {
   tabs: SectionTab[];
   label?: string;
   /** Contenido que se pega con las pestañas al hacer scroll (p. ej. PG/CA y atributos). */
   below?: ReactNode;
+  /** false en pestañas anidadas: no tocan el hash de la página (lo usa la pestaña exterior). */
+  syncHash?: boolean;
+  className?: string;
 }) {
   const ids = tabs.map((t) => t.id).join("|");
   const firstId = tabs[0]?.id ?? "";
   const [active, setActive] = useState(firstId);
+  const stickRef = useRef<HTMLDivElement>(null);
+
+  // Alto del bloque pegado en una variable CSS: lo que se pega debajo (p. ej. el muñeco) sabe dónde empezar.
+  useEffect(() => {
+    const el = stickRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty("--section-stick-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--section-stick-h");
+    };
+  }, []);
 
   // useState solo usa el valor inicial en el montaje: si `tabs` cambia y el id
   // activo ya no existe, se corrige durante el render (patrón recomendado por React).
@@ -32,6 +51,7 @@ export function SectionTabs({
   if (selected !== active) setActive(selected);
 
   useEffect(() => {
+    if (!syncHash) return;
     const allowed = ids ? ids.split("|") : [];
     const sync = () => {
       const hash = window.location.hash.replace(/^#/, "");
@@ -40,13 +60,13 @@ export function SectionTabs({
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, [ids]);
+  }, [ids, syncHash]);
 
   if (tabs.length === 0) return null;
 
   const select = (id: string) => {
     setActive(id);
-    history.replaceState(null, "", `#${id}`);
+    if (syncHash) history.replaceState(null, "", `#${id}`);
   };
 
   // Patrón de pestañas WAI-ARIA: flechas/Inicio/Fin mueven foco y selección.
@@ -65,7 +85,7 @@ export function SectionTabs({
   };
 
   const nav = (
-    <div className="section-tabs quiet-tabs" role="tablist" aria-label={label}>
+    <div className={`section-tabs quiet-tabs ${className}`} role="tablist" aria-label={label}>
       {tabs.map((t, i) => {
         const on = selected === t.id;
         return (
@@ -92,7 +112,7 @@ export function SectionTabs({
     <>
       {/* Con tira inferior, el bloque entero se pega; sin ella las pestañas siguen como hasta ahora. */}
       {below ? (
-        <div className="section-tabs-stick">
+        <div className="section-tabs-stick" ref={stickRef}>
           {nav}
           {below}
         </div>
