@@ -17,7 +17,7 @@ function BarChart({ rows, label }: { rows: { name: string; value: number }[]; la
       {rows.map((r) => (
         <div key={r.name} className="grid grid-cols-[8rem_1fr_3rem] items-center gap-2 text-sm">
           <span className="truncate text-muted">{r.name}</span>
-          <div className="h-3 bg-black">
+          <div className="h-3 bg-stone-light">
             <div className="h-full bg-gold" style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
           <span className="text-right text-gold">{fmtNum(r.value)}</span>

@@ -50,7 +50,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
         subtitle={`${league.name} · paquete de mesa para Directores y Consejo`}
       />
       {/* Acciones de mesa al inicio: no quedan debajo del briefing. */}
-      <div className="sticky top-[calc(var(--account-corner-h,52px)+env(safe-area-inset-top,0px)+6px)] z-20 mb-4 flex flex-wrap gap-2 border-2 border-black bg-[rgba(11,9,8,0.94)] p-2 shadow-[inset_0_0_0_1px_#3a3229,4px_4px_0_rgba(0,0,0,.5)]">
+      <div className="sticky top-[calc(var(--account-corner-h,52px)+env(safe-area-inset-top,0px)+6px)] z-20 mb-4 flex flex-wrap gap-2 border-2 border-stone-light bg-stone/95 p-2 shadow-[0_6px_18px_rgb(43_30_20/.12)]">
         <Link href={`/ligas/${slug}?tab=aventuras`} className="btn btn-ghost btn-sm" scroll={false}>
           Volver a aventuras
         </Link>
@@ -109,7 +109,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
         <Panel title="Variantes" className="mb-4">
           <ul className="flex flex-col gap-4">
             {(variants ?? []).map((v) => (
-              <li key={v.id} className="border-b border-black/40 pb-3 last:border-0">
+              <li key={v.id} className="border-b border-stone-light pb-3 last:border-0">
                 <h3 className="text-lg text-gold">{v.name}</h3>
                 {v.briefing ? (
                   <div className="mt-2 text-sm">

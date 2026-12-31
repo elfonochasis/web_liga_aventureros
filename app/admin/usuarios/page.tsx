@@ -35,7 +35,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           {pending.requests.map((r) => (
             <li key={r.id} className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <span className="font-semibold text-[#f2ede2]">{r.display_name}</span>
+                <span className="font-semibold text-ink">{r.display_name}</span>
                 <p className="text-sm text-muted">Pedida el {fmtDate(r.created_at)}</p>
                 {r.motivation && <p className="mt-2 text-sm text-bone">«{r.motivation}»</p>}
               </div>
@@ -80,7 +80,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
           {users.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
-                <span className="font-semibold text-[#f2ede2]">{u.display_name}</span>
+                <span className="font-semibold text-ink">{u.display_name}</span>
                 {u.id === user.id && <span className="ml-2 text-sm text-muted">(tú)</span>}
                 <p className="text-sm text-muted">En la Liga desde {fmtDate(u.created_at)}</p>
               </div>

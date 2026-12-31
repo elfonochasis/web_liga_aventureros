@@ -30,7 +30,7 @@ export default async function LeaguesPage() {
 
   return (
     <PageShell width="list">
-      <PageHeading
+      <PageHeading art="/arte/ruinas.webp" artPosition="center 40%"
         icon="knight-banner"
         title="Las Ligas"
         subtitle="Convocatorias del Consejo de Robleda para las compañías del reino."

@@ -143,7 +143,7 @@ export function HeroSheetEditor({
           <input type="hidden" name="hero_id" value={hero.id} />
           <HeroFormFields hero={hero} groups={groups} />
           {/* Guardar queda visible mientras se recorre el formulario, por encima del HUD. */}
-          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex justify-end bg-[rgba(11,9,8,0.92)] py-2">
+          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex justify-end bg-stone/95 py-2">
             <SubmitButton>Guardar cambios</SubmitButton>
           </div>
         </form>

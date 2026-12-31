@@ -112,7 +112,7 @@ export function PackItemsEditor({
       <div className="flex flex-col gap-3">
         <div
           className={`flex min-h-[12rem] flex-col gap-2 border-2 border-dashed p-3 transition-colors ${
-            dragOver ? "border-gold bg-gold/10" : "border-gold-dark/50 bg-black/25"
+            dragOver ? "border-gold bg-gold/10" : "border-gold-dark/50 bg-ink/[0.04]"
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -159,7 +159,7 @@ export function PackItemsEditor({
                     if (cat) addCatalog(cat);
                   }}
                   onDragEnd={() => setReorderFrom(null)}
-                  className="flex flex-wrap items-center gap-2 border border-stone-light bg-black/40 px-2 py-2"
+                  className="flex flex-wrap items-center gap-2 border border-stone-light bg-ink/[0.06] px-2 py-2"
                 >
                   <span className="cursor-grab select-none text-muted" aria-hidden title="Reordenar">
                     ⋮⋮

@@ -323,7 +323,7 @@ export default async function HeroPage({ params }: { params: Promise<{ id: strin
                 {results.length === 0 && <Empty>Todavía no ha vuelto de ninguna misión.</Empty>}
                 <ol className="flex flex-col">
                   {results.map((r) => (
-                    <li key={r.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                    <li key={r.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <Link href={gestaPublicPath(r.mission_reports.slug)} className="font-semibold text-gold">
                           {r.mission_reports.adventures?.title}

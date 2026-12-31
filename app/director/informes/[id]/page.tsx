@@ -103,7 +103,7 @@ export default async function ReportPage({
               {heroes.map((hero) => {
                 const r = resultByHero.get(hero.id);
                 return (
-                  <fieldset key={hero.id} id={`heroe-${hero.id}`} className="border border-gold-dark/50 bg-black/25 p-4">
+                  <fieldset key={hero.id} id={`heroe-${hero.id}`} className="border border-gold-dark/50 bg-ink/[0.04] p-4">
                     <input type="hidden" name="hero_ids" value={hero.id} />
                     <legend className="max-w-full px-2">
                       <label className="flex flex-wrap items-center gap-x-2 font-heading text-gold-bright">
@@ -131,7 +131,7 @@ export default async function ReportPage({
           </Panel>
 
           {/* Acciones visibles mientras se recorre el informe, por encima del HUD. */}
-          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex flex-wrap justify-end gap-4 bg-[rgba(11,9,8,0.92)] py-2">
+          <div className="sticky bottom-[calc(var(--hud-h)+0.75rem)] z-10 flex flex-wrap justify-end gap-4 bg-stone/95 py-2">
             <SubmitButton variant="btn-ghost" name="intent" value="save">Guardar borrador</SubmitButton>
             <SubmitButton variant="btn-blood" name="intent" value="validate" pendingText="Sellando…"><Icon name="wax-seal" /> Validar informe</SubmitButton>
           </div>

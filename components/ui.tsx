@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus } from "@/lib/types";
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
@@ -83,8 +84,13 @@ export function PageHeading({
   helpKey,
   level = 1,
   size = "tool",
+  art,
+  artPosition = "center",
 }: {
   title: string;
+  /** Grabado de cabecera (ruta en /arte): lámina ancha sobre el título. */
+  art?: string;
+  artPosition?: string;
   subtitle?: string;
   icon?: GameIconName;
   children?: ReactNode;
@@ -98,6 +104,11 @@ export function PageHeading({
   const hero = size === "hero";
   return (
     <header className={`page-heading-wrap text-center ${hero ? "mb-6 pt-4" : "mb-5 pt-2"}`}>
+      {art ? (
+        <div className="page-plate" aria-hidden>
+          <Image src={art} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1200px" style={{ objectPosition: artPosition }} />
+        </div>
+      ) : null}
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
       {icon ? (
         <div className={`flex justify-center text-gold ${hero ? "mb-3" : "mb-2"}`} aria-hidden>
@@ -120,18 +131,6 @@ export function PageHeading({
       {subtitle && <p className={`subtitle-flavor mx-auto max-w-2xl ${hero ? "mt-3" : "mt-2"}`}>{subtitle}</p>}
       {children}
     </header>
-  );
-}
-
-export function Orb({ value, label, kind, icon }: { value: ReactNode; label: string; kind: "life" | "mana" | "gold" | "soul"; icon?: GameIconName }) {
-  return (
-    <div className="flex flex-col items-center">
-      <div className={`orb orb-${kind}`}>
-        {icon && <Icon name={icon} size={32} className="orb-icon" />}
-        <span className="orb-value">{value}</span>
-      </div>
-      <span className="orb-label">{label}</span>
-    </div>
   );
 }
 

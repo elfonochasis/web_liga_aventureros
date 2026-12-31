@@ -8,12 +8,10 @@ import { siteUrl } from "@/lib/site";
 
 // Tipografías self-hosted desde @fontsource (SIL OFL): sin descargas de Google
 // ni en build ni en runtime. El subconjunto «latin» cubre el español (á, é, ñ, ¿, ¡).
-const cinzel = localFont({
-  src: [
-    { path: "../node_modules/@fontsource/cinzel/files/cinzel-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../node_modules/@fontsource/cinzel/files/cinzel-latin-600-normal.woff2", weight: "600", style: "normal" },
-  ],
-  variable: "--font-cinzel",
+// Títulos: IM Fell English, tipo de imprenta del s. XVII (SIL OFL).
+const fell = localFont({
+  src: "./fonts/im-fell-english-400.woff2",
+  variable: "--font-fell",
   display: "swap",
   fallback: ["Georgia", "serif"],
 });
@@ -72,7 +70,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Liga Aventureros",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
@@ -81,8 +79,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0908",
-  colorScheme: "dark",
+  themeColor: "#f4ecd9",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
@@ -115,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "dev";
 
   return (
-    <html lang="es" data-build-id={buildId} className={`${cinzel.variable} ${sourceSerif.variable}`}>
+    <html lang="es" data-build-id={buildId} className={`${fell.variable} ${sourceSerif.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -127,11 +125,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#contenido" className="skip-link">
           Saltar al contenido
         </a>
+        <Hud />
         <main id="contenido" className="flex-1" tabIndex={-1}>
           {children}
         </main>
         <SiteFooter />
-        <Hud />
         <PwaRegister />
       </body>
     </html>

@@ -97,7 +97,7 @@ export function WorldMap({
           <span className="text-sm text-muted">Clic o flechas en el mapa para situar la misión</span>
         )}
       </div>
-      <div className="overflow-auto border-2 border-black bg-black" style={{ maxHeight: height }}>
+      <div className="overflow-auto border-2 border-stone-light bg-parchment" style={{ maxHeight: height }}>
         <div
           ref={ref}
           role={editable ? "button" : "img"}
@@ -130,9 +130,9 @@ export function WorldMap({
               className="absolute z-10 -translate-x-1/2 -translate-y-full"
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
             >
-              <span className="block h-0 w-0 border-x-[7px] border-b-[12px] border-x-transparent border-b-blood-bright drop-shadow-[1px_1px_0_#000]" />
+              <span className="block h-0 w-0 border-x-[7px] border-b-[12px] border-x-transparent border-b-blood-bright drop-" />
               {(p.label || p.title) && (
-                <span className="mt-0.5 block max-w-[8rem] truncate bg-black/85 px-1 text-sm text-gold">
+                <span className="mt-0.5 block max-w-[8rem] truncate bg-parchment/90 px-1 text-sm text-gold">
                   {p.label || p.title}
                 </span>
               )}

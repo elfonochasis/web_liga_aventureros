@@ -163,7 +163,7 @@ export function RewardsEditor({
 
       <div
         className={`min-h-[4rem] border-2 border-dashed p-3 ${
-          dragOver ? "border-gold bg-gold/10" : "border-gold-dark/40 bg-black/20"
+          dragOver ? "border-gold bg-gold/10" : "border-gold-dark/40 bg-ink/[0.04]"
         }`}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DRAG_MIME)) {
@@ -211,7 +211,7 @@ export function RewardsEditor({
                   setReorderFrom(null);
                 }}
                 onDragEnd={() => setReorderFrom(null)}
-                className="flex flex-wrap items-center gap-2 border border-stone-light bg-black/40 px-2 py-2"
+                className="flex flex-wrap items-center gap-2 border border-stone-light bg-ink/[0.06] px-2 py-2"
               >
                 <span className="cursor-grab select-none text-muted" aria-hidden>
                   ⋮⋮

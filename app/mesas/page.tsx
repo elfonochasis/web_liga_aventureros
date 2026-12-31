@@ -106,7 +106,7 @@ export default async function MesasPage({
 
     return (
       <PageShell width="list">
-        <PageHeading
+        <PageHeading art="/arte/taberna.webp" artPosition="center 35%"
           title="Mesas"
           subtitle="Directorio de compañías y tablón de reclutamiento: encuentra mesa, jugadores o presenta la tuya."
           icon="swords-emblem"
@@ -204,7 +204,7 @@ export default async function MesasPage({
 
   return (
     <PageShell width="list">
-      <PageHeading
+      <PageHeading art="/arte/taberna.webp" artPosition="center 35%"
         icon="swords-emblem"
         title="Mesas"
         subtitle="Directorio de compañías y tablón de reclutamiento: carteles de mesas que buscan jugadores y aventureros que buscan mesa."

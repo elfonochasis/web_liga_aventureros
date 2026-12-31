@@ -135,7 +135,7 @@ export default async function ManageGroupPage({
             {reports.length === 0 && <Empty>Esta compañía aún no ha registrado misiones.</Empty>}
             <ul className="flex flex-col">
               {reports.map((rep) => (
-                <li key={rep.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b-2 border-black py-2 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                <li key={rep.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b-2 border-stone-light py-2 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                   <Link href={`/director/informes/${rep.id}`} className="min-w-0 font-heading">{rep.adventures?.title}</Link>
                   <span className="flex shrink-0 items-center gap-3">
                     <span className="text-sm text-muted">{fmtDate(rep.played_on, { day: "numeric", month: "short", year: "numeric" })}</span>

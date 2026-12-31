@@ -392,7 +392,7 @@ export default async function AdminLeaguePage({
           {adventures.map((a) => {
             const sent = byAdventure.get(a.id) ?? [];
             return (
-              <details key={a.id} className="border border-gold-dark/50 bg-black/25 p-4">
+              <details key={a.id} className="border border-gold-dark/50 bg-ink/[0.04] p-4">
                 <summary className="flex cursor-pointer items-center justify-between gap-3">
                   <span className="font-heading text-gold-bright">
                     {a.order_index}. {a.title}

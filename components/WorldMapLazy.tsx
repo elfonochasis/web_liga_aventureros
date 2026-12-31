@@ -13,7 +13,7 @@ const WorldMap = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="flex min-h-[12rem] items-center justify-center border-2 border-black bg-black text-sm text-muted"
+        className="flex min-h-[12rem] items-center justify-center border-2 border-stone-light bg-stone-light text-sm text-muted"
         role="status"
         aria-live="polite"
       >

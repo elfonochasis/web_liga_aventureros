@@ -66,18 +66,6 @@ const getHomeData = cachedPublic("home", async () => {
   };
 });
 
-function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link href={href}>
-        <Icon name="pentacle" size={32} className="sel" />
-        {children}
-        <Icon name="pentacle" size={32} className="sel" />
-      </Link>
-    </li>
-  );
-}
-
 export default async function Home({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const { profile } = await getViewer();
@@ -86,63 +74,95 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      {/* Pantalla de título: logo de la iniciativa + menú en un solo primer viewport */}
-      <section className="mx-auto flex max-w-4xl flex-col items-center px-4 pb-6 pt-6 text-center">
-        {(sp.ok || sp.err) && (
-          <div className="motion-rise mb-6 w-full max-w-xl text-left">
-            <Flash ok={sp.ok} err={sp.err} />
-          </div>
-        )}
-        <div className="brand-logo-wrap motion-rise">
-          {/* Asset blanco sobre transparente (sin CSS invert); ?v evita caché del PNG antiguo. */}
+      {/* Portada: grabado grande a la derecha, título y acciones a la izquierda. */}
+      <section className="home-hero mx-auto max-w-7xl px-4">
+        <div className="home-hero__text">
+          {(sp.ok || sp.err) && (
+            <div className="mb-6 max-w-xl">
+              <Flash ok={sp.ok} err={sp.err} />
+            </div>
+          )}
           <Image
-            src="/brand/logia-aventureros.png?v=twotone2"
+            src="/brand/logia-aventureros-tinta.webp"
             alt="Logia de Aventureros de La Marca del Este"
             width={1024}
             height={484}
             priority
-            className="brand-logo h-auto w-full max-w-[min(72vw,260px)] sm:max-w-[300px]"
-            sizes="(max-width: 640px) 92vw, 560px"
+            className="home-hero__logo"
+            sizes="220px"
           />
-        </div>
-        <h1 className="title-tool mt-3 text-2xl motion-rise sm:text-3xl">La Marca del Este · Liga de Aventureros</h1>
-        <p className="mt-3 max-w-xl text-left text-sm leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center sm:text-base">
-          Marcador y memoria de la Liga: las compañías inscriben héroes, juegan misiones puntuadas y dejan constancia de las gestas.
-        </p>
-        {!profile && (
-          <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">
-            Para empezar:{" "}
-            <Link href="/registro" className="t-unique">
-              crea tu cuenta
-            </Link>
-            , pide el código a tu mesa (o mira el{" "}
-            <Link href="/mesas?tab=recluta" className="t-unique">
-              tablón de reclutamiento
-            </Link>
-            ) y forja tu héroe.
+          <h1 className="home-hero__title">
+            La Liga de <span>Aventureros</span>
+          </h1>
+          <p className="home-hero__lede">
+            Juego organizado de <em>Aventuras</em> y <em>Crónicas de la Marca del Este</em>. Las compañías inscriben héroes,
+            juegan misiones puntuadas y dejan constancia de sus gestas.
           </p>
-        )}
-        {/* Menú de título: pocas entradas primarias; el resto vive en la consola inferior. */}
-        <ul className="main-menu mt-4 motion-rise motion-rise-delay-2">
-          {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
-          <MenuItem href="/ligas">Ligas</MenuItem>
-          <MenuItem href="/fama">Salón de la Fama</MenuItem>
-          <MenuItem href="/mesas">Mesas</MenuItem>
-          <MenuItem href="/tutorial">Tutorial</MenuItem>
-          <MenuItem href="/cronicas">Crónicas</MenuItem>
-          <MenuItem href="/gestas">Muro de gestas</MenuItem>
-        </ul>
-        {featured && (
-          <p className="mt-3 motion-rise motion-rise-delay-2">
-            <Link href={`/ligas/${featured.slug}`} className="btn btn-sm">
-              {featured.name}
+          <div className="home-hero__actions">
+            {profile ? (
+              <Link href="/jugador" className="btn btn-blood">
+                <Icon name="visored-helm" size={18} /> Mis héroes
+              </Link>
+            ) : (
+              <Link href="/registro" className="btn btn-blood">
+                <Icon name="quill-ink" size={18} /> Unirse a la Liga
+              </Link>
+            )}
+            <Link href={featured ? `/ligas/${featured.slug}` : "/ligas"} className="btn">
+              {featured ? `Ver ${featured.name}` : "Ver las ligas"}
             </Link>
-            <span className="ml-3 align-middle text-sm text-muted-strong">
+          </div>
+          {featured && (
+            <p className="home-hero__league">
               <LeagueStatusBadge status={featured.status} />
-            </span>
-          </p>
-        )}
+              <span>
+                {fmtDate(featured.starts_on)} – {fmtDate(featured.ends_on)}
+              </span>
+            </p>
+          )}
+        </div>
+        <figure className="home-hero__art">
+          <Image
+            src="/arte/caballero.webp"
+            alt=""
+            width={1000}
+            height={1300}
+            priority
+            sizes="(max-width: 1023px) 80vw, 520px"
+          />
+          <figcaption>Alberto Durero, «El caballero, la muerte y el diablo», 1513</figcaption>
+        </figure>
       </section>
+
+      {!profile && (
+        <section className="mx-auto max-w-5xl px-4 pb-4" aria-labelledby="como-empezar">
+          <h2 id="como-empezar" className="sr-only">Cómo empezar</h2>
+          <ol className="home-steps">
+            <li>
+              <span className="home-steps__n">I</span>
+              <div>
+                <Link href="/registro" className="home-steps__t">Crea tu cuenta</Link>
+                <p>Un correo y una contraseña bastan.</p>
+              </div>
+            </li>
+            <li>
+              <span className="home-steps__n">II</span>
+              <div>
+                <Link href="/mesas?tab=recluta" className="home-steps__t">Únete a una mesa</Link>
+                <p>Pide el código a tu director o busca en el tablón de reclutamiento.</p>
+              </div>
+            </li>
+            <li>
+              <span className="home-steps__n">III</span>
+              <div>
+                <Link href="/tutorial" className="home-steps__t">Forja tu héroe</Link>
+                <p>El asistente te guía paso a paso con las reglas del manual.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+      )}
+      <div className="fleuron" aria-hidden />
 
       {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
       <div className="mx-auto max-w-4xl px-4">
@@ -189,7 +209,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               {chronicles.length === 0 && <Empty>Todavía no hay Crónicas publicadas. El Consejo irá contando la campaña en esta sección.</Empty>}
               <ul className="flex flex-col">
                 {chronicles.map((c) => (
-                  <li key={c.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                  <li key={c.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <Link href={`/cronicas/${c.slug}`} className="text-lg font-semibold">{c.title}</Link>
                       <span className="text-sm text-muted">{fmtDate(c.published_at)}</span>

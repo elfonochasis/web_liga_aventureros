@@ -50,7 +50,7 @@ export function LineListEditor({
           {lines.map((line, i) => (
             <li
               key={`${line}-${i}`}
-              className="flex flex-wrap items-center gap-2 border border-stone-light bg-black/30 px-2 py-1.5"
+              className="flex flex-wrap items-center gap-2 border border-stone-light bg-ink/[0.04] px-2 py-1.5"
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData("text/plain", String(i));

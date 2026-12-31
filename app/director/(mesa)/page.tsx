@@ -143,7 +143,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
                   ? (new Date(until).getTime() - Date.now()) / (1000 * 60 * 60 * 24) <= 7
                   : false;
                 return (
-                  <li key={m.id} className="border-b-2 border-black pb-4 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                  <li key={m.id} className="border-b-2 border-stone-light pb-4 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="font-heading text-lg text-gold-bright">{adv?.title ?? "Misión"}</h3>
@@ -222,7 +222,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             )}
             <div className="grid gap-5 md:grid-cols-2">
               {groups.map((grp) => (
-                <Link key={grp.id} href={`/director/grupos/${grp.id}`} className="card-link border border-gold-dark/60 bg-black/30 p-5 hover:no-underline">
+                <Link key={grp.id} href={`/director/grupos/${grp.id}`} className="card-link border border-gold-dark/60 bg-ink/[0.04] p-5 hover:no-underline">
                   <h3 className="flex items-center gap-2 text-xl"><Icon name="swords-emblem" className="text-gold" />{grp.name}</h3>
                   {grp.motto && <p className="subtitle-flavor text-sm">«{grp.motto}»</p>}
                   <p className="mt-2 text-sm text-muted">{[grp.city, grp.province, grp.region].filter(Boolean).join(" · ") || "Sin región"}</p>
@@ -240,7 +240,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             )}
             <ul className="flex flex-col gap-4">
               {pendingHeroes.map((h) => (
-                <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-black pb-4 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                <li key={h.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-stone-light pb-4 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                   <Portrait name={h.name} url={h.portrait_url} className="w-14 shrink-0" />
                   <div className="min-w-0 flex-1 basis-48">
                     <Link href={heroPublicPath(h.slug)} className="font-heading text-lg">{h.name}</Link>
