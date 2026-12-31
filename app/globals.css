@@ -2082,3 +2082,66 @@ body {
   .module-cover__foot .quiet-tabs:not(.section-tabs) { flex-wrap: wrap; justify-content: safe center; }
   .module-cover__foot .quiet-tabs:not(.section-tabs) .quiet-tab { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; }
 }
+
+
+/* ---------------------------------------------------------- mapa de la expedición (HeroTrail) */
+@layer components {
+  .dg-hatch { fill: none; stroke: var(--ink); stroke-width: .95; stroke-linecap: round; }
+  .dg-wall rect { fill: none; stroke: var(--ink); stroke-width: 7; }
+  .dg-floor-base rect { fill: var(--paper-2); }
+  .dg-floor { fill: transparent; transition: fill .2s ease; }
+  .dg-grid { fill: none; stroke: rgb(43 30 20 / .2); stroke-width: .8; }
+  .dg-sym path, .dg-door path { fill: var(--ink); }
+  .dg-room, .dg-room text { text-decoration: none; }
+  .dg-room.is-locked .dg-sym, .dg-room.is-locked .sd-label { opacity: .4; }
+  a.dg-room:hover .dg-floor { fill: rgb(155 44 28 / .14); }
+  .sd-label { display: none; font-family: var(--font-display); font-size: 15px; fill: var(--ink); text-anchor: middle; }
+
+  .hero-map {
+    --hm-visited: rgb(155 44 28 / .07);
+    position: fixed; z-index: 55;
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--hud-h) + 14px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero-map__card {
+    width: 250px;
+    background: var(--paper-2);
+    border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px;
+    box-shadow: 0 10px 28px rgb(43 30 20 / .22);
+  }
+  .hero-map.is-open .hero-map__card { width: min(calc(100vw - 28px), 760px); }
+  .hero-map.is-open .sd-label { display: block; }
+  .hero-map__bar { display: flex; align-items: center; justify-content: space-between; gap: .25rem; padding: 0 0 0 .7rem; background: var(--ink); color: var(--paper-2); }
+  .hero-map__where { display: flex; align-items: center; gap: .5rem; min-width: 0; font-family: var(--font-display); font-size: 1.0625rem; }
+  .hero-map__where span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero-map__tools { display: flex; flex-shrink: 0; }
+  .hero-map__btn { display: grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; color: var(--paper-2); cursor: pointer; }
+  .hero-map__btn:hover, .hero-map__btn:focus-visible { background: rgb(251 246 234 / .14); }
+  .hero-map__dot { width: .8rem; height: .8rem; flex-shrink: 0; border-radius: 50%; background: var(--rubric); box-shadow: 0 0 0 2px var(--paper-2); }
+  .hero-map__plan { position: relative; }
+  .hero-map__plan .site-dungeon { display: block; width: 100%; height: auto; }
+  .hero-map__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hero-map__trail { fill: none; stroke: var(--rubric); stroke-width: 3.5; stroke-dasharray: 8 7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+  .hero-map__hero { fill: var(--rubric); stroke: var(--paper-2); stroke-width: 3; }
+  .hero-map__halo { fill: var(--rubric); opacity: .18; transform-box: fill-box; transform-origin: center; animation: hero-pulse 2.4s ease-in-out infinite; }
+  @keyframes hero-pulse { 50% { transform: scale(1.35); opacity: .06; } }
+  .hero-map__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .8rem; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--color-muted-strong); }
+
+  .hero-map__fab {
+    display: none; position: relative; place-items: center;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--paper-2); color: var(--ink);
+    border: 2px solid var(--ink); box-shadow: 0 6px 18px rgb(43 30 20 / .22); cursor: pointer;
+  }
+  .hero-map__fab .hero-map__dot { position: absolute; top: 4px; right: 4px; }
+  .hero-map.is-folded .hero-map__card { display: none; }
+  .hero-map.is-folded .hero-map__fab { display: grid; }
+  /* «auto»: minimapa en escritorio; en móvil y tableta empieza plegado para no tapar contenido. */
+  @media (max-width: 1199px) {
+    .hero-map.is-auto .hero-map__card { display: none; }
+    .hero-map.is-auto .hero-map__fab { display: grid; }
+    .hero-map__card { width: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero-map__halo { animation: none; } }
+  @media print { .hero-map { display: none; } }
+}

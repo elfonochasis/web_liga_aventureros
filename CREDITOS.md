@@ -14,6 +14,12 @@ Mapas de mazmorra de **Dyson Logos**, bajo su licencia libre de uso comercial co
 | `armeria.webp` | Black Armoury of the Mad King | Muro de gestas | [dysonlogos.blog](https://dysonlogos.blog/2019/05/03/armoury/) |
 | `puerta-demonios.webp` | Gateway of the Twin Demons | Entrar y registro | [dysonlogos.blog](https://dysonlogos.blog/2023/02/15/gateway-of-the-twin-demons/) |
 
+## Mapa de la expedición (`components/SiteDungeonMap.tsx`)
+
+El minimapa con el héroe dibuja la web como una mazmorra (`lib/site-dungeon.ts`).
+
+- Símbolos clásicos de mazmorra (puertas, escaleras, ataúdes, mesas, cofres…): [Classic Dungeon Map Symbols](https://markgosbell.itch.io/classic-dungeon-map-symbols), de Mark Gosbell. CC0. Vectorizados con potrace (`scripts/vectorize-dungeon-symbols.py`) en `lib/dungeon-symbols.ts`.
+
 ## Ornamentos
 
 | Archivo | Obra | Autor | Licencia |

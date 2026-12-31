@@ -35,6 +35,14 @@ export default function CreditsPage() {
             </li>
           ))}
         </ul>
+        <h2>Mapa de la expedición</h2>
+        <p>
+          El minimapa por el que camina tu héroe dibuja la web como una mazmorra. Sus símbolos son los{" "}
+          <a href="https://markgosbell.itch.io/classic-dungeon-map-symbols" target="_blank" rel="noopener noreferrer">
+            símbolos clásicos de mazmorra
+          </a>{" "}
+          de Mark Gosbell (CC0).
+        </p>
         <h2>Ornamentos</h2>
         <p>Florón victoriano de WelshPixie (CC0).</p>
         <h2>Tipografías</h2>

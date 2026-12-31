@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type GameIconName } from "./Icon";
+import { useClientLocation } from "@/lib/use-client-location";
 
 export interface HudLink {
   href: string;
@@ -13,35 +14,6 @@ export interface HudLink {
   post?: boolean;
   /** Acción principal (p. ej. «Unirse»): se pinta como botón de rúbrica. */
   primary?: boolean;
-}
-
-/** Path + query para resaltar la sección activa y cerrar el menú al navegar. */
-function useClientLocation() {
-  const [loc, setLoc] = useState({ pathname: "/", search: "" });
-
-  useEffect(() => {
-    const sync = () => setLoc({ pathname: window.location.pathname, search: window.location.search });
-    sync();
-    window.addEventListener("popstate", sync);
-    const wrap =
-      (fn: History["pushState"]) =>
-      (...args: Parameters<History["pushState"]>) => {
-        const ret = fn.apply(window.history, args);
-        queueMicrotask(sync);
-        return ret;
-      };
-    const push = window.history.pushState.bind(window.history);
-    const replace = window.history.replaceState.bind(window.history);
-    window.history.pushState = wrap(push);
-    window.history.replaceState = wrap(replace);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.history.pushState = push;
-      window.history.replaceState = replace;
-    };
-  }, []);
-
-  return loc;
 }
 
 /**

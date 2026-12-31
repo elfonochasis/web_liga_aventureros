@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
+import { HeroTrail } from "./HeroTrail";
+import { SiteDungeonMap } from "./SiteDungeonMap";
 import { roleLabel } from "@/lib/format";
 import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
 import { AccountCorner } from "./AccountCorner";
@@ -111,6 +113,7 @@ export async function Hud() {
   }
 
   return (
+    <>
     <header className="topbar">
       <Link href="/" className="topbar__brand" aria-label="La Liga de Aventureros · inicio">
         <Image src="/brand/logia-aventureros-tinta.webp" alt="" width={1024} height={484} className="topbar__logo" sizes="96px" priority />
@@ -122,5 +125,9 @@ export async function Hud() {
       <HudBar sections={lobbyLeft} personal={right} />
       <AccountCorner user={user} unreadNotifs={unreadNotifs} viewMode={canDirector ? viewMode : null} />
     </header>
+    <HeroTrail>
+      <SiteDungeonMap access={{ todos: true, jugador: !!profile, director: canDirector, admin: profile?.role === "admin" }} />
+    </HeroTrail>
+    </>
   );
 }

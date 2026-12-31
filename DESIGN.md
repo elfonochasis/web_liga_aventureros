@@ -69,6 +69,15 @@ Todos los pares de texto sobre papel superan 4,5:1 (comprobado con axe en 23 pá
 
 Arte nuevo: solo de la biblioteca (`Documentos/Proyecto/assets/mapas`) o SVG; nada generado con IA. Teñir a tinta (`#2b1e14` sobre blanco), WebP q≈55, como mucho 1400 px, y citar a Dyson Logos con el enlace del mapa en `CREDITOS.md` y en `/creditos`.
 
+## Mapa de la expedición
+
+La web entera es una mazmorra (`lib/site-dungeon.ts`): cada sección es una sala dibujada a mano en casillas y los pasillos unen las secciones que se enlazan entre sí. El visitante es el héroe, un círculo rojo que camina por los pasillos (camino más corto) hasta la sala de la página que abre, y deja un rastro discontinuo rojo con cada pasillo recorrido.
+
+- **Plano:** `SiteDungeonMap` (servidor, sin JS). Salas privadas (Tus héroes, Aposentos, Mesa del Director, Consejo) con puerta cerrada con llave si el visitante no puede entrar. En el plano ampliado cada sala es un enlace.
+- **Héroe y rastro:** `HeroTrail` (cliente). El rastro vive en `sessionStorage` y se borra al cerrar la pestaña; «Nueva expedición» lo reinicia. Animación de 0,45 a 1,8 s; con `prefers-reduced-motion` el héroe salta sin animar.
+- **Dónde:** minimapa fijo abajo a la derecha (250 px), ampliable a 760 px y plegable a un botón redondo. En pantallas de menos de 1200 px empieza plegado, encima de la barra de pestañas. El estado elegido se recuerda durante la visita; Escape reduce el mapa ampliado.
+- **Páginas nuevas:** añade su prefijo a `ROUTES` en `lib/site-dungeon.ts`; lo que no encaje cae en el Gran salón. Para una sala nueva, dale casillas que no pisen otras y un pasillo; los tests (`npm test`) lo comprueban.
+
 ## Reglas que se mantienen
 
 - Fuentes alojadas en el proyecto; nada de Google Fonts.
