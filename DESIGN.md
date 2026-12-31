@@ -2,14 +2,14 @@
 
 ## Escena
 
-Un módulo de mazmorra clásico sobre la mesa: papel cuadriculado, tinta parda y rojo de rúbrica. La portada es la cubierta del módulo de la temporada (código, título, mapa y sello con las fechas) y cada sección es una sala con su propia cubierta: banda de tinta con código (S1, S2…), título y el plano de esa sala.
+Un módulo de mazmorra clásico sobre la mesa: papel cuadriculado, tinta parda y rojo de rúbrica. La portada es la cubierta del módulo de la temporada (código, título, plano y sello con las fechas) y cada sección es una sala con su propia cubierta: banda de tinta con código (S1, S2…), título y un plano generado para esa sala.
 
 Sustituye a la dirección pixel art y a la de grabados del manual ilustrado. No se recupera nada de ellas salvo la paleta de papel y tinta.
 
 ## Principios
 
 1. **Papel y tinta.** Fondo claro, texto oscuro. El rojo (rúbrica) marca lo que se pulsa o lo que importa; el ocre, lo secundario.
-2. **Un mapa protagonista por pantalla.** Plano de mazmorra a tinta, enmarcado en la cubierta y fundido con el papel (`mix-blend-mode: multiply`). Nunca un collage.
+2. **Un plano protagonista por pantalla, siempre generado.** Ningún mapa de terceros: las cubiertas usan `GeneratedDungeon` (salas numeradas, puertas y mobiliario según la ambientación de la sección).
 3. **Tipografía de imprenta.** IM Fell English para títulos; Source Serif 4 para todo lo demás, incluidos botones y etiquetas.
 4. **Marco de módulo.** Cubiertas con borde de 2 px y segundo filete separado (`outline`), banda superior en tinta. Las hojas de datos, con borde de 1 px y título sobre filete doble. Sin biseles ni esquinas redondeadas.
 5. **Navegación de siempre.** Cabecera fija con secciones en escritorio; barra de pestañas inferior en móvil. Nada que adivinar.
@@ -47,36 +47,36 @@ Todos los pares de texto sobre papel superan 4,5:1 (comprobado con axe en 23 pá
 - **Cabecera** (`.topbar`, `components/Hud.tsx`): marca en tinta, secciones públicas (`.topnav__link`, subrayado rojo en la activa), zona personal y cuenta (`AccountCorner`). Entre 1024 y 1365 px la cuenta pasa a iconos.
 - **Barra de pestañas** (`.tabbar`, solo < 1024 px): Inicio, Ligas, Mesas, Héroes o Entrar, y «Más» con el resto.
 - **Hoja** (`.panel`): papel claro, filete de 1 px, sombra difusa. En `.card-link` se eleva 2 px al pasar el ratón.
-- **Cubierta de sala** (`PageHeading art="/mapas/…" code="S2" kicker="Sala 2 · …"`): banda de tinta con código, título, subtítulo y banda de mapa; los hijos (pestañas) van al pie.
-- **Cubierta de portada** (`.cover`, `app/page.tsx`): código de la liga activa («LI-27»), estado, título grande, mapa de la Calavera de Akhmer y sello con las fechas.
+- **Cubierta de sala** (`PageHeading map={{ theme: "mesas" }} code="S2" kicker="Sala 2 · …"`): banda de tinta con código, título, subtítulo y banda de mapa; los hijos (pestañas) van al pie.
+- **Cubierta de portada** (`.cover`, `app/page.tsx`): código de la liga activa («LI-27»), estado, título grande, plano generado (`theme="portada"`) y sello con las fechas.
 - **Encuentros** (`.encounters`): lista numerada en casillas, como las claves de un módulo.
 - **Botones**: `.btn` (papel con filete), `.btn-blood` (acción principal, una por vista), `.btn-mana`, `.btn-ghost`. Altura mínima 44 px.
 - **Estados** (`.badge-*`): versalitas con borde del color del estado; el texto siempre dice el estado.
 - **Iconos**: game-icons en vector desde el sprite `public/icons/game-icons.svg` (`<Icon>`). Un solo set.
 - **Separador**: `.fleuron` (florón grabado).
 
-## Mapas por sala
+## Planos generados
 
-| Sala | Código | Mapa (Dyson Logos) |
+`GeneratedDungeon` (servidor) dibuja un plano con `lib/dungeon.ts`: salas en árbol desde la entrada, pasillos rectos, puertas y mobiliario según la ambientación. La semilla sale del título de la página y la ambientación, así que cada cubierta tiene siempre el mismo plano.
+
+| Dónde | `theme` | Mobiliario |
 |---|---|---|
-| Portada | código de la liga | Skull Maze of Akhmer |
-| Ligas | S1 | Forbidden Halls |
-| Mesas | S2 | The Long Halls of Taqash-Thesk |
-| Salón de la Fama | S3 | The Halls of Lost Heroes |
-| Cementerio | S4 | The Undercrofts of Githaleon |
-| Muro de gestas | S5 | Black Armoury of the Mad King |
-| Entrar y registro | — | Gateway of the Twin Demons |
+| Portada | portada | trono, cofres, estatuas, pozos, trampas |
+| Ligas (S1) | ligas | estatuas, cofres, trampas |
+| Mesas (S2) | mesas | mesas, toneles, chimenea |
+| Fama (S3) | fama | estatuas, trono, fuentes |
+| Cementerio (S4) | criptas | ataúdes, tumbas, altar; rastrillos y puertas secretas |
+| Gestas (S5) | gestas | altares, cofres, jaulas |
+| Entrar y Registro | puerta | farol, cofre, chimenea |
 
-Arte nuevo: solo de la biblioteca (`Documentos/Proyecto/assets/mapas`) o SVG; nada generado con IA. Teñir a tinta (`#2b1e14` sobre blanco), WebP q≈55, como mucho 1400 px, y citar a Dyson Logos con el enlace del mapa en `CREDITOS.md` y en `/creditos`.
+## Navegación por la mazmorra (migas de pan)
 
-## Mapa de la expedición
+La web entera es una mazmorra (`lib/site-dungeon.ts`): cada sección es una sala dibujada en casillas y los pasillos unen las secciones que se enlazan. Bajo la cabecera, `DungeonCrumbs` muestra las migas de pan como salas en fila unidas por pasillos: del Gran salón a la sala de la página y, si la página está dentro de la sección, una cámara de borde discontinuo con su título. El héroe (círculo rojo) se desliza a la última miga en cada navegación y el rastro rojo discontinuo recorre los pasillos.
 
-La web entera es una mazmorra (`lib/site-dungeon.ts`): cada sección es una sala dibujada a mano en casillas y los pasillos unen las secciones que se enlazan entre sí. El visitante es el héroe, un círculo rojo que camina por los pasillos (camino más corto) hasta la sala de la página que abre, y deja un rastro discontinuo rojo con cada pasillo recorrido.
-
-- **Plano:** `SiteDungeonMap` (servidor, sin JS). Salas privadas (Tus héroes, Aposentos, Mesa del Director, Consejo) con puerta cerrada con llave si el visitante no puede entrar. En el plano ampliado cada sala es un enlace.
-- **Héroe y rastro:** `HeroTrail` (cliente). El rastro vive en `sessionStorage` y se borra al cerrar la pestaña; «Nueva expedición» lo reinicia. Animación de 0,45 a 1,8 s; con `prefers-reduced-motion` el héroe salta sin animar.
-- **Dónde:** minimapa fijo abajo a la derecha (250 px), ampliable a 760 px y plegable a un botón redondo. En pantallas de menos de 1200 px empieza plegado, encima de la barra de pestañas. El estado elegido se recuerda durante la visita; Escape reduce el mapa ampliado.
-- **Páginas nuevas:** añade su prefijo a `ROUTES` en `lib/site-dungeon.ts`; lo que no encaje cae en el Gran salón. Para una sala nueva, dale casillas que no pisen otras y un pasillo; los tests (`npm test`) lo comprueban.
+- **Plano completo:** el botón «Plano» despliega `SiteDungeonMap` con el héroe caminando por los pasillos y el rastro de toda la visita (`sessionStorage`; «Nueva expedición» lo reinicia). Salas privadas con puerta cerrada si no hay acceso.
+- **Ajuste:** cookie `liga_mazmorra` (`franja` por defecto, `plano` para abrir siempre el plano, `off` para desactivarla). Se cambia en Cuenta › Navegación por la mazmorra y, sin cuenta, desde el pie de página. Es por navegador, no por cuenta.
+- **Movimiento:** con `prefers-reduced-motion`, el héroe salta sin animar.
+- **Páginas nuevas:** añade su prefijo a `ROUTES` en `lib/site-dungeon.ts`; lo que no encaje cae en el Gran salón. Los tests (`npm test`) comprueban salas, pasillos y rutas.
 
 ## Reglas que se mantienen
 

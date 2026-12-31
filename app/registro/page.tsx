@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GeneratedDungeon } from "@/components/GeneratedDungeon";
 import { safePath } from "@/lib/format";
 import { signUp } from "@/app/auth/actions";
 import { Flash, PageShell, Panel } from "@/components/ui";
@@ -23,7 +23,7 @@ export default async function RegisterPage({
     <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
         <div className="page-plate w-full" aria-hidden>
-          <Image src="/mapas/puerta-demonios.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 88%" }} />
+          <GeneratedDungeon theme="puerta" seed="puerta" rooms={8} span={6} />
         </div>
         <h1 className="title-tool mt-3 text-3xl">Firma en el Libro de la Liga</h1>
         <p className="subtitle-flavor mt-2">Regístrate gratis. Luego podrás unirte a una Compañía y forjar tu primer Héroe.</p>

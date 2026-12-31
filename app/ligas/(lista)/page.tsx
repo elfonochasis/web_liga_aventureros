@@ -30,7 +30,7 @@ export default async function LeaguesPage() {
 
   return (
     <PageShell width="list">
-      <PageHeading art="/mapas/salas-prohibidas.webp" artPosition="center 45%" code="S1" kicker="Sala 1 · Temporadas de juego"
+      <PageHeading map={{ theme: "ligas" }} code="S1" kicker="Sala 1 · Temporadas de juego"
         icon="knight-banner"
         title="Las Ligas"
         subtitle="Convocatorias del Consejo de Robleda para las compañías del reino."

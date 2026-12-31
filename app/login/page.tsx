@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GeneratedDungeon } from "@/components/GeneratedDungeon";
 import { signIn } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash, PageShell, Panel } from "@/components/ui";
@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
         <div className="page-plate w-full" aria-hidden>
-          <Image src="/mapas/puerta-demonios.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 88%" }} />
+          <GeneratedDungeon theme="puerta" seed="puerta" rooms={8} span={6} />
         </div>
         <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
         <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>

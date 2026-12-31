@@ -2097,51 +2097,68 @@ body {
   a.dg-room:hover .dg-floor { fill: rgb(155 44 28 / .14); }
   .sd-label { display: none; font-family: var(--font-display); font-size: 15px; fill: var(--ink); text-anchor: middle; }
 
-  .hero-map {
-    --hm-visited: rgb(155 44 28 / .07);
-    position: fixed; z-index: 55;
-    right: calc(14px + env(safe-area-inset-right, 0px));
-    bottom: calc(var(--hud-h) + 14px + env(safe-area-inset-bottom, 0px));
-  }
-  .hero-map__card {
-    width: 250px;
-    background: var(--paper-2);
-    border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px;
-    box-shadow: 0 10px 28px rgb(43 30 20 / .22);
-  }
-  .hero-map.is-open .hero-map__card { width: min(calc(100vw - 28px), 760px); }
-  .hero-map.is-open .sd-label { display: block; }
-  .hero-map__bar { display: flex; align-items: center; justify-content: space-between; gap: .25rem; padding: 0 0 0 .7rem; background: var(--ink); color: var(--paper-2); }
-  .hero-map__where { display: flex; align-items: center; gap: .5rem; min-width: 0; font-family: var(--font-display); font-size: 1.0625rem; }
-  .hero-map__where span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hero-map__tools { display: flex; flex-shrink: 0; }
-  .hero-map__btn { display: grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; color: var(--paper-2); cursor: pointer; }
-  .hero-map__btn:hover, .hero-map__btn:focus-visible { background: rgb(251 246 234 / .14); }
-  .hero-map__dot { width: .8rem; height: .8rem; flex-shrink: 0; border-radius: 50%; background: var(--rubric); box-shadow: 0 0 0 2px var(--paper-2); }
-  .hero-map__plan { position: relative; }
-  .hero-map__plan .site-dungeon { display: block; width: 100%; height: auto; }
-  .hero-map__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .hero-map__trail { fill: none; stroke: var(--rubric); stroke-width: 3.5; stroke-dasharray: 8 7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
   .hero-map__hero { fill: var(--rubric); stroke: var(--paper-2); stroke-width: 3; }
   .hero-map__halo { fill: var(--rubric); opacity: .18; transform-box: fill-box; transform-origin: center; animation: hero-pulse 2.4s ease-in-out infinite; }
   @keyframes hero-pulse { 50% { transform: scale(1.35); opacity: .06; } }
-  .hero-map__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .8rem; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--color-muted-strong); }
-
-  .hero-map__fab {
-    display: none; position: relative; place-items: center;
-    width: 52px; height: 52px; border-radius: 50%;
-    background: var(--paper-2); color: var(--ink);
-    border: 2px solid var(--ink); box-shadow: 0 6px 18px rgb(43 30 20 / .22); cursor: pointer;
-  }
-  .hero-map__fab .hero-map__dot { position: absolute; top: 4px; right: 4px; }
-  .hero-map.is-folded .hero-map__card { display: none; }
-  .hero-map.is-folded .hero-map__fab { display: grid; }
-  /* «auto»: minimapa en escritorio; en móvil y tableta empieza plegado para no tapar contenido. */
-  @media (max-width: 1199px) {
-    .hero-map.is-auto .hero-map__card { display: none; }
-    .hero-map.is-auto .hero-map__fab { display: grid; }
-    .hero-map__card { width: 220px; }
-  }
   @media (prefers-reduced-motion: reduce) { .hero-map__halo { animation: none; } }
-  @media print { .hero-map { display: none; } }
+
+  /* Migas de pan de la mazmorra: salas en fila unidas por pasillos con el rastro rojo. */
+  .crumbs-wrap { --hm-visited: rgb(155 44 28 / .07); border-bottom: 1px solid var(--line-strong); background: rgb(251 246 234 / .92); }
+  .crumbs { display: flex; align-items: center; gap: .75rem; max-width: 80rem; margin: 0 auto; padding: .5rem 1rem; }
+  .crumbs__list { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; list-style: none; padding: 4px 4px 4px 0; }
+  .crumbs__list::-webkit-scrollbar { display: none; }
+  .crumbs__item { display: flex; align-items: center; flex-shrink: 0; }
+  .crumbs__room {
+    display: inline-flex; align-items: center; min-height: 2.5rem; padding: .2rem .8rem .2rem 1.85rem;
+    font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.1; color: var(--ink); text-decoration: none; white-space: nowrap;
+    background-color: var(--paper-2);
+    background-image: linear-gradient(rgb(43 30 20 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(43 30 20 / .12) 1px, transparent 1px);
+    background-size: 12px 12px; background-position: -1px -1px;
+    border: 2.5px solid var(--ink);
+  }
+  a.crumbs__room:hover, a.crumbs__room:focus-visible { color: var(--rubric); background-color: #f6e7da; }
+  .crumbs__room[aria-current="page"] { color: var(--rubric); }
+  .crumbs__room--chamber { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; border-style: dashed; }
+  /* Pasillo: dos muros y el rastro discontinuo del héroe por dentro. */
+  .crumbs__corridor {
+    width: 2rem; height: 14px; flex-shrink: 0; margin: 0 -2px;
+    border-block: 2.5px solid var(--ink); background-color: var(--paper-2);
+    background-image: repeating-linear-gradient(90deg, var(--rubric) 0 6px, transparent 6px 11px);
+    background-size: 100% 2.5px; background-repeat: no-repeat; background-position: 0 50%;
+    position: relative; z-index: 1;
+  }
+  .crumbs__hero {
+    position: absolute; left: 0; top: 50%; z-index: 2; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+    background: var(--rubric); box-shadow: 0 0 0 3px var(--paper-2), 0 0 0 6px rgb(155 44 28 / .18); pointer-events: none;
+  }
+  .crumbs__tools { display: flex; gap: .25rem; flex-shrink: 0; }
+  .crumbs__btn {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 .7rem;
+    font-family: var(--font-body); font-weight: 600; font-size: .9375rem; color: var(--ink); text-decoration: none;
+    background: transparent; border: 1px solid transparent; cursor: pointer;
+  }
+  .crumbs__btn svg { color: var(--color-gold); }
+  .crumbs__btn:hover, .crumbs__btn:focus-visible, .crumbs__btn[aria-expanded="true"] { border-color: var(--line-strong); background: var(--paper-2); color: var(--rubric); }
+  .crumbs-map { max-width: 60rem; margin: 0 auto; padding: .25rem 1rem 1rem; }
+  .crumbs-map__plan { position: relative; background: var(--paper-2); border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; }
+  .crumbs-map__plan .site-dungeon { display: block; width: 100%; height: auto; max-height: 70vh; }
+  .crumbs-map__plan .sd-label { display: block; }
+  .crumbs-map__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .crumbs-map__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .6rem; font-size: .9375rem; color: var(--color-muted-strong); }
+  @media (max-width: 640px) {
+    .crumbs { padding: .4rem .6rem; gap: .25rem; }
+    .crumbs__btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .crumbs__room { font-size: 1rem; padding-left: 1.75rem; }
+    .crumbs__corridor { width: 1.25rem; }
+  }
+  @media print { .crumbs-wrap { display: none; } }
+
+  /* Planos generados en cubiertas y láminas. */
+  .cover__map .generated-dungeon, .module-cover__map .generated-dungeon, .page-plate .generated-dungeon { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dg-num text { font-family: var(--font-display); font-size: 22px; fill: var(--ink); }
+
+  .dungeon-nav-form--compact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; margin: 0 0 1rem; font-size: .875rem; }
+  .dungeon-nav-form__opt { min-height: 44px; padding: 0 .55rem; background: transparent; border: 1px solid var(--line); color: var(--color-muted-strong); font: inherit; cursor: pointer; }
+  .dungeon-nav-form__opt[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); }
 }

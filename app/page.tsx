@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { GeneratedDungeon } from "@/components/GeneratedDungeon";
 import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { getViewer } from "@/lib/auth";
 import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
@@ -108,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </p>
           </div>
           <div className="cover__map">
-            <Image src="/mapas/calavera.webp" alt="" fill priority sizes="(max-width: 1152px) 100vw, 1120px" style={{ objectPosition: "center 32%" }} />
+            <GeneratedDungeon theme="portada" seed="la-liga" rooms={22} span={11} />
             {featured && (
               <p className="cover__stamp">
                 <span>Del {fmtDate(featured.starts_on)}</span>

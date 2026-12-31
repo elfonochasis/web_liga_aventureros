@@ -111,7 +111,7 @@ export default async function FamaPage({
     return (
       <div className="graveyard min-h-screen">
         <PageShell width="list">
-          <PageHeading art="/mapas/criptas.webp" artPosition="center 45%" code="S4" kicker="Sala 4 · Las criptas"
+          <PageHeading map={{ theme: "criptas" }} code="S4" kicker="Sala 4 · Las criptas"
             title="Salón de la Fama"
             subtitle="Clasificación por gestas y memoria de quienes no volvieron del camino."
           >
@@ -185,7 +185,7 @@ export default async function FamaPage({
   if (!league) {
     return (
       <PageShell width="read">
-        <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
+        <PageHeading map={{ theme: "fama" }} code="S3" kicker="Sala 3 · Los grandes de la Marca"
           title="Salón de la Fama"
           subtitle="El Salón ordena compañías y héroes según gestas, enemigos y botín de cada liga."
           icon="laurels-trophy"
@@ -207,7 +207,7 @@ export default async function FamaPage({
 
   return (
     <PageShell width="list">
-      <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
+      <PageHeading map={{ theme: "fama" }} code="S3" kicker="Sala 3 · Los grandes de la Marca"
         title="Salón de la Fama"
         subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
         icon="laurels-trophy"

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { DungeonNavForm } from "@/components/DungeonNavForm";
+import { DUNGEON_NAV_COOKIE, parseDungeonNav } from "@/lib/dungeon-nav";
 import { requireRole } from "@/lib/auth";
 import { Empty, Flash, PageHeading, PageShell, Panel, Portrait } from "@/components/ui";
 import { QuietTabs } from "@/components/QuietTabs";
@@ -202,6 +205,13 @@ export default async function CuentaPage({
 
       <Panel title="Avisos del navegador" icon="scroll-quill" className="mt-4 mb-4">
         <PushOptIn vapidPublicKey={getVapidPublicKey()} />
+      </Panel>
+
+      <Panel title="Navegación por la mazmorra" icon="treasure-map" id="mazmorra" className="mb-4">
+        <p className="mb-3">
+          Bajo la cabecera, el camino por la mazmorra desde el Gran salón hasta la página en la que estás. Tu héroe es el círculo rojo.
+        </p>
+        <DungeonNavForm current={parseDungeonNav((await cookies()).get(DUNGEON_NAV_COOKIE)?.value)} />
       </Panel>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">

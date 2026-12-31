@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
-import { HeroTrail } from "./HeroTrail";
+import { DungeonCrumbs } from "./DungeonCrumbs";
+import { DUNGEON_NAV_COOKIE, parseDungeonNav } from "@/lib/dungeon-nav";
 import { SiteDungeonMap } from "./SiteDungeonMap";
 import { roleLabel } from "@/lib/format";
 import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
@@ -16,6 +17,7 @@ export async function Hud() {
   const jar = await cookies();
   const canDirector = profile?.role === "director" || profile?.role === "admin";
   const viewMode: ViewMode = parseViewMode(jar.get(VIEW_MODE_COOKIE)?.value, !!canDirector);
+  const dungeonNav = parseDungeonNav(jar.get(DUNGEON_NAV_COOKIE)?.value);
 
   const unreadNotifs = profile
     ? await supabase
@@ -125,9 +127,11 @@ export async function Hud() {
       <HudBar sections={lobbyLeft} personal={right} />
       <AccountCorner user={user} unreadNotifs={unreadNotifs} viewMode={canDirector ? viewMode : null} />
     </header>
-    <HeroTrail>
-      <SiteDungeonMap access={{ todos: true, jugador: !!profile, director: canDirector, admin: profile?.role === "admin" }} />
-    </HeroTrail>
+    {dungeonNav !== "off" && (
+      <DungeonCrumbs mode={dungeonNav} loggedIn={!!profile}>
+        <SiteDungeonMap access={{ todos: true, jugador: !!profile, director: canDirector, admin: profile?.role === "admin" }} />
+      </DungeonCrumbs>
+    )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { GeneratedDungeon, type DungeonTheme } from "./GeneratedDungeon";
 import type { ReactNode } from "react";
 import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus } from "@/lib/types";
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
@@ -84,18 +84,16 @@ export function PageHeading({
   helpKey,
   level = 1,
   size = "tool",
-  art,
-  artPosition = "center",
+  map,
   code,
   kicker,
 }: {
   title: string;
-  /** Mapa de cabecera (ruta en /mapas): la cabecera pasa a ser la portada de un módulo. */
-  art?: string;
-  artPosition?: string;
-  /** Código del módulo en la banda (p. ej. «S2»). Solo con `art`. */
+  /** Plano generado para la cabecera: la cabecera pasa a ser la portada de un módulo. */
+  map?: { theme: DungeonTheme; seed?: string };
+  /** Código del módulo en la banda (p. ej. «S2»). Solo con `map`. */
   code?: string;
-  /** Texto de la banda, a la derecha del código. Solo con `art`. */
+  /** Texto de la banda, a la derecha del código. Solo con `map`. */
   kicker?: string;
   subtitle?: string;
   icon?: GameIconName;
@@ -108,7 +106,7 @@ export function PageHeading({
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   const hero = size === "hero";
-  if (art) {
+  if (map) {
     return (
       <header className="module-cover mb-8">
         <div className="module-cover__band">
@@ -121,7 +119,7 @@ export function PageHeading({
           {subtitle && <p className="module-cover__sub">{subtitle}</p>}
         </div>
         <div className="module-cover__map" aria-hidden>
-          <Image src={art} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1200px" style={{ objectPosition: artPosition }} />
+          <GeneratedDungeon theme={map.theme} seed={map.seed ?? title} rooms={14} span={8} />
         </div>
         {children ? <div className="module-cover__foot">{children}</div> : null}
       </header>
