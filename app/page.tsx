@@ -66,6 +66,14 @@ const getHomeData = cachedPublic("home", async () => {
   };
 });
 
+/** Código de módulo para la cubierta: iniciales de la liga y año de inicio («LI-27»). */
+function leagueCode(l: Pick<League, "name" | "starts_on">) {
+  const words = l.name.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w) && w !== "Marca");
+  const initials = words.slice(0, 2).map((w) => w[0]).join("") || "L";
+  const year = l.starts_on ? l.starts_on.slice(2, 4) : "";
+  return year ? `${initials}-${year}` : initials;
+}
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const { profile } = await getViewer();
@@ -74,95 +82,88 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      {/* Portada: grabado grande a la derecha, título y acciones a la izquierda. */}
-      <section className="home-hero mx-auto max-w-7xl px-4">
-        <div className="home-hero__text">
-          {(sp.ok || sp.err) && (
-            <div className="mb-6 max-w-xl">
-              <Flash ok={sp.ok} err={sp.err} />
-            </div>
-          )}
-          <Image
-            src="/brand/logia-aventureros-tinta.webp"
-            alt="Logia de Aventureros de La Marca del Este"
-            width={1024}
-            height={484}
-            priority
-            className="home-hero__logo"
-            sizes="220px"
-          />
-          <h1 className="home-hero__title">
-            La Liga de <span>Aventureros</span>
-          </h1>
-          <p className="home-hero__lede">
-            Juego organizado de <em>Aventuras</em> y <em>Crónicas de la Marca del Este</em>. Las compañías inscriben héroes,
-            juegan misiones puntuadas y dejan constancia de sus gestas.
-          </p>
-          <div className="home-hero__actions">
-            {profile ? (
-              <Link href="/jugador" className="btn btn-blood">
-                <Icon name="visored-helm" size={18} /> Mis héroes
-              </Link>
-            ) : (
-              <Link href="/registro" className="btn btn-blood">
-                <Icon name="quill-ink" size={18} /> Unirse a la Liga
-              </Link>
-            )}
-            <Link href={featured ? `/ligas/${featured.slug}` : "/ligas"} className="btn">
-              {featured ? `Ver ${featured.name}` : "Ver las ligas"}
-            </Link>
+      {/* Portada: la cubierta de un módulo clásico con el mapa de la temporada. */}
+      <section className="mx-auto max-w-6xl px-3 pt-4 sm:px-4 sm:pt-6">
+        {(sp.ok || sp.err) && (
+          <div className="mb-4">
+            <Flash ok={sp.ok} err={sp.err} />
           </div>
-          {featured && (
-            <p className="home-hero__league">
-              <LeagueStatusBadge status={featured.status} />
-              <span>
-                {fmtDate(featured.starts_on)} – {fmtDate(featured.ends_on)}
+        )}
+        <div className="cover">
+          <div className="cover__band">
+            <span className="cover__code">{featured ? leagueCode(featured) : "LA"}</span>
+            <span className="cover__kicker">{featured ? featured.name : "La Marca del Este"}</span>
+            {featured && (
+              <span className="cover__status">
+                <LeagueStatusBadge status={featured.status} />
               </span>
+            )}
+          </div>
+          <div className="cover__title">
+            <h1>
+              La Liga de <span>Aventureros</span>
+            </h1>
+            <p>
+              Juego organizado para compañías de <em>Aventuras</em> y <em>Crónicas de la Marca del Este</em>.
             </p>
-          )}
+          </div>
+          <div className="cover__map">
+            <Image src="/mapas/calavera.webp" alt="" fill priority sizes="(max-width: 1152px) 100vw, 1120px" style={{ objectPosition: "center 32%" }} />
+            {featured && (
+              <p className="cover__stamp">
+                <span>Del {fmtDate(featured.starts_on)}</span>
+                <b>al {fmtDate(featured.ends_on)}</b>
+              </p>
+            )}
+          </div>
+          <div className="cover__foot">
+            <p className="cover__note">Para compañías de aventureros · una temporada, muchas mesas</p>
+            <div className="cover__actions">
+              {profile ? (
+                <Link href="/jugador" className="btn btn-blood">
+                  <Icon name="visored-helm" size={18} /> Mis héroes
+                </Link>
+              ) : (
+                <Link href="/registro" className="btn btn-blood">
+                  <Icon name="quill-ink" size={18} /> Unirse a la Liga
+                </Link>
+              )}
+              <Link href={featured ? `/ligas/${featured.slug}` : "/ligas"} className="btn">
+                {featured ? "Ver la liga" : "Ver las ligas"}
+              </Link>
+            </div>
+          </div>
         </div>
-        <figure className="home-hero__art">
-          <Image
-            src="/arte/caballero.webp"
-            alt=""
-            width={1000}
-            height={1300}
-            priority
-            sizes="(max-width: 1023px) 80vw, 520px"
-          />
-          <figcaption>Alberto Durero, «El caballero, la muerte y el diablo», 1513</figcaption>
-        </figure>
       </section>
 
       {!profile && (
-        <section className="mx-auto max-w-5xl px-4 pb-4" aria-labelledby="como-empezar">
-          <h2 id="como-empezar" className="sr-only">Cómo empezar</h2>
-          <ol className="home-steps">
+        <section className="mx-auto max-w-6xl px-4 pt-10" aria-labelledby="como-empezar">
+          <h2 id="como-empezar" className="encounters__title">Primeros encuentros</h2>
+          <ol className="encounters">
             <li>
-              <span className="home-steps__n">I</span>
+              <span className="encounters__n">1</span>
               <div>
-                <Link href="/registro" className="home-steps__t">Crea tu cuenta</Link>
+                <Link href="/registro" className="encounters__t">Crea tu cuenta</Link>
                 <p>Un correo y una contraseña bastan.</p>
               </div>
             </li>
             <li>
-              <span className="home-steps__n">II</span>
+              <span className="encounters__n">2</span>
               <div>
-                <Link href="/mesas?tab=recluta" className="home-steps__t">Únete a una mesa</Link>
+                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una mesa</Link>
                 <p>Pide el código a tu director o busca en el tablón de reclutamiento.</p>
               </div>
             </li>
             <li>
-              <span className="home-steps__n">III</span>
+              <span className="encounters__n">3</span>
               <div>
-                <Link href="/tutorial" className="home-steps__t">Forja tu héroe</Link>
+                <Link href="/tutorial" className="encounters__t">Forja tu héroe</Link>
                 <p>El asistente te guía paso a paso con las reglas del manual.</p>
               </div>
             </li>
           </ol>
         </section>
       )}
-      <div className="fleuron" aria-hidden />
 
       {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
       <div className="mx-auto max-w-4xl px-4">
@@ -176,7 +177,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 pb-12">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-12">
 
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="flex flex-col gap-8 lg:col-span-2">

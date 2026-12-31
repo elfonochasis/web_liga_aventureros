@@ -9,7 +9,7 @@ export function SiteFooter() {
       </p>
       <p className="mt-2 text-sm leading-relaxed">
         Reglamentos © sus autores y editores. Esta web es una herramienta de liga; no sustituye los manuales.
-        Tipografías IM Fell English y Source Serif 4 (SIL OFL). Grabados de Durero, Callot, Piranesi y otros maestros, en dominio público (CC0). Iconos de{" "}
+        Tipografías IM Fell English y Source Serif 4 (SIL OFL). Mapas de mazmorra de Dyson Logos. Iconos de{" "}
         <a href="https://game-icons.net" target="_blank" rel="noopener noreferrer">
           game-icons.net
         </a>{" "}

@@ -1,25 +1,24 @@
 # Créditos
 
-## Grabados (`public/arte/`)
+## Mapas (`public/mapas/`)
 
-Todos en dominio público (CC0 1.0). Pasados a tinta sobre blanco y reducidos para la web.
+Mapas de mazmorra de **Dyson Logos**, bajo su licencia libre de uso comercial con atribución. Teñidos a tinta parda y reducidos para la web.
 
-| Archivo | Obra | Autor | Fuente |
+| Archivo | Mapa | Dónde | Fuente |
 |---|---|---|---|
-| `caballero.webp` | Knight, Death, and the Devil (1513) | Albrecht Dürer | [Cleveland Museum of Art](https://clevelandart.org/art/1965.231) |
-| `san-jorge.webp` | St. George Killing the Dragon (1500s) | Albrecht Dürer | [Cleveland Museum of Art](https://clevelandart.org/art/1922.248) |
-| `ruinas.webp` | Ruins of the Castle Huys te Kleef near Haarlem (c. 1616) | Willem Pietersz Buytewech | [Cleveland Museum of Art](https://clevelandart.org/art/1988.22) |
-| `taberna.webp` | Tavern (c. 1622) | Jacques Callot | [National Gallery of Art](https://www.nga.gov/artworks/51640) |
-| `caballero-muerte.webp` | The Knight and Death (1866) | Rodolphe Bresdin | [Cleveland Museum of Art](https://clevelandart.org/art/1945.348) |
-| `batalla.webp` | The Battle of St. James the Greater at Clavijo (1470–75) | Martin Schongauer | [Cleveland Museum of Art](https://clevelandart.org/art/1924.213) |
-| `carceles.webp` | The Prisons (Carceri d'invenzione, 1745–50) | Giovanni Battista Piranesi | [Cleveland Museum of Art](https://clevelandart.org/art/1941.26) |
+| `calavera.webp` | Skull Maze of Akhmer | Portada | [dysonlogos.blog](https://dysonlogos.blog/2021/03/04/skull-maze-of-akhmer-the-visage-in-the-mist/) |
+| `salas-prohibidas.webp` | Forbidden Halls | Ligas | [dysonlogos.blog](https://dysonlogos.blog/2021/02/11/forbidden-halls/) |
+| `salones-largos.webp` | The Long Halls of Taqash-Thesk | Mesas | [dysonlogos.blog](https://dysonlogos.blog/2023/03/30/release-the-kraken-on-the-long-halls-of-taqash-thesk/) |
+| `heroes-perdidos.webp` | The Halls of Lost Heroes | Salón de la Fama | [dysonlogos.blog](https://dysonlogos.blog/2023/09/08/the-halls-of-lost-heroes/) |
+| `criptas.webp` | The Undercrofts of Githaleon | Cementerio | [dysonlogos.blog](https://dysonlogos.blog/2021/07/15/the-undercrofts-of-githaleon/) |
+| `armeria.webp` | Black Armoury of the Mad King | Muro de gestas | [dysonlogos.blog](https://dysonlogos.blog/2019/05/03/armoury/) |
+| `puerta-demonios.webp` | Gateway of the Twin Demons | Entrar y registro | [dysonlogos.blog](https://dysonlogos.blog/2023/02/15/gateway-of-the-twin-demons/) |
 
-## Ornamentos y papel
+## Ornamentos
 
 | Archivo | Obra | Autor | Licencia |
 |---|---|---|---|
-| `floron.webp` | Victorian divider 41 | WelshPixie | CC0 |
-| `papel.webp` | Old paper sheet texture (teñida) | 810 | CC0 |
+| `public/arte/floron.webp` | Victorian divider 41 | WelshPixie | CC0 |
 
 ## Tipografías (`app/fonts/`, `@fontsource`)
 

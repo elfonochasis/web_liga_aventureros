@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     localPatterns: [
       { pathname: "/brand/**", search: "" },
       { pathname: "/arte/**", search: "" },
+      { pathname: "/mapas/**", search: "" },
     ],
     formats: ["image/avif", "image/webp"],
   },

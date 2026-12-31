@@ -86,11 +86,17 @@ export function PageHeading({
   size = "tool",
   art,
   artPosition = "center",
+  code,
+  kicker,
 }: {
   title: string;
-  /** Grabado de cabecera (ruta en /arte): lámina ancha sobre el título. */
+  /** Mapa de cabecera (ruta en /mapas): la cabecera pasa a ser la portada de un módulo. */
   art?: string;
   artPosition?: string;
+  /** Código del módulo en la banda (p. ej. «S2»). Solo con `art`. */
+  code?: string;
+  /** Texto de la banda, a la derecha del código. Solo con `art`. */
+  kicker?: string;
   subtitle?: string;
   icon?: GameIconName;
   children?: ReactNode;
@@ -102,13 +108,27 @@ export function PageHeading({
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   const hero = size === "hero";
-  return (
-    <header className={`page-heading-wrap text-center ${hero ? "mb-6 pt-4" : "mb-5 pt-2"}`}>
-      {art ? (
-        <div className="page-plate" aria-hidden>
+  if (art) {
+    return (
+      <header className="module-cover mb-8">
+        <div className="module-cover__band">
+          {code ? <span className="module-cover__code">{code}</span> : null}
+          <span className="module-cover__kicker">{kicker ?? "La Liga de Aventureros"}</span>
+          {helpKey ? <SectionHelp helpKey={helpKey} className="module-cover__help" /> : null}
+        </div>
+        <div className="module-cover__title">
+          <Heading className="module-cover__h">{title}</Heading>
+          {subtitle && <p className="module-cover__sub">{subtitle}</p>}
+        </div>
+        <div className="module-cover__map" aria-hidden>
           <Image src={art} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1200px" style={{ objectPosition: artPosition }} />
         </div>
-      ) : null}
+        {children ? <div className="module-cover__foot">{children}</div> : null}
+      </header>
+    );
+  }
+  return (
+    <header className={`page-heading-wrap text-center ${hero ? "mb-6 pt-4" : "mb-5 pt-2"}`}>
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
       {icon ? (
         <div className={`flex justify-center text-gold ${hero ? "mb-3" : "mb-2"}`} aria-hidden>

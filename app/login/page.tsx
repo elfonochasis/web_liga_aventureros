@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
         <div className="page-plate w-full" aria-hidden>
-          <Image src="/arte/carceles.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 40%" }} />
+          <Image src="/mapas/puerta-demonios.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 88%" }} />
         </div>
         <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
         <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>

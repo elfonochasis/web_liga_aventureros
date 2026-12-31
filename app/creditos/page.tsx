@@ -4,39 +4,39 @@ import { PageHeading, PageShell } from "@/components/ui";
 
 export const metadata: Metadata = socialMetadata({
   title: "Créditos",
-  description: "Grabados, tipografías e iconos que ilustran la Liga de Aventureros, con su autor y licencia.",
+  description: "Mapas, tipografías e iconos que ilustran la Liga de Aventureros, con su autor y licencia.",
   path: "/creditos",
 });
 
-const ENGRAVINGS = [
-  ["El caballero, la muerte y el diablo (1513)", "Alberto Durero", "https://clevelandart.org/art/1965.231", "Cleveland Museum of Art", "Portada"],
-  ["San Jorge matando al dragón (s. XVI)", "Alberto Durero", "https://clevelandart.org/art/1922.248", "Cleveland Museum of Art", "Salón de la Fama"],
-  ["Ruinas del castillo de Huys te Kleef (c. 1616)", "Willem Pietersz Buytewech", "https://clevelandart.org/art/1988.22", "Cleveland Museum of Art", "Ligas"],
-  ["La taberna (c. 1622)", "Jacques Callot", "https://www.nga.gov/artworks/51640", "National Gallery of Art", "Mesas"],
-  ["El caballero y la muerte (1866)", "Rodolphe Bresdin", "https://clevelandart.org/art/1945.348", "Cleveland Museum of Art", "Cementerio"],
-  ["La batalla de Clavijo (1470–75)", "Martin Schongauer", "https://clevelandart.org/art/1924.213", "Cleveland Museum of Art", "Muro de gestas"],
-  ["Cárceles de invención (1745–50)", "Giovanni Battista Piranesi", "https://clevelandart.org/art/1941.26", "Cleveland Museum of Art", "Entrar y registro"],
+const MAPS = [
+  ["Skull Maze of Akhmer", "https://dysonlogos.blog/2021/03/04/skull-maze-of-akhmer-the-visage-in-the-mist/", "Portada"],
+  ["Forbidden Halls", "https://dysonlogos.blog/2021/02/11/forbidden-halls/", "Ligas"],
+  ["The Long Halls of Taqash-Thesk", "https://dysonlogos.blog/2023/03/30/release-the-kraken-on-the-long-halls-of-taqash-thesk/", "Mesas"],
+  ["The Halls of Lost Heroes", "https://dysonlogos.blog/2023/09/08/the-halls-of-lost-heroes/", "Salón de la Fama"],
+  ["The Undercrofts of Githaleon", "https://dysonlogos.blog/2021/07/15/the-undercrofts-of-githaleon/", "Cementerio"],
+  ["Black Armoury of the Mad King", "https://dysonlogos.blog/2019/05/03/armoury/", "Muro de gestas"],
+  ["Gateway of the Twin Demons", "https://dysonlogos.blog/2023/02/15/gateway-of-the-twin-demons/", "Entrar y registro"],
 ] as const;
 
 export default function CreditsPage() {
   return (
     <PageShell width="read">
-      <PageHeading title="Créditos" subtitle="Quién grabó, talló y dibujó lo que ves en estas páginas." />
+      <PageHeading title="Créditos" subtitle="Quién dibujó los mapas y trazó las letras de estas páginas." />
       <article className="parchment">
-        <h2>Grabados</h2>
-        <p>Obras en dominio público (CC0), pasadas a tinta y reducidas para la web.</p>
+        <h2>Mapas</h2>
+        <p>
+          Mapas de mazmorra de <a href="https://dysonlogos.blog" target="_blank" rel="noopener noreferrer">Dyson Logos</a>, con su licencia
+          libre de uso comercial con atribución. Teñidos a tinta y reducidos para la web.
+        </p>
         <ul>
-          {ENGRAVINGS.map(([title, author, url, museum, where]) => (
+          {MAPS.map(([title, url, where]) => (
             <li key={url}>
-              <em>{title}</em>, {author}. <a href={url} target="_blank" rel="noopener noreferrer">{museum}</a> · {where}.
+              <a href={url} target="_blank" rel="noopener noreferrer"><em>{title}</em></a> · {where}.
             </li>
           ))}
         </ul>
-        <h2>Ornamentos y papel</h2>
-        <ul>
-          <li>Florón victoriano de WelshPixie (CC0).</li>
-          <li>Textura «Old paper sheet» de 810 (CC0), teñida.</li>
-        </ul>
+        <h2>Ornamentos</h2>
+        <p>Florón victoriano de WelshPixie (CC0).</p>
         <h2>Tipografías</h2>
         <ul>
           <li>IM Fell English, de Igino Marini, sobre los tipos de John Fell (SIL OFL 1.1).</li>
