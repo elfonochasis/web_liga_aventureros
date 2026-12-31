@@ -251,12 +251,12 @@ export default async function CuentaPage({
           {pendingDeletion ? (
             <p className="text-sm text-muted">
               Tienes una solicitud de borrado pendiente desde{" "}
-              {new Date(pendingDeletion.created_at).toLocaleDateString("es-ES")}. El Consejo la revisará.
+              {new Date(pendingDeletion.created_at).toLocaleDateString("es-ES")}. La organización la revisará.
             </p>
           ) : (
             <>
               <p className="mb-3 text-sm text-muted">
-                Envía una solicitud al Consejo. Si diriges una compañía, debes ceder la dirección antes. El borrado es
+                Envía una solicitud a la organización. Si diriges una compañía, debes ceder la dirección antes. El borrado es
                 irreversible.
               </p>
               <form action={requestAccountDeletion} className="flex flex-col gap-3">

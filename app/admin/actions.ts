@@ -298,7 +298,7 @@ export async function dispatchAdventure(fd: FormData) {
     {
       kind: "mission_dispatched",
       title: `Nueva misión: ${title}`,
-      body: "El Consejo ha despachado una aventura a tu compañía.",
+      body: "La organización ha despachado una aventura a tu compañía.",
       href: "/director",
       refType: "adventure",
       refId: adventureId,
@@ -387,7 +387,7 @@ export async function decideEntry(fd: FormData) {
       userId: grp.director_id,
       kind: "entry_rejected",
       title: `Inscripción rechazada · ${leagueName}`,
-      body: "El Consejo no ha admitido la solicitud.",
+      body: "La organización no ha admitido la solicitud.",
       href: grp ? `/director/grupos/${entry.group_id}` : "/director",
       refType: "league_entry",
       refId: entry.id,
@@ -502,7 +502,7 @@ export async function setRole(fd: FormData) {
   const target = str(fd, "user_id")!;
   const role = str(fd, "role") as Role | null;
   if (!role || !["admin", "director", "jugador"].includes(role)) redirect(withMsg(back, "err", "Rango no válido."));
-  if (target === user.id && role !== "admin") redirect(withMsg(back, "err", "No puedes renunciar a tu propio rango de Gran Maestre desde aquí."));
+  if (target === user.id && role !== "admin") redirect(withMsg(back, "err", "No puedes renunciar a tu propio rango de administración desde aquí."));
   const { error } = await supabase.from("profiles").update({ role }).eq("id", target);
   if (error) redirect(withMsg(back, "err", humanError(error.message)));
   // Otorgar Director a mano dejaba la solicitud pendiente y el badge mentía.
@@ -572,7 +572,7 @@ export async function decideDirectorRequest(fd: FormData) {
     body:
       decision === "aprobada"
         ? "Ya puedes fundar compañías desde la Mesa."
-        : str(fd, "decision_note") || "El Consejo ha denegado la petición.",
+        : str(fd, "decision_note") || "La organización ha denegado la petición.",
     href: decision === "aprobada" ? "/director" : "/cuenta",
     refType: "director_request",
     refId: requestId,

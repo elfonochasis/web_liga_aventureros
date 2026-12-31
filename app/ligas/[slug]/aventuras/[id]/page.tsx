@@ -47,7 +47,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
         level={1}
         icon="treasure-map"
         title={String(adv.title)}
-        subtitle={`${league.name} · paquete de mesa para Directores y Consejo`}
+        subtitle={`${league.name} · paquete de mesa para directores y organización`}
       />
       {/* Acciones de mesa al inicio: no quedan debajo del briefing. */}
       <div className="sticky top-[calc(var(--account-corner-h,52px)+env(safe-area-inset-top,0px)+6px)] z-20 mb-4 flex flex-wrap gap-2 border-2 border-stone-light bg-stone/95 p-2 shadow-[0_6px_18px_rgb(43_30_20/.12)]">
@@ -95,7 +95,7 @@ export default async function AdventureStaffPage({ params }: { params: Promise<P
         </article>
       ) : (
         <Panel title="Briefing de mesa" className="mb-4">
-          <Empty>El Consejo aún no ha publicado el briefing.</Empty>
+          <Empty>La organización aún no ha publicado el briefing.</Empty>
         </Panel>
       )}
 

@@ -150,7 +150,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             <li>
               <span className="encounters__n">2</span>
               <div>
-                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una mesa</Link>
+                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una compañía</Link>
                 <p>Pide el código a tu director o busca grupo en Compañías → Buscan jugadores.</p>
               </div>
             </li>
@@ -165,7 +165,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         </section>
       )}
 
-      {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
+      {/* Acciones fuera del primer viewport (no compiten con el menú de título). */}
       <div className="mx-auto max-w-4xl px-4">
         <AdminActions
           className="mb-8 justify-center"

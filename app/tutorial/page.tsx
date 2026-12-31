@@ -123,7 +123,7 @@ export default async function TutorialPage() {
 
   const steps = stepsFor(role);
   const roleLabel =
-    role === "guest" ? "visitante" : role === "admin" ? "Gran Maestre" : role === "director" ? "Director" : "aventurero";
+    role === "guest" ? "visitante" : role === "admin" ? "administrador" : role === "director" ? "director" : "aventurero";
 
   return (
     <PageShell width="read">

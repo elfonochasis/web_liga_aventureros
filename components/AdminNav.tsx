@@ -11,7 +11,7 @@ const links: { href: string; label: string; icon: GameIconName; badgeKey?: "dire
   { href: "/admin/reglas", label: "Reglas", icon: "stone-tablet" },
 ];
 
-/** Navegación del Consejo; carga el contador de solicitudes de Director. */
+/** Navegación de la organización; carga el contador de solicitudes de Director. */
 export async function AdminNav({ current }: { current: string }) {
   const supabase = await createClient();
   const { count } = await supabase

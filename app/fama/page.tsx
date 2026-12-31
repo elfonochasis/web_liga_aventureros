@@ -240,7 +240,7 @@ export default async function FamaPage({
 
       {heroes.length === 0 ? (
         <p className="dialog-box order-2 mt-4 justify-center text-center lg:order-1">
-          Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando el Consejo sella los primeros informes.
+          Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando la organización sella los primeros informes.
         </p>
       ) : (
       <div className="order-2 mt-4 grid gap-3 md:grid-cols-3 lg:order-1 lg:mb-4 lg:mt-0">

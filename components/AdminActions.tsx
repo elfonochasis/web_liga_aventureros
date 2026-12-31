@@ -8,7 +8,7 @@ export type AdminAction = {
 };
 
 /**
- * Barra de acciones del Consejo: solo visible para role admin.
+ * Barra de acciones de la organización: solo visible para role admin.
  * Usar en páginas públicas para editar/crear sin pasar por el salón.
  */
 export async function AdminActions({

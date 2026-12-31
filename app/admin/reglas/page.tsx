@@ -9,9 +9,9 @@ import { createClient } from "@/lib/supabase/server";
 import { inventoryKindText } from "@/lib/format";
 import { importRulesFromJson } from "./actions";
 
-export const metadata: Metadata = { title: "Reglas · Consejo" };
+export const metadata: Metadata = { title: "Reglas · Administrar" };
 
-/** Panel del Consejo para catálogos de reglas. */
+/** Panel de la organización para catálogos de reglas. */
 export default async function AdminReglasPage({
   searchParams,
 }: {
@@ -110,7 +110,7 @@ export default async function AdminReglasPage({
   return (
     <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <AdminNav current="/admin/reglas" />
-      <PageHeading title="Catálogos de reglas" subtitle="AME y Crónicas editables desde el Consejo." icon="stone-tablet" />
+      <PageHeading title="Catálogos de reglas" subtitle="Reglas de Aventuras y Crónicas, editables desde aquí." icon="stone-tablet" />
       <Flash ok={sp.ok} err={sp.err} />
 
       <details className="fold mb-4">

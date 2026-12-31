@@ -1,6 +1,6 @@
 import { layoutDungeon, rng, seedFrom, type Dir, type Shape } from "@/lib/dungeon";
 import type { DungeonSymbol } from "@/lib/dungeon-symbols";
-import { InkDefs, InkFloorplan, Sym } from "./dungeon-ink";
+import { InkDefs, InkFloorplan, Sym, SymbolDefs } from "./dungeon-ink";
 
 /** Ambientación de cada plano: qué se encuentra en sus salas y qué puertas tiene. */
 export type DungeonTheme = "portada" | "ligas" | "mesas" | "fama" | "criptas" | "gestas" | "puerta" | "cronicas";
@@ -52,6 +52,10 @@ export function GeneratedDungeon({
   const b = plan.bounds;
   const id = `gd${s.toString(36)}`;
 
+  // Se eligen antes de dibujar para declarar cada símbolo una sola vez.
+  const furniture = plan.rooms.map((room) => (room.index === 0 ? t.entry : pick(t.furniture)));
+  const doors = plan.corridors.map(() => pick(t.doors));
+
   return (
     <svg
       viewBox={`${px(b.x - pad)} ${px(b.y - pad)} ${px(b.w + pad * 2)} ${px(b.h + pad * 2)}`}
@@ -61,15 +65,17 @@ export function GeneratedDungeon({
       focusable="false"
     >
       <InkDefs id={id} cell={CELL} />
+      <SymbolDefs prefix={id} names={[...furniture, ...doors]} />
       <InkFloorplan id={id} cell={CELL} shapes={[...plan.rooms, ...plan.corridors]} />
       <g className="dg-sym">
         {plan.rooms.map((room) => {
           const isEntry = room.index === 0;
-          const name = isEntry ? t.entry : pick(t.furniture);
+          const name = furniture[room.index];
           const big = Math.min(room.w, room.h) >= 4;
           return (
             <Sym
               key={room.index}
+              prefix={id}
               name={name}
               x={px(room.x + room.w / 2 + (isEntry ? 0 : 0.6))}
               y={px(room.y + room.h / 2 + (isEntry ? 0 : 0.4))}
@@ -79,8 +85,8 @@ export function GeneratedDungeon({
         })}
       </g>
       <g className="dg-door">
-        {plan.corridors.map((c) => (
-          <Sym key={`${c.from}-${c.to}`} name={pick(t.doors)} x={px(c.door.x)} y={px(c.door.y)} size={CELL} rotate={rot(c.door.dir)} />
+        {plan.corridors.map((c, i) => (
+          <Sym key={`${c.from}-${c.to}`} prefix={id} name={doors[i]} x={px(c.door.x)} y={px(c.door.y)} size={CELL} rotate={rot(c.door.dir)} />
         ))}
       </g>
       <g className="dg-num">

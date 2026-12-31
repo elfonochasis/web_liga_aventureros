@@ -385,7 +385,7 @@ export async function addInventoryItem(fd: FormData) {
     redirect(atGear(withMsg(back, "err", humanError(e instanceof Error ? e.message : HERO_LOCKED_MSG))));
   }
   const catalogId = str(fd, "catalog_id");
-  // Los aventureros solo añaden del catálogo; lo personalizado lo crea el Consejo.
+  // Los aventureros solo añaden del catálogo; lo personalizado lo crea la organización.
   if (!catalogId) {
     redirect(atGear(withMsg(back, "err", "Elige un objeto del catálogo oficial.")));
   }
@@ -400,7 +400,7 @@ export async function addInventoryItem(fd: FormData) {
   const item = findItem(hero?.game_system, catalogId);
   if (!item) redirect(atGear(withMsg(back, "err", "Ese objeto no está en el catálogo.")));
   if (item.kind === "custom") {
-    redirect(atGear(withMsg(back, "err", "Los objetos personalizados solo los añade el Consejo.")));
+    redirect(atGear(withMsg(back, "err", "Los objetos personalizados solo los añade la organización.")));
   }
   if (hero) {
     const cls = findHeroClass(hero.game_system, hero.class);
@@ -722,10 +722,10 @@ export async function requestDirector(fd: FormData) {
   });
   if (error) {
     if (/unique|duplicate/i.test(error.message)) {
-      redirect(withMsg(HOME, "err", "Ya tienes una solicitud pendiente ante el Gran Maestre."));
+      redirect(withMsg(HOME, "err", "Ya tienes una solicitud pendiente ante la organización."));
     }
     if (/relation|does not exist|schema cache/i.test(error.message)) {
-      redirect(withMsg(HOME, "err", "El Consejo aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
+      redirect(withMsg(HOME, "err", "La organización aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
     }
     redirect(withMsg(HOME, "err", humanError(error.message)));
   }

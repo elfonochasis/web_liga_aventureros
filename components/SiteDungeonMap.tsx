@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DungeonSymbol } from "@/lib/dungeon-symbols";
-import { InkDefs, InkFloorplan, Sym } from "./dungeon-ink";
+import { InkDefs, InkFloorplan, Sym, SymbolDefs } from "./dungeon-ink";
 import { SITE_CELL as CELL, SITE_CORRIDORS, SITE_ROOMS, SITE_VIEWBOX, type RoomAccess } from "@/lib/site-dungeon";
 
 /**
@@ -16,6 +16,7 @@ export function SiteDungeonMap({ access }: { access: Record<RoomAccess, boolean>
   return (
     <svg viewBox={SITE_VIEWBOX} className="site-dungeon" aria-hidden="true" focusable="false">
       <InkDefs id="sd" cell={CELL} />
+      <SymbolDefs prefix="sd" names={[...SITE_ROOMS.map((r) => r.symbol as DungeonSymbol), "door", "door-locked"]} />
       <InkFloorplan id="sd" cell={CELL} shapes={shapes} />
       {SITE_ROOMS.map((r) => {
         const isLocked = locked.has(r.id);
@@ -23,7 +24,7 @@ export function SiteDungeonMap({ access }: { access: Record<RoomAccess, boolean>
           <>
             <rect className="dg-floor" x={px(r.x)} y={px(r.y)} width={px(r.w)} height={px(r.h)} />
             <g className="dg-sym">
-              <Sym name={r.symbol as DungeonSymbol} x={px(r.x + r.w / 2)} y={px(r.y + r.h / 2) + CELL * 0.35} size={CELL * Math.min(1.5, r.h - 1.6)} />
+              <Sym prefix="sd" name={r.symbol as DungeonSymbol} x={px(r.x + r.w / 2)} y={px(r.y + r.h / 2) + CELL * 0.35} size={CELL * Math.min(1.5, r.h - 1.6)} />
             </g>
             <text className="sd-label" x={px(r.x + r.w / 2)} y={px(r.y) + CELL * 0.85}>
               {r.label}
@@ -50,7 +51,7 @@ export function SiteDungeonMap({ access }: { access: Record<RoomAccess, boolean>
               const x = vertical ? c.x + 0.5 : atStart ? c.x : c.x + c.w;
               const y = vertical ? (atStart ? c.y : c.y + c.h) : c.y + 0.5;
               return (
-                <Sym key={`${c.a}-${c.b}-${id}`} name={locked.has(id) ? "door-locked" : "door"} x={px(x)} y={px(y)} size={CELL} rotate={vertical ? 0 : 90} />
+                <Sym key={`${c.a}-${c.b}-${id}`} prefix="sd" name={locked.has(id) ? "door-locked" : "door"} x={px(x)} y={px(y)} size={CELL} rotate={vertical ? 0 : 90} />
               );
             }),
         )}

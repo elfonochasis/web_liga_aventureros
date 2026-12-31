@@ -19,7 +19,7 @@ import { groupPublicPath } from "@/lib/slugs";
 export const metadata: Metadata = socialMetadata({
   title: "Compañías",
   description:
-    "Encuentra una compañía de juego cerca de ti o busca jugadores para tu mesa en la Liga de Aventureros.",
+    "Encuentra una compañía de juego cerca de ti o busca jugadores para tu compañía en la Liga de Aventureros.",
   path: "/mesas",
 });
 

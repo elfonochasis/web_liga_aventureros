@@ -140,7 +140,7 @@ export default async function ReportPage({
       ) : (
         <div className="flex flex-col gap-10">
           {report.summary && <article className="parchment"><RichText text={report.summary} dropCap /></article>}
-          {report.review_notes && <Panel title="Notas del Gran Maestre"><p>{report.review_notes}</p></Panel>}
+          {report.review_notes && <Panel title="Notas de la organización"><p>{report.review_notes}</p></Panel>}
           {adv?.map_x != null && adv.map_y != null && (
             <Panel title="Lugar en la Marca">
               <WorldMap
@@ -179,7 +179,7 @@ export default async function ReportPage({
             </div>
           </Panel>
           {report.status === "validado" && (
-            <Panel title="Feedback al Consejo" icon="quill-ink">
+            <Panel title="Valoración para la organización" icon="quill-ink">
               <p className="mb-4 text-sm text-muted">
                 Ayuda a mejorar la liga: valoración de la misión y comentarios (opcional).
                 {existingFb ? " Ya enviaste feedback; puedes actualizarlo." : ""}

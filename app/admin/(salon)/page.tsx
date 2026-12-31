@@ -318,7 +318,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         })}
       </div>
 
-      <Panel title="Acciones del Consejo" icon="crown" className="mb-10">
+      <Panel title="Acciones" icon="crown" className="mb-10">
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/ligas#nueva" className="btn btn-blood btn-sm">
             Convocar liga

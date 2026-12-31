@@ -973,8 +973,8 @@
     overflow-x: auto;
     scrollbar-width: thin;
   }
-  /* 320px: las 4 secciones no caben en una fila sin recortar Gestas. */
-  @media (max-width: 360px) {
+  /* Móvil: las 4 secciones con nombre completo no caben en una fila; rejilla 2×2. */
+  @media (max-width: 480px) {
     .league-tabs-track {
       flex-wrap: wrap;
       overflow-x: visible;
@@ -2161,4 +2161,9 @@ body {
   .dungeon-nav-form--compact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; margin: 0 0 1rem; font-size: .875rem; }
   .dungeon-nav-form__opt { min-height: 44px; padding: 0 .55rem; background: transparent; border: 1px solid var(--line); color: var(--color-muted-strong); font: inherit; cursor: pointer; }
   .dungeon-nav-form__opt[aria-pressed="true"] { border-color: var(--rubric); color: var(--rubric); }
+}
+@layer components {
+  /* Los símbolos van por <use>: el color se hereda del grupo, no de un path del documento. */
+  .dg-sym, .dg-door { fill: var(--ink); }
+  .dg-room--entry .dg-sym { fill: var(--color-muted-strong); }
 }

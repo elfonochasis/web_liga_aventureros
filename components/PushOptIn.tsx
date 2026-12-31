@@ -35,7 +35,7 @@ export function PushOptIn({ vapidPublicKey }: { vapidPublicKey: string | null })
   if (!vapidPublicKey) {
     return (
       <p className="text-sm text-muted-strong">
-        Push disponible cuando el Consejo configure las claves VAPID del servidor.
+        Push disponible cuando la organización configure las claves VAPID del servidor.
       </p>
     );
   }

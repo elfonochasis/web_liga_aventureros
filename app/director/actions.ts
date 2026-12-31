@@ -192,7 +192,7 @@ export async function enrollLeague(fd: FormData) {
     refId: league,
   });
   revalidatePath(groupPath(id));
-  redirect(withMsg(groupPath(id), "ok", "Solicitud de inscripción enviada al Gran Maestre."));
+  redirect(withMsg(groupPath(id), "ok", "Solicitud de inscripción enviada a la organización."));
 }
 
 export async function withdrawEntry(fd: FormData) {
@@ -507,7 +507,7 @@ export async function deleteReport(fd: FormData) {
   redirect(withMsg(groupPath(gid), "ok", "Informe descartado."));
 }
 
-/** Feedback del director al Consejo tras una gesta validada. */
+/** Feedback del director a la organización tras una gesta validada. */
 export async function submitMissionFeedback(fd: FormData) {
   const { supabase, user } = await requireRole(["director"], HOME);
   const rid = str(fd, "report_id")!;
@@ -556,5 +556,5 @@ export async function submitMissionFeedback(fd: FormData) {
 
   revalidatePath(back);
   revalidatePath(`/admin/ligas/${report.league_id}/stats`);
-  redirect(withMsg(back, "ok", "Valoración enviada al Consejo."));
+  redirect(withMsg(back, "ok", "Valoración enviada a la organización."));
 }

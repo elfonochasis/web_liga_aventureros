@@ -35,7 +35,7 @@ export default async function LeagueShopPage({
     return (
       <PageShell width="read">
         <PageHeading level={1} title="Tienda cerrada" subtitle={L.name} icon="open-treasure-chest" />
-        <p className="text-muted">El Consejo aún no ha abierto el mercado de esta liga.</p>
+        <p className="text-muted">La organización aún no ha abierto el mercado de esta liga.</p>
         <Link href={`/ligas/${slug}`} className="btn btn-ghost mt-4">
           ← Liga
         </Link>

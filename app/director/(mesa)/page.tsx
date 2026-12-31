@@ -68,7 +68,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
       <Flash ok={sp.ok} err={sp.err} />
 
       <QuestPath
-        title="Pon en marcha tu mesa"
+        title="Pon en marcha tu compañía"
         steps={[
           {
             title: "Funda tu compañía",
@@ -93,7 +93,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
             hint: entriesAny.length
               ? entriesAny.some((x) => x.status === "aprobada")
                 ? "Tu compañía compite en una liga."
-                : "Inscripción enviada: el Consejo la revisará."
+                : "Inscripción enviada: la organización la revisará."
               : "Elige una liga abierta y solicita la inscripción.",
             icon: "knight-banner",
             done: entriesAny.length > 0,
@@ -116,7 +116,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           <Panel title="Misiones recibidas" icon="treasure-map">
             {inbox.length === 0 && (
               <Empty>
-                No tienes Aventuras pendientes. Cuando tu Compañía esté inscrita en una Liga, el Gran Maestre enviará misiones a esta bandeja.
+                No tienes Aventuras pendientes. Cuando tu Compañía esté inscrita en una Liga, la organización enviará misiones a esta bandeja.
               </Empty>
             )}
             {inbox.some((m) => m.adventures?.map_x != null && m.adventures?.map_y != null) && (
@@ -267,7 +267,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           </Panel>
 
           <Panel title="Informes por enviar" icon="tied-scroll">
-            <p className="mb-3 text-sm text-muted">Borradores de Informe de misión que aún no has enviado al Consejo para validar.</p>
+            <p className="mb-3 text-sm text-muted">Borradores de Informe de misión que aún no has enviado a la organización para validar.</p>
             {pendingReports.length === 0 && (
               <Empty>No hay Informes en curso. Tras jugar una Aventura, rellénalo desde «Rellenar Informe» en la misión recibida.</Empty>
             )}

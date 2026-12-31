@@ -28,7 +28,7 @@ const getPublicChronicle = cachedPublic("chronicle-by-slug", async (slug: string
   return (data as ChronicleFull | null) ?? null;
 });
 
-/** Pública desde caché; si no lo es (borrador), con la sesión para que el Consejo pueda previsualizarla. */
+/** Pública desde caché; si no lo es (borrador), con la sesión para que la organización pueda previsualizarla. */
 const getChronicle = cache(async (slug: string): Promise<ChronicleFull | null> => {
   const pub = await getPublicChronicle(slug);
   if (pub) return pub;

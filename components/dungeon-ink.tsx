@@ -71,13 +71,37 @@ export function InkFloorplan({ id, cell, shapes }: { id: string; cell: number; s
   );
 }
 
-/** Símbolo clásico centrado en (x, y), de `size` unidades por casilla del símbolo. */
-export function Sym({ name, x, y, size, rotate = 0 }: { name: DungeonSymbol; x: number; y: number; size: number; rotate?: number }) {
+/**
+ * Cada símbolo usado se define una vez por plano y se reutiliza con <use>: un plano con veinte
+ * ataúdes no repite veinte veces el trazo (lo que pesaba ~100 KB por cubierta en el HTML).
+ */
+export function SymbolDefs({ prefix, names }: { prefix: string; names: Iterable<DungeonSymbol> }) {
+  return (
+    <defs>
+      {[...new Set(names)].map((name) => {
+        const s = DUNGEON_SYMBOLS[name];
+        return (
+          <symbol key={name} id={`${prefix}-${name}`} viewBox={`0 0 ${s.w} ${s.h}`}>
+            <path d={s.d} fillRule="evenodd" />
+          </symbol>
+        );
+      })}
+    </defs>
+  );
+}
+
+/** Símbolo clásico centrado en (x, y), de `size` unidades por casilla del símbolo. Requiere sus SymbolDefs. */
+export function Sym({ prefix, name, x, y, size, rotate = 0 }: { prefix: string; name: DungeonSymbol; x: number; y: number; size: number; rotate?: number }) {
   const s = DUNGEON_SYMBOLS[name];
   const w = size * (s.w / 100), h = size * (s.h / 100);
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rotate}) translate(${-w / 2} ${-h / 2}) scale(${w / s.w} ${h / s.h})`}>
-      <path d={s.d} fillRule="evenodd" />
-    </g>
+    <use
+      href={`#${prefix}-${name}`}
+      x={-w / 2}
+      y={-h / 2}
+      width={w}
+      height={h}
+      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})${rotate ? ` rotate(${rotate})` : ""}`}
+    />
   );
 }

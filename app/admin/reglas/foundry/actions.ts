@@ -1,7 +1,7 @@
 "use server";
 
 /**
- * Acciones del Consejo: previsualizar e importar compendios Foundry.
+ * Acciones: previsualizar e importar compendios Foundry.
  * Solo admin; el zip se baja en servidor desde la URL allowlisted.
  */
 import { requireRole } from "@/lib/auth";

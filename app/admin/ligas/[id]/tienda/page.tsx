@@ -10,7 +10,7 @@ import type { League, LeagueShopListing } from "@/lib/types";
 import { inventoryKindText } from "@/lib/format";
 import { addFromCatalog, setListingActive, upsertShopListing } from "./actions";
 
-export const metadata: Metadata = { title: "Tienda de liga · Consejo" };
+export const metadata: Metadata = { title: "Tienda de liga · Administrar" };
 
 export default async function AdminLeagueShopPage({
   params,

@@ -6,7 +6,7 @@ import { AdminNav } from "@/components/AdminNav";
 import { Empty, Panel } from "@/components/ui";
 import { fmtDate, fmtNum } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Estadísticas de liga · Consejo" };
+export const metadata: Metadata = { title: "Estadísticas de liga · Administrar" };
 
 /** Barras SVG simples (sin dependencia de charts). */
 function BarChart({ rows, label }: { rows: { name: string; value: number }[]; label: string }) {

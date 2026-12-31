@@ -79,7 +79,7 @@ function AdventureFields({ a, nextIndex }: { a?: Adventure; nextIndex: number })
         <textarea className="input" name="briefing" rows={4} defaultValue={a?.briefing ?? ""} placeholder="Notas de DJ, secretos…" />
       </label>
       <label className="field md:col-span-6">
-        <span>Notas internas (Consejo / director)</span>
+        <span>Notas internas (organización / director)</span>
         <textarea className="input" name="director_notes" rows={2} defaultValue={a?.director_notes ?? ""} />
       </label>
       <AdventureMapPicker mapX={a?.map_x} mapY={a?.map_y} mapLabel={a?.map_label} />
@@ -90,7 +90,7 @@ function AdventureFields({ a, nextIndex }: { a?: Adventure; nextIndex: number })
       <label className="field md:col-span-3">
         <span>Subir PDF de la aventura</span>
         <input className="input" type="file" name="pdf_file" accept="application/pdf" />
-        {a?.pdf_path && <small className="text-muted">Hay un PDF en el archivo del Consejo.</small>}
+        {a?.pdf_path && <small className="text-muted">Hay un PDF en el archivo de la organización.</small>}
       </label>
     </div>
   );
@@ -178,7 +178,7 @@ export default async function AdminLeaguePage({
       <Flash ok={sp.ok} err={sp.err} />
       {sp.ok?.startsWith("Liga creada") && (
         <Panel title="Siguientes pasos" className="mb-6" icon="treasure-map">
-          <p className="mb-3 text-sm text-bone">La convocatoria está abierta en el Consejo. Completa el hub antes de publicar:</p>
+          <p className="mb-3 text-sm text-bone">La convocatoria está en preparación. Completa el hub antes de publicar:</p>
           <ul className="flex flex-col gap-2 text-sm">
             <li>
               <a href="#aventuras" className="text-gold">
