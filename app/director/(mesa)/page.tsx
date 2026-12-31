@@ -13,7 +13,7 @@ import { fmtDate } from "@/lib/format";
 import { heroIdentityLine } from "@/lib/heroes/fields";
 import { heroPublicPath } from "@/lib/slugs";
 
-export const metadata: Metadata = { title: "Dirección de juego" };
+export const metadata: Metadata = { title: "Dirigir" };
 
 type MissionRow = AdventureAssignment & {
   adventures: (Adventure & { leagues?: { name: string } | null }) | null;
@@ -61,8 +61,8 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
     <PageShell width="board">
       <PageHeading
         icon="rolling-dices"
-        title="Mesa del Director"
-        subtitle="Funda tu Compañía, valida Héroes, acepta Aventuras del Consejo y envía el Informe cuando hayáis jugado la mesa."
+        title="Dirigir"
+        subtitle="Funda tu compañía, valida los héroes de tus jugadores, acepta aventuras y envía el informe cuando hayáis jugado."
         helpKey="director"
       />
       <Flash ok={sp.ok} err={sp.err} />

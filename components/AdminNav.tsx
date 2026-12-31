@@ -3,7 +3,7 @@ import { Icon, type GameIconName } from "./Icon";
 import { QuietTabs } from "./QuietTabs";
 
 const links: { href: string; label: string; icon: GameIconName; badgeKey?: "directorRequests" }[] = [
-  { href: "/admin", label: "Salón del Consejo", icon: "castle" },
+  { href: "/admin", label: "Resumen", icon: "castle" },
   { href: "/admin/ligas", label: "Ligas y aventuras", icon: "knight-banner" },
   { href: "/admin/informes", label: "Informes", icon: "tied-scroll" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "three-friends", badgeKey: "directorRequests" },
@@ -23,7 +23,7 @@ export async function AdminNav({ current }: { current: string }) {
   return (
     <div className="admin-nav">
       <QuietTabs
-        label="Consejo"
+        label="Administrar"
         items={links.map((l) => {
           const n = l.badgeKey === "directorRequests" ? directorRequests : 0;
           return {

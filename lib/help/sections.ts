@@ -4,7 +4,7 @@ export type HelpSection = { title: string; body: string };
 export const HELP_SECTIONS: Record<string, HelpSection> = {
   tutorial: {
     title: "Tutorial",
-    body: "Pasos según tu rol (visitante, jugador, director o Consejo). La consola distingue recibidor y hub de liga; los Directores cambian de vista con el interruptor Jugador/Director.",
+    body: "Pasos según tu rol (visitante, jugador, director o administración) y cómo se organiza el menú.",
   },
   cuenta: {
     title: "Mi cuenta",
@@ -28,18 +28,18 @@ export const HELP_SECTIONS: Record<string, HelpSection> = {
   },
   cuenta_notificaciones: {
     title: "Notificaciones",
-    body: "Avisos internos (sin tiempo real): misiones despachadas, validaciones, inscripciones y decisiones del Consejo. Se actualizan al recargar o navegar.",
+    body: "Avisos internos (sin tiempo real): misiones despachadas, validaciones, inscripciones y decisiones de la organización. Se actualizan al recargar o navegar.",
   },
   jugador: {
     title: "Mis héroes",
     body: "Panel del aventurero: forja, compañías y misiones. Un héroe validado no se edita hasta que el Director abra la hoja o se selle el informe de la misión.",
   },
   director: {
-    title: "Mesa del Director",
-    body: "Gestiona compañías, valida hojas, abre edición si el jugador lo pide, recibe misiones del Consejo y sella informes (tras validar se reabre la edición de supervivientes).",
+    title: "Dirigir",
+    body: "Gestiona tus compañías, valida hojas, abre la edición si el jugador lo pide, recibe las aventuras de la liga y sella informes (tras validar se reabre la edición de supervivientes).",
   },
   admin: {
-    title: "Consejo",
+    title: "Administrar",
     body: "Administración de la Liga: convocatorias, usuarios, informes pendientes y catálogos de reglas.",
   },
   admin_ligas: {

@@ -253,7 +253,7 @@ export async function GET(req: Request) {
         const grp = data.groups as unknown as { name?: string } | null;
         card.title = adv?.title || "Gesta";
         card.subtitle = grp?.name || "Informe de misión";
-        card.meta = "Muro de gestas";
+        card.meta = "Actividad de la Liga";
         card.eyebrow = "GESTA · LA MARCA DEL ESTE";
       }
     } else if (type === "cronica") {
@@ -267,14 +267,14 @@ export async function GET(req: Request) {
       const { data } = await supabase.from("recruitment_posts").select("title, modality, region, city").eq("id", id).maybeSingle();
       if (data) {
         card.title = data.title as string;
-        card.subtitle = "Tablón de reclutamiento";
+        card.subtitle = "Compañías que buscan jugadores";
         card.meta = [data.modality, data.city, data.region].filter(Boolean).join(" · ");
         card.eyebrow = "RECLUTAMIENTO · LA MARCA DEL ESTE";
       }
     }
   } else if (type === "recruit" && titleQuery) {
     card.title = titleQuery.slice(0, 120);
-    card.subtitle = "Tablón de reclutamiento";
+    card.subtitle = "Compañías que buscan jugadores";
     card.eyebrow = "RECLUTAMIENTO · LA MARCA DEL ESTE";
   }
 

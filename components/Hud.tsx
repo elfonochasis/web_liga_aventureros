@@ -2,11 +2,11 @@ import { cookies } from "next/headers";
 import { getViewer } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
+import { SECTIONS } from "@/lib/sections";
 import { DungeonCrumbs } from "./DungeonCrumbs";
 import { DUNGEON_NAV_COOKIE, parseDungeonNav } from "@/lib/dungeon-nav";
 import { SiteDungeonMap } from "./SiteDungeonMap";
 import { roleLabel } from "@/lib/format";
-import { parseViewMode, VIEW_MODE_COOKIE, type ViewMode } from "@/lib/view-mode";
 import { AccountCorner } from "./AccountCorner";
 import { HudBar, type HudLink } from "./HudBar";
 import type { UserMenuLink } from "./UserMenu";
@@ -16,7 +16,6 @@ export async function Hud() {
   const { supabase, profile } = await getViewer();
   const jar = await cookies();
   const canDirector = profile?.role === "director" || profile?.role === "admin";
-  const viewMode: ViewMode = parseViewMode(jar.get(VIEW_MODE_COOKIE)?.value, !!canDirector);
   const dungeonNav = parseDungeonNav(jar.get(DUNGEON_NAV_COOKIE)?.value);
 
   const unreadNotifs = profile
@@ -28,14 +27,21 @@ export async function Hud() {
         .then(({ count, error }) => (error ? 0 : (count ?? 0)))
     : 0;
 
-  // Tutorial vive en AccountCorner; no repetirlo en la consola.
+  // Tutorial vive en AccountCorner (escritorio) y en «Más» (móvil).
+  const sec = (id: keyof typeof SECTIONS, icon: HudLink["icon"], match?: string[]): HudLink => ({
+    href: SECTIONS[id].href,
+    label: SECTIONS[id].label,
+    icon,
+    title: SECTIONS[id].label,
+    text: SECTIONS[id].description,
+    match,
+  });
   const lobbyLeft: HudLink[] = [
-    { href: "/", label: "Inicio", icon: "castle", title: "Inicio", text: "Portada de la Liga y últimas noticias" },
-    { href: "/ligas", label: "Ligas", icon: "knight-banner", title: "Ligas", text: "Convocatorias y hub de cada liga" },
-    { href: "/mesas", label: "Mesas", icon: "swords-emblem", title: "Mesas", text: "Directorio de compañías y tablón de recluta" },
-    { href: "/fama", label: "Fama", icon: "laurels-trophy", title: "Salón de la Fama", text: "Clasificación y cementerio" },
-    { href: "/cronicas", label: "Crónicas", icon: "scroll-unfurled", title: "Crónicas", text: "La historia de la Liga" },
-    { href: "/gestas", label: "Gestas", icon: "scroll-quill", title: "Muro de gestas", text: "Informes validados y hazañas" },
+    sec("inicio", "castle"),
+    sec("ligas", "knight-banner"),
+    sec("companias", "swords-emblem", ["/mesas", "/grupos", "/companias", "/reclutamiento"]),
+    sec("clasificacion", "laurels-trophy", ["/fama", "/rankings", "/cementerio", "/heroes"]),
+    sec("novedades", "scroll-unfurled", ["/cronicas", "/gestas"]),
   ];
 
   const right: HudLink[] = [];
@@ -48,59 +54,19 @@ export async function Hud() {
   } | null = null;
 
   if (profile) {
-    if (viewMode === "director" && canDirector) {
-      right.push({
-        href: "/director",
-        label: "Mesa",
-        icon: "rolling-dices",
-        title: "Mesa del Director",
-        text: "Compañías, validaciones e informes",
-      });
-      right.push({
-        href: "/jugador",
-        label: "Héroes",
-        icon: "visored-helm",
-        title: "Mis héroes",
-        text: "Vista jugador de tus personajes",
-      });
-    } else {
-      right.push({
-        href: "/jugador",
-        label: "Héroes",
-        icon: "visored-helm",
-        title: "Mis héroes",
-        text: "Tus personajes y compañías",
-      });
-      if (canDirector) {
-        right.push({
-          href: "/director",
-          label: "Mesa",
-          icon: "rolling-dices",
-          title: "Mesa del Director",
-          text: "Cambiar a vista director con el interruptor",
-        });
-      }
-    }
-    if (profile.role === "admin") {
-      right.push({
-        href: "/admin",
-        label: "Consejo",
-        icon: "crown",
-        title: "Consejo",
-        text: "Ligas, usuarios, informes y crónicas",
-      });
-    }
+    right.push(sec("misHeroes", "visored-helm"));
+    if (canDirector) right.push(sec("dirigir", "rolling-dices"));
+    if (profile.role === "admin") right.push(sec("administrar", "crown"));
 
     const links: UserMenuLink[] = [
       { href: "/cuenta#perfil", label: "Perfil y configuración" },
       { href: "/cuenta/notificaciones", label: "Notificaciones" },
-      { href: "/jugador", label: "Mis héroes" },
       { href: "/tutorial", label: "Tutorial" },
       { href: "/cuenta#companias", label: "Mis compañías" },
       { href: "/cuenta#ligas", label: "Mis ligas" },
     ];
-    if (canDirector) links.push({ href: "/director", label: "Mesa del Director" });
-    if (profile.role === "admin") links.push({ href: "/admin", label: "Consejo" });
+    if (canDirector) links.push({ href: "/director", label: SECTIONS.dirigir.label });
+    if (profile.role === "admin") links.push({ href: "/admin", label: SECTIONS.administrar.label });
     links.push({ href: "/auth/signout", label: "Salir", post: true });
 
     user = {
@@ -124,8 +90,8 @@ export async function Hud() {
           <small>La Marca del Este</small>
         </span>
       </Link>
-      <HudBar sections={lobbyLeft} personal={right} />
-      <AccountCorner user={user} unreadNotifs={unreadNotifs} viewMode={canDirector ? viewMode : null} />
+      <HudBar sections={lobbyLeft} personal={right} more={[sec("tutorial", "spell-book"), ...(profile ? [sec("cuenta", "quill-ink")] : [])]} />
+      <AccountCorner user={user} unreadNotifs={unreadNotifs} />
     </header>
     {dungeonNav !== "off" && (
       <DungeonCrumbs mode={dungeonNav} loggedIn={!!profile}>

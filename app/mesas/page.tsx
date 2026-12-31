@@ -1,3 +1,4 @@
+import { SECTIONS } from "@/lib/sections";
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
@@ -16,7 +17,7 @@ import { closePost } from "@/app/reclutamiento/actions";
 import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = socialMetadata({
-  title: "Mesas y compañías",
+  title: "Compañías",
   description:
     "Encuentra una compañía de juego cerca de ti o busca jugadores para tu mesa en la Liga de Aventureros.",
   path: "/mesas",
@@ -84,7 +85,7 @@ export default async function MesasPage({
       label="Mesas"
       items={[
         { href: "/mesas?tab=directorio", label: "Directorio", current: tab === "directorio", scroll: false },
-        { href: "/mesas?tab=recluta", label: "Tablón de reclutamiento", current: tab === "recluta", scroll: false },
+        { href: "/mesas?tab=recluta", label: "Buscan jugadores", current: tab === "recluta", scroll: false },
       ]}
     />
   );
@@ -106,9 +107,9 @@ export default async function MesasPage({
 
     return (
       <PageShell width="list">
-        <PageHeading map={{ theme: "mesas", seed: "mesas" }} code="S2" kicker="Sala 2 · Compañías y reclutamiento"
-          title="Mesas"
-          subtitle="Directorio de compañías y tablón de reclutamiento: encuentra mesa, jugadores o presenta la tuya."
+        <PageHeading map={{ theme: "mesas", seed: "mesas" }} kicker={SECTIONS.companias.description}
+          title="Compañías"
+          subtitle="Encuentra una compañía donde jugar, busca jugadores para la tuya o preséntala."
           icon="swords-emblem"
         >
           {tabNav}
@@ -204,10 +205,10 @@ export default async function MesasPage({
 
   return (
     <PageShell width="list">
-      <PageHeading map={{ theme: "mesas", seed: "mesas" }} code="S2" kicker="Sala 2 · Compañías y reclutamiento"
+      <PageHeading map={{ theme: "mesas", seed: "mesas" }} kicker={SECTIONS.companias.description}
         icon="swords-emblem"
-        title="Mesas"
-        subtitle="Directorio de compañías y tablón de reclutamiento: carteles de mesas que buscan jugadores y aventureros que buscan mesa."
+        title="Compañías"
+        subtitle="Carteles de compañías que buscan jugadores y de jugadores que buscan compañía."
       >
         {tabNav}
       </PageHeading>
@@ -224,9 +225,9 @@ export default async function MesasPage({
             {profile.role === "director" || profile.role === "admin" ? (
               <>
                 {" "}
-                o publica desde la{" "}
+                o publica desde{" "}
                 <Link href="/director" className="text-gold">
-                  Mesa del Director
+                  Dirigir
                 </Link>{" "}
                 si tu Compañía busca jugadores
               </>

@@ -76,7 +76,7 @@ export default async function ManageGroupPage({
   return (
     <div className="page-shell mx-auto max-w-7xl px-4 py-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/director" className="btn btn-ghost btn-sm">← Mesa del Director</Link>
+        <Link href="/director" className="btn btn-ghost btn-sm">← Dirigir</Link>
         <Link href={groupPublicPath(group.slug)} className="btn btn-ghost btn-sm">Ver página pública</Link>
       </div>
       <h1 className="title-tool mb-2 text-center text-3xl md:text-4xl">{group.name}</h1>

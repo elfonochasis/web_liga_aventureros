@@ -377,7 +377,7 @@ export default async function PlayerPage({
             <p className="subtitle-flavor mb-4">
               ¿Sin mesa cerca? Publica un cartel en el{" "}
               <Link href="/mesas?tab=recluta" className="text-gold">
-                tablón de reclutamiento
+                Compañías → Buscan jugadores
               </Link>{" "}
               y otros aventureros o Directores podrán contactarte.
             </p>
@@ -484,7 +484,7 @@ export default async function PlayerPage({
                 </form>
               )}
               {profile.role === "jugador" && latestRequest?.status === "pendiente" && (
-                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, la consola abrirá la Mesa del Director.</p>
+                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, verás «Dirigir» en la cabecera.</p>
               )}
               </div>
             </details>
@@ -492,9 +492,9 @@ export default async function PlayerPage({
 
           {(profile.role === "director" || profile.role === "admin") && (
             <div className="mt-4">
-              <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías desde tu mesa.</p>
+              <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías.</p>
               <Link href="/director" className="btn btn-mana inline-flex">
-                <Icon name="crossed-swords" /> Ir a la Mesa del Director
+                <Icon name="crossed-swords" /> Ir a Dirigir
               </Link>
             </div>
           )}

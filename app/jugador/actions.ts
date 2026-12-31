@@ -743,5 +743,5 @@ export async function requestDirector(fd: FormData) {
   revalidatePath(HOME);
   revalidatePath("/admin");
   revalidatePath("/admin/usuarios");
-  redirect(withMsg(HOME, "ok", "Solicitud enviada. Aparecerá en el Salón del Consejo para que el Gran Maestre decida."));
+  redirect(withMsg(HOME, "ok", "Solicitud enviada. Aparecerá en Administrar para que la organización decida."));
 }

@@ -224,8 +224,8 @@ export function DungeonCrumbs({ children, mode, loggedIn }: { children: ReactNod
             <span>{open ? "Cerrar plano" : "Plano"}</span>
           </button>
           {loggedIn ? (
-            <Link href="/cuenta#mazmorra" className="crumbs__btn" aria-label="Ajustes de la navegación por la mazmorra">
-              <Icon name="spell-book" size={18} />
+            <Link href="/cuenta#mazmorra" className="crumbs__btn" title="Ajustes de la navegación por la mazmorra">
+              <span>Ajustes</span>
             </Link>
           ) : null}
         </div>

@@ -1,3 +1,4 @@
+import { SECTIONS } from "@/lib/sections";
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/og-meta";
 import { Icon } from "@/components/Icon";
@@ -30,10 +31,10 @@ export default async function LeaguesPage() {
 
   return (
     <PageShell width="list">
-      <PageHeading map={{ theme: "ligas" }} code="S1" kicker="Sala 1 · Temporadas de juego"
+      <PageHeading map={{ theme: "ligas" }} kicker={SECTIONS.ligas.description}
         icon="knight-banner"
         title="Las Ligas"
-        subtitle="Convocatorias del Consejo de Robleda para las compañías del reino."
+        subtitle="Temporadas de juego abiertas, en curso y terminadas. Entra en una para inscribirte, ver sus aventuras y su clasificación."
       />
 
       <AdminActions

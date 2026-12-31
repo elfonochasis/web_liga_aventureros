@@ -13,7 +13,7 @@ export type AdminAction = {
  */
 export async function AdminActions({
   actions,
-  label = "Consejo",
+  label = "Administrar",
   className = "",
 }: {
   actions: AdminAction[];

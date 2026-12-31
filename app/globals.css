@@ -2148,7 +2148,7 @@ body {
   .crumbs-map__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .6rem; font-size: .9375rem; color: var(--color-muted-strong); }
   @media (max-width: 640px) {
     .crumbs { padding: .4rem .6rem; gap: .25rem; }
-    .crumbs__btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .crumbs__btn svg + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .crumbs__room { font-size: 1rem; padding-left: 1.75rem; }
     .crumbs__corridor { width: 1.25rem; }
   }

@@ -5,11 +5,13 @@
  */
 
 export type RoomId =
-  | "puerta" | "inicio" | "ligas" | "consejo" | "cronicas" | "gestas" | "mesas" | "fama"
-  | "criptas" | "director" | "tutorial" | "heroes" | "cuenta";
+  | "inicio" | "ligas" | "novedades" | "actividad" | "companias" | "tutorial" | "clasificacion"
+  | "caidos" | "administrar" | "entrar" | "heroes" | "dirigir" | "cuenta";
 
 /** Quién puede entrar: las salas privadas se dibujan cerradas para el resto. */
 export type RoomAccess = "todos" | "jugador" | "director" | "admin";
+
+import { SECTIONS, type SectionId } from "./sections.ts";
 
 export interface SiteRoom {
   id: RoomId;
@@ -25,64 +27,76 @@ export interface SiteRoom {
   access: RoomAccess;
 }
 
-/** Coordenadas en casillas, dibujadas a mano para que el plano se lea como un módulo. */
+const room = (id: RoomId, sec: SectionId, x: number, y: number, w: number, h: number, symbol: string, access: RoomAccess): SiteRoom => ({
+  id,
+  name: SECTIONS[sec].label,
+  label: SECTIONS[sec].label,
+  href: SECTIONS[sec].href,
+  x, y, w, h, symbol, access,
+});
+
+/**
+ * Coordenadas en casillas. El plano sigue la jerarquía del menú: el Inicio es el salón central,
+ * cada sección del menú sale de él y las subsecciones cuelgan de su sección. Así el camino más
+ * corto desde el Inicio es también la miga de pan.
+ */
 export const SITE_ROOMS: SiteRoom[] = [
-  { id: "consejo", name: "Salón del Consejo", label: "Consejo", href: "/admin", x: 15, y: 0, w: 4, h: 3, symbol: "throne", access: "admin" },
-  { id: "cronicas", name: "Crónicas", label: "Crónicas", href: "/cronicas", x: 6, y: 6, w: 5, h: 4, symbol: "bookcase", access: "todos" },
-  { id: "ligas", name: "Ligas", label: "Ligas", href: "/ligas", x: 14, y: 6, w: 6, h: 4, symbol: "statue-star", access: "todos" },
-  { id: "gestas", name: "Muro de gestas", label: "Gestas", href: "/gestas", x: 23, y: 6, w: 5, h: 4, symbol: "altar", access: "todos" },
-  { id: "mesas", name: "Mesas", label: "Mesas", href: "/mesas", x: 6, y: 13, w: 5, h: 5, symbol: "table-set-circle", access: "todos" },
-  { id: "inicio", name: "Gran salón", label: "Gran salón", href: "/", x: 14, y: 13, w: 6, h: 5, symbol: "fountain", access: "todos" },
-  { id: "fama", name: "Salón de la Fama", label: "Fama", href: "/fama", x: 23, y: 13, w: 5, h: 5, symbol: "chest", access: "todos" },
-  { id: "criptas", name: "Criptas", label: "Criptas", href: "/fama?tab=cementerio", x: 31, y: 13, w: 4, h: 5, symbol: "coffin-closed", access: "todos" },
-  { id: "director", name: "Mesa del Director", label: "Director", href: "/director", x: 5, y: 21, w: 5, h: 3, symbol: "table-long", access: "director" },
-  { id: "tutorial", name: "Tutorial", label: "Tutorial", href: "/tutorial", x: 11, y: 21, w: 3, h: 3, symbol: "light", access: "todos" },
-  { id: "puerta", name: "Puerta", label: "Puerta", href: "/login", x: 15, y: 21, w: 4, h: 3, symbol: "stairs", access: "todos" },
-  { id: "heroes", name: "Tus héroes", label: "Héroes", href: "/jugador", x: 23, y: 21, w: 5, h: 3, symbol: "bed", access: "jugador" },
-  { id: "cuenta", name: "Aposentos", label: "Cuenta", href: "/cuenta", x: 31, y: 21, w: 4, h: 3, symbol: "cask", access: "jugador" },
+  room("inicio", "inicio", 12, 11, 10, 7, "fountain", "todos"),
+  room("ligas", "ligas", 12, 4, 4, 4, "statue-star", "todos"),
+  room("novedades", "novedades", 18, 4, 5, 4, "bookcase", "todos"),
+  room("actividad", "actividad", 26, 4, 4, 4, "altar", "todos"),
+  room("companias", "companias", 4, 10, 5, 4, "table-set-circle", "todos"),
+  room("tutorial", "tutorial", 6, 15, 3, 3, "light", "todos"),
+  room("clasificacion", "clasificacion", 25, 10, 5, 4, "chest", "todos"),
+  room("caidos", "caidos", 33, 10, 4, 4, "coffin-closed", "todos"),
+  room("administrar", "administrar", 25, 15, 5, 3, "throne", "admin"),
+  room("entrar", "entrar", 11, 21, 4, 3, "stairs", "todos"),
+  room("heroes", "misHeroes", 16, 21, 4, 3, "bed", "jugador"),
+  room("dirigir", "dirigir", 21, 21, 4, 3, "table-long", "director"),
+  room("cuenta", "cuenta", 16, 27, 4, 3, "cask", "jugador"),
 ];
 
-/** Pasillos rectos de una casilla de ancho: [sala, sala, rectángulo en casillas]. */
+/** Pasillos rectos de una casilla de ancho: [sala, sala, rectángulo en casillas]. Forman un árbol desde el Inicio. */
 export const SITE_CORRIDORS: { a: RoomId; b: RoomId; x: number; y: number; w: number; h: number }[] = [
-  { a: "consejo", b: "ligas", x: 17, y: 3, w: 1, h: 3 },
-  { a: "ligas", b: "inicio", x: 17, y: 10, w: 1, h: 3 },
-  { a: "inicio", b: "puerta", x: 17, y: 18, w: 1, h: 3 },
-  { a: "cronicas", b: "ligas", x: 11, y: 8, w: 3, h: 1 },
-  { a: "ligas", b: "gestas", x: 20, y: 8, w: 3, h: 1 },
-  { a: "mesas", b: "inicio", x: 11, y: 15, w: 3, h: 1 },
-  { a: "inicio", b: "fama", x: 20, y: 15, w: 3, h: 1 },
-  { a: "fama", b: "criptas", x: 28, y: 15, w: 3, h: 1 },
-  { a: "mesas", b: "director", x: 8, y: 18, w: 1, h: 3 },
-  { a: "tutorial", b: "puerta", x: 14, y: 22, w: 1, h: 1 },
-  { a: "fama", b: "heroes", x: 25, y: 18, w: 1, h: 3 },
-  { a: "heroes", b: "cuenta", x: 28, y: 22, w: 3, h: 1 },
+  { a: "inicio", b: "ligas", x: 14, y: 8, w: 1, h: 3 },
+  { a: "inicio", b: "novedades", x: 20, y: 8, w: 1, h: 3 },
+  { a: "novedades", b: "actividad", x: 23, y: 6, w: 3, h: 1 },
+  { a: "inicio", b: "companias", x: 9, y: 12, w: 3, h: 1 },
+  { a: "inicio", b: "tutorial", x: 9, y: 16, w: 3, h: 1 },
+  { a: "inicio", b: "clasificacion", x: 22, y: 12, w: 3, h: 1 },
+  { a: "clasificacion", b: "caidos", x: 30, y: 12, w: 3, h: 1 },
+  { a: "inicio", b: "administrar", x: 22, y: 16, w: 3, h: 1 },
+  { a: "inicio", b: "entrar", x: 13, y: 18, w: 1, h: 3 },
+  { a: "inicio", b: "heroes", x: 18, y: 18, w: 1, h: 3 },
+  { a: "inicio", b: "dirigir", x: 21, y: 18, w: 1, h: 3 },
+  { a: "heroes", b: "cuenta", x: 18, y: 24, w: 1, h: 3 },
 ];
 
 const ROOM = new Map(SITE_ROOMS.map((r) => [r.id, r]));
 
 /** Prefijos de ruta → sala. El primero que encaje gana: los más concretos van antes. */
 const ROUTES: [string, RoomId][] = [
-  ["/fama?tab=cementerio", "criptas"],
-  ["/cementerio", "criptas"],
-  ["/admin", "consejo"],
-  ["/director", "director"],
+  ["/fama?tab=cementerio", "caidos"],
+  ["/cementerio", "caidos"],
+  ["/admin", "administrar"],
+  ["/director", "dirigir"],
   ["/jugador", "heroes"],
-  ["/heroes", "fama"],
+  ["/heroes", "clasificacion"],
   ["/cuenta", "cuenta"],
   ["/ligas", "ligas"],
-  ["/cronicas", "cronicas"],
-  ["/creditos", "cronicas"],
-  ["/gestas", "gestas"],
-  ["/mesas", "mesas"],
-  ["/companias", "mesas"],
-  ["/reclutamiento", "mesas"],
-  ["/grupos", "mesas"],
-  ["/fama", "fama"],
-  ["/rankings", "fama"],
+  ["/gestas", "actividad"],
+  ["/cronicas", "novedades"],
+  ["/creditos", "novedades"],
+  ["/mesas", "companias"],
+  ["/companias", "companias"],
+  ["/reclutamiento", "companias"],
+  ["/grupos", "companias"],
+  ["/fama", "clasificacion"],
+  ["/rankings", "clasificacion"],
   ["/tutorial", "tutorial"],
-  ["/login", "puerta"],
-  ["/registro", "puerta"],
-  ["/recuperar", "puerta"],
+  ["/login", "entrar"],
+  ["/registro", "entrar"],
+  ["/recuperar", "entrar"],
 ];
 
 /** Sala de una página. Las que no encajan en ninguna se quedan en el gran salón. */

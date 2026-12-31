@@ -14,7 +14,7 @@ import { directorLabel, fmtDate, fmtNum } from "@/lib/format";
 import { loadPendingDirectorRequests } from "@/lib/director-requests";
 import { groupPublicPath } from "@/lib/slugs";
 
-export const metadata: Metadata = { title: "Administración" };
+export const metadata: Metadata = { title: "Administrar" };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
@@ -96,7 +96,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <PageShell width="board">
-      <PageHeading title="Salón del Consejo" subtitle="Desde aquí el Gran Maestre gobierna la Liga." icon="crown" />
+      <PageHeading title="Administrar" subtitle="Ligas, usuarios, reglas, informes y crónicas de la Liga." icon="crown" />
       <AdminNav current="/admin" />
       <Flash ok={sp.ok} err={sp.err ?? pendingDirs.error ?? undefined} />
 

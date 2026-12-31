@@ -17,10 +17,10 @@ test("las salas no se pisan y cada pasillo une sus dos salas sin cruzar otras", 
   }
 });
 
-test("desde la puerta se llega a todas las salas", () => {
+test("desde el Inicio se llega a todas las salas, por su sección", () => {
   for (const r of SITE_ROOMS) {
-    const p = route("puerta", r.id);
-    assert.equal(p[0], "puerta");
+    const p = route("inicio", r.id);
+    assert.equal(p[0], "inicio");
     assert.equal(p.at(-1), r.id);
     for (let i = 1; i < p.length; i++)
       assert.ok(SITE_CORRIDORS.some((c) => (c.a === p[i - 1] && c.b === p[i]) || (c.b === p[i - 1] && c.a === p[i])), `${p[i - 1]}→${p[i]} sin pasillo`);
@@ -44,11 +44,19 @@ test("el camino dibujado va en tramos rectos y por dentro de salas y pasillos", 
 test("cada página cae en su sala", () => {
   assert.equal(roomForPath("/"), "inicio");
   assert.equal(roomForPath("/ligas/liga-otono-2025/aventuras/x"), "ligas");
-  assert.equal(roomForPath("/fama", "?tab=cementerio"), "criptas");
-  assert.equal(roomForPath("/fama"), "fama");
-  assert.equal(roomForPath("/grupos/los-cuervos"), "mesas");
+  assert.equal(roomForPath("/fama", "?tab=cementerio"), "caidos");
+  assert.equal(roomForPath("/fama"), "clasificacion");
+  assert.equal(roomForPath("/grupos/los-cuervos"), "companias");
+  assert.equal(roomForPath("/gestas"), "actividad");
   assert.equal(roomForPath("/jugador/heroes/nuevo"), "heroes");
-  assert.equal(roomForPath("/admin/reglas"), "consejo");
+  assert.equal(roomForPath("/admin/reglas"), "administrar");
   assert.equal(roomForPath("/ligaslarga"), "inicio");
   assert.equal(roomForPath("/no-existe"), "inicio");
+});
+
+test("las migas siguen el menú: subsecciones bajo su sección", () => {
+  assert.deepEqual(route("inicio", "actividad"), ["inicio", "novedades", "actividad"]);
+  assert.deepEqual(route("inicio", "caidos"), ["inicio", "clasificacion", "caidos"]);
+  assert.deepEqual(route("inicio", "ligas"), ["inicio", "ligas"]);
+  assert.deepEqual(route("inicio", "dirigir"), ["inicio", "dirigir"]);
 });
