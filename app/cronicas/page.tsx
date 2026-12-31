@@ -65,11 +65,11 @@ export default async function ChroniclesPage() {
                   <img
                     src={c.cover_url}
                     alt=""
-                    className="h-44 w-full shrink-0 border-2 border-black object-cover md:h-40 md:w-52"
+                    className="h-44 w-full shrink-0 border-2 border-stone-light object-cover md:h-40 md:w-52"
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="label !text-[#6b5328]">
+                  <p className="label !text-gold">
                     {fmtDate(c.published_at)}
                     {c.leagues && (
                       <>
@@ -84,8 +84,8 @@ export default async function ChroniclesPage() {
                     </div>
                   )}
                   <h3 className="!mt-2 !text-2xl md:!text-3xl">{c.title}</h3>
-                  {c.excerpt && <p className="mt-3 text-[#2b1d0e]/90">{c.excerpt}</p>}
-                  <p className="gothic mt-5 text-lg text-[#6e140c]">
+                  {c.excerpt && <p className="mt-3 text-ink">{c.excerpt}</p>}
+                  <p className="gothic mt-5 text-lg text-blood">
                     <Icon name="quill-ink" className="mr-2 inline-block" />
                     Leer la crónica
                   </p>

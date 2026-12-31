@@ -3,13 +3,13 @@ import { systemLabel, systemShortLabel, type GameSystemId, resolveGameSystem } f
 
 const LOGO: Record<GameSystemId, { src: string; width: number; height: number; alt: string }> = {
   aventuras: {
-    src: "/brand/logo-aventuras.png",
+    src: "/brand/logo-aventuras-tinta.webp",
     width: 1024,
     height: 373,
     alt: "Aventuras en la Marca del Este",
   },
   cronicas: {
-    src: "/brand/logo-cronicas.png",
+    src: "/brand/logo-cronicas-tinta.webp",
     width: 1024,
     height: 296,
     alt: "Crónicas de la Marca",

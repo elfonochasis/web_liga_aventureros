@@ -69,7 +69,7 @@ export function CatalogBrowse({
   }, [items, q, kind]);
 
   return (
-    <div className="flex flex-col gap-2 border-2 border-black bg-black/35 p-3">
+    <div className="flex flex-col gap-2 border-2 border-stone-light bg-ink/[0.04] p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-heading text-sm text-gold">{title}</p>
         <small className="text-muted">{hint}</small>
@@ -107,7 +107,7 @@ export function CatalogBrowse({
               ⋮⋮
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-bone">{it.name}</p>
+              <p className="text-sm leading-snug text-bone">{it.name}</p>
               <p className="text-xs text-muted">
                 {inventoryKindText(it.kind)}
                 {it.cost != null ? ` · ${it.cost} mo` : ""}

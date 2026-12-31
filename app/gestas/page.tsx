@@ -55,7 +55,7 @@ export default async function GestasWallPage({
 
   return (
     <PageShell width="list">
-      <PageHeading title="Muro de gestas" subtitle="Las hazañas que resonaron en la taberna.">
+      <PageHeading art="/mapas/armeria.webp" artPosition="center 40%" code="S5" kicker="Sala 5 · Lo que se cuenta en la taberna" title="Muro de gestas" subtitle="Las hazañas que resonaron en la taberna.">
         <div className="mt-3 flex justify-center">
           <ShareButtons
             url={absoluteUrl("/gestas")}

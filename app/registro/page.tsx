@@ -1,10 +1,10 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { safePath } from "@/lib/format";
 import { signUp } from "@/app/auth/actions";
 import { Flash, PageShell, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { Crest } from "@/components/Crest";
 
 export const metadata: Metadata = {
   title: "Unirse a la Liga",
@@ -22,14 +22,16 @@ export default async function RegisterPage({
   return (
     <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
-        <Crest size={56} />
+        <div className="page-plate w-full" aria-hidden>
+          <Image src="/mapas/puerta-demonios.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 88%" }} />
+        </div>
         <h1 className="title-tool mt-3 text-3xl">Firma en el Libro de la Liga</h1>
         <p className="subtitle-flavor mt-2">Regístrate gratis. Luego podrás unirte a una Compañía y forjar tu primer Héroe.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
       <Panel title="Nuevo aventurero" icon="quill-ink">
         {invited && (
-          <p className="mb-4 border border-gold/40 bg-black/30 p-3 text-sm text-bone">
+          <p className="mb-4 border border-gold/40 bg-ink/[0.04] p-3 text-sm text-bone">
             <strong className="text-gold">Te han invitado a una Compañía.</strong> Crea tu cuenta y te llevaremos directamente a
             unirte con tu código.
           </p>

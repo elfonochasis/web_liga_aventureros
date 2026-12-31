@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import type { EntryStatus, HeroStatus, LeagueStatus, ReportStatus } from "@/lib/types";
 import { entryStatusLabel, heroStatusLabel, leagueStatusLabel, reportStatusLabel } from "@/lib/format";
@@ -83,8 +84,19 @@ export function PageHeading({
   helpKey,
   level = 1,
   size = "tool",
+  art,
+  artPosition = "center",
+  code,
+  kicker,
 }: {
   title: string;
+  /** Mapa de cabecera (ruta en /mapas): la cabecera pasa a ser la portada de un módulo. */
+  art?: string;
+  artPosition?: string;
+  /** Código del módulo en la banda (p. ej. «S2»). Solo con `art`. */
+  code?: string;
+  /** Texto de la banda, a la derecha del código. Solo con `art`. */
+  kicker?: string;
   subtitle?: string;
   icon?: GameIconName;
   children?: ReactNode;
@@ -96,6 +108,25 @@ export function PageHeading({
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   const hero = size === "hero";
+  if (art) {
+    return (
+      <header className="module-cover mb-8">
+        <div className="module-cover__band">
+          {code ? <span className="module-cover__code">{code}</span> : null}
+          <span className="module-cover__kicker">{kicker ?? "La Liga de Aventureros"}</span>
+          {helpKey ? <SectionHelp helpKey={helpKey} className="module-cover__help" /> : null}
+        </div>
+        <div className="module-cover__title">
+          <Heading className="module-cover__h">{title}</Heading>
+          {subtitle && <p className="module-cover__sub">{subtitle}</p>}
+        </div>
+        <div className="module-cover__map" aria-hidden>
+          <Image src={art} alt="" fill priority sizes="(max-width: 1280px) 100vw, 1200px" style={{ objectPosition: artPosition }} />
+        </div>
+        {children ? <div className="module-cover__foot">{children}</div> : null}
+      </header>
+    );
+  }
   return (
     <header className={`page-heading-wrap text-center ${hero ? "mb-6 pt-4" : "mb-5 pt-2"}`}>
       {helpKey ? <SectionHelp helpKey={helpKey} className="page-heading-help" /> : null}
@@ -120,18 +151,6 @@ export function PageHeading({
       {subtitle && <p className={`subtitle-flavor mx-auto max-w-2xl ${hero ? "mt-3" : "mt-2"}`}>{subtitle}</p>}
       {children}
     </header>
-  );
-}
-
-export function Orb({ value, label, kind, icon }: { value: ReactNode; label: string; kind: "life" | "mana" | "gold" | "soul"; icon?: GameIconName }) {
-  return (
-    <div className="flex flex-col items-center">
-      <div className={`orb orb-${kind}`}>
-        {icon && <Icon name={icon} size={32} className="orb-icon" />}
-        <span className="orb-value">{value}</span>
-      </div>
-      <span className="orb-label">{label}</span>
-    </div>
   );
 }
 

@@ -16,14 +16,14 @@ export async function GET(req: Request) {
           flexDirection: "column",
           justifyContent: "center",
           padding: 64,
-          background: "#0b0908",
-          color: "#e4dcc8",
+          background: "#f4ecd9",
+          color: "#2b1e14",
           fontFamily: "serif",
         }}
       >
-        <div style={{ fontSize: 28, color: "#c8a85c", marginBottom: 16 }}>La Marca del Este</div>
-        <div style={{ fontSize: 56, color: "#f0d48a", lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>
-        <div style={{ fontSize: 28, marginTop: 24, color: "#c9bda6" }}>{subtitle}</div>
+        <div style={{ fontSize: 28, color: "#7c5a1c", marginBottom: 16 }}>La Marca del Este</div>
+        <div style={{ fontSize: 56, color: "#2b1e14", lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>
+        <div style={{ fontSize: 28, marginTop: 24, color: "#5a4936" }}>{subtitle}</div>
       </div>
     ),
     {

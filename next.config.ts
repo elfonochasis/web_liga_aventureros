@@ -25,7 +25,8 @@ const nextConfig: NextConfig = {
     // Las consultas (?v=) se listan explícitamente para no abrir el optimizador a URLs arbitrarias.
     localPatterns: [
       { pathname: "/brand/**", search: "" },
-      { pathname: "/brand/logia-aventureros.png", search: "?v=twotone2" },
+      { pathname: "/arte/**", search: "" },
+      { pathname: "/mapas/**", search: "" },
     ],
     formats: ["image/avif", "image/webp"],
   },

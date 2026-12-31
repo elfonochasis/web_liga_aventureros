@@ -112,7 +112,7 @@ export default async function ChroniclePage({ params }: { params: Promise<{ slug
       <article className="parchment">
         {c.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.cover_url} alt="" className="mb-5 w-full border-2 border-black" />
+          <img src={c.cover_url} alt="" className="mb-5 w-full border-2 border-stone-light" />
         )}
         <RichText text={c.body} dropCap />
       </article>

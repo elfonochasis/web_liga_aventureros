@@ -148,7 +148,7 @@ export function ShareMenu({
         <div
           id="share-menu-panel"
           ref={panel}
-          className={`share-menu__panel absolute z-[70] min-w-[12rem] border-2 border-stone-light bg-[#0b0908] p-2 shadow-[4px_4px_0_#000] ${
+          className={`share-menu__panel absolute z-[70] min-w-[12rem] border-2 border-stone-light bg-parchment p-2 shadow-[0_10px_30px_rgb(43_30_20/.18)] ${
             placeRight ? "right-0 left-auto" : "left-0 right-auto"
           } ${placeUp ? "bottom-full mb-2" : "mt-2"}`}
           style={menuMaxHeight != null ? { maxHeight: menuMaxHeight } : undefined}

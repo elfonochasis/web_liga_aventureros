@@ -273,7 +273,7 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
         <img
           src={previewUrl}
           alt=""
-          className={`border-2 border-black object-cover ${roundClass}`}
+          className={`border-2 border-stone-light object-cover ${roundClass}`}
           style={{ width: preview.w, height: preview.h }}
         />
       )}
@@ -282,7 +282,7 @@ export function ImageStudio({ kind, action, onPrepared, hiddenFields, label, cur
         ref={canvasRef}
         width={preview.w * 2}
         height={preview.h * 2}
-        className={`border-2 border-black bg-black touch-none ${roundClass} ${src ? "" : "hidden"}`}
+        className={`border-2 border-stone-light bg-stone-light touch-none ${roundClass} ${src ? "" : "hidden"}`}
         style={{ width: preview.w, height: preview.h, aspectRatio: `${aspect}` }}
         onPointerDown={(e) => {
           if (!src) return;

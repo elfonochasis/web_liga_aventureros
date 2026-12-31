@@ -101,7 +101,7 @@ export function HeroCombatStats({
           {weapons.map((w) => {
             const line = weaponCombatLine(system, hero, w);
             return (
-              <li key={w.id} className="border border-black/40 bg-[#0b0908] px-3 py-2">
+              <li key={w.id} className="border border-stone-light bg-parchment px-3 py-2">
                 <p className="font-semibold text-gold">{line.name}</p>
                 <p className="text-bone">
                   Ataque {line.attack} · Daño {line.damage} · Alcance {line.range}

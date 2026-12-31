@@ -1,7 +1,7 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
-import { Crest } from "@/components/Crest";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash, PageShell, Panel } from "@/components/ui";
 import { safePath } from "@/lib/format";
@@ -17,7 +17,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <PageShell width="auth">
       <div className="mb-5 flex flex-col items-center text-center">
-        <Crest size={56} />
+        <div className="page-plate w-full" aria-hidden>
+          <Image src="/mapas/puerta-demonios.webp" alt="" fill priority sizes="(max-width: 640px) 100vw, 480px" style={{ objectPosition: "center 88%" }} />
+        </div>
         <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
         <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>
       </div>
@@ -33,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <span>Contraseña</span>
             <input className="input" type="password" name="password" required autoComplete="current-password" />
           </label>
-          <SubmitButton className="mt-2 w-full" pendingText="Abriendo las puertas…">Entrar en la Liga</SubmitButton>
+          <SubmitButton variant="btn-blood" className="mt-2 w-full" pendingText="Abriendo las puertas…">Entrar en la Liga</SubmitButton>
         </form>
         <p className="mt-5 text-center text-sm text-muted">
           ¿Primera vez aquí? <Link href={next === "/jugador" ? "/registro" : `/registro?next=${encodeURIComponent(next)}`}>Crea tu cuenta de aventurero</Link>

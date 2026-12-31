@@ -281,12 +281,12 @@ export async function GET(req: Request) {
   const isHero = type === "hero" && !!id;
   const isGroup = type === "group" && !!id;
 
-  const frameBg = "linear-gradient(145deg, #241c16 0%, #0c0a08 48%, #1a100e 100%)";
-  const gold = "#f0d48a";
-  const goldDim = "#c8a85c";
-  const parchment = "#e4dcc8";
-  const muted = "#c9bda6";
-  const blood = "#8e140e";
+  const frameBg = "linear-gradient(145deg, #fbf6ea 0%, #f4ecd9 48%, #efe4cb 100%)";
+  const gold = "#2b1e14";
+  const goldDim = "#7c5a1c";
+  const parchment = "#2b1e14";
+  const muted = "#5a4936";
+  const blood = "#9b2c1c";
 
   return new ImageResponse(
     isHero ? (
@@ -298,7 +298,7 @@ export async function GET(req: Request) {
           background: frameBg,
           color: parchment,
           fontFamily: "Georgia, serif",
-          border: "14px solid #2a241d",
+          border: "14px solid #d6c49f",
           boxSizing: "border-box",
           position: "relative",
         }}
@@ -307,7 +307,7 @@ export async function GET(req: Request) {
           style={{
             position: "absolute",
             inset: 10,
-            border: "2px solid #a8843f",
+            border: "2px solid #9b2c1c",
             opacity: 0.55,
             display: "flex",
           }}
@@ -329,9 +329,9 @@ export async function GET(req: Request) {
                 display: "flex",
                 width: 280,
                 height: 340,
-                border: "4px solid #000",
-                boxShadow: "6px 6px 0 rgba(0,0,0,0.55), inset 0 0 0 2px #a8843f",
-                background: "#16130f",
+                border: "4px solid #a88f63",
+                boxShadow: "6px 6px 0 rgba(43,30,20,0.12), inset 0 0 0 2px #9b2c1c",
+                background: "#fbf6ea",
                 overflow: "hidden",
                 alignItems: "center",
                 justifyContent: "center",
@@ -347,7 +347,7 @@ export async function GET(req: Request) {
                   style={{ objectFit: "cover", width: "100%", height: "100%" }}
                 />
               ) : (
-                <div style={{ display: "flex", fontSize: 96, color: "#a8843f", fontWeight: 700, lineHeight: 1 }}>
+                <div style={{ display: "flex", fontSize: 96, color: "#9b2c1c", fontWeight: 700, lineHeight: 1 }}>
                   {heroInitial(card.title)}
                 </div>
               )}
@@ -367,9 +367,9 @@ export async function GET(req: Request) {
                       alignItems: "center",
                       flex: 1,
                       padding: "8px 6px",
-                      background: "#0b0908",
-                      border: "2px solid #000",
-                      boxShadow: "inset 1px 1px 0 #3a3229",
+                      background: "#f4ecd9",
+                      border: "2px solid #a88f63",
+                      boxShadow: "inset 1px 1px 0 #a88f63",
                     }}
                   >
                     <div style={{ display: "flex", fontSize: 13, color: goldDim, letterSpacing: 1 }}>{chip.label}</div>
@@ -388,8 +388,8 @@ export async function GET(req: Request) {
                       padding: "4px 8px",
                       fontSize: 15,
                       color: gold,
-                      background: "#0b0908",
-                      border: "2px solid #3a3229",
+                      background: "#f4ecd9",
+                      border: "2px solid #a88f63",
                     }}
                   >
                     {b}
@@ -462,9 +462,9 @@ export async function GET(req: Request) {
                       flex: 1,
                       minWidth: 0,
                       padding: "10px 4px",
-                      background: "#0b0908",
-                      border: "2px solid #000",
-                      boxShadow: "inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000",
+                      background: "#f4ecd9",
+                      border: "2px solid #a88f63",
+                      boxShadow: "inset 2px 2px 0 #a88f63, inset -2px -2px 0 #a88f63",
                     }}
                   >
                     <div style={{ display: "flex", fontSize: 14, color: goldDim, letterSpacing: 1 }}>{a.label}</div>
@@ -498,12 +498,12 @@ export async function GET(req: Request) {
                       alignItems: "center",
                       minWidth: 110,
                       padding: "10px 14px",
-                      background: "#0b0908",
-                      border: "2px solid #000",
-                      boxShadow: "inset 2px 2px 0 #3a3229, inset -2px -2px 0 #000",
+                      background: "#f4ecd9",
+                      border: "2px solid #a88f63",
+                      boxShadow: "inset 2px 2px 0 #a88f63, inset -2px -2px 0 #a88f63",
                     }}
                   >
-                    <div style={{ display: "flex", fontSize: 13, color: "#a8843f", letterSpacing: 1 }}>{s.label}</div>
+                    <div style={{ display: "flex", fontSize: 13, color: "#9b2c1c", letterSpacing: 1 }}>{s.label}</div>
                     <div style={{ display: "flex", fontSize: 28, color: gold, fontWeight: 700, lineHeight: 1.1 }}>{s.value}</div>
                   </div>
                 ))}
@@ -526,7 +526,7 @@ export async function GET(req: Request) {
           background: frameBg,
           color: parchment,
           fontFamily: "Georgia, serif",
-          border: "14px solid #2a241d",
+          border: "14px solid #d6c49f",
           boxSizing: "border-box",
           padding: 36,
           gap: 20,
@@ -539,9 +539,9 @@ export async function GET(req: Request) {
               width: 112,
               height: 112,
               flexShrink: 0,
-              border: "3px solid #000",
-              boxShadow: "4px 4px 0 rgba(0,0,0,0.5), inset 0 0 0 2px #a8843f",
-              background: "#16130f",
+              border: "3px solid #a88f63",
+              boxShadow: "4px 4px 0 rgba(43,30,20,0.12), inset 0 0 0 2px #9b2c1c",
+              background: "#fbf6ea",
               alignItems: "center",
               justifyContent: "center",
               overflow: "hidden",
@@ -551,7 +551,7 @@ export async function GET(req: Request) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={card.emblemUrl} alt="" width={112} height={112} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
             ) : (
-              <div style={{ display: "flex", fontSize: 48, color: "#a8843f", fontWeight: 700 }}>{heroInitial(card.title)}</div>
+              <div style={{ display: "flex", fontSize: 48, color: "#9b2c1c", fontWeight: 700 }}>{heroInitial(card.title)}</div>
             )}
           </div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, gap: 8 }}>
@@ -577,8 +577,8 @@ export async function GET(req: Request) {
                 flexDirection: "column",
                 alignItems: "center",
                 padding: "14px 20px",
-                background: "#0b0908",
-                border: "2px solid #a8843f",
+                background: "#f4ecd9",
+                border: "2px solid #9b2c1c",
                 flexShrink: 0,
               }}
             >
@@ -599,9 +599,9 @@ export async function GET(req: Request) {
                     display: "flex",
                     width: 118,
                     height: 118,
-                    border: "2px solid #000",
-                    boxShadow: "3px 3px 0 rgba(0,0,0,0.45), inset 0 0 0 1px #a8843f",
-                    background: "#16130f",
+                    border: "2px solid #a88f63",
+                    boxShadow: "3px 3px 0 rgba(43,30,20,0.12), inset 0 0 0 1px #9b2c1c",
+                    background: "#fbf6ea",
                     overflow: "hidden",
                     alignItems: "center",
                     justifyContent: "center",
@@ -617,7 +617,7 @@ export async function GET(req: Request) {
                       style={{ objectFit: "cover", width: "100%", height: "100%" }}
                     />
                   ) : (
-                    <div style={{ display: "flex", fontSize: 36, color: "#a8843f", fontWeight: 700 }}>{heroInitial(face.name)}</div>
+                    <div style={{ display: "flex", fontSize: 36, color: "#9b2c1c", fontWeight: 700 }}>{heroInitial(face.name)}</div>
                   )}
                 </div>
               ))}
@@ -642,10 +642,10 @@ export async function GET(req: Request) {
           flexDirection: "column",
           justifyContent: "flex-end",
           padding: 56,
-          background: "linear-gradient(165deg, #1a1410 0%, #0b0908 55%, #120e0c 100%)",
+          background: "linear-gradient(165deg, #1a1410 0%, #f4ecd9 55%, #120e0c 100%)",
           color: parchment,
           fontFamily: "Georgia, serif",
-          border: "16px solid #2a241d",
+          border: "16px solid #d6c49f",
         }}
       >
         <div style={{ display: "flex", fontSize: 22, color: goldDim, marginBottom: 12, letterSpacing: 2 }}>{card.eyebrow}</div>

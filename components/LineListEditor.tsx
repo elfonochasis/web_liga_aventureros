@@ -50,7 +50,7 @@ export function LineListEditor({
           {lines.map((line, i) => (
             <li
               key={`${line}-${i}`}
-              className="flex flex-wrap items-center gap-2 border border-stone-light bg-black/30 px-2 py-1.5"
+              className="flex flex-wrap items-center gap-2 border border-stone-light bg-ink/[0.04] px-2 py-1.5"
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData("text/plain", String(i));
@@ -66,7 +66,7 @@ export function LineListEditor({
               <span className="cursor-grab select-none text-muted" aria-hidden>
                 ⋮⋮
               </span>
-              <span className="min-w-0 flex-1 text-sm text-bone">{line}</span>
+              <span className="min-w-0 flex-1 basis-48 text-sm text-bone">{line}</span>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, i - 1)} aria-label="Subir">
                 ↑
               </button>

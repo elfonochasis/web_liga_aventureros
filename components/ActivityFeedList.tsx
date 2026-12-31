@@ -25,7 +25,7 @@ export function ActivityFeedList({
   return (
     <ul className="flex flex-col">
       {items.map((ev) => (
-        <li key={ev.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+        <li key={ev.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             {ev.kind && kindLabels ? <span className="label">{kindLabels[ev.kind] ?? ev.kind}</span> : null}
             <Link href={safePath(ev.url_path, fallbackHref)} className="text-lg font-semibold">

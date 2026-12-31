@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, type GameIconName } from "./Icon";
-import { parseLeagueSlugFromPath } from "@/lib/nav/league-path";
 
 export interface HudLink {
   href: string;
@@ -12,18 +11,18 @@ export interface HudLink {
   title: string;
   text: string;
   post?: boolean;
+  /** Acción principal (p. ej. «Unirse»): se pinta como botón de rúbrica. */
+  primary?: boolean;
 }
 
-/** Path + query para resaltar tabs y cerrar el sheet al cambiar solo `?tab=`. */
+/** Path + query para resaltar la sección activa y cerrar el menú al navegar. */
 function useClientLocation() {
   const [loc, setLoc] = useState({ pathname: "/", search: "" });
 
   useEffect(() => {
-    const sync = () =>
-      setLoc({ pathname: window.location.pathname, search: window.location.search });
+    const sync = () => setLoc({ pathname: window.location.pathname, search: window.location.search });
     sync();
-    const onPop = () => sync();
-    window.addEventListener("popstate", onPop);
+    window.addEventListener("popstate", sync);
     const wrap =
       (fn: History["pushState"]) =>
       (...args: Parameters<History["pushState"]>) => {
@@ -36,7 +35,7 @@ function useClientLocation() {
     window.history.pushState = wrap(push);
     window.history.replaceState = wrap(replace);
     return () => {
-      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("popstate", sync);
       window.history.pushState = push;
       window.history.replaceState = replace;
     };
@@ -45,39 +44,15 @@ function useClientLocation() {
   return loc;
 }
 
-
-function lobbySplit(lobbyLeft: HudLink[]): { primary: HudLink[]; more: HudLink[] } {
-  return { primary: lobbyLeft.slice(0, 4), more: lobbyLeft.slice(4) };
-}
-
 /**
- * Consola inferior de navegación (sin cuenta: eso vive en AccountCorner).
+ * Navegación principal. Escritorio: enlaces de texto en la cabecera superior.
+ * Móvil: barra de pestañas inferior con cuatro destinos y «Más».
+ * La cuenta (avisos, menú, interruptor de vista) vive en AccountCorner.
  */
-export function HudBar({
-  lobbyLeft,
-  right,
-  idle,
-  orbs,
-}: {
-  lobbyLeft: HudLink[];
-  right: HudLink[];
-  idle: { title: string; text: string };
-  orbs: { left: { value: string; label: string; hint?: string }; right: { value: string; label: string; hint?: string } };
-}) {
+export function HudBar({ sections, personal }: { sections: HudLink[]; personal: HudLink[] }) {
   const { pathname, search } = useClientLocation();
-  const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [leagueName, setLeagueName] = useState<string | null>(null);
 
-  const leagueSlug = useMemo(() => parseLeagueSlugFromPath(pathname), [pathname]);
-  const inLeague = !!leagueSlug;
-
-  const { primary: leftPrimary, more: leftMore } = useMemo(() => {
-    // En el hub de liga las secciones viven en LeagueTabs; el HUD queda global.
-    return lobbySplit(lobbyLeft);
-  }, [leagueSlug, lobbyLeft]);
-
-  // Cierra al navegar (incluye solo cambio de ?tab=).
   useEffect(() => setMenuOpen(false), [pathname, search]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
@@ -85,64 +60,25 @@ export function HudBar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!leagueSlug) {
-      setLeagueName(null);
-      return;
-    }
-    let cancelled = false;
-    fetch(`/api/leagues/by-slug?slug=${encodeURIComponent(leagueSlug)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (!cancelled && j?.name) setLeagueName(String(j.name));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [leagueSlug]);
-
-  const shown = info ?? (inLeague && leagueName ? { title: leagueName, text: "Estás en el hub de esta liga" } : idle);
-
   const isActive = (href: string) => {
-    const pathOnly = href.split("?")[0];
-    if (pathOnly === "/") return pathname === "/";
-    if (href.includes("?tab=")) {
-      const tab = new URLSearchParams(href.split("?")[1]).get("tab");
-      const curRaw = new URLSearchParams(search).get("tab") || "resumen";
-      const cur = curRaw === "reglas" || curRaw === "heroes" ? "resumen" : curRaw;
-      return (
-        pathname.startsWith(pathOnly) &&
-        (tab === "resumen" ? cur === "resumen" || !search.includes("tab=") : cur === tab)
-      );
-    }
-    // Hub resumen sin ?tab=
-    if (pathOnly.startsWith("/ligas/") && pathOnly !== "/ligas" && !href.includes("?")) {
-      const curRaw = new URLSearchParams(search).get("tab");
-      const onResumen = !curRaw || curRaw === "resumen" || curRaw === "reglas" || curRaw === "heroes";
-      return pathname === pathOnly && onResumen;
-    }
-    return pathname.startsWith(pathOnly);
+    const path = href.split("?")[0];
+    return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
   };
 
-  const hoverHandlers = (l: HudLink) => ({
-    onMouseEnter: () => setInfo({ title: l.title, text: l.text }),
-    onFocus: () => setInfo({ title: l.title, text: l.text }),
-    onMouseLeave: () => setInfo(null),
-    onBlur: () => setInfo(null),
-  });
-
-  const renderBtn = (l: HudLink, opts?: { compact?: boolean; menuItem?: boolean }) => {
-    const handlers = opts?.compact ? {} : hoverHandlers(l);
-    const cls = `hud-btn ${isActive(l.href) ? "is-active" : ""}`;
-    const iconSize = opts?.compact ? 32 : 16;
-    const itemRole = opts?.menuItem ? "menuitem" : undefined;
+  const item = (l: HudLink, cls: string, iconSize: number, showIcon = true) => {
+    const active = isActive(l.href);
+    const className = `${cls}${active ? " is-active" : ""}${l.primary ? " is-primary" : ""}`;
+    const body = (
+      <>
+        {showIcon ? <Icon name={l.icon} size={iconSize} /> : null}
+        <span className={`${cls.split(" ").pop()}__label`}>{l.label}</span>
+      </>
+    );
     if (l.post) {
       return (
         <form key={l.href + l.label} action={l.href} method="post" className="contents">
-          <button type="submit" className={cls} aria-label={l.title} title={l.text} role={itemRole} {...handlers}>
-            <Icon name={l.icon} size={iconSize} />
-            <span className="hud-btn-label">{l.label}</span>
+          <button type="submit" className={className} title={l.text}>
+            {body}
           </button>
         </form>
       );
@@ -151,114 +87,50 @@ export function HudBar({
       <Link
         key={l.href + l.label}
         href={l.href}
-        scroll={!l.href.includes("?tab=")}
-        className={cls}
-        aria-label={l.title}
+        className={className}
         title={l.text}
-        role={itemRole}
+        aria-current={active ? "page" : undefined}
         onClick={() => setMenuOpen(false)}
-        {...handlers}
       >
-        <Icon name={l.icon} size={iconSize} />
-        <span className="hud-btn-label">{l.label}</span>
+        {body}
       </Link>
     );
   };
 
-  const moreToggle = (controlsId: string, compact?: boolean) => (
-    <button
-      type="button"
-      className={`hud-btn ${menuOpen ? "is-active" : ""}`}
-      aria-expanded={menuOpen}
-      aria-controls={controlsId}
-      aria-haspopup="menu"
-      aria-label={menuOpen ? "Cerrar más destinos" : "Más destinos"}
-      onMouseEnter={() => !compact && setInfo({ title: "Más", text: "Otros destinos de la consola" })}
-      onFocus={() => !compact && setInfo({ title: "Más", text: "Otros destinos de la consola" })}
-      onMouseLeave={() => !compact && setInfo(null)}
-      onBlur={() => !compact && setInfo(null)}
-      onClick={() => setMenuOpen((v) => !v)}
-    >
-      <Icon name="stone-tablet" size={compact ? 32 : 16} />
-      <span className="hud-btn-label">Más</span>
-    </button>
-  );
-
-  const mobilePrimary = leftPrimary.slice(0, 3);
+  // Móvil: Inicio, las dos secciones más usadas y lo personal (Héroes o Entrar). El resto, en «Más».
+  const tabs = [sections[0], sections[1], sections[2], personal[0]].filter(Boolean) as HudLink[];
+  const rest = [...sections.slice(3), ...personal.slice(1)];
 
   return (
-    <nav className="hud" aria-label="Navegación principal">
-      <div className="hud-compact">
+    <>
+      <nav className="topnav" aria-label="Secciones">
+        <div className="topnav__sections">{sections.slice(1).map((l) => item(l, "topnav__link", 16, false))}</div>
+        <div className="topnav__personal">{personal.map((l) => item(l, l.primary ? "btn btn-blood btn-sm topnav__cta" : "topnav__link", 16))}</div>
+      </nav>
+
+      <nav className="tabbar" aria-label="Navegación principal">
         {menuOpen && (
           <>
-            <button type="button" className="hud-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />
-            <div className="hud-sheet" id="hud-sheet-mobile">
-              <p className="hud-sheet-title">
-                {idle.title} <span className="text-muted">· {idle.text}</span>
-              </p>
-              {inLeague && (
-                <p className="mb-2 text-center text-sm text-gold">Liga: {leagueName ?? leagueSlug}</p>
-              )}
-              <div className="hud-sheet-grid">
-                {[...leftMore, ...leftPrimary.slice(3), ...right].map((l) => renderBtn(l, { compact: true }))}
-              </div>
-              <button type="button" className="hud-btn hud-sheet-more" onClick={() => setMenuOpen(false)}>
-                Cerrar
-              </button>
+            <button type="button" className="tabbar__backdrop" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />
+            <div className="tabbar__sheet" id="tabbar-sheet">
+              {rest.map((l) => item(l, "tabbar__sheet-link", 24))}
             </div>
           </>
         )}
-        <div className="hud-compact-row">
-          {mobilePrimary.map((l) => renderBtn(l, { compact: true }))}
-          {right[0] && renderBtn(right[0], { compact: true })}
-          {moreToggle("hud-sheet-mobile", true)}
+        <div className="tabbar__row">
+          {tabs.map((l) => item(l, "tabbar__tab", 24))}
+          <button
+            type="button"
+            className={`tabbar__tab${menuOpen ? " is-active" : ""}`}
+            aria-expanded={menuOpen}
+            aria-controls="tabbar-sheet"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <Icon name="stone-tablet" size={24} />
+            <span className="tabbar__tab__label">Más</span>
+          </button>
         </div>
-      </div>
-
-      <div className="hud-inner">
-        <div className="hud-orb" title={orbs.left.hint ?? orbs.left.label}>
-          <div className="orb orb-life">
-            <span className="orb-value">{orbs.left.value}</span>
-          </div>
-          <span className="hud-orb-label">{orbs.left.label}</span>
-        </div>
-
-        <div className="hud-buttons hud-buttons--left">
-          {leftPrimary.map((l) => renderBtn(l))}
-          {leftMore.length > 0 && (
-            <div className="hud-more">
-              {moreToggle("hud-sheet-desktop")}
-              {menuOpen && (
-                <>
-                  <button
-                    type="button"
-                    className="hud-sheet-backdrop hud-sheet-backdrop--desktop"
-                    aria-label="Cerrar más"
-                    onClick={() => setMenuOpen(false)}
-                  />
-                  <div className="hud-flyout" id="hud-sheet-desktop" role="menu">
-                    {leftMore.map((l) => renderBtn(l, { menuItem: true }))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="hud-info" aria-live="polite">
-          <p className="hud-info-title">{shown.title}</p>
-          <p className="hud-info-text">{shown.text}</p>
-        </div>
-
-        <div className="hud-buttons hud-buttons--right">{right.map((l) => renderBtn(l))}</div>
-
-        <div className="hud-orb" title={orbs.right.hint ?? orbs.right.label}>
-          <div className="orb orb-mana">
-            <span className="orb-value">{orbs.right.value}</span>
-          </div>
-          <span className="hud-orb-label">{orbs.right.label}</span>
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }

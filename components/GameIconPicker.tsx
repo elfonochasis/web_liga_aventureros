@@ -54,7 +54,7 @@ export function GameIconPicker({
         placeholder="Buscar icono (game-icons)…"
         autoComplete="off"
       />
-      <ul className="grid max-h-48 grid-cols-6 gap-1 overflow-y-auto border-2 border-black bg-black/40 p-2 sm:grid-cols-8 md:grid-cols-10">
+      <ul className="grid max-h-48 grid-cols-6 gap-1 overflow-y-auto border-2 border-stone-light bg-ink/[0.06] p-2 sm:grid-cols-8 md:grid-cols-10">
         {filtered.map((n) => (
           <li key={n}>
             <button

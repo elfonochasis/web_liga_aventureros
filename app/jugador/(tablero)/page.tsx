@@ -326,11 +326,11 @@ export default async function PlayerPage({
             <ul className="mb-6 flex flex-col gap-3">
               {groups.map((g) => (
                 <li key={g.id} className="flex items-center justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <Link href={groupPublicPath(g.slug)} className="font-heading">{g.name}</Link>
                     {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
                   </div>
-                  <details className="fold">
+                  <details className="fold shrink-0">
                     <summary className="fold__summary">
                       <span className="text-sm text-muted">Salir</span>
                     </summary>

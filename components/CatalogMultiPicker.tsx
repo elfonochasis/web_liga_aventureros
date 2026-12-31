@@ -108,7 +108,7 @@ export function CatalogMultiPicker({
       </div>
 
       <div
-        className="mt-2 max-h-48 overflow-y-auto border-2 border-black bg-black/40 p-2"
+        className="mt-2 max-h-48 overflow-y-auto border-2 border-stone-light bg-ink/[0.06] p-2"
         role="group"
         aria-label={`Listado de ${label.toLowerCase()}`}
       >

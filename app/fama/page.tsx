@@ -111,12 +111,12 @@ export default async function FamaPage({
     return (
       <div className="graveyard min-h-screen">
         <PageShell width="list">
-          <PageHeading
+          <PageHeading art="/mapas/criptas.webp" artPosition="center 45%" code="S4" kicker="Sala 4 · Las criptas"
             title="Salón de la Fama"
             subtitle="Clasificación por gestas y memoria de quienes no volvieron del camino."
           >
             {tabNav}
-            <Icon name="graveyard" size={48} className="mx-auto mb-2 mt-3 text-[#9fb0c4] opacity-80" />
+            <Icon name="graveyard" size={48} className="mx-auto mb-2 mt-3 text-ash opacity-80" />
             <div className="flex justify-center gap-6" aria-hidden>
               <span className="candle" />
               <span className="candle" />
@@ -146,21 +146,21 @@ export default async function FamaPage({
             {fallen.map((f) => (
               <Link key={f.id} href={heroPublicPath(f.slug)} className="card-link">
                 <article className="tomb">
-                  <Icon name="grim-reaper" size={32} className="mx-auto mb-1 text-[#a9a499]" />
+                  <Icon name="grim-reaper" size={32} className="mx-auto mb-1 text-muted-strong" />
                   <p className="tomb-rip">R.I.P.</p>
                   <p className="tomb-name">{f.name}</p>
-                  <p className="text-sm text-[#bdb8ac]">
+                  <p className="text-sm text-muted-strong">
                     {[f.ancestry, f.class].filter(Boolean).join(" ")} · nivel {f.level}
                   </p>
-                  <p className="mt-2 text-xs tracking-widest text-[#a9a499]">
+                  <p className="mt-2 text-xs tracking-widest text-muted-strong">
                     {/* created_at es el alta en la web, no el nacimiento del héroe. */}
                     Cayó en {fmtDate(f.died_at, { month: "short", year: "numeric" })}
                   </p>
-                  <div className="mx-auto my-3 h-[2px] w-2/3 bg-[#3f3d39]" />
-                  {f.death_cause && <p className="text-sm text-[#e3dfd5]">{f.death_cause}</p>}
-                  {f.adventure_title && <p className="mt-1 text-xs text-[#a9a499]">en «{f.adventure_title}»</p>}
+                  <div className="mx-auto my-3 h-[2px] w-2/3 bg-stone-light" />
+                  {f.death_cause && <p className="text-sm text-ink">{f.death_cause}</p>}
+                  {f.adventure_title && <p className="mt-1 text-xs text-muted-strong">en «{f.adventure_title}»</p>}
                   {f.epitaph && <p className="tomb-epitaph mt-3">"{f.epitaph}"</p>}
-                  <p className="mt-4 text-xs text-[#9a958a]">
+                  <p className="mt-4 text-xs text-muted-strong">
                     {f.group_name ? `${f.group_name} · ` : ""}jugado por {f.player_name}
                   </p>
                 </article>
@@ -185,7 +185,7 @@ export default async function FamaPage({
   if (!league) {
     return (
       <PageShell width="read">
-        <PageHeading
+        <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
           title="Salón de la Fama"
           subtitle="El Salón ordena compañías y héroes según gestas, enemigos y botín de cada liga."
           icon="laurels-trophy"
@@ -207,7 +207,7 @@ export default async function FamaPage({
 
   return (
     <PageShell width="list">
-      <PageHeading
+      <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
         title="Salón de la Fama"
         subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
         icon="laurels-trophy"

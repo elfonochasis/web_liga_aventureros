@@ -66,16 +66,12 @@ const getHomeData = cachedPublic("home", async () => {
   };
 });
 
-function MenuItem({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <Link href={href}>
-        <Icon name="pentacle" size={32} className="sel" />
-        {children}
-        <Icon name="pentacle" size={32} className="sel" />
-      </Link>
-    </li>
-  );
+/** Código de módulo para la cubierta: iniciales de la liga y año de inicio («LI-27»). */
+function leagueCode(l: Pick<League, "name" | "starts_on">) {
+  const words = l.name.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w) && w !== "Marca");
+  const initials = words.slice(0, 2).map((w) => w[0]).join("") || "L";
+  const year = l.starts_on ? l.starts_on.slice(2, 4) : "";
+  return year ? `${initials}-${year}` : initials;
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
@@ -86,63 +82,88 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      {/* Pantalla de título: logo de la iniciativa + menú en un solo primer viewport */}
-      <section className="mx-auto flex max-w-4xl flex-col items-center px-4 pb-6 pt-6 text-center">
+      {/* Portada: la cubierta de un módulo clásico con el mapa de la temporada. */}
+      <section className="mx-auto max-w-6xl px-3 pt-4 sm:px-4 sm:pt-6">
         {(sp.ok || sp.err) && (
-          <div className="motion-rise mb-6 w-full max-w-xl text-left">
+          <div className="mb-4">
             <Flash ok={sp.ok} err={sp.err} />
           </div>
         )}
-        <div className="brand-logo-wrap motion-rise">
-          {/* Asset blanco sobre transparente (sin CSS invert); ?v evita caché del PNG antiguo. */}
-          <Image
-            src="/brand/logia-aventureros.png?v=twotone2"
-            alt="Logia de Aventureros de La Marca del Este"
-            width={1024}
-            height={484}
-            priority
-            className="brand-logo h-auto w-full max-w-[min(72vw,260px)] sm:max-w-[300px]"
-            sizes="(max-width: 640px) 92vw, 560px"
-          />
+        <div className="cover">
+          <div className="cover__band">
+            <span className="cover__code">{featured ? leagueCode(featured) : "LA"}</span>
+            <span className="cover__kicker">{featured ? featured.name : "La Marca del Este"}</span>
+            {featured && (
+              <span className="cover__status">
+                <LeagueStatusBadge status={featured.status} />
+              </span>
+            )}
+          </div>
+          <div className="cover__title">
+            <h1>
+              La Liga de <span>Aventureros</span>
+            </h1>
+            <p>
+              Juego organizado para compañías de <em>Aventuras</em> y <em>Crónicas de la Marca del Este</em>.
+            </p>
+          </div>
+          <div className="cover__map">
+            <Image src="/mapas/calavera.webp" alt="" fill priority sizes="(max-width: 1152px) 100vw, 1120px" style={{ objectPosition: "center 32%" }} />
+            {featured && (
+              <p className="cover__stamp">
+                <span>Del {fmtDate(featured.starts_on)}</span>
+                <b>al {fmtDate(featured.ends_on)}</b>
+              </p>
+            )}
+          </div>
+          <div className="cover__foot">
+            <p className="cover__note">Para compañías de aventureros · una temporada, muchas mesas</p>
+            <div className="cover__actions">
+              {profile ? (
+                <Link href="/jugador" className="btn btn-blood">
+                  <Icon name="visored-helm" size={18} /> Mis héroes
+                </Link>
+              ) : (
+                <Link href="/registro" className="btn btn-blood">
+                  <Icon name="quill-ink" size={18} /> Unirse a la Liga
+                </Link>
+              )}
+              <Link href={featured ? `/ligas/${featured.slug}` : "/ligas"} className="btn">
+                {featured ? "Ver la liga" : "Ver las ligas"}
+              </Link>
+            </div>
+          </div>
         </div>
-        <h1 className="title-tool mt-3 text-2xl motion-rise sm:text-3xl">La Marca del Este · Liga de Aventureros</h1>
-        <p className="mt-3 max-w-xl text-left text-sm leading-relaxed text-bone motion-rise motion-rise-delay-1 sm:text-center sm:text-base">
-          Marcador y memoria de la Liga: las compañías inscriben héroes, juegan misiones puntuadas y dejan constancia de las gestas.
-        </p>
-        {!profile && (
-          <p className="mt-4 max-w-md text-sm text-muted-strong motion-rise motion-rise-delay-2">
-            Para empezar:{" "}
-            <Link href="/registro" className="t-unique">
-              crea tu cuenta
-            </Link>
-            , pide el código a tu mesa (o mira el{" "}
-            <Link href="/mesas?tab=recluta" className="t-unique">
-              tablón de reclutamiento
-            </Link>
-            ) y forja tu héroe.
-          </p>
-        )}
-        {/* Menú de título: pocas entradas primarias; el resto vive en la consola inferior. */}
-        <ul className="main-menu mt-4 motion-rise motion-rise-delay-2">
-          {profile ? <MenuItem href="/jugador">Mis héroes</MenuItem> : <MenuItem href="/registro">Unirse a la Liga</MenuItem>}
-          <MenuItem href="/ligas">Ligas</MenuItem>
-          <MenuItem href="/fama">Salón de la Fama</MenuItem>
-          <MenuItem href="/mesas">Mesas</MenuItem>
-          <MenuItem href="/tutorial">Tutorial</MenuItem>
-          <MenuItem href="/cronicas">Crónicas</MenuItem>
-          <MenuItem href="/gestas">Muro de gestas</MenuItem>
-        </ul>
-        {featured && (
-          <p className="mt-3 motion-rise motion-rise-delay-2">
-            <Link href={`/ligas/${featured.slug}`} className="btn btn-sm">
-              {featured.name}
-            </Link>
-            <span className="ml-3 align-middle text-sm text-muted-strong">
-              <LeagueStatusBadge status={featured.status} />
-            </span>
-          </p>
-        )}
       </section>
+
+      {!profile && (
+        <section className="mx-auto max-w-6xl px-4 pt-10" aria-labelledby="como-empezar">
+          <h2 id="como-empezar" className="encounters__title">Primeros encuentros</h2>
+          <ol className="encounters">
+            <li>
+              <span className="encounters__n">1</span>
+              <div>
+                <Link href="/registro" className="encounters__t">Crea tu cuenta</Link>
+                <p>Un correo y una contraseña bastan.</p>
+              </div>
+            </li>
+            <li>
+              <span className="encounters__n">2</span>
+              <div>
+                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una mesa</Link>
+                <p>Pide el código a tu director o busca en el tablón de reclutamiento.</p>
+              </div>
+            </li>
+            <li>
+              <span className="encounters__n">3</span>
+              <div>
+                <Link href="/tutorial" className="encounters__t">Forja tu héroe</Link>
+                <p>El asistente te guía paso a paso con las reglas del manual.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+      )}
 
       {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
       <div className="mx-auto max-w-4xl px-4">
@@ -156,7 +177,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 pb-12">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-12">
 
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="flex flex-col gap-8 lg:col-span-2">
@@ -189,7 +210,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               {chronicles.length === 0 && <Empty>Todavía no hay Crónicas publicadas. El Consejo irá contando la campaña en esta sección.</Empty>}
               <ul className="flex flex-col">
                 {chronicles.map((c) => (
-                  <li key={c.id} className="border-b-2 border-black py-3 shadow-[0_1px_0_#2a241d] last:border-0 last:shadow-none">
+                  <li key={c.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <Link href={`/cronicas/${c.slug}`} className="text-lg font-semibold">{c.title}</Link>
                       <span className="text-sm text-muted">{fmtDate(c.published_at)}</span>

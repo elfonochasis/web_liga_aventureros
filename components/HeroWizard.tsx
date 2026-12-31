@@ -630,8 +630,8 @@ export function HeroWizard({
                   type="button"
                   disabled={leagueLocked && league?.game_system !== opt.id}
                   aria-pressed={system === opt.id}
-                  className={`border border-stone-light bg-black/25 p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                    system === opt.id ? "border-gold bg-black/45" : "hover:border-gold/60"
+                  className={`border border-stone-light bg-ink/[0.04] p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                    system === opt.id ? "border-gold bg-ink/[0.06]" : "hover:border-gold/60"
                   }`}
                   onClick={() => {
                     if (leagueLocked) return;
@@ -756,7 +756,7 @@ export function HeroWizard({
                   ))}
                 </div>
                 {speciesDef && (
-                  <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
+                  <div className="mt-3 border border-gold-dark/50 bg-ink/[0.04] p-3">
                     <p className="font-heading text-gold-bright">Rasgos de {speciesDef.name}</p>
                     {speciesDef.notes && <p className="mt-1 text-sm text-bone">{speciesDef.notes}</p>}
                     <TraitList title="Rasgos" items={speciesDef.traits ?? []} />
@@ -833,7 +833,7 @@ export function HeroWizard({
                 );
               })()}
               {classDef && (
-                <div className="mt-3 border border-gold-dark/50 bg-black/30 p-3">
+                <div className="mt-3 border border-gold-dark/50 bg-ink/[0.04] p-3">
                   <p className="font-heading text-gold-bright">Habilidades de {classDef.name}</p>
                   {classDef.notes && <p className="mt-1 text-sm text-bone">{classDef.notes}</p>}
                   <TraitList title="Rasgos y poderes" items={classDef.features ?? []} />
@@ -932,7 +932,7 @@ export function HeroWizard({
                         key={p.id}
                         type="button"
                         aria-pressed={packId === p.id}
-                        className={`border border-stone-light p-3 text-left ${packId === p.id ? "border-gold bg-black/40" : ""}`}
+                        className={`border border-stone-light p-3 text-left ${packId === p.id ? "border-gold bg-ink/[0.06]" : ""}`}
                         onClick={() => selectPack(p)}
                       >
                         <p className="font-heading text-gold">{p.name}</p>
@@ -986,7 +986,7 @@ export function HeroWizard({
                     <span className="text-gold">{remaining}</span>
                   </p>
                 </div>
-                <div className="h-2 w-full bg-black">
+                <div className="h-2 w-full bg-stone-light">
                   <div
                     className="h-full bg-gold"
                     style={{ width: `${gold > 0 ? Math.min(100, (spent / gold) * 100) : 0}%` }}
