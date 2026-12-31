@@ -62,7 +62,7 @@
 }
 
 /* Unlayered: @layer components cannot override :root --hud-h. */
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   :root { --hud-h: 68px; --account-corner-h: 56px; }
 }
 
@@ -674,7 +674,7 @@
 
   /* ---------------------------------------------------------- móvil: barra de pestañas inferior */
   .tabbar { display: none; }
-  @media (max-width: 1023px) {
+  @media (max-width: 1199px) {
     .topbar { gap: .5rem; padding-left: calc(10px + env(safe-area-inset-left, 0px)); padding-right: calc(6px + env(safe-area-inset-right, 0px)); }
     .topbar__logo { width: 52px; }
     .topbar__name { font-size: 1.0625rem; }
@@ -1915,7 +1915,7 @@
 
 @layer components {
   /* Escritorio estrecho: la cuenta pasa a iconos para que las secciones quepan en una fila. */
-  @media (min-width: 1024px) and (max-width: 1365px) {
+  @media (min-width: 1200px) and (max-width: 1439px) {
     .topbar { gap: .75rem; }
     .topbar__name { font-size: 1.0625rem; }
     .topbar__name small { display: none; }
@@ -1928,7 +1928,7 @@
 }
 
 @layer components {
-  @media (max-width: 1023px) {
+  @media (max-width: 1199px) {
     .topbar__brand { min-width: 0; flex-shrink: 1; }
     .topbar__name { min-width: 0; }
     .account-corner .view-mode-switch button { padding: .25rem .45rem; min-height: 2.75rem; }
@@ -2040,4 +2040,45 @@ body {
   .module-cover__help .section-help__btn { background: transparent; color: var(--paper-2); border-color: rgb(251 246 234 / .6); }
   .module-cover__help .section-help__btn:hover, .module-cover__help .section-help__btn[aria-expanded="true"] { background: var(--paper-2); color: var(--ink); }
   .module-cover__help .section-help__pop { color: var(--ink); }
+}
+
+/* ---------------------------------------------------------- texto largo y cortes (revisión de desbordes) */
+@layer components {
+  /* Los botones y estados no parten palabras: «Expulsar» nunca sale como «Exp/uls/ar». */
+  .btn, .badge, .hud-btn, .topnav__link, .tabbar__tab, .quiet-tab, .league-tab, button { overflow-wrap: normal; word-break: normal; }
+  /* Nombres sin espacios (jugadores, héroes, compañías) parten donde haga falta en vez de salirse. */
+  .panel, .parchment, .table-rpg td, .module-cover__title, .cover__title, .dialog-box, li, dd { overflow-wrap: anywhere; }
+  /* Un aviso con texto suelto, sin icono, es un párrafo y no una fila flex. */
+  .dialog-box:not(:has(> .dialog-icon)) { display: block; }
+  /* La inicial del retrato escala con el retrato (hay retratos de 16 px). */
+  .portrait { container-type: inline-size; }
+  .portrait-initial { font-size: min(4rem, 62cqw); line-height: 1; }
+
+  @media (max-width: 760px) {
+    /* Banda de la cubierta: el nombre de la liga baja a su propia línea. */
+    .cover__kicker { order: 3; flex-basis: 100%; }
+    .cover__status { margin-left: auto; }
+  }
+}
+
+@layer components {
+  /* Casillas y radios: en fila con su texto, y el texto en caja normal (no como etiqueta de campo). */
+  .field:has(> input[type="checkbox"]), .field:has(> input[type="radio"]) { flex-direction: row; align-items: center; gap: .6rem; }
+  .field:has(> input[type="checkbox"]) > span, .field:has(> input[type="radio"]) > span {
+    font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink);
+  }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--rubric); width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+}
+
+@layer components {
+  /* Un botón no encoge por debajo de su texto (salvo que no quepa ni la fila entera). */
+  .btn { min-width: min(max-content, 100%); }
+}
+
+@layer components {
+  /* Pie de la cubierta de sala: pestañas centradas que nunca se salen por la izquierda. */
+  .module-cover__foot { justify-content: safe center; }
+  .module-cover__foot > * { max-width: 100%; min-width: 0; }
+  .module-cover__foot .quiet-tabs:not(.section-tabs) { flex-wrap: wrap; justify-content: safe center; }
+  .module-cover__foot .quiet-tabs:not(.section-tabs) .quiet-tab { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; }
 }

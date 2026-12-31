@@ -66,7 +66,7 @@ export function LineListEditor({
               <span className="cursor-grab select-none text-muted" aria-hidden>
                 ⋮⋮
               </span>
-              <span className="min-w-0 flex-1 text-sm text-bone">{line}</span>
+              <span className="min-w-0 flex-1 basis-48 text-sm text-bone">{line}</span>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(i, i - 1)} aria-label="Subir">
                 ↑
               </button>

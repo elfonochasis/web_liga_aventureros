@@ -107,7 +107,7 @@ export function CatalogBrowse({
               ⋮⋮
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-bone">{it.name}</p>
+              <p className="text-sm leading-snug text-bone">{it.name}</p>
               <p className="text-xs text-muted">
                 {inventoryKindText(it.kind)}
                 {it.cost != null ? ` · ${it.cost} mo` : ""}

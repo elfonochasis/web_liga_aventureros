@@ -12,8 +12,8 @@ for (const n of names) {
   const body = all[n]?.body;
   if (!body) throw new Error(`falta ${n}`);
   out[n] = [...body.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join(" ")
-    // 1 decimal sobra a 512 unidades: el sprite pesa casi la mitad.
-    .replace(/-?\d*\.\d+/g, (x) => String(Math.round(Number(x) * 10) / 10));
+    // 2 decimales; el espacio delante evita que «.04.5» quede como «00.5» y se coma una coordenada.
+    .replace(/-?\d*\.\d+/g, (x) => " " + (Math.round(Number(x) * 100) / 100));
 }
 // Sprite estático: una descarga cacheada en vez de 140 KB de paths en el JS del cliente.
 const symbols = Object.entries(out).map(([n, d]) => `<symbol id="${n}" viewBox="0 0 512 512"><path d="${d}"/></symbol>`).join("");

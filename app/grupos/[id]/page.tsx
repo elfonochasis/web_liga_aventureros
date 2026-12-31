@@ -164,7 +164,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                   <Link key={hero.id} href={heroPublicPath(hero.slug)} className="card-link text-center" title={`${hero.name} · ${[hero.ancestry, hero.class].filter(Boolean).join(" ")}`}>
                     <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} />
                     <div className={`hp-bar ${hp}`}><span style={{ width: "100%" }} /></div>
-                    <p className={`mt-1 truncate font-semibold ${tone}`}>{hero.name}</p>
+                    <p className={`mt-1 line-clamp-2 font-semibold leading-tight ${tone}`} title={hero.name}>{hero.name}</p>
                     <p className="text-xs text-muted">{hero.class ?? "—"} · nv {hero.level}</p>
                   </Link>
                 );

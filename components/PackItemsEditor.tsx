@@ -165,7 +165,7 @@ export function PackItemsEditor({
                     ⋮⋮
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-bone">{row.name}</p>
+                    <p className="text-sm leading-snug text-bone">{row.name}</p>
                     <p className="text-xs text-muted">
                       {inventoryKindText(row.kind)}
                       {row.catalog_id ? "" : " · a medida"}

@@ -16,7 +16,7 @@ function BarChart({ rows, label }: { rows: { name: string; value: number }[]; la
     <div className="flex flex-col gap-2" aria-label={label}>
       {rows.map((r) => (
         <div key={r.name} className="grid grid-cols-[8rem_1fr_3rem] items-center gap-2 text-sm">
-          <span className="truncate text-muted">{r.name}</span>
+          <span className="line-clamp-2 text-muted" title={r.name}>{r.name}</span>
           <div className="h-3 bg-stone-light">
             <div className="h-full bg-gold" style={{ width: `${(r.value / max) * 100}%` }} />
           </div>

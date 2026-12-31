@@ -237,7 +237,7 @@ export function RewardsEditor({
 
                 {row.kind === "item" && (
                   <>
-                    <span className="min-w-0 flex-1 truncate text-sm text-bone">
+                    <span className="min-w-0 flex-1 text-sm leading-snug text-bone">
                       {row.name}
                       {row.catalog_id ? (
                         <span className="ml-2 text-xs text-muted">
