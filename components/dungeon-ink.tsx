@@ -44,7 +44,7 @@ export function InkDefs({ id, cell }: { id: string; cell: number }) {
  * así no quedan juntas donde un pasillo entra en una sala.
  */
 export function InkFloorplan({ id, cell, shapes }: { id: string; cell: number; shapes: Rect[] }) {
-  const px = (n: number) => n * cell;
+  const px = (n: number) => Math.round(n * cell * 10) / 10; // sin ruido de coma flotante en el HTML
   return (
     <>
       <g fill={`url(#${id}-h)`}>

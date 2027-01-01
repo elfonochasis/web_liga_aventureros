@@ -10,7 +10,8 @@ for f in sorted(glob.glob(src+'*.webp')):
     im=Image.open(f).convert('RGBA'); bg=Image.new('RGBA',im.size,'white'); bg.alpha_composite(im)
     g=np.array(bg.convert('L').resize((im.width*4,im.height*4),Image.LANCZOS))<128
     bm=potrace.Bitmap(~g); path=bm.trace(turdsize=4,alphamax=1.0,opticurve=True,opttolerance=0.2)
-    s=lambda p: f"{p.x/4:.1f} {p.y/4:.1f}"
+    n=lambda v: f"{round(v, 1) + 0:g}"  # «50.0» → «50», «-0.0» → «0»
+    s=lambda p: f"{n(p.x/4)} {n(p.y/4)}"
     d=[]
     for c in path:
         d.append("M"+s(c.start_point))

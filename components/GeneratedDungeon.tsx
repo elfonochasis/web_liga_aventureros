@@ -47,7 +47,7 @@ export function GeneratedDungeon({
   const r = rng(s ^ 0x5bd1e995);
   const t = THEMES[theme];
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)];
-  const px = (n: number) => n * CELL;
+  const px = (n: number) => Math.round(n * CELL * 10) / 10;
   const pad = 1.5;
   const b = plan.bounds;
   const id = `gd${s.toString(36)}`;
