@@ -4,7 +4,7 @@ import { InkDefs, InkFloorplan, Sym, SymbolDefs } from "./dungeon-ink";
 import { SITE_CELL as CELL, SITE_CORRIDORS, SITE_ROOMS, SITE_VIEWBOX, type RoomAccess } from "@/lib/site-dungeon";
 
 /**
- * Plano estático de la web como mazmorra (se dibuja en el servidor, sin JS).
+ * Plano de la web como mazmorra. Se carga aparte, solo al abrir «Plano» (ver DungeonCrumbs).
  * Las salas privadas a las que el visitante no puede entrar salen con la puerta cerrada.
  */
 export function SiteDungeonMap({ access }: { access: Record<RoomAccess, boolean> }) {

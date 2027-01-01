@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Icon } from "./Icon";
 import { useClientLocation } from "@/lib/use-client-location";
-import { SITE_CELL as CELL, SITE_ROOMS, SITE_VIEWBOX, roomCenter, roomForPath, route, routePoints, type RoomId } from "@/lib/site-dungeon";
+import { SITE_CELL as CELL, SITE_ROOMS, SITE_VIEWBOX, roomCenter, roomForPath, route, routePoints, type RoomAccess, type RoomId } from "@/lib/site-dungeon";
+
+/** El plano completo (símbolos incluidos) solo se descarga al abrirlo o al mostrar intención. */
+const loadMap = () => import("./SiteDungeonMap").then((m) => m.SiteDungeonMap);
+const SiteDungeonMap = dynamic(loadMap);
 
 type Pt = { x: number; y: number };
 
@@ -90,7 +95,7 @@ function useTitleLabel(key: string) {
  * con el héroe (círculo rojo) en la sala donde está y el rastro discontinuo por los pasillos.
  * Se amplía al plano completo de la web, con el rastro de toda la visita.
  */
-export function DungeonCrumbs({ children, mode, loggedIn }: { children: ReactNode; mode: "franja" | "plano"; loggedIn: boolean }) {
+export function DungeonCrumbs({ access, mode, loggedIn }: { access: Record<RoomAccess, boolean>; mode: "franja" | "plano"; loggedIn: boolean }) {
   const { pathname, search } = useClientLocation();
   const [trail, setTrail] = useState<RoomId[]>([]);
   const trailRef = useRef<RoomId[]>([]);
@@ -219,7 +224,7 @@ export function DungeonCrumbs({ children, mode, loggedIn }: { children: ReactNod
           )}
         </ol>
         <div className="crumbs__tools">
-          <button type="button" className="crumbs__btn" onClick={toggle} aria-expanded={open} aria-controls="plano-mazmorra">
+          <button type="button" className="crumbs__btn" onClick={toggle} onPointerEnter={loadMap} onFocus={loadMap} aria-expanded={open} aria-controls="plano-mazmorra">
             <Icon name="treasure-map" size={18} />
             <span>{open ? "Cerrar plano" : "Plano"}</span>
           </button>
@@ -234,7 +239,7 @@ export function DungeonCrumbs({ children, mode, loggedIn }: { children: ReactNod
         <div id="plano-mazmorra" className="crumbs-map">
           <div className="crumbs-map__plan">
             <style>{[...visited].map((id) => `.crumbs-map [data-room="${id}"] .dg-floor{fill:var(--hm-visited)}`).join("")}</style>
-            {children}
+            <SiteDungeonMap access={access} />
             <svg viewBox={SITE_VIEWBOX} className="crumbs-map__layer" aria-hidden="true" focusable="false">
               {settled && <path d={settled} className="hero-map__trail" />}
               {walking && walking.done.length > 1 && <path d={toPath(walking.done)} className="hero-map__trail" />}

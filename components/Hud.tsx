@@ -5,7 +5,6 @@ import Link from "next/link";
 import { SECTIONS } from "@/lib/sections";
 import { DungeonCrumbs } from "./DungeonCrumbs";
 import { DUNGEON_NAV_COOKIE, parseDungeonNav } from "@/lib/dungeon-nav";
-import { SiteDungeonMap } from "./SiteDungeonMap";
 import { roleLabel } from "@/lib/format";
 import { AccountCorner } from "./AccountCorner";
 import { HudBar, type HudLink } from "./HudBar";
@@ -94,9 +93,11 @@ export async function Hud() {
       <AccountCorner user={user} unreadNotifs={unreadNotifs} />
     </header>
     {dungeonNav !== "off" && (
-      <DungeonCrumbs mode={dungeonNav} loggedIn={!!profile}>
-        <SiteDungeonMap access={{ todos: true, jugador: !!profile, director: canDirector, admin: profile?.role === "admin" }} />
-      </DungeonCrumbs>
+      <DungeonCrumbs
+        mode={dungeonNav}
+        loggedIn={!!profile}
+        access={{ todos: true, jugador: !!profile, director: canDirector, admin: profile?.role === "admin" }}
+      />
     )}
     </>
   );
