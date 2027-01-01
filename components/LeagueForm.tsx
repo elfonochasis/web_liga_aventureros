@@ -92,7 +92,7 @@ export function LeagueFormBasicFields({ league }: { league?: Partial<League> }) 
             </option>
           ))}
         </select>
-        <small>«En preparación» solo lo ve el Consejo.</small>
+        <small>«En preparación» solo lo ve la organización.</small>
       </label>
       <label className="field">
         <span>Inicio</span>
@@ -186,7 +186,7 @@ export function LeagueFormFields({
             </option>
           ))}
         </select>
-        <small>«En preparación» solo lo ve el Consejo.</small>
+        <small>«En preparación» solo lo ve la organización.</small>
       </label>
       <label className="field">
         <span>Formato</span>

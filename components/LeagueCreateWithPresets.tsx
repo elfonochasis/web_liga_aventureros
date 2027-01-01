@@ -82,7 +82,7 @@ export function LeagueCreateWithPresets({
           ))}
         </select>
         {presetId && (
-          <small>{presets.find((p) => p.id === presetId)?.description ?? "Plantilla del Consejo."}</small>
+          <small>{presets.find((p) => p.id === presetId)?.description ?? "Plantilla de la organización."}</small>
         )}
       </label>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, type GameIconName } from "./Icon";
+import { useClientLocation } from "@/lib/use-client-location";
 
 export interface HudLink {
   href: string;
@@ -13,43 +14,16 @@ export interface HudLink {
   post?: boolean;
   /** Acción principal (p. ej. «Unirse»): se pinta como botón de rúbrica. */
   primary?: boolean;
-}
-
-/** Path + query para resaltar la sección activa y cerrar el menú al navegar. */
-function useClientLocation() {
-  const [loc, setLoc] = useState({ pathname: "/", search: "" });
-
-  useEffect(() => {
-    const sync = () => setLoc({ pathname: window.location.pathname, search: window.location.search });
-    sync();
-    window.addEventListener("popstate", sync);
-    const wrap =
-      (fn: History["pushState"]) =>
-      (...args: Parameters<History["pushState"]>) => {
-        const ret = fn.apply(window.history, args);
-        queueMicrotask(sync);
-        return ret;
-      };
-    const push = window.history.pushState.bind(window.history);
-    const replace = window.history.replaceState.bind(window.history);
-    window.history.pushState = wrap(push);
-    window.history.replaceState = wrap(replace);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.history.pushState = push;
-      window.history.replaceState = replace;
-    };
-  }, []);
-
-  return loc;
+  /** Otras rutas que cuentan como esta sección (p. ej. Novedades cubre /cronicas y /gestas). */
+  match?: string[];
 }
 
 /**
  * Navegación principal. Escritorio: enlaces de texto en la cabecera superior.
  * Móvil: barra de pestañas inferior con cuatro destinos y «Más».
- * La cuenta (avisos, menú, interruptor de vista) vive en AccountCorner.
+ * La cuenta (avisos y menú) vive en AccountCorner.
  */
-export function HudBar({ sections, personal }: { sections: HudLink[]; personal: HudLink[] }) {
+export function HudBar({ sections, personal, more = [] }: { sections: HudLink[]; personal: HudLink[]; /** Solo en «Más» del móvil. */ more?: HudLink[] }) {
   const { pathname, search } = useClientLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -60,13 +34,13 @@ export function HudBar({ sections, personal }: { sections: HudLink[]; personal: 
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const isActive = (href: string) => {
-    const path = href.split("?")[0];
-    return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+  const isActive = (l: HudLink) => {
+    const paths = l.match ?? [l.href.split("?")[0]];
+    return paths.some((path) => (path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`)));
   };
 
   const item = (l: HudLink, cls: string, iconSize: number, showIcon = true) => {
-    const active = isActive(l.href);
+    const active = isActive(l);
     const className = `${cls}${active ? " is-active" : ""}${l.primary ? " is-primary" : ""}`;
     const body = (
       <>
@@ -99,7 +73,7 @@ export function HudBar({ sections, personal }: { sections: HudLink[]; personal: 
 
   // Móvil: Inicio, las dos secciones más usadas y lo personal (Héroes o Entrar). El resto, en «Más».
   const tabs = [sections[0], sections[1], sections[2], personal[0]].filter(Boolean) as HudLink[];
-  const rest = [...sections.slice(3), ...personal.slice(1)];
+  const rest = [...sections.slice(3), ...personal.slice(1), ...more];
 
   return (
     <>

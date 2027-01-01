@@ -48,8 +48,8 @@ export function shareGesta(opts: {
 
 export function shareGestasWall(): SharePayload {
   return pack(
-    "Muro de gestas",
-    ["Gestas validadas de la Liga de Aventureros.", "Lee lo que las mesas han dejado escrito.", SIGN].join("\n"),
+    "Actividad de la Liga",
+    ["Lo último de la Liga de Aventureros: gestas validadas, héroes nuevos y caídos.", SIGN].join("\n"),
   );
 }
 

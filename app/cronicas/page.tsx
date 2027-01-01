@@ -1,3 +1,5 @@
+import { SECTIONS } from "@/lib/sections";
+import { NewsTabs } from "@/components/NewsTabs";
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
@@ -10,7 +12,7 @@ import { fmtDate } from "@/lib/format";
 import { SystemSeal } from "@/components/SystemSeal";
 
 export const metadata: Metadata = socialMetadata({
-  title: "Crónicas",
+  title: "Novedades",
   description:
     "Diario de crónicas de la Liga de Aventureros: lo que ocurrió en cada liga de La Marca del Este.",
   path: "/cronicas",
@@ -33,10 +35,13 @@ export default async function ChroniclesPage() {
   return (
     <PageShell width="read">
       <PageHeading
-        icon="scroll-unfurled"
-        title="Crónicas de la Liga"
-        subtitle="Relatos del reino, fechados y firmados por quien los vivió."
-      />
+        map={{ theme: "cronicas", seed: "novedades" }}
+        kicker={SECTIONS.novedades.description}
+        title="Novedades"
+        subtitle="Crónicas de la Liga: noticias, relatos de cada temporada y anuncios de la organización."
+      >
+        <NewsTabs current="cronicas" />
+      </PageHeading>
 
       <AdminActions
         className="mb-8 justify-center motion-rise motion-rise-delay-2"

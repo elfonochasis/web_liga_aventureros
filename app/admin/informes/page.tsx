@@ -33,7 +33,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
 
   return (
     <div className="page-shell mx-auto max-w-7xl px-4 py-6">
-      <PageHeading title="Informes de misión" icon="tied-scroll" subtitle="El Gran Maestre puede validar, reabrir o anular cualquier informe. Anular revierte niveles, bajas, PX y oro." />
+      <PageHeading title="Informes de misión" icon="tied-scroll" subtitle="La organización puede validar, reabrir o anular cualquier informe. Anular revierte niveles, bajas, PX y oro." />
       <AdminNav current="/admin/informes" />
       <Flash ok={sp.ok} err={sp.err} />
 

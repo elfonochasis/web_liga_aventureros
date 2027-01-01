@@ -1,3 +1,5 @@
+import { SECTIONS } from "@/lib/sections";
+import { NewsTabs } from "@/components/NewsTabs";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { Empty, PageHeading, PageShell, Panel } from "@/components/ui";
@@ -9,7 +11,7 @@ import { shareGestasWall } from "@/lib/share-copy";
 import { socialMetadata } from "@/lib/og-meta";
 
 export const metadata: Metadata = socialMetadata({
-  title: "Muro de gestas",
+  title: "Actividad · Novedades",
   description: "Últimas hazañas de la Liga de Aventureros en La Marca del Este.",
   path: "/gestas",
 });
@@ -24,7 +26,7 @@ const KIND_LABELS: Record<string, string> = {
 
 const FILTERS = [
   { href: "/gestas", label: "Todo", kind: "" },
-  { href: "/gestas?kind=report_validated", label: "Gestas", kind: "report_validated" },
+  { href: "/gestas?kind=report_validated", label: "Informes", kind: "report_validated" },
   { href: "/gestas?kind=hero_created", label: "Héroes", kind: "hero_created" },
   { href: "/gestas?kind=hero_fallen", label: "Caídos", kind: "hero_fallen" },
   { href: "/gestas?kind=league_opened", label: "Ligas", kind: "league_opened" },
@@ -55,7 +57,8 @@ export default async function GestasWallPage({
 
   return (
     <PageShell width="list">
-      <PageHeading art="/mapas/armeria.webp" artPosition="center 40%" code="S5" kicker="Sala 5 · Lo que se cuenta en la taberna" title="Muro de gestas" subtitle="Las hazañas que resonaron en la taberna.">
+      <PageHeading map={{ theme: "cronicas", seed: "novedades" }} kicker={SECTIONS.novedades.description} title="Novedades" subtitle="Actividad: lo último que ha pasado en la Liga, de informes validados a héroes caídos.">
+        <NewsTabs current="actividad" />
         <div className="mt-3 flex justify-center">
           <ShareButtons
             url={absoluteUrl("/gestas")}

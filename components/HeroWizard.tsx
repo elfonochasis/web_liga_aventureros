@@ -924,7 +924,7 @@ export function HeroWizard({
                   Esta Liga asigna un pack fijo de equipo: elige uno de la lista (no hay tienda libre en la forja).
                 </p>
                 {!availablePacks.length ? (
-                  <p className="dialog-box err text-sm" role="alert">No hay packs activos para tu clase. Avisa al Consejo.</p>
+                  <p className="dialog-box err text-sm" role="alert">No hay packs activos para tu clase. Avisa a la organización.</p>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {availablePacks.map((p) => (

@@ -64,7 +64,7 @@ export async function requestAccountDeletion(fd: FormData) {
   }
   revalidatePath(CUENTA);
   revalidatePath(ADMIN);
-  redirect(withMsg(CUENTA, "ok", "Solicitud de borrado enviada. El Consejo la revisará."));
+  redirect(withMsg(CUENTA, "ok", "Solicitud de borrado enviada. La organización la revisará."));
 }
 
 export async function decideAccountDeletion(fd: FormData) {

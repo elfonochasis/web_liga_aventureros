@@ -268,7 +268,7 @@ export default async function PlayerPage({
           {(rateReports.length > 0 || leaguesEnded.length > 0) && (
             <Panel title={`Valoraciones pendientes (${Math.min(rateReports.length, 3) + Math.min(leaguesEnded.length, 2)})`} icon="quill-ink">
               <p className="mb-3 text-sm text-muted">
-                Tu nota del 1 al 5 ayuda al Consejo a pulir Aventuras y ligas. Abre la que quieras valorar.
+                Tu nota del 1 al 5 ayuda a la organización a pulir Aventuras y ligas. Abre la que quieras valorar.
               </p>
               <div className="rows">
                 {rateReports.slice(0, 3).map((r) => (
@@ -377,7 +377,7 @@ export default async function PlayerPage({
             <p className="subtitle-flavor mb-4">
               ¿Sin mesa cerca? Publica un cartel en el{" "}
               <Link href="/mesas?tab=recluta" className="text-gold">
-                tablón de reclutamiento
+                Compañías → Buscan jugadores
               </Link>{" "}
               y otros aventureros o Directores podrán contactarte.
             </p>
@@ -452,12 +452,12 @@ export default async function PlayerPage({
               </summary>
               <div className="pt-3">
               <p className="subtitle-flavor mb-4">
-                Si vas a fundar una Compañía, validar Héroes e inscribirla en una Liga, solicita aquí el rango de Director. El Gran Maestre revisará tu petición.
+                Si vas a fundar una Compañía, validar Héroes e inscribirla en una Liga, solicita aquí el rango de Director. La organización revisará tu petición.
               </p>
               {latestRequest?.status === "pendiente" && (
                 <p className="dialog-box mb-4">
                   <span className="dialog-icon">Liga:</span>
-                  <span>Tu solicitud está {directorRequestStatusLabel.pendiente.toLowerCase()} ante el Gran Maestre.</span>
+                  <span>Tu solicitud está {directorRequestStatusLabel.pendiente.toLowerCase()} ante la organización.</span>
                 </p>
               )}
               {latestRequest?.status === "rechazada" && (
@@ -484,7 +484,7 @@ export default async function PlayerPage({
                 </form>
               )}
               {profile.role === "jugador" && latestRequest?.status === "pendiente" && (
-                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, la consola abrirá la Mesa del Director.</p>
+                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, verás «Dirigir» en la cabecera.</p>
               )}
               </div>
             </details>
@@ -492,9 +492,9 @@ export default async function PlayerPage({
 
           {(profile.role === "director" || profile.role === "admin") && (
             <div className="mt-4">
-              <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías desde tu mesa.</p>
+              <p className="subtitle-flavor mb-4">Ya puedes dirigir compañías.</p>
               <Link href="/director" className="btn btn-mana inline-flex">
-                <Icon name="crossed-swords" /> Ir a la Mesa del Director
+                <Icon name="crossed-swords" /> Ir a Dirigir
               </Link>
             </div>
           )}

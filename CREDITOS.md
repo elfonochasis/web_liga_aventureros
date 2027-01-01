@@ -1,18 +1,13 @@
 # Créditos
 
-## Mapas (`public/mapas/`)
+## Planos de mazmorra
 
-Mapas de mazmorra de **Dyson Logos**, bajo su licencia libre de uso comercial con atribución. Teñidos a tinta parda y reducidos para la web.
+Todos los planos de la web se generan para la Liga con código propio, sin mapas de terceros:
 
-| Archivo | Mapa | Dónde | Fuente |
-|---|---|---|---|
-| `calavera.webp` | Skull Maze of Akhmer | Portada | [dysonlogos.blog](https://dysonlogos.blog/2021/03/04/skull-maze-of-akhmer-the-visage-in-the-mist/) |
-| `salas-prohibidas.webp` | Forbidden Halls | Ligas | [dysonlogos.blog](https://dysonlogos.blog/2021/02/11/forbidden-halls/) |
-| `salones-largos.webp` | The Long Halls of Taqash-Thesk | Mesas | [dysonlogos.blog](https://dysonlogos.blog/2023/03/30/release-the-kraken-on-the-long-halls-of-taqash-thesk/) |
-| `heroes-perdidos.webp` | The Halls of Lost Heroes | Salón de la Fama | [dysonlogos.blog](https://dysonlogos.blog/2023/09/08/the-halls-of-lost-heroes/) |
-| `criptas.webp` | The Undercrofts of Githaleon | Cementerio | [dysonlogos.blog](https://dysonlogos.blog/2021/07/15/the-undercrofts-of-githaleon/) |
-| `armeria.webp` | Black Armoury of the Mad King | Muro de gestas | [dysonlogos.blog](https://dysonlogos.blog/2019/05/03/armoury/) |
-| `puerta-demonios.webp` | Gateway of the Twin Demons | Entrar y registro | [dysonlogos.blog](https://dysonlogos.blog/2023/02/15/gateway-of-the-twin-demons/) |
+- Cubiertas de la portada y de cada sala, Entrar y Registro: `components/GeneratedDungeon.tsx` sobre el generador `lib/dungeon.ts`.
+- Plano de la web y migas de pan: `components/SiteDungeonMap.tsx` y `lib/site-dungeon.ts`.
+
+Lo único ajeno son los símbolos clásicos de mazmorra (puertas, escaleras, ataúdes, mesas, cofres…): [Classic Dungeon Map Symbols](https://markgosbell.itch.io/classic-dungeon-map-symbols), de Mark Gosbell. CC0. Vectorizados con potrace (`scripts/vectorize-dungeon-symbols.py`) en `lib/dungeon-symbols.ts`.
 
 ## Ornamentos
 

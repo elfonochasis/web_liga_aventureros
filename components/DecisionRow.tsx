@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Fila de decisión del Consejo: texto arriba, acciones apilables en móvil. */
+/** Fila de decisión de la organización: texto arriba, acciones apilables en móvil. */
 export function DecisionRow({
   children,
   actions,

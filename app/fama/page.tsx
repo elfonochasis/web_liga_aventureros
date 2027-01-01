@@ -1,3 +1,4 @@
+import { SECTIONS } from "@/lib/sections";
 import type { Metadata } from "next";
 import { socialMetadata } from "@/lib/og-meta";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { fmtDate, fmtNum } from "@/lib/format";
 import { heroPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = socialMetadata({
-  title: "Salón de la Fama",
+  title: "Clasificación",
   description:
     "Clasificación de compañías y héroes de la Liga de Aventureros, y el cementerio de quienes cayeron en La Marca del Este.",
   path: "/fama",
@@ -96,10 +97,10 @@ export default async function FamaPage({
 
   const tabNav = (
     <QuietTabs
-      label="Salón de la Fama"
+      label="Clasificación"
       items={[
         { href: "/fama?tab=clasificacion", label: "Clasificación", current: tab === "clasificacion", scroll: false },
-        { href: "/fama?tab=cementerio", label: "Cementerio", current: tab === "cementerio", scroll: false },
+        { href: "/fama?tab=cementerio", label: "Caídos", current: tab === "cementerio", scroll: false },
       ]}
     />
   );
@@ -111,9 +112,9 @@ export default async function FamaPage({
     return (
       <div className="graveyard min-h-screen">
         <PageShell width="list">
-          <PageHeading art="/mapas/criptas.webp" artPosition="center 45%" code="S4" kicker="Sala 4 · Las criptas"
-            title="Salón de la Fama"
-            subtitle="Clasificación por gestas y memoria de quienes no volvieron del camino."
+          <PageHeading map={{ theme: "criptas" }} kicker={SECTIONS.caidos.description}
+            title="Clasificación"
+            subtitle="Los héroes que no volvieron del camino."
           >
             {tabNav}
             <Icon name="graveyard" size={48} className="mx-auto mb-2 mt-3 text-ash opacity-80" />
@@ -185,9 +186,9 @@ export default async function FamaPage({
   if (!league) {
     return (
       <PageShell width="read">
-        <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
-          title="Salón de la Fama"
-          subtitle="El Salón ordena compañías y héroes según gestas, enemigos y botín de cada liga."
+        <PageHeading map={{ theme: "fama" }} kicker={SECTIONS.clasificacion.description}
+          title="Clasificación"
+          subtitle="Compañías y héroes de cada liga, ordenados por gestas, enemigos vencidos y botín."
           icon="laurels-trophy"
           helpKey="stats"
         >
@@ -207,8 +208,8 @@ export default async function FamaPage({
 
   return (
     <PageShell width="list">
-      <PageHeading art="/mapas/heroes-perdidos.webp" artPosition="center 35%" code="S3" kicker="Sala 3 · Los grandes de la Marca"
-        title="Salón de la Fama"
+      <PageHeading map={{ theme: "fama" }} kicker={SECTIONS.clasificacion.description}
+        title="Clasificación"
         subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
         icon="laurels-trophy"
         helpKey="stats"
@@ -239,7 +240,7 @@ export default async function FamaPage({
 
       {heroes.length === 0 ? (
         <p className="dialog-box order-2 mt-4 justify-center text-center lg:order-1">
-          Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando el Consejo sella los primeros informes.
+          Aún no hay gestas validadas en esta liga: los trofeos se entregan cuando la organización sella los primeros informes.
         </p>
       ) : (
       <div className="order-2 mt-4 grid gap-3 md:grid-cols-3 lg:order-1 lg:mb-4 lg:mt-0">

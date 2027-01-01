@@ -4,7 +4,7 @@ import type { GameIconName } from "@/components/Icon";
 export const LEAGUE_TABS: { id: string; label: string; short: string; icon: GameIconName }[] = [
   { id: "resumen", label: "Resumen", short: "Resumen", icon: "castle" },
   { id: "aventuras", label: "Aventuras", short: "Aventuras", icon: "treasure-map" },
-  { id: "clasificacion", label: "Clasificación", short: "Clasif.", icon: "podium" },
+  { id: "clasificacion", label: "Clasificación", short: "Clasificación", icon: "podium" },
   { id: "gestas", label: "Gestas", short: "Gestas", icon: "sword-brandish" },
 ];
 

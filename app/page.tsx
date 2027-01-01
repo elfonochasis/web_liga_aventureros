@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { GeneratedDungeon } from "@/components/GeneratedDungeon";
 import { cachedPublic, publicClient } from "@/lib/public-cache";
 import { getViewer } from "@/lib/auth";
 import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
@@ -108,7 +108,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </p>
           </div>
           <div className="cover__map">
-            <Image src="/mapas/calavera.webp" alt="" fill priority sizes="(max-width: 1152px) 100vw, 1120px" style={{ objectPosition: "center 32%" }} />
+            <GeneratedDungeon theme="portada" seed="la-liga" rooms={22} span={11} />
             {featured && (
               <p className="cover__stamp">
                 <span>Del {fmtDate(featured.starts_on)}</span>
@@ -150,8 +150,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             <li>
               <span className="encounters__n">2</span>
               <div>
-                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una mesa</Link>
-                <p>Pide el código a tu director o busca en el tablón de reclutamiento.</p>
+                <Link href="/mesas?tab=recluta" className="encounters__t">Únete a una compañía</Link>
+                <p>Pide el código a tu director o busca grupo en Compañías → Buscan jugadores.</p>
               </div>
             </li>
             <li>
@@ -165,14 +165,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
         </section>
       )}
 
-      {/* Acciones del Consejo fuera del primer viewport (no compiten con el menú de título). */}
+      {/* Acciones fuera del primer viewport (no compiten con el menú de título). */}
       <div className="mx-auto max-w-4xl px-4">
         <AdminActions
           className="mb-8 justify-center"
           actions={[
             { href: "/admin/ligas#nueva", label: "Convocar liga", variant: "btn-blood" },
             { href: "/admin/cronicas#nueva", label: "Nueva crónica" },
-            { href: "/admin", label: "Salón del Consejo" },
+            { href: "/admin", label: "Administrar" },
           ]}
         />
       </div>
@@ -202,12 +202,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </Panel>
             ) : (
               <Panel title="Ligas">
-                <Empty>Aún no hay Liga convocada. Cuando el Gran Maestre abra inscripciones, la verás aquí.</Empty>
+                <Empty>Aún no hay ninguna liga convocada. Cuando se abran inscripciones, la verás aquí.</Empty>
               </Panel>
             )}
 
-            <Panel title="Crónicas">
-              {chronicles.length === 0 && <Empty>Todavía no hay Crónicas publicadas. El Consejo irá contando la campaña en esta sección.</Empty>}
+            <Panel title="Últimas crónicas">
+              {chronicles.length === 0 && <Empty>Todavía no hay crónicas publicadas.</Empty>}
               <ul className="flex flex-col">
                 {chronicles.map((c) => (
                   <li key={c.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
@@ -221,19 +221,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </ul>
             </Panel>
 
-            <Panel title="Últimas gestas del muro">
-              {wall.length === 0 && <Empty>Aún no hay gestas en el muro. Aparecerán cuando se validen informes de misión.</Empty>}
+            <Panel title="Actividad reciente">
+              {wall.length === 0 && <Empty>Aún no hay actividad. Aparecerá cuando se validen informes de misión.</Empty>}
               <ActivityFeedList items={wall} />
               <div className="mt-4 text-right">
                 <Link href="/gestas" className="btn btn-sm">
-                  Muro completo
+                  Toda la actividad
                 </Link>
               </div>
             </Panel>
           </div>
 
           <div className="flex flex-col gap-8">
-            <Panel title="Convocatorias">
+            <Panel title="Ligas">
               {leagues.length === 0 && <Empty>No hay Ligas visibles en este momento.</Empty>}
               <ul className="flex flex-col gap-3">
                 {leagues.map((l) => (
@@ -249,7 +249,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
             </Panel>
 
             <Panel title="Últimos caídos">
-              {fallen.length === 0 && <Empty>El Cementerio está vacío. Que siga así un tiempo.</Empty>}
+              {fallen.length === 0 && <Empty>Ningún héroe ha caído todavía.</Empty>}
               <ul className="flex flex-col gap-3">
                 {fallen.map((f) => (
                   <li key={f.id}>
@@ -261,7 +261,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </ul>
               {fallen.length > 0 && (
                 <div className="mt-4 text-right">
-                  <Link href="/fama?tab=cementerio" className="btn btn-sm">Cementerio</Link>
+                  <Link href="/fama?tab=cementerio" className="btn btn-sm">Todos los caídos</Link>
                 </div>
               )}
             </Panel>

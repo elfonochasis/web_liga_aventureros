@@ -92,7 +92,7 @@ export default async function LeaguePage({
               {league.description ? (
                 <RichText text={league.description} dropCap />
               ) : (
-                <p>El Consejo aún no ha redactado el pregón de esta liga.</p>
+                <p>La organización aún no ha redactado el pregón de esta liga.</p>
               )}
             </article>
             <details className="fold parchment">
@@ -106,7 +106,7 @@ export default async function LeaguePage({
               {league.hero_creation_guidelines ? (
                 <RichText text={league.hero_creation_guidelines} />
               ) : (
-                <p>El Consejo aún no ha publicado las pautas.</p>
+                <p>La organización aún no ha publicado las pautas.</p>
               )}
               {league.max_level && (
                 <p>
@@ -186,7 +186,7 @@ export default async function LeaguePage({
                 </div>
               </dl>
               <p className="mt-3 text-xs text-muted">
-                Cada misión puede llevar un multiplicador de puntos (definido por el Consejo).
+                Cada misión puede llevar un multiplicador de puntos (definido por la organización).
               </p>
               {league.scoring_notes && <p className="mt-2 text-sm text-muted">{league.scoring_notes}</p>}
             </Panel>
