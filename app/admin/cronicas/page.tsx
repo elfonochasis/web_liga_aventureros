@@ -23,7 +23,7 @@ export default async function AdminChroniclesPage({ searchParams }: { searchPara
 
   return (
     <div className="page-shell mx-auto max-w-7xl px-4 py-6">
-      <PageHeading title="Scriptorium" icon="quill-ink" subtitle="Aquí se escribe la narrativa que une todas las partidas de la Liga." />
+      <PageHeading title="Crónicas" icon="quill-ink" subtitle="Escribe y publica las noticias y relatos de la Liga." />
       <AdminNav current="/admin/cronicas" />
       <Flash ok={sp.ok} err={sp.err} />
 

@@ -25,7 +25,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   return (
     <div className="page-shell mx-auto max-w-7xl px-4 py-6">
-      <PageHeading title="Registro de miembros" icon="three-friends" subtitle="Aprueba solicitudes de Director y otorga rangos." />
+      <PageHeading title="Usuarios" icon="three-friends" subtitle="Aprueba solicitudes de Director y cambia el rol de cada persona." />
       <AdminNav current="/admin/usuarios" />
       <Flash ok={sp.ok} err={sp.err ?? pending.error ?? undefined} />
 

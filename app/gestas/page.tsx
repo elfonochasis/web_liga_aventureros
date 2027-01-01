@@ -1,3 +1,4 @@
+import { groupFeed } from "@/lib/group-feed";
 import { SECTIONS } from "@/lib/sections";
 import { NewsTabs } from "@/components/NewsTabs";
 import type { Metadata } from "next";
@@ -51,7 +52,7 @@ export default async function GestasWallPage({
   if (kind) q = q.eq("kind", kind);
 
   const { data } = await q;
-  const events = data ?? [];
+  const events = kind === "hero_created" ? (data ?? []) : groupFeed(data ?? []);
 
   const wallShare = shareGestasWall();
 

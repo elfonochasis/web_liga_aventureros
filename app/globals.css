@@ -1271,6 +1271,15 @@
   }
   /* Una sola fila con scroll: al envolver, la cuarta pestaña queda bajo el HUD. */
   .section-tabs.quiet-tabs { gap: 0.15rem; flex-wrap: nowrap; overflow-x: auto; }
+  /* Sombras de desplazamiento: si quedan pestañas fuera, se ve una sombra en ese borde. */
+  .section-tabs {
+    background:
+      linear-gradient(to right, var(--paper) 40%, rgb(244 236 217 / 0)) left / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--paper) 40%, rgb(244 236 217 / 0)) right / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(43 30 20 / .5), transparent) left / 1.1rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(43 30 20 / .5), transparent) right / 1.1rem 100% no-repeat scroll,
+      var(--paper);
+  }
 
   /* Ficha: pestañas + PG/CA/atributos se pegan juntos bajo la esquina de cuenta. */
   .section-tabs-stick {
@@ -1286,7 +1295,6 @@
     position: static;
     top: auto;
     margin-bottom: 0;
-    background: transparent;
     border: 0;
     box-shadow: none;
   }

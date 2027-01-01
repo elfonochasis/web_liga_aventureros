@@ -143,7 +143,7 @@ export default async function PlayerPage({
       <PageHeading
         icon="horned-helm"
         title="Mis héroes"
-        subtitle={`Forja, compañías y misiones. ${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
+        subtitle={`Forja, compañías y misiones. ${profile.display_name} · ${roleLabel[profile.role]} · ${karma} puntos de participación`}
         helpKey="jugador"
       />
       <Flash ok={sp.ok} err={sp.err} />
@@ -367,15 +367,15 @@ export default async function PlayerPage({
             </form>
           </Panel>
 
-          <Panel title="Más de tu mesa" icon="three-friends">
-            <p className="label mb-2">Busco mesa</p>
+          <Panel title="Buscar grupo o dirigir" icon="three-friends">
+            <p className="label mb-2">Busco grupo</p>
             <details className="fold">
               <summary className="fold__summary">
-                <span className="text-sm text-muted">Publica un cartel si buscas mesa.</span>
+                <span className="text-sm text-muted">Publica un anuncio si buscas grupo de juego.</span>
               </summary>
               <div className="pt-3">
             <p className="subtitle-flavor mb-4">
-              ¿Sin mesa cerca? Publica un cartel en el{" "}
+              ¿Sin grupo cerca? Publica un anuncio en{" "}
               <Link href="/mesas?tab=recluta" className="text-gold">
                 Compañías → Buscan jugadores
               </Link>{" "}
@@ -404,7 +404,7 @@ export default async function PlayerPage({
               <input type="hidden" name="back" value="/jugador" />
               <label className="field">
                 <span>Título</span>
-                <input className="input" name="title" required maxLength={120} placeholder="Jugador veterano busca mesa presencial en León" />
+                <input className="input" name="title" required maxLength={120} placeholder="Jugador veterano busca grupo presencial en León" />
               </label>
               <label className="field">
                 <span>Modalidad</span>
@@ -448,7 +448,7 @@ export default async function PlayerPage({
           {profile.role === "jugador" && (
             <details className="fold mt-4">
               <summary className="fold__summary">
-                <span className="font-heading text-gold">Mesa de Director</span>
+                <span className="font-heading text-gold">Quiero dirigir</span>
               </summary>
               <div className="pt-3">
               <p className="subtitle-flavor mb-4">

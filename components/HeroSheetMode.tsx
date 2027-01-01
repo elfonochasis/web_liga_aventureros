@@ -36,11 +36,11 @@ export function HeroSheetToggle() {
   const { view, setView } = ctx;
   return (
     <div className="view-mode-switch hero-sheet-mode" role="group" aria-label="Vista de la hoja">
-      <button type="button" className={view === "simple" ? "is-active" : ""} aria-pressed={view === "simple"} onClick={() => setView("simple")}>
-        Simple
+      <button type="button" className={view === "simple" ? "is-active" : ""} aria-pressed={view === "simple"} onClick={() => setView("simple")} title="Equipo y rasgos en cartas, lo justo para jugar">
+        Resumida
       </button>
-      <button type="button" className={view === "classic" ? "is-active" : ""} aria-pressed={view === "classic"} onClick={() => setView("classic")}>
-        Clásico
+      <button type="button" className={view === "classic" ? "is-active" : ""} aria-pressed={view === "classic"} onClick={() => setView("classic")} title="Huecos de equipo, mochila y libro, como la hoja de papel">
+        Hoja clásica
       </button>
     </div>
   );

@@ -356,8 +356,8 @@ export function LeagueFormFields({
         </label>
       )}
       <label className="field md:col-span-2">
-        <span>Descripción / pregón</span>
-        <RichEditor name="description" defaultValue={league?.description ?? ""} placeholder="Pregón de la liga…" />
+        <span>Descripción</span>
+        <RichEditor name="description" defaultValue={league?.description ?? ""} placeholder="Presenta la liga: ambientación, tono, a quién va dirigida…" />
       </label>
       <label className="field md:col-span-2">
         <span>Reglas</span>

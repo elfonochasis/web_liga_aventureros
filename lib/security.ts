@@ -17,8 +17,8 @@ const cspDirectives = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  // Next.js (Turbopack/dev + hydration) requiere inline/eval en script.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // Hidratación de Next.js sin nonces: inline sí. eval solo lo pide React en desarrollo.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.supabase.in wss://*.supabase.in",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",

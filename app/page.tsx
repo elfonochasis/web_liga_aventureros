@@ -6,6 +6,7 @@ import { getViewer } from "@/lib/auth";
 import type { Chronicle, FallenHero, GroupStats, League } from "@/lib/types";
 import { Empty, Flash, LeagueStatusBadge, Panel } from "@/components/ui";
 import { ActivityFeedList } from "@/components/ActivityFeedList";
+import { groupFeed } from "@/lib/group-feed";
 import { GroupRankTable } from "@/components/RankTables";
 import { Icon } from "@/components/Icon";
 import { AdminActions } from "@/components/AdminActions";
@@ -42,7 +43,7 @@ const getHomeData = cachedPublic("home", async () => {
       .from("activity_events")
       .select("id, kind, title, summary, url_path, created_at")
       .order("created_at", { ascending: false })
-      .limit(6),
+      .limit(20),
   ]);
   const leagues = (leaguesData ?? []) as League[];
   const featured = leagues.find((l) => l.status === "en_curso") ?? leagues.find((l) => l.status === "inscripcion") ?? leagues[0];
@@ -138,7 +139,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
       {!profile && (
         <section className="mx-auto max-w-6xl px-4 pt-10" aria-labelledby="como-empezar">
-          <h2 id="como-empezar" className="encounters__title">Primeros encuentros</h2>
+          <h2 id="como-empezar" className="encounters__title">Cómo empezar</h2>
           <ol className="encounters">
             <li>
               <span className="encounters__n">1</span>
@@ -223,7 +224,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
 
             <Panel title="Actividad reciente">
               {wall.length === 0 && <Empty>Aún no hay actividad. Aparecerá cuando se validen informes de misión.</Empty>}
-              <ActivityFeedList items={wall} />
+              <ActivityFeedList items={groupFeed(wall).slice(0, 6)} />
               <div className="mt-4 text-right">
                 <Link href="/gestas" className="btn btn-sm">
                   Toda la actividad

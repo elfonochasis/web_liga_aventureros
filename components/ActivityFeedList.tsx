@@ -26,13 +26,13 @@ export function ActivityFeedList({
     <ul className="flex flex-col">
       {items.map((ev) => (
         <li key={ev.id} className="border-b-2 border-stone-light py-3 shadow-[0_1px_0_var(--line)] last:border-0 last:shadow-none">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
             {ev.kind && kindLabels ? <span className="label">{kindLabels[ev.kind] ?? ev.kind}</span> : null}
-            <Link href={safePath(ev.url_path, fallbackHref)} className="text-lg font-semibold">
-              {ev.title}
-            </Link>
-            <span className="text-sm text-muted">{fmtDate(ev.created_at)}</span>
-          </div>
+            <time dateTime={ev.created_at}>{fmtDate(ev.created_at)}</time>
+          </p>
+          <Link href={safePath(ev.url_path, fallbackHref)} className="mt-0.5 inline-block text-lg font-semibold">
+            {ev.title}
+          </Link>
           {ev.summary ? (
             <p className={`mt-1 text-muted ${summaryClamp === 3 ? "line-clamp-3" : "line-clamp-2"}`}>{ev.summary}</p>
           ) : null}

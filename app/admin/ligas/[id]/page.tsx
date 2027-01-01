@@ -215,10 +215,10 @@ export default async function AdminLeaguePage({
         tabs={[
           {
             id: "edicto",
-            label: "Edicto",
+            label: "Ajustes",
             content: (
               <>
-      <Panel title="Edicto de la liga" icon="scroll-unfurled" helpKey="admin_ligas">
+      <Panel title="Ajustes de la liga" icon="scroll-unfurled" helpKey="admin_ligas">
         <details className="fold" open={league.status === "borrador"}>
           <summary className="fold__summary">
             <span className="text-sm text-muted">
@@ -555,9 +555,9 @@ export default async function AdminLeaguePage({
           },
           {
             id: "peligro",
-            label: "Zona de peligro",
+            label: "Borrar",
             content: (
-              <Panel title="Zona de peligro" icon="skull-crossed-bones">
+              <Panel title="Borrar liga" icon="skull-crossed-bones">
                 <form action={deleteLeague} className="flex flex-wrap items-end gap-3">
                   <input type="hidden" name="league_id" value={league.id} />
                   <label className="field flex-1">
