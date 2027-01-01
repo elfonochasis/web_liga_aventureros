@@ -1,13 +1,16 @@
 import { cookies } from "next/headers";
 import { DungeonNavForm } from "./DungeonNavForm";
 import { DUNGEON_NAV_COOKIE, parseDungeonNav } from "@/lib/dungeon-nav";
+import { getViewer } from "@/lib/auth";
 /** Pie legal del sitio: créditos, tipografías e iconos. Vive fuera del HUD. */
 export async function SiteFooter() {
   const dungeonNav = parseDungeonNav((await cookies()).get(DUNGEON_NAV_COOKIE)?.value);
+  // Con sesión, el ajuste vive en Mi cuenta (enlace «Ajustes» de la franja); aquí solo para visitantes.
+  const { profile } = await getViewer();
   return (
     <footer className="site-footer mx-auto mt-16 max-w-3xl px-4 py-8 text-center text-sm text-muted-strong">
       <div className="fleuron !mt-0" aria-hidden />
-      <DungeonNavForm current={dungeonNav} compact />
+      {!profile && <DungeonNavForm current={dungeonNav} compact />}
       <p className="text-bone">
         <span className="text-gold">La Marca del Este</span> · Liga de Aventureros — juego organizado de{" "}
         <em>Aventuras en la Marca del Este</em> y <em>Crónicas de la Marca del Este</em>.

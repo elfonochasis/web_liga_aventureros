@@ -47,7 +47,7 @@ export default async function ChroniclesPage() {
         className="mb-8 justify-center motion-rise motion-rise-delay-2"
         actions={[
           { href: "/admin/cronicas#nueva", label: "Nueva crónica", variant: "btn-blood" },
-          { href: "/admin/cronicas", label: "Scriptorium" },
+          { href: "/admin/cronicas", label: "Gestionar crónicas" },
         ]}
       />
 

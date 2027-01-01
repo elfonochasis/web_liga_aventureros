@@ -33,8 +33,8 @@ type PostRow = RecruitmentPost & {
 };
 
 const kindLabel: Record<RecruitmentKind, string> = {
-  company_seeking_players: "Mesa busca jugadores",
-  player_seeking_table: "Jugador busca mesa",
+  company_seeking_players: "Compañía busca jugadores",
+  player_seeking_table: "Jugador busca compañía",
 };
 
 const modalityLabel: Record<RecruitmentModality, string> = {

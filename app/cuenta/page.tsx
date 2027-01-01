@@ -103,7 +103,7 @@ export default async function CuentaPage({
       <PageHeading
         icon="hood"
         title="Mi cuenta"
-        subtitle={`Perfil, héroes, compañías y ligas. ${profile.display_name} · ${roleLabel[profile.role]} · karma ${karma}`}
+        subtitle={`Perfil, héroes, compañías y ligas. ${profile.display_name} · ${roleLabel[profile.role]} · ${karma} puntos de participación`}
         helpKey="cuenta"
       />
       <Flash ok={sp.ok} err={sp.err} />

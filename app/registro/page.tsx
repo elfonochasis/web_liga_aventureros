@@ -7,7 +7,7 @@ import { Flash, PageShell, Panel } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata: Metadata = {
-  title: "Unirse a la Liga",
+  title: "Crear cuenta",
   robots: { index: false, follow: false },
 };
 
@@ -25,11 +25,11 @@ export default async function RegisterPage({
         <div className="page-plate w-full" aria-hidden>
           <GeneratedDungeon theme="puerta" seed="puerta" rooms={8} span={6} />
         </div>
-        <h1 className="title-tool mt-3 text-3xl">Firma en el Libro de la Liga</h1>
+        <h1 className="title-tool mt-3 text-3xl">Crear cuenta</h1>
         <p className="subtitle-flavor mt-2">Regístrate gratis. Luego podrás unirte a una Compañía y forjar tu primer Héroe.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
-      <Panel title="Nuevo aventurero" icon="quill-ink">
+      <Panel title="Tus datos" icon="quill-ink">
         {invited && (
           <p className="mb-4 border border-gold/40 bg-ink/[0.04] p-3 text-sm text-bone">
             <strong className="text-gold">Te han invitado a una Compañía.</strong> Crea tu cuenta y te llevaremos directamente a

@@ -9,8 +9,8 @@ import type {
 } from "./types";
 
 export const roleLabel: Record<Role, string> = {
-  admin: "Gran Maestre",
-  director: "Director de Juego",
+  admin: "Administrador",
+  director: "Director",
   jugador: "Aventurero",
 };
 

@@ -20,11 +20,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="page-plate w-full" aria-hidden>
           <GeneratedDungeon theme="puerta" seed="puerta" rooms={8} span={6} />
         </div>
-        <h1 className="title-tool mt-3 text-3xl">Las puertas de la Liga</h1>
+        <h1 className="title-tool mt-3 text-3xl">Entrar</h1>
         <p className="subtitle-flavor mt-2">Entra con el correo y la contraseña con los que te registraste en la Liga.</p>
       </div>
       <Flash ok={sp.ok} err={sp.err} />
-      <Panel title="Identifícate, viajero" icon="dungeon-gate">
+      <Panel title="Tu cuenta" icon="dungeon-gate">
         <form action={signIn} className="flex flex-col gap-4">
           <input type="hidden" name="next" value={next} />
           <label className="field">
