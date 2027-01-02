@@ -16,13 +16,13 @@ import {
   ValidatedBadge,
 } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
-import { joinGroup, leaveGroup, requestDirector } from "../actions";
+import { joinGroup, leaveGroup } from "../actions";
 import { closePost, createPost } from "@/app/reclutamiento/actions";
 import { submitLeagueFeedback, submitPlayerMissionFeedback } from "../feedback-actions";
 import type { RecruitmentPost } from "@/lib/types";
 import { heroIdentityLine } from "@/lib/heroes/fields";
 import { RatingScale } from "@/components/RatingScale";
-import { directorRequestStatusLabel, roleLabel } from "@/lib/format";
+import { roleLabel } from "@/lib/format";
 import { getBundle } from "@/lib/rules";
 import { heroesReadyToLevelUp } from "@/lib/heroes/level-ready";
 import { groupPublicPath } from "@/lib/slugs";
@@ -53,7 +53,7 @@ export default async function PlayerPage({
   // Bundles estáticos bastan para badges de subida de nivel (evita cargar catálogos completos de BD).
   const catalogs = { aventuras: getBundle("aventuras"), cronicas: getBundle("cronicas") };
 
-  const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }, { data: myRecruitData }, { data: endedLeagues }, { data: myFb }] =
+  const [{ data: h }, { data: m }, { data: reqData }, { data: followsData }, { data: myRecruitData }, { data: endedLeagues }, { data: myFb }, { data: myLeagueFb }] =
     await Promise.all([
       supabase.from("heroes").select("*, groups(name)").eq("owner_id", user.id).order("created_at", { ascending: false }),
       supabase.from("group_members").select("groups(id, slug, name, motto)").eq("player_id", user.id),
@@ -80,6 +80,7 @@ export default async function PlayerPage({
         .order("created_at", { ascending: false }),
       supabase.from("leagues").select("id, name, slug, status").eq("status", "finalizada").order("ends_on", { ascending: false }).limit(8),
       supabase.from("mission_feedback").select("report_id").eq("author_id", user.id),
+      supabase.from("league_feedback").select("league_id").eq("author_id", user.id),
     ]);
   const myRecruitment = (myRecruitData ?? []) as RecruitmentPost[];
   const heroes = (h ?? []) as (Hero & { groups: { name: string } | null })[];
@@ -90,7 +91,6 @@ export default async function PlayerPage({
     .map((x) => x.groups)
     .filter((g): g is { id: string; slug: string; name: string; motto: string | null } => !!g);
   const latestRequest = (reqData as DirectorRequest | null) ?? null;
-  const canRequestDirector = profile.role === "jugador" && latestRequest?.status !== "pendiente";
   const fbDone = new Set((myFb ?? []).map((r) => r.report_id as string));
 
   const groupIds = [...new Set([...heroes.map((x) => x.group_id).filter(Boolean), ...groups.map((g) => g.id)])] as string[];
@@ -104,9 +104,10 @@ export default async function PlayerPage({
     assignment_status: string;
   }[] = [];
   let rateReports: { id: string; title: string; league_id: string }[] = [];
+  let myLeagueIds = new Set<string>();
   if (groupIds.length) {
     const [{ data: entries }, { data: missions }, { data: reports }] = await Promise.all([
-      supabase.from("league_entries").select("group_id, leagues(max_level)").in("group_id", groupIds).eq("status", "aprobada"),
+      supabase.from("league_entries").select("group_id, league_id, leagues(max_level)").in("group_id", groupIds).eq("status", "aprobada"),
       supabase
         .from("player_dispatched_missions")
         .select("assignment_id, title, player_brief, league_name, league_slug, assignment_status, group_id")
@@ -121,6 +122,7 @@ export default async function PlayerPage({
         .order("played_on", { ascending: false })
         .limit(8),
     ]);
+    myLeagueIds = new Set((entries ?? []).map((e) => (e as { league_id: string }).league_id));
     leagueMaxByGroup = (entries ?? []).map((e) => ({
       group_id: e.group_id as string,
       max_level: (e as { leagues?: { max_level?: number | null } | null }).leagues?.max_level ?? null,
@@ -136,7 +138,11 @@ export default async function PlayerPage({
   }
   const readyLevel = heroesReadyToLevelUp(heroes, catalogs, leagueMaxByGroup);
   const karma = (profile as { karma?: number }).karma ?? 0;
-  const leaguesEnded = (endedLeagues ?? []) as { id: string; name: string; slug: string }[];
+  // Solo se pide valorar una liga en la que jugó alguna de tus compañías y que aún no has valorado.
+  const leagueFbDone = new Set((myLeagueFb ?? []).map((f: { league_id: string }) => f.league_id));
+  const leaguesEnded = ((endedLeagues ?? []) as { id: string; name: string; slug: string }[]).filter(
+    (L) => myLeagueIds.has(L.id) && !leagueFbDone.has(L.id),
+  );
 
   return (
     <PageShell width="board">
@@ -446,48 +452,11 @@ export default async function PlayerPage({
             </details>
 
           {profile.role === "jugador" && (
-            <details className="fold mt-4">
-              <summary className="fold__summary">
-                <span className="font-heading text-gold">Quiero dirigir</span>
-              </summary>
-              <div className="pt-3">
-              <p className="subtitle-flavor mb-4">
-                Si vas a fundar una Compañía, validar Héroes e inscribirla en una Liga, solicita aquí el rango de Director. La organización revisará tu petición.
-              </p>
-              {latestRequest?.status === "pendiente" && (
-                <p className="dialog-box mb-4">
-                  <span className="dialog-icon">Liga:</span>
-                  <span>Tu solicitud está {directorRequestStatusLabel.pendiente.toLowerCase()} ante la organización.</span>
-                </p>
-              )}
-              {latestRequest?.status === "rechazada" && (
-                <p className="mb-4 text-sm text-muted">
-                  La última solicitud fue rechazada
-                  {latestRequest.decision_note ? `: «${latestRequest.decision_note}»` : "."} Puedes volver a pedir mesa.
-                </p>
-              )}
-              {canRequestDirector && (
-                <form action={requestDirector} className="flex flex-col gap-4">
-                  <label className="field">
-                    <span>Motivo (opcional)</span>
-                    <textarea
-                      className="input"
-                      name="motivation"
-                      rows={3}
-                      maxLength={500}
-                      placeholder="Qué mesa dirigirás, experiencia como DJ…"
-                    />
-                  </label>
-                  <SubmitButton variant="btn-mana" pendingText="Enviando…">
-                    <Icon name="scroll-unfurled" /> Solicitar rango de Director
-                  </SubmitButton>
-                </form>
-              )}
-              {profile.role === "jugador" && latestRequest?.status === "pendiente" && (
-                <p className="mt-2 text-sm text-muted">Cuando te lo otorguen, verás «Dirigir» en la cabecera.</p>
-              )}
-              </div>
-            </details>
+            <p className="mt-4">
+              <Link href="/cuenta#dirigir" className="font-heading text-gold">
+                {latestRequest?.status === "pendiente" ? "Tu solicitud para dirigir está pendiente" : "Quiero dirigir partidas"} →
+              </Link>
+            </p>
           )}
 
           {(profile.role === "director" || profile.role === "admin") && (

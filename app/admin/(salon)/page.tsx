@@ -29,6 +29,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     heroes,
     fallen,
     pendingReports,
+    heroesToValidate,
     { data: entries },
     { data: recent },
     { data: allGroups },
@@ -44,6 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     count("heroes"),
     count("heroes").eq("status", "caido"),
     count("mission_reports").eq("status", "pendiente"),
+    count("heroes").eq("status", "activo").eq("validated", false),
     supabase.from("league_entries").select("id, requested_at, leagues(name), groups(id, slug, name)").eq("status", "pendiente").order("requested_at"),
     supabase.from("mission_reports").select("*, adventures(title), groups(name)").order("created_at", { ascending: false }).limit(8),
     supabase.from("groups").select("*, profiles!groups_director_id_fkey(display_name)").order("name"),
@@ -83,16 +85,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     profiles: { display_name: string } | null;
   }[];
 
-  const tiles: { label: string; value: number; icon: GameIconName }[] = [
-    { label: "Usuarios", value: users.count ?? 0, icon: "three-friends" },
-    { label: "Ligas", value: leagues.count ?? 0, icon: "knight-banner" },
-    { label: "Compañías", value: groups.count ?? 0, icon: "swords-emblem" },
-    { label: "Héroes", value: heroes.count ?? 0, icon: "horned-helm" },
-    { label: "Caídos", value: fallen.count ?? 0, icon: "tombstone" },
-    { label: "Informes borrador", value: pendingReports.count ?? 0, icon: "tied-scroll" },
-    { label: "Solic. Director", value: pendingDirs.requests.length, icon: "scroll-unfurled" },
-    { label: "Misiones abiertas", value: openAssignments ?? 0, icon: "treasure-map" },
+  const tiles: { label: string; value: number; icon: GameIconName; href: string | null }[] = [
+    { label: "Héroes por validar", value: heroesToValidate.count ?? 0, icon: "visored-helm", href: "/admin/heroes?estado=pendientes" },
+    { label: "Informes pendientes", value: pendingReports.count ?? 0, icon: "tied-scroll", href: "/admin/informes" },
+    { label: "Solicitudes de director", value: pendingDirs.requests.length, icon: "scroll-unfurled", href: "/admin/usuarios" },
+    { label: "Misiones abiertas", value: openAssignments ?? 0, icon: "treasure-map", href: "/admin/ligas" },
+    { label: "Usuarios", value: users.count ?? 0, icon: "three-friends", href: "/admin/usuarios" },
+    { label: "Ligas", value: leagues.count ?? 0, icon: "knight-banner", href: "/admin/ligas" },
+    { label: "Compañías", value: groups.count ?? 0, icon: "swords-emblem", href: "/admin/companias" },
+    { label: "Héroes", value: heroes.count ?? 0, icon: "horned-helm", href: "/admin/heroes?estado=todos" },
+    { label: "Caídos", value: fallen.count ?? 0, icon: "tombstone", href: "/admin/heroes?estado=caido" },
   ];
+
 
   return (
     <PageShell width="board">
@@ -263,7 +267,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <div className="mt-4 text-right">
-            <Link href="/mesas" className="quiet-link">Directorio completo →</Link>
+            <Link href="/admin/companias" className="quiet-link">Todas las compañías →</Link>
           </div>
         </Panel>
 
@@ -287,18 +291,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </Panel>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => {
-          const href =
-            t.label === "Ligas"
-              ? "/admin/ligas"
-              : t.label === "Solic. Director"
-                ? "/admin/usuarios"
-                : t.label === "Informes borrador"
-                  ? "/admin/informes"
-                  : t.label === "Usuarios"
-                    ? "/admin/usuarios"
-                    : null;
+          const href = t.href;
           const inner = (
             <>
               <IconSlot name={t.icon} size={48} tone={t.icon === "tombstone" ? "bone" : "gold"} />

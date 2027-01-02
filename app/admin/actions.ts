@@ -526,10 +526,11 @@ export async function setRole(fd: FormData) {
 
 export async function deleteGroup(fd: FormData) {
   const { supabase } = await admin();
+  const back = formBack(fd, ADMIN);
   const { error } = await supabase.from("groups").delete().eq("id", str(fd, "group_id")!);
-  if (error) redirect(withMsg(ADMIN, "err", humanError(error.message)));
+  if (error) redirect(withMsg(back, "err", humanError(error.message)));
   revalidatePath("/", "layout");
-  redirect(withMsg(ADMIN, "ok", "Compañía disuelta."));
+  redirect(withMsg(back, "ok", "Compañía disuelta."));
 }
 
 /** Aprueba o rechaza una solicitud de rango Director. */

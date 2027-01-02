@@ -710,8 +710,9 @@ export async function updateProfile(fd: FormData) {
 /** Solicita el rango de Director de Juego (solo aventureros sin solicitud pendiente). */
 export async function requestDirector(fd: FormData) {
   const { supabase, user, profile } = await requireRole("any", HOME);
+  const back = formBack(fd, HOME);
   if (profile.role !== "jugador") {
-    redirect(withMsg(HOME, "err", "Solo un aventurero puede solicitar el rango de Director."));
+    redirect(withMsg(back, "err", "Solo un aventurero puede solicitar el rango de Director."));
   }
   const motivation = str(fd, "motivation");
   const note = motivation && motivation.length > 500 ? motivation.slice(0, 500) : motivation;
@@ -722,12 +723,12 @@ export async function requestDirector(fd: FormData) {
   });
   if (error) {
     if (/unique|duplicate/i.test(error.message)) {
-      redirect(withMsg(HOME, "err", "Ya tienes una solicitud pendiente ante la organización."));
+      redirect(withMsg(back, "err", "Ya tienes una solicitud pendiente ante la organización."));
     }
     if (/relation|does not exist|schema cache/i.test(error.message)) {
-      redirect(withMsg(HOME, "err", "La organización aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
+      redirect(withMsg(back, "err", "La organización aún no tiene el libro de solicitudes. Falta aplicar la migración director_requests en Supabase."));
     }
-    redirect(withMsg(HOME, "err", humanError(error.message)));
+    redirect(withMsg(back, "err", humanError(error.message)));
   }
   {
     const { adminUserIds, notifyUsers } = await import("@/lib/notifications");
@@ -741,7 +742,8 @@ export async function requestDirector(fd: FormData) {
     });
   }
   revalidatePath(HOME);
+  revalidatePath("/cuenta");
   revalidatePath("/admin");
   revalidatePath("/admin/usuarios");
-  redirect(withMsg(HOME, "ok", "Solicitud enviada. Aparecerá en Administrar para que la organización decida."));
+  redirect(withMsg(back, "ok", "Solicitud enviada. La organización la revisará y te llegará un aviso con la respuesta."));
 }

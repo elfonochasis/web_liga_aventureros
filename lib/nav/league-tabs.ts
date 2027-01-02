@@ -5,7 +5,7 @@ export const LEAGUE_TABS: { id: string; label: string; short: string; icon: Game
   { id: "resumen", label: "Resumen", short: "Resumen", icon: "castle" },
   { id: "aventuras", label: "Aventuras", short: "Aventuras", icon: "treasure-map" },
   { id: "clasificacion", label: "Clasificación", short: "Clasificación", icon: "podium" },
-  { id: "gestas", label: "Gestas", short: "Gestas", icon: "sword-brandish" },
+  { id: "gestas", label: "Informes", short: "Informes", icon: "sword-brandish" },
 ];
 
 /** Destinos extra del hub: tienda si está abierta, y Forjar siempre (login si hace falta). */

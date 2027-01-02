@@ -88,6 +88,43 @@ export default async function LeaguePage({
         <h2 className="sr-only">Resumen de la liga</h2>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-4 lg:col-span-2">
+            {league.status === "inscripcion" && (
+              <Panel title="Cómo participar" icon="scroll-unfurled">
+                <ol className="steps-list">
+                  <li>
+                    <strong>Únete a una compañía</strong> o funda la tuya si vas a dirigir.{" "}
+                    <Link href="/mesas?tab=recluta">Compañías que buscan jugadores</Link>.
+                  </li>
+                  <li>
+                    <strong>Quien dirige la compañía la inscribe</strong> en esta liga con «Apúntate a la Liga». La organización aprueba la
+                    inscripción.
+                  </li>
+                  <li>
+                    <strong>Forja tu héroe</strong> siguiendo las pautas de abajo
+                    {league.max_level ? ` (nivel máximo ${league.max_level})` : ""} y espera a que tu director lo valide.
+                  </li>
+                  <li>
+                    <strong>Jugad las aventuras.</strong> Tras cada partida, el director envía el informe y la clasificación se actualiza.
+                  </li>
+                </ol>
+              </Panel>
+            )}
+            {league.status !== "inscripcion" && groupStats.length > 0 && (
+              <Panel title={league.status === "finalizada" ? "Podio final" : "Cabeza de la clasificación"} icon="podium">
+                <ol className="podium-list">
+                  {groupStats.map((g, i) => (
+                    <li key={g.group_id}>
+                      <span className="podium-list__pos" aria-label={`Puesto ${i + 1}`}>{i + 1}º</span>
+                      <Link href={groupPublicPath(g.group_slug)} className="podium-list__name">{g.group_name}</Link>
+                      <span className="podium-list__pts">{g.points} pts · {g.missions} {g.missions === 1 ? "misión" : "misiones"}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3">
+                  <Link href={`/ligas/${league.slug}?tab=clasificacion`}>Clasificación completa →</Link>
+                </p>
+              </Panel>
+            )}
             <article className="parchment">
               {league.description ? (
                 <RichText text={league.description} dropCap />
