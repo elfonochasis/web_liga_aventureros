@@ -93,8 +93,19 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     ? await supabase.from("group_follows").select("id").eq("user_id", profile.id).eq("group_id", id).maybeSingle()
     : { data: null };
   const following = !!followRes.data;
-  const heroes = (h ?? []) as Hero[];
   const members = ((m ?? []) as unknown as { profiles: { id: string; display_name: string } | null }[]).map((x) => x.profiles).filter(Boolean);
+  const isMember = !!profile && (group.director_id === profile.id || members.some((mb) => mb?.id === profile.id));
+  const { data: openPost } = isMember
+    ? { data: null }
+    : await supabase
+        .from("recruitment_posts")
+        .select("id, title")
+        .eq("group_id", id)
+        .eq("kind", "company_seeking_players")
+        .eq("status", "abierto")
+        .limit(1)
+        .maybeSingle();
+  const heroes = (h ?? []) as Hero[];
   const entries = (e ?? []) as unknown as {
     status: EntryStatus;
     leagues: { id: string; name: string; slug: string; game_system: string | null } | null;
@@ -150,11 +161,36 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
+          {!isMember && (
+            <Panel title="Unirse a esta compañía" icon="key">
+              {openPost && (
+                <p className="mb-3">
+                  <span className="badge badge-venom">Busca jugadores</span>{" "}
+                  <Link href="/mesas?tab=recluta">Ver su anuncio</Link>
+                </p>
+              )}
+              <ol className="steps-list">
+                <li>Pide el código de invitación a {directorPersonName(group.profiles?.display_name)}, quien dirige la compañía.</li>
+                <li>
+                  {profile ? "Introdúcelo" : "Crea tu cuenta gratis e introdúcelo"} en <strong>Mis héroes → Mis compañías</strong>.
+                </li>
+              </ol>
+              <p className="mt-4">
+                <Link
+                  href={profile ? "/jugador#unirse" : `/registro?next=${encodeURIComponent("/jugador#unirse")}`}
+                  className="btn btn-sm"
+                >
+                  {profile ? "Tengo el código" : "Crear cuenta"}
+                </Link>
+              </p>
+            </Panel>
+          )}
+
           {group.description && (
             <article className="parchment"><RichText text={group.description} dropCap /></article>
           )}
 
-          <Panel title="Grupo">
+          <Panel title="Héroes" icon="visored-helm">
             {heroes.length === 0 && <Empty>Ningún héroe milita aún en esta compañía.</Empty>}
             <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
               {heroes.map((hero) => {
@@ -172,7 +208,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             </div>
           </Panel>
 
-          <Panel title="Últimas gestas" icon="sword-brandish">
+          <Panel title="Últimas misiones" icon="sword-brandish">
             {reports.length === 0 && <Empty>La compañía aún no tiene gestas validadas.</Empty>}
             <ul className="flex flex-col gap-4">
               {reports.map((rep) => (

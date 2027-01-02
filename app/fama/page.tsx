@@ -188,7 +188,7 @@ export default async function FamaPage({
       <PageShell width="read">
         <PageHeading map={{ theme: "fama" }} kicker={SECTIONS.clasificacion.description}
           title="Clasificación"
-          subtitle="Compañías y héroes de cada liga, ordenados por gestas, enemigos vencidos y botín."
+          subtitle="Compañías y héroes de cada liga, ordenados por puntos: misiones, enemigos vencidos, botín y experiencia."
           icon="laurels-trophy"
           helpKey="stats"
         >
@@ -210,7 +210,7 @@ export default async function FamaPage({
     <PageShell width="list">
       <PageHeading map={{ theme: "fama" }} kicker={SECTIONS.clasificacion.description}
         title="Clasificación"
-        subtitle={`${league.name}: ranking de compañías y héroes por gestas selladas.`}
+        subtitle={`${league.name}: compañías y héroes ordenados por los puntos de sus misiones validadas.`}
         icon="laurels-trophy"
         helpKey="stats"
       >
@@ -227,6 +227,20 @@ export default async function FamaPage({
           />
         )}
       </PageHeading>
+
+      <details className="fold parchment mb-6">
+        <summary className="fold__summary font-heading">Cómo se puntúa en esta liga</summary>
+        <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+          <li>Cada misión validada: <strong>{fmtPts(league.points_per_mission)}</strong> pts</li>
+          <li>Cada enemigo vencido: <strong>{fmtPts(league.points_per_enemy)}</strong> pts</li>
+          <li>Cada moneda de oro de botín: <strong>{fmtPts(league.points_per_gold)}</strong> pts</li>
+          <li>Cada punto de experiencia: <strong>{fmtPts(league.points_per_xp)}</strong> pts</li>
+          {league.death_penalty ? (
+            <li>Cada héroe caído: <strong>{fmtPts(-Math.abs(league.death_penalty))}</strong> pts</li>
+          ) : null}
+        </ul>
+        <p className="mt-2 text-sm text-muted">Solo cuentan los informes que la organización ha validado.</p>
+      </details>
 
       <div className="flex flex-col">
       <div className="order-1 grid gap-6 lg:order-2 lg:grid-cols-2">
@@ -271,3 +285,5 @@ export default async function FamaPage({
     </PageShell>
   );
 }
+
+const fmtPts = (n: number | null | undefined) => (n == null ? "0" : n.toLocaleString("es-ES", { maximumFractionDigits: 2 }));

@@ -154,7 +154,7 @@ export default async function ManageGroupPage({
               {[...heroes]
                 .sort((x, y) => Number(x.validated) - Number(y.validated))
                 .map((hero) => (
-                <div key={hero.id} className="flex gap-4">
+                <div key={hero.id} id={`heroe-${hero.id}`} className="flex scroll-mt-32 gap-4">
                   <Portrait name={hero.name} url={hero.portrait_url} fallen={hero.status === "caido"} className="w-14 shrink-0 self-start" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

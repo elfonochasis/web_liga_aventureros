@@ -85,14 +85,14 @@ export default async function MesasPage({
       label="Mesas"
       items={[
         { href: "/mesas?tab=directorio", label: "Directorio", current: tab === "directorio", scroll: false },
-        { href: "/mesas?tab=recluta", label: "Buscan jugadores", current: tab === "recluta", scroll: false },
+        { href: "/mesas?tab=recluta", label: "Anuncios", current: tab === "recluta", scroll: false },
       ]}
     />
   );
 
   if (tab === "directorio") {
     const onlineOnly = sp.online === "1";
-    const [{ data: regionRows }, filtered] = await Promise.all([
+    const [{ data: regionRows }, filtered, { data: openPosts }] = await Promise.all([
       supabase.from("groups").select("region").not("region", "is", null),
       (() => {
         let q = supabase.from("groups").select("*, profiles!groups_director_id_fkey(display_name)").order("name");
@@ -101,8 +101,16 @@ export default async function MesasPage({
         if (onlineOnly) q = q.eq("is_online", true);
         return q;
       })(),
+      supabase
+        .from("recruitment_posts")
+        .select("group_id")
+        .eq("status", "abierto")
+        .eq("kind", "company_seeking_players")
+        .not("group_id", "is", null),
     ]);
-    const groups = (filtered.data ?? []) as DirGroup[];
+    // Las que buscan jugadores, primero: es lo que viene a buscar casi todo el mundo.
+    const recruiting = new Set((openPosts ?? []).map((p) => p.group_id as string));
+    const groups = ((filtered.data ?? []) as DirGroup[]).sort((a, b) => Number(recruiting.has(b.id)) - Number(recruiting.has(a.id)));
     const regions = [...new Set((regionRows ?? []).map((r) => r.region).filter(Boolean) as string[])].sort();
 
     return (
@@ -115,7 +123,12 @@ export default async function MesasPage({
           {tabNav}
         </PageHeading>
 
-        <FilterBar action="/mesas" className="sm:grid-cols-[1fr_12rem_10rem_auto]" hidden={<input type="hidden" name="tab" value="directorio" />}>
+        <FilterBar
+          action="/mesas"
+          className="sm:grid-cols-[1fr_12rem_10rem_auto]"
+          hidden={<input type="hidden" name="tab" value="directorio" />}
+          fold={{ active: !!(sp.q || sp.region || onlineOnly), clearHref: "/mesas?tab=directorio" }}
+        >
 
           <label className="field">
             <span>Buscar por nombre</span>
@@ -143,7 +156,13 @@ export default async function MesasPage({
 
         <Panel>
           <h2 className="sr-only">Directorio de compañías</h2>
-          {groups.length === 0 && <Empty>No hay compañías que coincidan.</Empty>}
+          {groups.length === 0 && <Empty>No hay compañías que coincidan con la búsqueda.</Empty>}
+          {groups.length > 0 && (
+            <p className="mb-2 text-muted">
+              {groups.length} {groups.length === 1 ? "compañía" : "compañías"}
+              {recruiting.size > 0 ? ` · ${groups.filter((g) => recruiting.has(g.id)).length} buscan jugadores` : ""}
+            </p>
+          )}
           <ul className="rows">
             {groups.map((g) => (
               <li key={g.id} className="min-w-0">
@@ -154,6 +173,7 @@ export default async function MesasPage({
                 >
                   {g.name}
                 </Link>
+                {recruiting.has(g.id) && <span className="badge badge-venom ml-2">Busca jugadores</span>}
                 {g.is_online && <span className="badge badge-mana ml-2">Online</span>}
                 {g.motto && <p className="subtitle-flavor text-sm">«{g.motto}»</p>}
                 <p className="text-sm text-muted">
@@ -248,7 +268,12 @@ export default async function MesasPage({
         )}
       </p>
 
-      <FilterBar action="/mesas" className="sm:grid-cols-[1fr_1fr_12rem_auto]" hidden={<input type="hidden" name="tab" value="recluta" />}>
+      <FilterBar
+        action="/mesas"
+        className="sm:grid-cols-[1fr_1fr_12rem_auto]"
+        hidden={<input type="hidden" name="tab" value="recluta" />}
+        fold={{ active: !!(sp.kind || sp.modality || sp.region), clearHref: "/mesas?tab=recluta" }}
+      >
 
         <label className="field">
           <span>Tipo</span>
@@ -284,7 +309,14 @@ export default async function MesasPage({
         <h2 className="sr-only">Carteles de reclutamiento</h2>
         {posts.length === 0 && (
           <Empty>
-            No hay carteles que coincidan con estos filtros. Prueba «Todas» en tipo y modalidad, o vuelve en unos días.
+            {sp.kind || sp.modality || sp.region ? (
+              <>No hay anuncios con esos filtros. <Link href="/mesas?tab=recluta">Ver todos</Link>.</>
+            ) : (
+              <>
+                Ahora mismo no hay anuncios abiertos. Mira el <Link href="/mesas?tab=directorio">directorio de compañías</Link> o
+                publica el tuyo para que te encuentren.
+              </>
+            )}
           </Empty>
         )}
         <ul className="flex flex-col gap-4">

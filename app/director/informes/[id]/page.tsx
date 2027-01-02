@@ -89,6 +89,7 @@ export default async function ReportPage({
           </Panel>
 
           <Panel title="Resultados por héroe" icon="horned-helm">
+            <p className="mb-4">Marca el nombre de cada héroe que jugó esta misión y anota lo que consiguió. Los que no marques no cuentan.</p>
             {heroes.length === 0 && <Empty>No hay héroes validados y en activo en esta compañía.</Empty>}
             {heroes.length > 1 && (
               <nav className="section-tabs mb-4" aria-label="Héroes del informe">
@@ -103,31 +104,31 @@ export default async function ReportPage({
               {heroes.map((hero) => {
                 const r = resultByHero.get(hero.id);
                 return (
-                  <fieldset key={hero.id} id={`heroe-${hero.id}`} className="border border-gold-dark/50 bg-ink/[0.04] p-4">
+                  <fieldset key={hero.id} id={`heroe-${hero.id}`} className="report-hero border border-gold-dark/50 bg-ink/[0.04] p-4">
                     <input type="hidden" name="hero_ids" value={hero.id} />
                     <legend className="max-w-full px-2">
                       <label className="flex flex-wrap items-center gap-x-2 font-heading text-gold-bright">
-                        <input type="checkbox" className="check" name={`p_${hero.id}`} defaultChecked={!!r} />
+                        <input type="checkbox" className="check report-hero__took-part" name={`p_${hero.id}`} defaultChecked={!!r} />
                         {hero.name} <span className="text-sm font-normal text-muted">({[hero.class, `nv ${hero.level}`].filter(Boolean).join(" · ")})</span>
                       </label>
                     </legend>
-                    <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-4">
+                    <p className="report-hero__hint text-sm text-muted">No participó. Marca su nombre para anotar sus resultados.</p>
+                    <div className="report-hero__fields grid grid-cols-2 items-end gap-3 md:grid-cols-4">
                       <label className="field"><span><Icon name="crossed-swords" /> Enemigos</span><input className="input" type="number" min={0} name={`e_${hero.id}`} defaultValue={r?.enemies_defeated ?? 0} /></label>
                       <label className="field"><span><Icon name="two-coins" /> Oro (mo)</span><input className="input" type="number" min={0} step="0.01" name={`g_${hero.id}`} defaultValue={r?.treasure_gold ?? 0} /></label>
                       <label className="field"><span><Icon name="upgrade" /> PX ganados</span><input className="input" type="number" min={0} name={`x_${hero.id}`} defaultValue={r?.xp_gained ?? 0} /></label>
                       <label className="field"><span>Nivel final</span><input className="input" type="number" min={0} name={`l_${hero.id}`} defaultValue={r?.level_after ?? ""} placeholder={String(hero.level)} /></label>
                       <label className="field col-span-2"><span>Hazaña destacada</span><input className="input" name={`n_${hero.id}`} defaultValue={r?.notable_deed ?? ""} /></label>
                       <label className="col-span-2 flex items-center gap-2 pb-3 text-blood-bright md:col-span-1">
-                        <input type="checkbox" className="check" name={`d_${hero.id}`} defaultChecked={r?.died ?? false} />
+                        <input type="checkbox" className="check report-hero__died" name={`d_${hero.id}`} defaultChecked={r?.died ?? false} />
                         <Icon name="skull-crossed-bones" /> Cayó en combate
                       </label>
-                      <label className="field col-span-2 md:col-span-1"><span>Causa de la muerte</span><input className="input" name={`dc_${hero.id}`} defaultValue={r?.death_cause ?? ""} /></label>
+                      <label className="report-hero__cause field col-span-2 md:col-span-1"><span>Causa de la muerte</span><input className="input" name={`dc_${hero.id}`} defaultValue={r?.death_cause ?? ""} /></label>
                     </div>
                   </fieldset>
                 );
               })}
             </div>
-            <p className="mt-4 text-sm text-muted">Marca la casilla junto al nombre de cada héroe que participó. Los no marcados se ignoran.</p>
           </Panel>
 
           {/* Acciones visibles mientras se recorre el informe, por encima del HUD. */}

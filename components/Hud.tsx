@@ -89,7 +89,7 @@ export async function Hud() {
           <small>La Marca del Este</small>
         </span>
       </Link>
-      <HudBar sections={lobbyLeft} personal={right} more={[sec("tutorial", "spell-book"), ...(profile ? [sec("cuenta", "quill-ink")] : [])]} />
+      <HudBar sections={lobbyLeft} personal={right} more={[sec("tutorial", "spell-book"), sec("compendio", "book-cover"), ...(profile ? [sec("cuenta", "quill-ink")] : [])]} />
       <AccountCorner user={user} unreadNotifs={unreadNotifs} />
     </header>
     {dungeonNav !== "off" && (

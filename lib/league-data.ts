@@ -45,16 +45,19 @@ export const getLeagueTabData = cachedPublic(
     const supabase = publicClient();
     const out: LeagueTabData = { adventures: [], enrolled: [], groupStats: [], heroStats: [], deeds: [], resultsReady: [] };
     if (tab === "resumen") {
-      const [{ data: adv }, { data: entries }] = await Promise.all([
+      const [{ data: adv }, { data: entries }, { data: top }] = await Promise.all([
         supabase.from("adventures").select("id").eq("league_id", leagueId),
         supabase
           .from("league_entries")
           .select("status, groups(id, slug, name, motto)")
           .eq("league_id", leagueId)
           .neq("status", "rechazada"),
+        // Cabeza de la clasificación para el resumen (podio en ligas terminadas).
+        supabase.from("group_league_stats").select("*").eq("league_id", leagueId).order("points", { ascending: false }).limit(3),
       ]);
       out.adventures = (adv ?? []) as Adventure[];
       out.enrolled = (entries ?? []) as unknown as EnrolledRow[];
+      out.groupStats = (top ?? []) as GroupStats[];
     } else if (tab === "aventuras") {
       const [{ data: adv }, readyRes] = await Promise.all([
         supabase.from("adventures").select(ADVENTURE_PUBLIC).eq("league_id", leagueId).order("order_index"),

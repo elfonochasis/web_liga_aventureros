@@ -2175,3 +2175,34 @@ body {
   .dg-sym, .dg-door { fill: var(--ink); }
   .dg-room--entry .dg-sym { fill: var(--color-muted-strong); }
 }
+
+/* Resumen de liga: pasos para participar y podio. */
+@layer components {
+  .steps-list { counter-reset: paso; display: flex; flex-direction: column; gap: 0.75rem; }
+  .steps-list > li { counter-increment: paso; position: relative; padding-left: 2.5rem; }
+  .steps-list > li::before {
+    content: counter(paso);
+    position: absolute; left: 0; top: 0.05rem;
+    width: 1.75rem; height: 1.75rem; display: grid; place-items: center;
+    border: 1.5px solid var(--ink); border-radius: 50%;
+    font-family: var(--font-heading); font-size: 0.95rem;
+  }
+  .podium-list { display: flex; flex-direction: column; }
+  .podium-list > li {
+    display: grid; grid-template-columns: 2.5rem 1fr; column-gap: 0.75rem; align-items: baseline;
+    padding: 0.6rem 0; border-bottom: 1px dashed rgb(43 30 20 / .25);
+  }
+  .podium-list > li:last-child { border-bottom: 0; }
+  .podium-list__pos { grid-row: span 2; font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-blood); }
+  .podium-list__name { font-weight: 600; font-size: 1.1rem; }
+  .podium-list__pts { color: var(--color-muted-strong); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+}
+
+/* Informe de misión: solo se despliegan los campos de quien jugó, y la causa de muerte solo si cayó. */
+@layer components {
+  .report-hero__hint { display: none; }
+  .report-hero:not(:has(.report-hero__took-part:checked)) .report-hero__fields { display: none; }
+  .report-hero:not(:has(.report-hero__took-part:checked)) .report-hero__hint { display: block; }
+  .report-hero:not(:has(.report-hero__took-part:checked)) { background: transparent; border-style: dashed; }
+  .report-hero__fields:not(:has(.report-hero__died:checked)) .report-hero__cause { display: none; }
+}

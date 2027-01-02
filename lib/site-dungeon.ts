@@ -94,6 +94,7 @@ const ROUTES: [string, RoomId][] = [
   ["/fama", "clasificacion"],
   ["/rankings", "clasificacion"],
   ["/tutorial", "tutorial"],
+  ["/compendio", "tutorial"],
   ["/login", "entrar"],
   ["/registro", "entrar"],
   ["/recuperar", "entrar"],

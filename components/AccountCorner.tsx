@@ -26,6 +26,10 @@ export function AccountCorner({
         <Icon name="spell-book" size={16} />
         <span className="hud-btn-label">Tutorial</span>
       </Link>
+      <Link href="/compendio" className="hud-btn account-corner__tutorial" title="Compendio" aria-label="Compendio">
+        <Icon name="book-cover" size={16} />
+        <span className="hud-btn-label">Compendio</span>
+      </Link>
       {user ? (
         <>
           <NotifBell unread={unreadNotifs} />

@@ -134,8 +134,10 @@ export function formBack(fd: FormData, fallback: string): string {
 /** Construye una URL con mensaje flash. */
 export function withMsg(path: string, kind: "ok" | "err", msg: string) {
   const safe = safePath(path, "/");
-  const sep = safe.includes("?") ? "&" : "?";
-  return `${safe}${sep}${kind}=${encodeURIComponent(msg)}`;
+  // El mensaje va antes del ancla: «/cuenta#dirigir» → «/cuenta?ok=…#dirigir».
+  const [base, hash] = safe.split("#", 2);
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}${kind}=${encodeURIComponent(msg)}${hash ? `#${hash}` : ""}`;
 }
 
 /** Evita «Dir. Dir. Nombre» cuando el display_name ya trae el título. */

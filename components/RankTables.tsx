@@ -38,8 +38,8 @@ export function GroupRankTable({ rows }: { rows: GroupStats[] }) {
                 <Link href={groupPublicPath(r.group_slug)} className="font-semibold">{r.group_name}</Link>
                 {r.motto && <div className="text-sm text-muted">«{r.motto}»</div>}
                 <div className="text-sm @xl:hidden">
-                  <span className="t-grey">{fmtNum(r.missions)} mis. · </span>
-                  <span className="t-red">{fmtNum(r.enemies_defeated)} enem. · </span>
+                  <span className="t-grey">{fmtNum(r.missions)} {r.missions === 1 ? "misión" : "misiones"} · </span>
+                  <span className="t-red">{fmtNum(r.enemies_defeated)} enemigos · </span>
                   <span className="t-unique">{fmtNum(r.treasure_gold)} mo · </span>
                   <span className="t-magic">{fmtNum(r.xp_gained)} PX</span>
                   {r.fallen > 0 && <span className="t-red"> · {r.fallen} caídos</span>}
@@ -96,7 +96,7 @@ export function HeroRankTable({ rows }: { rows: HeroStats[] }) {
                   <Link href={groupPublicPath(r.group_slug)}>{r.group_name}</Link>
                 </div>
                 <div className="text-sm @xl:hidden">
-                  <span className="t-red">{fmtNum(r.enemies_defeated)} enem. · </span>
+                  <span className="t-red">{fmtNum(r.enemies_defeated)} enemigos · </span>
                   <span className="t-unique">{fmtNum(r.treasure_gold)} mo · </span>
                   <span className="t-magic">{fmtNum(r.xp_gained)} PX</span>
                 </div>

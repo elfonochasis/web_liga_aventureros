@@ -14,7 +14,8 @@ import { ImageStudio } from "@/components/ImageStudio";
 import { PushOptIn } from "@/components/PushOptIn";
 import { getVapidPublicKey } from "@/lib/push";
 import { roleLabel, leagueStatusLabel } from "@/lib/format";
-import type { Hero, LeagueStatus } from "@/lib/types";
+import type { DirectorRequest, Hero, LeagueStatus } from "@/lib/types";
+import { DirectorRequestForm } from "@/components/DirectorRequestForm";
 import { groupPublicPath } from "@/lib/slugs";
 
 export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false, follow: false } };
@@ -28,7 +29,7 @@ export default async function CuentaPage({
   const { supabase, user, profile } = await requireRole("any", "/cuenta");
   const karma = (profile as { karma?: number }).karma ?? 0;
 
-  const [{ data: heroes }, { data: memberships }, unreadRes, { data: pendingDeletion }] = await Promise.all([
+  const [{ data: heroes }, { data: memberships }, unreadRes, { data: pendingDeletion }, { data: directorReq }] = await Promise.all([
     supabase
       .from("heroes")
       .select("id, name, level, status, portrait_url, groups(name)")
@@ -47,6 +48,9 @@ export default async function CuentaPage({
       .eq("user_id", user.id)
       .eq("status", "pendiente")
       .maybeSingle(),
+    profile.role === "jugador"
+      ? supabase.from("director_requests").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
   const unreadCount = unreadRes.error ? 0 : (unreadRes.count ?? 0);
 
@@ -203,13 +207,22 @@ export default async function CuentaPage({
         </div>
       </div>
 
-      <Panel title="Avisos del navegador" icon="scroll-quill" className="mt-4 mb-4">
-        <PushOptIn vapidPublicKey={getVapidPublicKey()} />
-      </Panel>
+      {profile.role === "jugador" && (
+        <Panel title="Dirigir partidas" icon="scroll-unfurled" id="dirigir" className="mt-4 mb-4">
+          <DirectorRequestForm latest={(directorReq as DirectorRequest | null) ?? null} back="/cuenta#dirigir" />
+        </Panel>
+      )}
+
+      {/* Sin claves de push en el servidor no hay nada que activar: no se enseña el panel. */}
+      {getVapidPublicKey() && (
+        <Panel title="Avisos del navegador" icon="scroll-quill" className="mt-4 mb-4">
+          <PushOptIn vapidPublicKey={getVapidPublicKey()} />
+        </Panel>
+      )}
 
       <Panel title="Navegación por la mazmorra" icon="treasure-map" id="mazmorra" className="mb-4">
         <p className="mb-3">
-          Bajo la cabecera, el camino por la mazmorra desde el Gran salón hasta la página en la que estás. Tu héroe es el círculo rojo.
+          Bajo la cabecera, el camino por la mazmorra desde Inicio hasta la página en la que estás. Tu héroe es el círculo rojo.
         </p>
         <DungeonNavForm current={parseDungeonNav((await cookies()).get(DUNGEON_NAV_COOKIE)?.value)} />
       </Panel>

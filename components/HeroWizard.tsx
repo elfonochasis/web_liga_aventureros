@@ -575,7 +575,11 @@ export function HeroWizard({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-6">
         <p className="text-sm text-muted-strong">
-          Sigue los pasos en orden. Al final guardarás el Héroe; tu Director deberá validarlo antes de jugar en Liga.
+          Sigue los pasos en orden. Al final guardarás el Héroe; tu Director deberá validarlo antes de jugar en Liga.{" "}
+          <a href={`/compendio?sistema=${system}`} target="_blank" rel="noopener">
+            Consultar el compendio
+          </a>{" "}
+          (se abre en otra pestaña).
         </p>
         <ol className="flex flex-wrap gap-2" aria-label="Pasos del asistente">
           {STEPS.map((label, i) => (

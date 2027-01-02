@@ -6,6 +6,8 @@ const links: { href: string; label: string; icon: GameIconName; badgeKey?: "dire
   { href: "/admin", label: "Resumen", icon: "castle" },
   { href: "/admin/ligas", label: "Ligas y aventuras", icon: "knight-banner" },
   { href: "/admin/informes", label: "Informes", icon: "tied-scroll" },
+  { href: "/admin/companias", label: "Compañías", icon: "swords-emblem" },
+  { href: "/admin/heroes", label: "Héroes", icon: "visored-helm" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "three-friends", badgeKey: "directorRequests" },
   { href: "/admin/cronicas", label: "Crónicas", icon: "quill-ink" },
   { href: "/admin/reglas", label: "Reglas", icon: "stone-tablet" },
